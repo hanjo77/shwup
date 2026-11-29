@@ -51,10 +51,7 @@ namespace HoverRacer
         public float steerSmoothing = 12f;
 
         [Header("Cadence sensor (exercise bike)")]
-        [Tooltip("Cadence (rpm) below which pedalling gives no thrust")]
-        public float cadenceForZeroThrust = 25f;
-        [Tooltip("Cadence (rpm) for full thrust")]
-        public float cadenceForFullThrust = 90f;
+        // Start of thrust and full throttle (rpm) are player settings in the options menu, see CadenceSettings
         [Tooltip("Response curve. Top speed grows with the square root of the throttle, " +
                  "so 2 makes the speed roughly proportional to the cadence")]
         [Range(0.5f, 3f)] public float cadenceResponse = 2f;
@@ -200,13 +197,9 @@ namespace HoverRacer
             return Mathf.Sign(x) * Mathf.Pow(n, responseExponent);
         }
 
-        /// <summary>Maps cadence (rpm) to throttle 0..1 using the Inspector values.</summary>
-        public float CadenceToThrottle(float rpm)
-        {
-            float span = Mathf.Max(1f, cadenceForFullThrust - cadenceForZeroThrust);
-            float n = Mathf.Clamp01((rpm - cadenceForZeroThrust) / span);
-            return Mathf.Pow(n, cadenceResponse);
-        }
+        /// <summary>Maps cadence (rpm) to throttle 0..1 using the rider's options and the Inspector curve.</summary>
+        public float CadenceToThrottle(float rpm) =>
+            CadenceSettings.ToThrottle(rpm, CadenceSettings.ZeroThrustRpm, CadenceSettings.FullThrustRpm, cadenceResponse);
 
         static float AbsMax(float a, float b) => Mathf.Abs(a) >= Mathf.Abs(b) ? a : b;
     }

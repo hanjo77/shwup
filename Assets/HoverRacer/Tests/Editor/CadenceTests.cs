@@ -94,5 +94,16 @@ namespace HoverRacer.Tests
             c.Add(50, 1024 + 10, 1.1f); // 49 revolutions in 10 ms
             Assert.AreEqual(60f, c.Rpm, 0.01f);
         }
+
+        [Test]
+        public void ThrottleRampsBetweenThresholds()
+        {
+            Assert.AreEqual(0f, CadenceSettings.ToThrottle(5f, 10f, 75f, 1f));
+            Assert.AreEqual(0f, CadenceSettings.ToThrottle(10f, 10f, 75f, 1f));
+            Assert.AreEqual(0.5f, CadenceSettings.ToThrottle(42.5f, 10f, 75f, 1f), 0.001f);
+            Assert.AreEqual(0.25f, CadenceSettings.ToThrottle(42.5f, 10f, 75f, 2f), 0.001f);
+            Assert.AreEqual(1f, CadenceSettings.ToThrottle(75f, 10f, 75f, 2f));
+            Assert.AreEqual(1f, CadenceSettings.ToThrottle(120f, 10f, 75f, 2f));
+        }
     }
 }

@@ -11,7 +11,7 @@ import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothProfile;
 import android.bluetooth.le.BluetoothLeScanner;
 import android.bluetooth.le.ScanCallback;
-import android.bluetooth.le.ScanFilter;
+import android.bluetooth.le.ScanRecord;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.content.Context;
@@ -20,7 +20,7 @@ import android.os.Looper;
 import android.os.ParcelUuid;
 import android.util.Log;
 
-import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,13 +28,16 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * Minimal Bluetooth Low Energy client for the standard "Cycling Speed and Cadence" profile
- * (service 0x1816, characteristic 0x2A5B). Used by CadenceSensor.cs on Android / Meta Quest.
+ * Small Bluetooth Low Energy client for bike cadence sensors. Used by CadenceSensor.cs on Android / Meta Quest.
  *
- * Unity calls the public methods from its own thread; all Bluetooth work is posted to the
- * Android main thread. Unity polls the results every frame (getState, pollMeasurement, ...),
- * so no callbacks into C# are needed. Measurements are handed over as raw hex strings and
- * decoded in C# (CscParser), where the logic is covered by EditMode tests.
+ * - Standard sensors use the "Cycling Speed and Cadence" profile (service 0x1816, measurement 0x2A5B).
+ *   Their packets go to the measurement queue and are decoded in C# (CscParser).
+ * - For any other device (e.g. a sensor with its own protocol) the plugin subscribes to every characteristic
+ *   that can notify and hands over all packets as "uuid hex" to the raw queue, together with a list of its
+ *   services (getServiceDump). C# writes them to a log file, so the protocol can be worked out.
+ *
+ * Unity calls the public methods from its own thread; all Bluetooth work is posted to the Android main thread.
+ * Unity polls the results every frame, so no callbacks into C# are needed.
  */
 public class CadenceBle {
     private static final String TAG = "ShwupCadence";
@@ -42,24 +45,40 @@ public class CadenceBle {
     static final UUID CSC_SERVICE = UUID.fromString("00001816-0000-1000-8000-00805f9b34fb");
     static final UUID CSC_MEASUREMENT = UUID.fromString("00002a5b-0000-1000-8000-00805f9b34fb");
     static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+    static final UUID DEVICE_INFO = UUID.fromString("0000180a-0000-1000-8000-00805f9b34fb");
 
     // Keep in sync with CadenceSensor.cs
     public static final int STATE_IDLE = 0;
     public static final int STATE_SCANNING = 1;
     public static final int STATE_CONNECTING = 2;
+    /** Connected to a standard CSC sensor. */
     public static final int STATE_CONNECTED = 3;
+    /** Connected, but the device has no CSC service: only raw packets are recorded. */
+    public static final int STATE_CONNECTED_UNKNOWN = 4;
 
     private static final long RECONNECT_DELAY_MS = 2000;
-    private static final int MAX_QUEUED = 64;
+    private static final int MAX_QUEUED = 256;
+
+    private static class Found {
+        String name;
+        int rssi;
+        boolean csc;
+        String services = "";
+    }
 
     private final Context context;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ConcurrentLinkedQueue<String> measurements = new ConcurrentLinkedQueue<>();
-    private final Map<String, String> found = new LinkedHashMap<>(); // address -> name
+    private final ConcurrentLinkedQueue<String> rawPackets = new ConcurrentLinkedQueue<>();
+    private final Map<String, Found> found = new LinkedHashMap<>(); // address -> info
+    private final ArrayDeque<Runnable> gattOps = new ArrayDeque<>(); // BLE allows only one operation at a time
+    private boolean gattBusy;
 
     private volatile int state = STATE_IDLE;
     private volatile String lastError = "";
     private volatile String connectedName = "";
+    private volatile String serviceDump = "";
+    private volatile int seenDevices;
 
     private BluetoothLeScanner scanner;
     private BluetoothGatt gatt;
@@ -78,6 +97,12 @@ public class CadenceBle {
 
     public String getConnectedName() { return connectedName; }
 
+    /** Services and characteristics of the connected device, one per line (for the log file). */
+    public String getServiceDump() { return serviceDump; }
+
+    /** Number of Bluetooth devices seen in the current scan, named or not (shows that scanning works at all). */
+    public int getSeenDeviceCount() { return seenDevices; }
+
     public boolean isBluetoothEnabled() {
         BluetoothAdapter adapter = adapter();
         return adapter != null && adapter.isEnabled();
@@ -85,18 +110,27 @@ public class CadenceBle {
 
     public boolean isBluetoothSupported() { return adapter() != null; }
 
-    /** Devices seen while scanning, one per line: "address\tname". */
+    /**
+     * Named devices (and every device with the CSC service) seen while scanning,
+     * one per line: "address \t name \t rssi \t csc(0/1) \t advertised service UUIDs".
+     */
     public String getFoundDevices() {
         StringBuilder sb = new StringBuilder();
         synchronized (found) {
-            for (Map.Entry<String, String> e : found.entrySet())
-                sb.append(e.getKey()).append('\t').append(e.getValue()).append('\n');
+            for (Map.Entry<String, Found> e : found.entrySet()) {
+                Found f = e.getValue();
+                sb.append(e.getKey()).append('\t').append(f.name).append('\t').append(f.rssi).append('\t')
+                  .append(f.csc ? '1' : '0').append('\t').append(f.services).append('\n');
+            }
         }
         return sb.toString();
     }
 
     /** Oldest unread CSC measurement as hex string, or null when there is none. */
     public String pollMeasurement() { return measurements.poll(); }
+
+    /** Oldest unread raw packet of a non-CSC device as "characteristicUuid hex", or null. */
+    public String pollRawPacket() { return rawPackets.poll(); }
 
     // ------------------------------------------------------------------ commands (any thread)
 
@@ -114,7 +148,7 @@ public class CadenceBle {
 
     public void disconnect() { main.post(this::doDisconnect); }
 
-    // ------------------------------------------------------------------ implementation (main thread)
+    // ------------------------------------------------------------------ scanning (main thread)
 
     private BluetoothAdapter adapter() {
         BluetoothManager manager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
@@ -129,12 +163,13 @@ public class CadenceBle {
             scanner = adapter.getBluetoothLeScanner();
             if (scanner == null) { lastError = "bluetooth_off"; return; }
             synchronized (found) { found.clear(); }
+            synchronized (seen) { seen.clear(); }
+            seenDevices = 0;
 
-            List<ScanFilter> filters = new ArrayList<>();
-            filters.add(new ScanFilter.Builder().setServiceUuid(new ParcelUuid(CSC_SERVICE)).build());
+            // No filter on purpose: some sensors do not advertise the CSC service (or use their own protocol)
             ScanSettings settings = new ScanSettings.Builder()
                     .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
-            scanner.startScan(filters, settings, scanCallback);
+            scanner.startScan(null, settings, scanCallback);
             state = STATE_SCANNING;
             lastError = "";
         } catch (SecurityException e) {
@@ -153,14 +188,40 @@ public class CadenceBle {
         if (state == STATE_SCANNING) state = STATE_IDLE;
     }
 
+    private final java.util.Set<String> seen = new java.util.HashSet<>();
+
     private final ScanCallback scanCallback = new ScanCallback() {
         @Override
         public void onScanResult(int callbackType, ScanResult result) {
             BluetoothDevice device = result.getDevice();
-            String name = null;
-            if (result.getScanRecord() != null) name = result.getScanRecord().getDeviceName();
-            if (name == null || name.isEmpty()) name = device.getAddress();
-            synchronized (found) { found.put(device.getAddress(), name); }
+            String address = device.getAddress();
+            synchronized (seen) {
+                if (seen.add(address)) seenDevices = seen.size();
+            }
+
+            ScanRecord record = result.getScanRecord();
+            String name = record != null ? record.getDeviceName() : null;
+            boolean csc = false;
+            StringBuilder services = new StringBuilder();
+            if (record != null && record.getServiceUuids() != null) {
+                for (ParcelUuid uuid : record.getServiceUuids()) {
+                    if (CSC_SERVICE.equals(uuid.getUuid())) csc = true;
+                    if (services.length() > 0) services.append(',');
+                    services.append(shortUuid(uuid.getUuid()));
+                }
+            }
+            // Far away anonymous devices (phones, beacons ...) are noise; a nearby one could be a sensor without a name
+            if ((name == null || name.isEmpty()) && !csc && result.getRssi() < -70) return;
+
+            synchronized (found) {
+                Found f = found.get(address);
+                if (f == null) { f = new Found(); found.put(address, f); }
+                if (name != null && !name.isEmpty()) f.name = name;
+                if (f.name == null) f.name = address;
+                f.rssi = result.getRssi();
+                f.csc |= csc;
+                if (services.length() > 0) f.services = services.toString();
+            }
         }
 
         @Override
@@ -170,9 +231,12 @@ public class CadenceBle {
         }
     };
 
+    // ------------------------------------------------------------------ connection (main thread)
+
     private void doConnect(String address) {
         doStopScan();
         closeGatt();
+        synchronized (seen) { seen.clear(); }
         targetAddress = address;
         wantConnection = true;
         try {
@@ -180,7 +244,11 @@ public class CadenceBle {
             if (adapter == null || !adapter.isEnabled()) { lastError = "bluetooth_off"; state = STATE_IDLE; return; }
             BluetoothDevice device = adapter.getRemoteDevice(address);
             String name;
-            synchronized (found) { name = found.get(address); }
+            synchronized (found) {
+                Found f = found.get(address);
+                name = f != null ? f.name : null;
+            }
+            if (name == null) name = device.getName();
             connectedName = name != null ? name : address;
             state = STATE_CONNECTING;
             gatt = device.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE);
@@ -200,9 +268,12 @@ public class CadenceBle {
         closeGatt();
         state = STATE_IDLE;
         measurements.clear();
+        rawPackets.clear();
     }
 
     private void closeGatt() {
+        gattOps.clear();
+        gattBusy = false;
         if (gatt == null) return;
         try {
             gatt.disconnect();
@@ -217,6 +288,73 @@ public class CadenceBle {
         if (!wantConnection || targetAddress == null) return;
         final String address = targetAddress;
         main.postDelayed(() -> { if (wantConnection) doConnect(address); }, RECONNECT_DELAY_MS);
+    }
+
+    /** Queues a GATT operation; the next one starts when the previous one reports back. */
+    private void enqueue(Runnable op) {
+        gattOps.add(op);
+        if (!gattBusy) nextOp();
+    }
+
+    private void nextOp() {
+        Runnable op = gattOps.poll();
+        gattBusy = op != null;
+        if (op == null) return;
+        try {
+            op.run();
+        } catch (SecurityException e) {
+            lastError = "permission";
+            gattBusy = false;
+        }
+    }
+
+    private void subscribe(final BluetoothGatt g, final BluetoothGattCharacteristic ch) {
+        enqueue(() -> {
+            g.setCharacteristicNotification(ch, true);
+            BluetoothGattDescriptor cccd = ch.getDescriptor(CCCD);
+            if (cccd == null) { main.post(this::nextOp); return; }
+            boolean indicate = (ch.getProperties() & BluetoothGattCharacteristic.PROPERTY_NOTIFY) == 0;
+            // Deprecated in API 33 but still works there and on all older versions
+            cccd.setValue(indicate ? BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
+                                   : BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+            if (!g.writeDescriptor(cccd)) main.post(this::nextOp);
+        });
+    }
+
+    private void read(final BluetoothGatt g, final BluetoothGattCharacteristic ch) {
+        enqueue(() -> { if (!g.readCharacteristic(ch)) main.post(this::nextOp); });
+    }
+
+    private void onServices(BluetoothGatt g) {
+        BluetoothGattService csc = g.getService(CSC_SERVICE);
+        BluetoothGattCharacteristic measurement = csc != null ? csc.getCharacteristic(CSC_MEASUREMENT) : null;
+
+        // Describe the device for the log file: services, characteristics and what they can do
+        StringBuilder dump = new StringBuilder();
+        List<BluetoothGattService> services = g.getServices();
+        for (BluetoothGattService s : services) {
+            dump.append("service ").append(s.getUuid()).append('\n');
+            for (BluetoothGattCharacteristic ch : s.getCharacteristics())
+                dump.append("  char ").append(ch.getUuid()).append(' ').append(props(ch.getProperties())).append('\n');
+        }
+        serviceDump = dump.toString();
+
+        if (measurement != null) {
+            subscribe(g, measurement);
+            state = STATE_CONNECTED;
+            return;
+        }
+
+        // Unknown protocol: read the device information and listen to everything that can notify
+        for (BluetoothGattService s : services) {
+            for (BluetoothGattCharacteristic ch : s.getCharacteristics()) {
+                int p = ch.getProperties();
+                if (DEVICE_INFO.equals(s.getUuid()) && (p & BluetoothGattCharacteristic.PROPERTY_READ) != 0) read(g, ch);
+                if ((p & (BluetoothGattCharacteristic.PROPERTY_NOTIFY | BluetoothGattCharacteristic.PROPERTY_INDICATE)) != 0)
+                    subscribe(g, ch);
+            }
+        }
+        state = STATE_CONNECTED_UNKNOWN;
     }
 
     private final BluetoothGattCallback gattCallback = new BluetoothGattCallback() {
@@ -242,31 +380,29 @@ public class CadenceBle {
         public void onServicesDiscovered(final BluetoothGatt g, int status) {
             main.post(() -> {
                 if (g != gatt) return;
-                BluetoothGattService service = g.getService(CSC_SERVICE);
-                BluetoothGattCharacteristic ch = service != null ? service.getCharacteristic(CSC_MEASUREMENT) : null;
-                if (ch == null) {
-                    lastError = "no_csc_service";
-                    closeGatt();
-                    state = STATE_IDLE;
-                    return;
-                }
-                try {
-                    g.setCharacteristicNotification(ch, true);
-                    BluetoothGattDescriptor cccd = ch.getDescriptor(CCCD);
-                    if (cccd != null) {
-                        // Deprecated in API 33 but still works there and on all older versions
-                        cccd.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
-                        g.writeDescriptor(cccd);
-                    }
-                    state = STATE_CONNECTED;
-                    lastError = "";
-                } catch (SecurityException e) {
-                    lastError = "permission";
-                }
+                lastError = "";
+                onServices(g);
             });
         }
 
-        // Android 13+ (API 33) calls this overload. No @Override, so it also compiles against older SDKs.
+        @Override
+        public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor d, int status) {
+            main.post(CadenceBle.this::nextOp);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void onCharacteristicRead(BluetoothGatt g, BluetoothGattCharacteristic ch, int status) {
+            pushRaw("read " + ch.getUuid(), ch.getValue());
+            main.post(CadenceBle.this::nextOp);
+        }
+
+        // Android 13+ (API 33) calls these overloads. No @Override, so they also compile against older SDKs.
+        public void onCharacteristicRead(BluetoothGatt g, BluetoothGattCharacteristic ch, byte[] value, int status) {
+            pushRaw("read " + ch.getUuid(), value);
+            main.post(CadenceBle.this::nextOp);
+        }
+
         public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic ch, byte[] value) {
             push(ch, value);
         }
@@ -280,10 +416,41 @@ public class CadenceBle {
     };
 
     private void push(BluetoothGattCharacteristic ch, byte[] value) {
-        if (value == null || !CSC_MEASUREMENT.equals(ch.getUuid())) return;
+        if (value == null) return;
+        if (CSC_MEASUREMENT.equals(ch.getUuid())) {
+            measurements.add(hex(value));
+            while (measurements.size() > MAX_QUEUED) measurements.poll();
+        } else {
+            pushRaw(ch.getUuid().toString(), value);
+        }
+    }
+
+    private void pushRaw(String what, byte[] value) {
+        if (value == null) return;
+        rawPackets.add(what + ' ' + hex(value));
+        while (rawPackets.size() > MAX_QUEUED) rawPackets.poll();
+    }
+
+    private static String hex(byte[] value) {
         StringBuilder sb = new StringBuilder(value.length * 2);
         for (byte b : value) sb.append(String.format("%02x", b & 0xff));
-        measurements.add(sb.toString());
-        while (measurements.size() > MAX_QUEUED) measurements.poll();
+        return sb.toString();
+    }
+
+    /** "0x1816" for Bluetooth SIG UUIDs, the full UUID otherwise. */
+    private static String shortUuid(UUID uuid) {
+        String s = uuid.toString();
+        if (s.endsWith("-0000-1000-8000-00805f9b34fb") && s.startsWith("0000")) return "0x" + s.substring(4, 8);
+        return s;
+    }
+
+    private static String props(int p) {
+        StringBuilder sb = new StringBuilder("[");
+        if ((p & BluetoothGattCharacteristic.PROPERTY_READ) != 0) sb.append("read ");
+        if ((p & BluetoothGattCharacteristic.PROPERTY_WRITE) != 0) sb.append("write ");
+        if ((p & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0) sb.append("write-nr ");
+        if ((p & BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0) sb.append("notify ");
+        if ((p & BluetoothGattCharacteristic.PROPERTY_INDICATE) != 0) sb.append("indicate ");
+        return sb.toString().trim() + "]";
     }
 }
