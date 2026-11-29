@@ -7,7 +7,7 @@ namespace HoverRacer
     {
         const string PrefLaps = "HoverRacer.Race.Laps";
 
-        public const int DefaultLaps = 4;
+        public const int DefaultLaps = 3;
         public const int MinLaps = 1;
         public const int MaxLaps = 20;
 
