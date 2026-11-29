@@ -150,6 +150,10 @@ namespace HoverRacer
             ["hud.last"] = new[] {
                 "Letzte", "Last", "Dernier", "Ultimo", "Última",
                 "前回", "上圈", "이전", "Посл." },
+            // {0} = own position, {1} = number of bikes in the race
+            ["hud.position"] = new[] {
+                "Platz {0}/{1}", "Pos {0}/{1}", "Pos. {0}/{1}", "Pos. {0}/{1}", "Pos. {0}/{1}",
+                "{0}位/{1}", "第 {0}/{1} 名", "{0}위/{1}", "Место {0}/{1}" },
             ["hud.best"] = new[] {
                 "Beste", "Best", "Meilleur", "Migliore", "Mejor",
                 "ベスト", "最佳", "최고", "Лучший" },

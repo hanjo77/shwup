@@ -14,7 +14,8 @@ namespace HoverRacer
     public class HoverbikeController : MonoBehaviour
     {
         public HoverbikeProfile profile;
-        public BikeInput input;
+        [Tooltip("Player input (BikeInput) or computer driver (AIDriver)")]
+        public BikeControls input;
         [Tooltip("Visual model that leans into turns (no colliders)")]
         public Transform visual;
         [Tooltip("Distance of the front/rear probe from the centre (m)")]
