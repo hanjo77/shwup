@@ -406,12 +406,12 @@ namespace HoverRacer
             {
                 string raw = plugin.Call<string>("pollRawPacket");
                 if (raw == null) break;
-                rawBuffer.Append(now.ToString("0.000")).Append(' ').Append(raw).Append('\n');
+                rawBuffer.Append(now.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)).Append(' ').Append(raw).Append('\n');
             }
             if (rawBuffer.Length > 0) AppendLog(rawBuffer.ToString());
         }
 
-        /// <summary>Reads the device list from the plugin: standard cadence sensors first, then the nearest.</summary>
+        /// <summary>Reads the device list from the plugin and sorts it for the menu.</summary>
         void UpdateFoundDevices()
         {
             SeenDeviceCount = plugin.Call<int>("getSeenDeviceCount");
@@ -425,7 +425,14 @@ namespace HoverRacer
                 int.TryParse(f[2], out int rssi);
                 foundDevices.Add(new CadenceDevice { Address = f[0], Name = f[1], Rssi = rssi, HasCsc = f[3] == "1", Services = f[4] });
             }
-            foundDevices.Sort((a, b) => a.HasCsc != b.HasCsc ? (a.HasCsc ? -1 : 1) : b.Rssi.CompareTo(a.Rssi));
+            // Standard cadence sensors first, then devices with a name (unnamed ones are mostly phones), then nearest
+            foundDevices.Sort((a, b) =>
+            {
+                if (a.HasCsc != b.HasCsc) return a.HasCsc ? -1 : 1;
+                bool namedA = a.Name != a.Address, namedB = b.Name != b.Address;
+                if (namedA != namedB) return namedA ? -1 : 1;
+                return b.Rssi.CompareTo(a.Rssi);
+            });
         }
 
         /// <summary>Connects by itself only to the remembered device, or (if none) to a standard cadence sensor.</summary>
@@ -460,7 +467,7 @@ namespace HoverRacer
             {
                 var info = new System.IO.FileInfo(LogPath);
                 if (info.Exists && info.Length > 2 * 1024 * 1024) return;
-                System.IO.File.AppendAllText(LogPath, text.EndsWith("\n") ? text : text + "\n");
+                System.IO.File.AppendAllText(LogPath, text.EndsWith("\n") ? text : text + "\n", new System.Text.UTF8Encoding(false));
             }
             catch (Exception e)
             {
