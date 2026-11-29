@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/HoverRacer/Scenes/MainMenu.unity
+    guid: 0b81b687d4e517f45ad3c9de56f5dd99
+  - enabled: 1
     path: Assets/HoverRacer/Scenes/StarterTrack.unity
     guid: 18ca96704e8ecc8479a564ac4b43bfa9
   - enabled: 0

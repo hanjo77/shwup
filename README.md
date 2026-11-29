@@ -36,7 +36,7 @@ It is a hobby and learning project, built step by step in Unity 6.
 - 🤖 **3 AI opponents** that follow the racing line, brake before corners and avoid each other, with a start grid
   and live race positions.
 - 🏁 **Configurable races**: choose the number of laps in the options (default **4**, range 1 to 20).
-- 🎉 **Bravo / Pfui result screen**: finish in the top half and get celebrated, finish at the back and get booed.
+- 🎉 **Result screen**: finish in the top half and get celebrated, finish at the back and get booed.
 - 🚴 **Optional cadence sensor drive**: pedal a stationary bike to accelerate (see below).
 - 🌍 **9 languages**: English, German, French, Italian, Spanish, Japanese, Chinese, Korean and Russian,
   selectable from a dropdown in the options menu.
