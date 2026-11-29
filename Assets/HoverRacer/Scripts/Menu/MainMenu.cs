@@ -16,9 +16,13 @@ namespace HoverRacer
         public GameObject mainPanel;
         public GameObject optionsPanel;
 
-        [Header("Language buttons")]
-        public MenuButton germanButton;
-        public MenuButton englishButton;
+        [Header("Language dropdown")]
+        [Tooltip("Shows the current language; opens/closes the list")]
+        public MenuButton languageDropdown;
+        [Tooltip("The list that pops up under the dropdown button")]
+        public GameObject languageList;
+        [Tooltip("One button per language, in Language enum order")]
+        public MenuButton[] languageItems;
 
         [Header("Cadence sensor")]
         [Tooltip("Switches the Bluetooth cadence sensor on/off")]
@@ -50,7 +54,8 @@ namespace HoverRacer
 #else
             if (Input.GetKeyDown(KeyCode.Escape)) back = true;
 #endif
-            if (back && optionsPanel != null && optionsPanel.activeSelf) ShowMain();
+            if (back && IsLanguageListOpen) CloseLanguageList();
+            else if (back && optionsPanel != null && optionsPanel.activeSelf) ShowMain();
 
             if (optionsPanel != null && optionsPanel.activeSelf) RefreshCadence();
         }
@@ -67,6 +72,7 @@ namespace HoverRacer
 
         public void ShowMain()
         {
+            CloseLanguageList();
             if (mainPanel != null) mainPanel.SetActive(true);
             if (optionsPanel != null) optionsPanel.SetActive(false);
         }
@@ -75,12 +81,33 @@ namespace HoverRacer
         {
             if (mainPanel != null) mainPanel.SetActive(false);
             if (optionsPanel != null) optionsPanel.SetActive(true);
+            CloseLanguageList();
             RefreshLanguageButtons();
             RefreshCadence();
         }
 
-        /// <summary>Called by the language buttons with the <see cref="Language"/> value as int.</summary>
-        public void SetLanguage(int language) => Localization.Current = (Language)language;
+        /// <summary>Called by the items of the language list with the <see cref="Language"/> value as int.</summary>
+        public void SetLanguage(int language)
+        {
+            Localization.Current = (Language)language;
+            CloseLanguageList();
+        }
+
+        bool IsLanguageListOpen => languageList != null && languageList.activeSelf;
+
+        /// <summary>Called by the dropdown button.</summary>
+        public void ToggleLanguageList()
+        {
+            if (languageList == null) return;
+            languageList.SetActive(!languageList.activeSelf);
+            RefreshLanguageButtons();
+        }
+
+        public void CloseLanguageList()
+        {
+            if (languageList != null) languageList.SetActive(false);
+            RefreshLanguageButtons();
+        }
 
         /// <summary>Called by the sensor on/off button.</summary>
         public void ToggleCadenceSensor() => CadenceSensor.Instance.SetEnabled(!CadenceSensor.Enabled);
@@ -126,8 +153,16 @@ namespace HoverRacer
 
         void RefreshLanguageButtons()
         {
-            if (germanButton != null) germanButton.Selected = Localization.Current == Language.German;
-            if (englishButton != null) englishButton.Selected = Localization.Current == Language.English;
+            Language current = Localization.Current;
+            if (languageDropdown != null)
+            {
+                languageDropdown.Selected = IsLanguageListOpen;
+                if (languageDropdown.label != null)
+                    languageDropdown.label.text = Localization.NativeName(current).ToUpperInvariant() + (IsLanguageListOpen ? "  ▲" : "  ▼");
+            }
+            if (languageItems == null) return;
+            for (int i = 0; i < languageItems.Length; i++)
+                if (languageItems[i] != null) languageItems[i].Selected = i == (int)current;
         }
     }
 }

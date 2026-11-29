@@ -3,11 +3,21 @@ using UnityEngine;
 
 namespace HoverRacer
 {
-    /// <summary>Languages the game can show. Add a new entry here and a column in <see cref="StringTable"/>.</summary>
+    /// <summary>
+    /// Languages the game can show. To add one: append it here (never reorder - the number is saved in PlayerPrefs),
+    /// add a column to every row in <see cref="StringTable"/> and its name to <see cref="Localization.NativeName"/>.
+    /// </summary>
     public enum Language
     {
         German = 0,
         English = 1,
+        French = 2,
+        Italian = 3,
+        Spanish = 4,
+        Japanese = 5,
+        Chinese = 6, // simplified
+        Korean = 7,
+        Russian = 8,
     }
 
     /// <summary>
@@ -48,11 +58,21 @@ namespace HoverRacer
         /// <summary>Like <see cref="Get"/>, then fills in {0}, {1} ... placeholders.</summary>
         public static string Format(string key, params object[] args) => string.Format(Get(key), args);
 
+        /// <summary>All languages in enum order (for the language dropdown).</summary>
+        public static Language[] All => (Language[])Enum.GetValues(typeof(Language));
+
         /// <summary>The language's own name, e.g. "Deutsch" - always shown in that language.</summary>
         public static string NativeName(Language language) => language switch
         {
             Language.German => "Deutsch",
             Language.English => "English",
+            Language.French => "Français",
+            Language.Italian => "Italiano",
+            Language.Spanish => "Español",
+            Language.Japanese => "日本語",
+            Language.Chinese => "简体中文",
+            Language.Korean => "한국어",
+            Language.Russian => "Русский",
             _ => language.ToString()
         };
 
@@ -64,7 +84,20 @@ namespace HoverRacer
                 if (Enum.IsDefined(typeof(Language), saved)) return (Language)saved;
             }
             // First start: follow the system language, fall back to English
-            return Application.systemLanguage == SystemLanguage.German ? Language.German : Language.English;
+            return Application.systemLanguage switch
+            {
+                SystemLanguage.German => Language.German,
+                SystemLanguage.French => Language.French,
+                SystemLanguage.Italian => Language.Italian,
+                SystemLanguage.Spanish => Language.Spanish,
+                SystemLanguage.Japanese => Language.Japanese,
+                SystemLanguage.Chinese => Language.Chinese,
+                SystemLanguage.ChineseSimplified => Language.Chinese,
+                SystemLanguage.ChineseTraditional => Language.Chinese,
+                SystemLanguage.Korean => Language.Korean,
+                SystemLanguage.Russian => Language.Russian,
+                _ => Language.English
+            };
         }
 
         // Static fields survive play mode when "Enter Play Mode Options" skips the domain reload - reset them.

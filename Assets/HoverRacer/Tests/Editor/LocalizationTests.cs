@@ -19,6 +19,14 @@ namespace HoverRacer.Tests
         }
 
         [Test]
+        public void EveryLanguage_HasANativeName()
+        {
+            foreach (Language language in Localization.All)
+                Assert.That(Localization.NativeName(language), Is.Not.EqualTo(language.ToString()).Or.EqualTo("English"),
+                    $"{language} is missing in Localization.NativeName");
+        }
+
+        [Test]
         public void UnknownKey_ReturnsNull()
         {
             Assert.That(StringTable.Lookup("does.not.exist", Language.English), Is.Null);

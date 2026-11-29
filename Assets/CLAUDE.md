@@ -19,7 +19,7 @@ Der Agent baut das technische Fundament, der Mensch gestaltet Strecken, Fahrzeug
 - Unity-6-APIs verwenden: `rb.linearVelocity` (nicht `velocity`), `linearDamping`, `PhysicsMaterial`, `FindFirstObjectByType`.
 - Eingabe: `UnityEngine.XR.InputDevices` für Headset/Controller, Input System (`ENABLE_INPUT_SYSTEM`) für Tastatur/Gamepad.
 - Namespace `HoverRacer`, Editor-Code in `HoverRacer.EditorTools`.
-- Sprache: Editor-Texte (Tooltips, Menüs, Inspector) auf Englisch. Texte im Spiel nie hart codieren, sondern als Schlüssel in `StringTable` (Deutsch + Englisch) und per `Localization.Get` / `LocalizedText` anzeigen.
+- Sprache: Editor-Texte (Tooltips, Menüs, Inspector) auf Englisch. Texte im Spiel nie hart codieren, sondern als Schlüssel in `StringTable` (alle Sprachen: de, en, fr, it, es, ja, zh, ko, ru) und per `Localization.Get` / `LocalizedText` anzeigen.
 - Menüs in VR: World-Space-Canvas, Klick per `MenuButton` (BoxCollider + Physik-Ray), kein EventSystem.
 - Physik: 90 Hz Fixed Timestep (wird vom `RaceManager` gesetzt). Physik in `FixedUpdate`, Optik in `Update`.
 
