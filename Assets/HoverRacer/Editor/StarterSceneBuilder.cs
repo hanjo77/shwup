@@ -12,9 +12,9 @@ using UnityEngine.UI;
 namespace HoverRacer.EditorTools
 {
     /// <summary>
-    /// Menü "HoverRacer": erzeugt per Klick eine spielbare Starter-Szene
-    /// (Strecke, Hoverbike mit VR-Rig, HUD, Licht, Post-Processing, Deko).
-    /// Alles wird mit Code gebaut - ideal, um nachzulesen, wie die Teile zusammenhängen.
+    /// Menu "HoverRacer": builds a playable starter scene with one click
+    /// (track, hoverbike with VR rig, HUD, lighting, post-processing, decoration).
+    /// Everything is built in code - ideal for reading how the parts fit together.
     /// </summary>
     public static class StarterSceneBuilder
     {
@@ -46,7 +46,7 @@ namespace HoverRacer.EditorTools
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // ---------- Materialien ----------
+            // ---------- Materials ----------
             Texture2D grid = GetOrCreateGridTexture();
             Material trackMat = GetOrCreateMaterial("Track", lit, new Color(0.05f, 0.06f, 0.09f), NeonCyan * 0.6f, grid, new Vector2(4f, 1f), 0.75f, 0.4f, true);
             Material edgeMat = GetOrCreateMaterial("TrackEdge", lit, NeonCyan * 0.3f, NeonCyan * 3f, null, Vector2.one, 0.5f, 0f, true);
@@ -58,7 +58,7 @@ namespace HoverRacer.EditorTools
             HoverbikeProfile profile = GetOrCreateProfile();
             PhysicsMaterial frictionless = GetOrCreatePhysicsMaterial();
 
-            // ---------- Umgebung ----------
+            // ---------- Environment ----------
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.12f, 0.12f, 0.22f);
@@ -72,12 +72,12 @@ namespace HoverRacer.EditorTools
             light.type = LightType.Directional;
             light.color = new Color(0.75f, 0.8f, 1f);
             light.intensity = 0.8f;
-            light.shadows = LightShadows.None; // Quest-freundlich
+            light.shadows = LightShadows.None; // Quest-friendly
             lightGO.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
             Volume volume = CreateGlobalVolume();
 
-            // ---------- Strecke ----------
+            // ---------- Track ----------
             TrackGenerator track = CreateTrack(trackMat, edgeMat);
 
             // ---------- Hoverbike ----------
@@ -100,7 +100,7 @@ namespace HoverRacer.EditorTools
 
             Transform visual = CreateBikeVisual(bikeGO.transform, bikeMat, bikeGlowMat);
 
-            // VR-Rig: CameraRig = Sitzpunkt, Kamera bewegt sich relativ dazu mit dem Kopf
+            // VR rig: CameraRig = seat point, the camera moves relative to it with the head
             var rigGO = new GameObject("CameraRig (Sitzpunkt)");
             rigGO.transform.SetParent(bikeGO.transform, false);
             rigGO.transform.localPosition = new Vector3(0f, 0.75f, -0.25f);
@@ -125,7 +125,7 @@ namespace HoverRacer.EditorTools
             controller.input = input;
             controller.visual = visual;
 
-            // ---------- Renn-Logik ----------
+            // ---------- Race logic ----------
             var raceGO = new GameObject("Race");
             var race = raceGO.AddComponent<RaceManager>();
             race.track = track;
@@ -135,16 +135,16 @@ namespace HoverRacer.EditorTools
             // ---------- HUD ----------
             CreateHUD(bikeGO.transform, controller, race, input);
 
-            // ---------- Komfort ----------
+            // ---------- Comfort ----------
             var vignette = volume.gameObject.AddComponent<SpeedVignette>();
             vignette.volume = volume;
             vignette.bike = controller;
             vignette.input = input;
 
-            // ---------- Deko ----------
+            // ---------- Decoration ----------
             BuildDecoration(track, groundMat, pylonMat);
 
-            // ---------- Speichern ----------
+            // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings(ScenePath);
             AssetDatabase.SaveAssets();
@@ -170,12 +170,12 @@ namespace HoverRacer.EditorTools
             EditorSceneManager.MarkSceneDirty(track.gameObject.scene);
         }
 
-        // ======================================================================== Strecke
+        // ======================================================================== Track
 
         static TrackGenerator CreateTrack(Material trackMat, Material edgeMat)
         {
-            const float S = 1.5f; // Massstab der Beispielstrecke (~1.5 km)
-            // Rundkurs im Uhrzeigersinn (nur Rechtskurven) mit Steilkurven, einer Halfpipe und einer Röhre
+            const float S = 1.5f; // scale of the sample track (~1.5 km)
+            // Clockwise circuit (right turns only) with banked turns, a half-pipe and a tube
             var points = new List<Vector3>
             {
                 new Vector3(0, 0, 0),
@@ -190,13 +190,13 @@ namespace HoverRacer.EditorTools
             };
             var sections = new List<TrackSection>
             {
-                new TrackSection { width = 14, bank = 0,  arc = 0,   wallHeight = 1.2f }, // Start/Ziel
+                new TrackSection { width = 14, bank = 0,  arc = 0,   wallHeight = 1.2f }, // start/finish
                 new TrackSection { width = 14, bank = 0,  arc = 0,   wallHeight = 1.2f },
-                new TrackSection { width = 16, bank = 25, arc = 0,   wallHeight = 1.2f }, // Steilkurve
-                new TrackSection { width = 16, bank = 0,  arc = 30,  wallHeight = 1.2f }, // leicht gewölbt
+                new TrackSection { width = 16, bank = 25, arc = 0,   wallHeight = 1.2f }, // banked turn
+                new TrackSection { width = 16, bank = 0,  arc = 30,  wallHeight = 1.2f }, // slightly curved
                 new TrackSection { width = 14, bank = 20, arc = 0,   wallHeight = 1.2f },
-                new TrackSection { width = 20, bank = 0,  arc = 140, wallHeight = 1.2f }, // Halfpipe
-                new TrackSection { width = 28, bank = 0,  arc = 320, wallHeight = 1.2f }, // Röhre (oben offen)
+                new TrackSection { width = 20, bank = 0,  arc = 140, wallHeight = 1.2f }, // half-pipe
+                new TrackSection { width = 28, bank = 0,  arc = 320, wallHeight = 1.2f }, // tube (open at the top)
                 new TrackSection { width = 18, bank = 10, arc = 140, wallHeight = 1.2f },
                 new TrackSection { width = 14, bank = 25, arc = 0,   wallHeight = 1.2f },
             };
@@ -216,11 +216,11 @@ namespace HoverRacer.EditorTools
             return gen;
         }
 
-        // ======================================================================== Bike-Modell
+        // ======================================================================== Bike model
 
         static Transform CreateBikeVisual(Transform bike, Material body, Material glow)
         {
-            // Platzhalter aus Grundformen - ersetze "Visual" später durch dein eigenes Modell!
+            // Placeholder made of primitives - replace "Visual" with your own model later!
             var visual = new GameObject("Visual (dein Modell hier)").transform;
             visual.SetParent(bike, false);
 
@@ -238,7 +238,7 @@ namespace HoverRacer.EditorTools
         {
             GameObject go = GameObject.CreatePrimitive(type);
             go.name = name;
-            Object.DestroyImmediate(go.GetComponent<Collider>()); // Physik macht nur der BoxCollider am Bike
+            Object.DestroyImmediate(go.GetComponent<Collider>()); // only the BoxCollider on the bike does physics
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
             go.transform.localRotation = Quaternion.Euler(euler);
@@ -257,7 +257,7 @@ namespace HoverRacer.EditorTools
             var rt = (RectTransform)canvasGO.transform;
             rt.sizeDelta = new Vector2(500f, 260f);
             rt.localPosition = new Vector3(0f, 0.62f, 0.85f);
-            rt.localRotation = Quaternion.Euler(25f, 0f, 0f); // leicht zum Fahrer gekippt
+            rt.localRotation = Quaternion.Euler(25f, 0f, 0f); // tilted slightly towards the rider
             rt.localScale = Vector3.one * 0.0009f;
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -292,7 +292,7 @@ namespace HoverRacer.EditorTools
             return text;
         }
 
-        // ======================================================================== Deko
+        // ======================================================================== Decoration
 
         static void BuildDecoration(TrackGenerator track, Material groundMat, Material pylonMat)
         {
@@ -300,7 +300,7 @@ namespace HoverRacer.EditorTools
             if (old != null) Object.DestroyImmediate(old);
             var deko = new GameObject("Deko").transform;
 
-            // Leuchtendes Bodengitter weit unten: gibt dem Auge Tiefe und Tempo-Gefühl
+            // Glowing ground grid far below: gives the eye depth and a sense of speed
             Bounds b = track.GetComponent<MeshRenderer>().bounds;
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Bodengitter";
@@ -310,14 +310,14 @@ namespace HoverRacer.EditorTools
             ground.transform.localScale = new Vector3(300f, 1f, 300f);
             ground.GetComponent<MeshRenderer>().sharedMaterial = groundMat;
 
-            // Leuchtpylonen am Streckenrand: nahe vorbeiziehende Objekte machen Geschwindigkeit spürbar
+            // Glowing pylons along the track: objects passing close by make speed tangible
             float length = track.Length;
             int count = Mathf.Max(4, Mathf.FloorToInt(length / 40f));
             for (int i = 0; i < count; i++)
             {
                 float t = (float)i / count;
                 TrackFrame f = track.GetWorldFrame(t);
-                if (f.arc > 90f) continue; // nicht bei Röhren/Halfpipes
+                if (f.arc > 90f) continue; // not on tubes/half-pipes
                 float side = (i % 2 == 0) ? 1f : -1f;
                 Vector3 basePos = f.position + f.right * (side * (f.width * 0.5f + 5f)) - f.up * 3f;
 
@@ -389,10 +389,10 @@ namespace HoverRacer.EditorTools
             {
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", emission);
-                if (map != null) mat.SetTexture("_EmissionMap", map); // nur die Gitterlinien leuchten
+                if (map != null) mat.SetTexture("_EmissionMap", map); // only the grid lines glow
                 mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
-            if (doubleSided) mat.SetFloat("_Cull", 0f); // beidseitig sichtbar (Röhren von aussen)
+            if (doubleSided) mat.SetFloat("_Cull", 0f); // visible from both sides (tubes from outside)
             EditorUtility.SetDirty(mat);
             return mat;
         }

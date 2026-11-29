@@ -6,7 +6,7 @@ using UnityEngine.Splines;
 
 namespace HoverRacer
 {
-    /// <summary>Einstellungen pro Spline-Knoten. Zwischen den Knoten wird weich überblendet.</summary>
+    /// <summary>Settings per spline knot. Values are blended smoothly between knots.</summary>
     [Serializable]
     public class TrackSection
     {
@@ -22,12 +22,12 @@ namespace HoverRacer
         public TrackSection Clone() => (TrackSection)MemberwiseClone();
     }
 
-    /// <summary>Lage und Querschnitt der Strecke an einer Stelle.</summary>
+    /// <summary>Position and cross-section of the track at one point.</summary>
     public struct TrackFrame
     {
-        public Vector3 position; // Mitte der Fahrbahn (tiefster Punkt bei Wölbung)
+        public Vector3 position; // centre of the road (lowest point when curved)
         public Vector3 forward;
-        public Vector3 up;       // Fahrbahn-Normale in der Mitte (inkl. Neigung)
+        public Vector3 up;       // road normal at the centre (including bank)
         public Vector3 right;
         public float width;
         public float arc;
@@ -35,10 +35,10 @@ namespace HoverRacer
     }
 
     /// <summary>
-    /// Erzeugt aus einer Spline ein Streckenmesh mit Leuchtbanden + Collider - live im Editor.
-    /// Bedienung: Knoten der Spline in der Szene verschieben (Spline-Werkzeug),
-    /// pro Knoten unter "Sections" Breite, Neigung, Wölbung und Bandenhöhe einstellen.
-    /// Submesh 0 = Fahrbahn, Submesh 1 = Banden (zwei Materialien im MeshRenderer).
+    /// Builds a track mesh with glowing side walls + collider from a spline - live in the editor.
+    /// Usage: move the spline knots in the scene (spline tool),
+    /// and set width, bank, arc and wall height per knot under "Sections".
+    /// Submesh 0 = road, submesh 1 = walls (two materials in the MeshRenderer).
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(SplineContainer), typeof(MeshFilter), typeof(MeshRenderer))]
@@ -90,7 +90,7 @@ namespace HoverRacer
         void QueueRebuild()
         {
 #if UNITY_EDITOR
-            // Meshes/Collider dürfen nicht direkt in OnValidate verändert werden -> kurz verzögern
+            // Meshes/colliders must not be changed directly in OnValidate -> delay briefly
             if (rebuildQueued) return;
             rebuildQueued = true;
             UnityEditor.EditorApplication.delayCall += () =>
@@ -103,7 +103,7 @@ namespace HoverRacer
 #endif
         }
 
-        /// <summary>Sorgt dafür, dass es genau eine Section pro Knoten gibt.</summary>
+        /// <summary>Makes sure there is exactly one section per knot.</summary>
         public void SyncSections()
         {
             Spline s = Spline;
@@ -114,9 +114,9 @@ namespace HoverRacer
                 sections.RemoveAt(sections.Count - 1);
         }
 
-        // ---------------------------------------------------------------- Abfragen
+        // ---------------------------------------------------------------- Queries
 
-        /// <summary>Streckenlage bei t (0..1) im lokalen Raum des Track-Objekts.</summary>
+        /// <summary>Track frame at t (0..1) in the local space of the track object.</summary>
         public TrackFrame GetLocalFrame(float t)
         {
             Spline s = Spline;
@@ -144,7 +144,7 @@ namespace HoverRacer
             return f;
         }
 
-        /// <summary>Streckenlage bei t (0..1) in Weltkoordinaten.</summary>
+        /// <summary>Track frame at t (0..1) in world space.</summary>
         public TrackFrame GetWorldFrame(float t)
         {
             TrackFrame f = GetLocalFrame(t);
@@ -155,7 +155,7 @@ namespace HoverRacer
             return f;
         }
 
-        /// <summary>Nächstgelegene Stelle (t 0..1) auf der Strecke zu einem Weltpunkt.</summary>
+        /// <summary>Closest point (t 0..1) on the track to a world position.</summary>
         public float GetNearestT(Vector3 worldPos, out float distance)
         {
             Vector3 local = transform.InverseTransformPoint(worldPos);
@@ -198,7 +198,7 @@ namespace HoverRacer
             wall = Mathf.Lerp(a.wallHeight, b.wallHeight, frac);
         }
 
-        /// <summary>Punkt + Normale auf dem Querschnitt. s = -0.5 (linker Rand) .. 0.5 (rechter Rand).</summary>
+        /// <summary>Point + normal on the cross-section. s = -0.5 (left edge) .. 0.5 (right edge).</summary>
         static void CrossSectionPoint(in TrackFrame f, float s, out Vector3 point, out Vector3 normal)
         {
             if (f.arc < 1f)
@@ -207,7 +207,7 @@ namespace HoverRacer
                 normal = f.up;
                 return;
             }
-            // Kreisbogen mit konstanter Bogenlänge = Breite. Mittelpunkt liegt über der Fahrbahn.
+            // Circular arc whose arc length = width. The centre lies above the road.
             float arcRad = f.arc * Mathf.Deg2Rad;
             float radius = f.width / arcRad;
             Vector3 center = f.position + f.up * radius;
@@ -216,7 +216,7 @@ namespace HoverRacer
             normal = (center - point) / radius;
         }
 
-        // ---------------------------------------------------------------- Mesh bauen
+        // ---------------------------------------------------------------- Mesh building
 
         public void Rebuild()
         {
@@ -247,7 +247,7 @@ namespace HoverRacer
             var roadTris = new List<int>(rings * cols * 6);
             var wallTris = new List<int>(rings * 12);
 
-            // Fahrbahn: Gitter (rings+1) x (cols+1)
+            // Road: grid of (rings+1) x (cols+1)
             for (int i = 0; i <= rings; i++)
             {
                 float t = (float)i / rings;
@@ -267,13 +267,13 @@ namespace HoverRacer
                 for (int j = 0; j < cols; j++)
                 {
                     int v00 = i * row + j, v01 = v00 + 1, v10 = v00 + row, v11 = v10 + 1;
-                    // Wicklung so, dass die Vorderseite zur Fahrbahn-Oberseite zeigt (wichtig für Raycasts)
+                    // Winding so the front face points to the top of the road (important for raycasts)
                     roadTris.Add(v00); roadTris.Add(v10); roadTris.Add(v01);
                     roadTris.Add(v01); roadTris.Add(v10); roadTris.Add(v11);
                 }
             }
 
-            // Banden: links und rechts je 2 Vertices pro Ring (unten, oben)
+            // Walls: 2 vertices per ring on each side (bottom, top)
             int wallStart = verts.Count;
             for (int i = 0; i <= rings; i++)
             {
@@ -290,10 +290,10 @@ namespace HoverRacer
             for (int i = 0; i < rings; i++)
             {
                 int b = wallStart + i * 4, n = b + 4;
-                // links: Vorderseite zeigt nach innen (zur Fahrbahn)
+                // left: front face points inwards (towards the road)
                 wallTris.Add(b); wallTris.Add(b + 1); wallTris.Add(n);
                 wallTris.Add(n); wallTris.Add(b + 1); wallTris.Add(n + 1);
-                // rechts: umgekehrte Wicklung
+                // right: reversed winding
                 wallTris.Add(b + 2); wallTris.Add(n + 2); wallTris.Add(b + 3);
                 wallTris.Add(n + 2); wallTris.Add(n + 3); wallTris.Add(b + 3);
             }
@@ -307,7 +307,7 @@ namespace HoverRacer
             mesh.RecalculateBounds();
 
             filter.sharedMesh = mesh;
-            collider.sharedMesh = null; // erzwingt neues "Cooking" des Colliders
+            collider.sharedMesh = null; // forces the collider to be "cooked" again
             collider.sharedMesh = mesh;
         }
 
@@ -315,7 +315,7 @@ namespace HoverRacer
         {
             Spline s = Spline;
             if (s == null || s.Count < 2) return;
-            // Pfeile zeigen Fahrtrichtung und "oben" der Strecke
+            // Arrows show the driving direction and the track's "up"
             for (int i = 0; i < 40; i++)
             {
                 TrackFrame f = GetWorldFrame(i / 40f);

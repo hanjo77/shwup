@@ -5,9 +5,9 @@ using UnityEngine.Rendering.Universal;
 namespace HoverRacer
 {
     /// <summary>
-    /// Komfort-Option: Dunkelt den Sichtrand bei hohem Tempo und in Kurven ab.
-    /// Weniger Bewegung im peripheren Sehen = deutlich weniger Übelkeit in VR.
-    /// Im Inspector deaktivierbar (für Spieler mit "VR-Beinen").
+    /// Comfort option: darkens the edge of the view at high speed and in turns.
+    /// Less motion in peripheral vision = much less nausea in VR.
+    /// Can be disabled in the Inspector (for players with "VR legs").
     /// </summary>
     public class SpeedVignette : MonoBehaviour
     {
