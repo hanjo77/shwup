@@ -1,21 +1,34 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace HoverRacer
 {
     /// <summary>
-    /// Simple race loop: start, lap counting, lap times, respawn after a crash.
+    /// Simple race loop: start grid, lap counting, lap times, race position, respawn after a crash.
     /// Progress is measured via the closest point on the spline - no checkpoint triggers needed.
-    /// A lap only counts once the halfway point was passed (no cheating backwards over the finish line).
+    /// Lap counting itself lives in <see cref="LapTracker"/> (shared with the AI opponents).
     /// </summary>
+    [DefaultExecutionOrder(-100)] // places the start grid before the AI drivers start
     public class RaceManager : MonoBehaviour
     {
         public TrackGenerator track;
         public HoverbikeController bike;
         public BikeInput input;
+        [Tooltip("Computer opponents (filled in by 'HoverRacer/Add AI Opponents')")]
+        public List<AIDriver> opponents = new List<AIDriver>();
 
         [Tooltip("Start position on the track (0..1)")]
         [Range(0f, 1f)] public float startT = 0f;
+        [Header("Start grid")]
+        [Tooltip("Distance between two grid rows (m)")]
+        public float gridRowSpacing = 12f;
+        [Tooltip("Sideways distance of a grid slot from the track centre (m)")]
+        public float gridLaneOffset = 3.5f;
+        [Tooltip("Off = opponents drive through you like ghosts (no bumps, calmer in VR)")]
+        public bool bikeCollisions = true;
+
+        [Header("Respawn")]
         [Tooltip("Reset after this many seconds in the air")]
         public float respawnAirTime = 2.5f;
         [Tooltip("Maximum distance from the track centre before a reset (m)")]
@@ -25,15 +38,32 @@ namespace HoverRacer
         [Tooltip("Scene loaded when the menu button is pressed (must be in File > Build Profiles)")]
         public string menuScene = "MainMenu";
 
-        public int Lap { get; private set; } = 1;
+        public int Lap => laps.Lap;
         public float CurrentLapTime { get; private set; }
         public float LastLapTime { get; private set; } = -1f;
         public float BestLapTime { get; private set; } = -1f;
-        public float Progress { get; private set; }
+        public float Progress => laps.T;
+        /// <summary>Player progress in laps (see <see cref="LapTracker.Total"/>), used for positions and AI catch-up.</summary>
+        public float TotalProgress => laps.Total;
+        /// <summary>Player's race position (1 = leading).</summary>
+        public int Position { get; private set; } = 1;
+        /// <summary>Number of bikes in the race including the player.</summary>
+        public int RacerCount => 1 + ActiveOpponentCount;
 
+        readonly LapTracker laps = new LapTracker();
+        readonly List<float> opponentTotals = new List<float>();
         float lastSafeT;
-        bool halfwayPassed;
         float sampleTimer;
+
+        int ActiveOpponentCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (AIDriver ai in opponents) if (ai != null && ai.isActiveAndEnabled) n++;
+                return n;
+            }
+        }
 
         void Awake()
         {
@@ -42,9 +72,36 @@ namespace HoverRacer
 
         void Start()
         {
+            opponents.RemoveAll(ai => ai == null);
             lastSafeT = startT;
-            Progress = startT;
-            Respawn(startT);
+            laps.Reset(startT);
+            PlaceStartGrid();
+            if (!bikeCollisions) DisableBikeCollisions();
+        }
+
+        void PlaceStartGrid()
+        {
+            if (track == null) return;
+            int count = 1 + opponents.Count;
+            float length = Mathf.Max(1f, track.Length);
+            // Opponents take the front slots, the player starts from the back of the grid
+            for (int slot = 0; slot < count; slot++)
+            {
+                RaceStandings.GridSlot(slot, count, gridRowSpacing, count > 1 ? gridLaneOffset : 0f, out float ahead, out float lateral);
+                float t = track.IsClosed ? Mathf.Repeat(startT + ahead / length, 1f) : Mathf.Clamp01(startT + ahead / length);
+                if (slot < opponents.Count) opponents[slot].PlaceOnGrid(t, lateral);
+                else PlaceBike(bike, t, lateral);
+            }
+        }
+
+        void DisableBikeCollisions()
+        {
+            var colliders = new List<Collider>();
+            if (bike != null) colliders.AddRange(bike.GetComponentsInChildren<Collider>());
+            foreach (AIDriver ai in opponents) colliders.AddRange(ai.GetComponentsInChildren<Collider>());
+            for (int i = 0; i < colliders.Count; i++)
+            for (int j = i + 1; j < colliders.Count; j++)
+                Physics.IgnoreCollision(colliders[i], colliders[j]);
         }
 
         void Update()
@@ -68,15 +125,19 @@ namespace HoverRacer
 
             float t = track.GetNearestT(bike.transform.position, out float distance);
             if (bike.IsGrounded) lastSafeT = t;
+            if (laps.Sample(t, track.IsClosed)) CompleteLap();
 
-            if (track.IsClosed)
-            {
-                if (t > 0.4f && t < 0.6f) halfwayPassed = true;
-                if (halfwayPassed && Progress > 0.85f && t < 0.15f) CompleteLap();
-            }
-            Progress = t;
+            UpdatePosition();
 
             if (distance > maxDistanceFromTrack) Respawn(lastSafeT);
+        }
+
+        void UpdatePosition()
+        {
+            opponentTotals.Clear();
+            foreach (AIDriver ai in opponents)
+                if (ai != null && ai.isActiveAndEnabled) opponentTotals.Add(ai.TotalProgress);
+            Position = RaceStandings.PositionOf(laps.Total, opponentTotals);
         }
 
         void CompleteLap()
@@ -84,17 +145,18 @@ namespace HoverRacer
             LastLapTime = CurrentLapTime;
             if (BestLapTime < 0f || LastLapTime < BestLapTime) BestLapTime = LastLapTime;
             CurrentLapTime = 0f;
-            Lap++;
-            halfwayPassed = false;
         }
 
         /// <summary>Place the bike at t on the road centre, facing the driving direction.</summary>
-        public void Respawn(float t)
+        public void Respawn(float t) => PlaceBike(bike, t, 0f);
+
+        /// <summary>Place any bike at t, <paramref name="lateral"/> metres right of the centre, facing the driving direction.</summary>
+        public void PlaceBike(HoverbikeController target, float t, float lateral)
         {
-            if (track == null || bike == null) return;
+            if (track == null || target == null) return;
             TrackFrame f = track.GetWorldFrame(t);
-            float height = bike.Profile != null ? bike.Profile.hoverHeight : 1f;
-            bike.Teleport(f.position + f.up * height, Quaternion.LookRotation(f.forward, f.up));
+            float height = target.Profile != null ? target.Profile.hoverHeight : 1f;
+            target.Teleport(f.position + f.right * lateral + f.up * height, Quaternion.LookRotation(f.forward, f.up));
         }
     }
 }

@@ -133,6 +133,9 @@ namespace HoverRacer.EditorTools
             race.bike = controller;
             race.input = input;
 
+            // ---------- AI opponents ----------
+            AIOpponentBuilder.AddOpponents(track, race, profile, frictionless, lit);
+
             // ---------- HUD ----------
             CreateHUD(bikeGO.transform, controller, race, input);
 
@@ -430,7 +433,7 @@ namespace HoverRacer.EditorTools
             return tex;
         }
 
-        static HoverbikeProfile GetOrCreateProfile()
+        internal static HoverbikeProfile GetOrCreateProfile()
         {
             string path = GenDir + "/DefaultHoverbike.asset";
             var profile = AssetDatabase.LoadAssetAtPath<HoverbikeProfile>(path);
@@ -440,7 +443,7 @@ namespace HoverRacer.EditorTools
             return profile;
         }
 
-        static PhysicsMaterial GetOrCreatePhysicsMaterial()
+        internal static PhysicsMaterial GetOrCreatePhysicsMaterial()
         {
             string path = GenDir + "/Frictionless.physicMaterial";
             var mat = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(path);

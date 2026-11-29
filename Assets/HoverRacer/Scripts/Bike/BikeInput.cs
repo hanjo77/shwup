@@ -29,7 +29,7 @@ namespace HoverRacer
     /// Bike:    optional Bluetooth cadence sensor (see <see cref="CadenceSensor"/>) = throttle by pedalling;
     ///          the trigger keeps working, the stronger signal wins.
     /// </summary>
-    public class BikeInput : MonoBehaviour
+    public class BikeInput : BikeControls
     {
         public HeadPoseTracker head;
         public SteeringMode steeringMode = SteeringMode.LeanAndStick;
@@ -56,10 +56,7 @@ namespace HoverRacer
                  "so 2 makes the speed roughly proportional to the cadence")]
         [Range(0.5f, 3f)] public float cadenceResponse = 2f;
 
-        public float Steer { get; private set; }
-        public float Throttle { get; private set; }
-        public float Brake { get; private set; }
-        public float Tuck { get; private set; }
+        // Steer, Throttle, Brake and Tuck are inherited from BikeControls
         /// <summary>Raw lean signal -1..1 (for the HUD and tuning).</summary>
         public float LeanRaw { get; private set; }
         /// <summary>Throttle share coming from the cadence sensor (0..1), for the HUD.</summary>

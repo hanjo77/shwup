@@ -26,10 +26,12 @@ Der Agent baut das technische Fundament, der Mensch gestaltet Strecken, Fahrzeug
 ## Struktur
 ```
 Assets/HoverRacer/
-  Scripts/Bike/     HoverbikeController (Physik), HoverbikeProfile (Werte), BikeInput (Neigung + Controller)
+  Scripts/Bike/     HoverbikeController (Physik), HoverbikeProfile (Werte), BikeControls (Basis: Steer/Throttle/Brake/Tuck),
+                    BikeInput (Spieler: Neigung + Controller)
   Scripts/XR/       HeadPoseTracker (Kopf → Kamera, Zentrieren)
   Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten), LoopShape (Looping-Mathematik)
-  Scripts/Race/     RaceManager (Runden, Zeiten, Respawn)
+  Scripts/Race/     RaceManager (Startaufstellung, Runden, Zeiten, Platzierung, Respawn), LapTracker (Rundenzählung + Platzierung, testbar)
+  Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
   Scripts/UI/       BikeHUD (Cockpit-Anzeige, World Space)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, nur Quest/Android), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
@@ -37,7 +39,7 @@ Assets/HoverRacer/
   Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
   Scripts/Comfort/  SpeedVignette (Komfort)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
-                    LoopTool ("HoverRacer/Loop Tool")
+                    LoopTool ("HoverRacer/Loop Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents")
   Tests/Editor/     EditMode-Tests (Test Runner)
   Generated/        vom Builder erzeugte Assets – nicht von Hand bearbeiten, wird überschrieben
   Scenes/
