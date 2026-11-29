@@ -29,14 +29,15 @@ namespace HoverRacer
             sb.Clear();
             if (race != null)
             {
-                sb.Append("Runde ").Append(race.Lap).Append("   ").Append(Format(race.CurrentLapTime)).Append('\n');
-                sb.Append("Letzte ").Append(Format(race.LastLapTime))
-                  .Append("   Beste ").Append(Format(race.BestLapTime)).Append('\n');
+                // Texts come from the StringTable, so they follow the language chosen in the options
+                sb.AppendFormat(Localization.Get("hud.lap"), race.Lap).Append("   ").Append(Format(race.CurrentLapTime)).Append('\n');
+                sb.Append(Localization.Get("hud.last")).Append(' ').Append(Format(race.LastLapTime))
+                  .Append("   ").Append(Localization.Get("hud.best")).Append(' ').Append(Format(race.BestLapTime)).Append('\n');
             }
             if (input != null) sb.Append(LeanBar(input.LeanRaw, input.Steer)).Append('\n');
-            sb.Append(XRSettings.isDeviceActive
-                ? "<size=20>A: zentrieren   X: zurücksetzen</size>"
-                : "<size=20>WASD/Pfeile   Leertaste: ducken   R: zurück</size>");
+            sb.Append("<size=20>")
+              .Append(Localization.Get(XRSettings.isDeviceActive ? "hud.hint.vr" : "hud.hint.desktop"))
+              .Append("</size>");
             infoText.text = sb.ToString();
         }
 

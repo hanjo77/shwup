@@ -12,9 +12,9 @@ namespace HoverRacer
 {
     public enum SteeringMode
     {
-        [Tooltip("Nur Körperneigung (wie V-Racer)")] Lean,
-        [Tooltip("Nur Thumbstick")] Stick,
-        [Tooltip("Beides - das stärkere Signal gewinnt")] LeanAndStick
+        [Tooltip("Body lean only (like V-Racer)")] Lean,
+        [Tooltip("Thumbstick only")] Stick,
+        [Tooltip("Both - the stronger signal wins")] LeanAndStick
     }
 
     /// <summary>
@@ -23,29 +23,29 @@ namespace HoverRacer
     ///
     /// Lean steering: sideways head offset (leaning the upper body) and head tilt are mixed.
     /// VR:      right trigger = throttle, left trigger = brake/airbrake,
-    ///          A = recenter, X = reset onto track, thumbstick = steer (optional)
-    /// Desktop: W/S or arrows = throttle/brake, A/D = steer, space = tuck, R = reset, C = recenter
-    /// Gamepad: RT/LT = throttle/brake, left stick = steer, Y = reset
+    ///          A = recenter, X = reset onto track, thumbstick = steer (optional), left menu button = main menu
+    /// Desktop: W/S or arrows = throttle/brake, A/D = steer, space = tuck, R = reset, C = recenter, Esc = main menu
+    /// Gamepad: RT/LT = throttle/brake, left stick = steer, Y = reset, Start = main menu
     /// </summary>
     public class BikeInput : MonoBehaviour
     {
         public HeadPoseTracker head;
         public SteeringMode steeringMode = SteeringMode.LeanAndStick;
 
-        [Header("Neigungssteuerung")]
-        [Tooltip("Seitlicher Kopfversatz (m) für volle Lenkung")]
+        [Header("Lean steering")]
+        [Tooltip("Sideways head offset (m) for full steering")]
         public float fullLeanDistance = 0.20f;
-        [Tooltip("Kopfkippen (Grad) für volle Lenkung")]
+        [Tooltip("Head tilt (degrees) for full steering")]
         public float fullLeanRoll = 22f;
-        [Tooltip("Anteil Kopfkippen vs. Oberkörper-Versatz (0 = nur Versatz, 1 = nur Kippen)")]
+        [Tooltip("Share of head tilt vs. upper body offset (0 = offset only, 1 = tilt only)")]
         [Range(0f, 1f)] public float rollWeight = 0.35f;
-        [Tooltip("Totzone (Anteil), damit kleine Kopfbewegungen nicht lenken")]
+        [Tooltip("Dead zone (fraction), so small head movements do not steer")]
         [Range(0f, 0.5f)] public float deadzone = 0.08f;
-        [Tooltip("Kurve: >1 = feinfühlig in der Mitte, kräftig aussen")]
+        [Tooltip("Response curve: >1 = fine near the centre, strong at the edges")]
         [Range(1f, 3f)] public float responseExponent = 1.3f;
-        [Tooltip("Nach vorne lehnen (m) für volles Ducken")]
+        [Tooltip("Forward lean (m) for a full tuck")]
         public float fullTuckDistance = 0.15f;
-        [Tooltip("Glättung der Lenkung (höher = direkter)")]
+        [Tooltip("Steering smoothing (higher = more direct)")]
         public float steerSmoothing = 12f;
 
         public float Steer { get; private set; }
@@ -63,8 +63,17 @@ namespace HoverRacer
             return r;
         }
 
+        /// <summary>Was the menu button pressed (back to the main menu)? Cleared when read.</summary>
+        public bool ConsumeMenuRequest()
+        {
+            bool r = menuRequested;
+            menuRequested = false;
+            return r;
+        }
+
         bool resetRequested;
-        bool prevA, prevX;
+        bool menuRequested;
+        bool prevA, prevX, prevMenu;
 
         void Update()
         {
@@ -104,6 +113,9 @@ namespace HoverRacer
                 leftHand.TryGetFeatureValue(CommonUsages.primaryButton, out bool x);
                 if (x && !prevX) resetRequested = true;
                 prevX = x;
+                leftHand.TryGetFeatureValue(CommonUsages.menuButton, out bool menu);
+                if (menu && !prevMenu) menuRequested = true;
+                prevMenu = menu;
             }
 
             // --- Keyboard & gamepad (desktop testing) ---
@@ -118,6 +130,7 @@ namespace HoverRacer
                 if (kb.spaceKey.isPressed) tuck = 1f;
                 if (kb.rKey.wasPressedThisFrame) resetRequested = true;
                 if (kb.cKey.wasPressedThisFrame) recenter = true;
+                if (kb.escapeKey.wasPressedThisFrame) menuRequested = true;
             }
             Gamepad gp = Gamepad.current;
             if (gp != null)
@@ -126,6 +139,7 @@ namespace HoverRacer
                 brake = Mathf.Max(brake, gp.leftTrigger.ReadValue());
                 steerStick = AbsMax(steerStick, gp.leftStick.ReadValue().x);
                 if (gp.buttonNorth.wasPressedThisFrame) resetRequested = true;
+                if (gp.startButton.wasPressedThisFrame) menuRequested = true;
             }
 #else
             if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) throttle = 1f;
@@ -135,6 +149,7 @@ namespace HoverRacer
             if (Input.GetKey(KeyCode.Space)) tuck = 1f;
             if (Input.GetKeyDown(KeyCode.R)) resetRequested = true;
             if (Input.GetKeyDown(KeyCode.C)) recenter = true;
+            if (Input.GetKeyDown(KeyCode.Escape)) menuRequested = true;
 #endif
 
             if (recenter && head != null) head.Recenter();

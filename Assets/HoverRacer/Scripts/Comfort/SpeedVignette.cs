@@ -17,9 +17,9 @@ namespace HoverRacer
 
         [Range(0f, 1f)] public float baseIntensity = 0.15f;
         [Range(0f, 1f)] public float maxIntensity = 0.45f;
-        [Tooltip("Ab welchem Anteil der Höchstgeschwindigkeit die Vignette wächst")]
+        [Tooltip("Fraction of top speed from which the vignette starts to grow")]
         [Range(0f, 1f)] public float startSpeedFraction = 0.5f;
-        [Tooltip("Zusätzlicher Effekt in Kurven")]
+        [Tooltip("Extra effect in turns")]
         [Range(0f, 1f)] public float turnContribution = 0.6f;
         public float responsiveness = 4f;
 

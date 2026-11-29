@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HoverRacer
 {
@@ -13,14 +14,16 @@ namespace HoverRacer
         public HoverbikeController bike;
         public BikeInput input;
 
-        [Tooltip("Startposition auf der Strecke (0..1)")]
+        [Tooltip("Start position on the track (0..1)")]
         [Range(0f, 1f)] public float startT = 0f;
-        [Tooltip("Nach so vielen Sekunden in der Luft wird zurückgesetzt")]
+        [Tooltip("Reset after this many seconds in the air")]
         public float respawnAirTime = 2.5f;
-        [Tooltip("Maximaler Abstand zur Streckenmitte, bevor zurückgesetzt wird (m)")]
+        [Tooltip("Maximum distance from the track centre before a reset (m)")]
         public float maxDistanceFromTrack = 40f;
-        [Tooltip("Physik-Takt. 90 Hz passt zu VR und ist bei hohem Tempo stabiler als Unitys Standard (50 Hz)")]
+        [Tooltip("Physics rate. 90 Hz matches VR and is more stable at high speed than Unity's default (50 Hz)")]
         public float physicsRate = 90f;
+        [Tooltip("Scene loaded when the menu button is pressed (must be in File > Build Profiles)")]
+        public string menuScene = "MainMenu";
 
         public int Lap { get; private set; } = 1;
         public float CurrentLapTime { get; private set; }
@@ -51,6 +54,11 @@ namespace HoverRacer
             CurrentLapTime += Time.deltaTime;
 
             if (input != null && input.ConsumeResetRequest()) Respawn(lastSafeT);
+            if (input != null && input.ConsumeMenuRequest() && Application.CanStreamedLevelBeLoaded(menuScene))
+            {
+                SceneManager.LoadScene(menuScene);
+                return;
+            }
             if (bike.TimeAirborne > respawnAirTime) Respawn(lastSafeT);
 
             // Check progress 10x per second (GetNearestT is not free)

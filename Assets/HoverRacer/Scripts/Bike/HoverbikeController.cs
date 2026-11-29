@@ -15,9 +15,9 @@ namespace HoverRacer
     {
         public HoverbikeProfile profile;
         public BikeInput input;
-        [Tooltip("Optisches Modell, das sich in Kurven neigt (ohne Collider)")]
+        [Tooltip("Visual model that leans into turns (no colliders)")]
         public Transform visual;
-        [Tooltip("Abstand der vorderen/hinteren Sonde von der Mitte (m)")]
+        [Tooltip("Distance of the front/rear probe from the centre (m)")]
         public float probeOffset = 0.9f;
 
         public float Speed => rb != null ? rb.linearVelocity.magnitude : 0f;

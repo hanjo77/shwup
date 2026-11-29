@@ -10,15 +10,15 @@ namespace HoverRacer
     [Serializable]
     public class LoopSettings
     {
-        [Tooltip("Radius des Loopings in Metern. Der höchste Punkt liegt auf 2 x Radius")]
+        [Tooltip("Loop radius in metres. The highest point is at 2 x radius")]
         [Min(5f)] public float radius = 30f;
-        [Tooltip("Seitlicher Versatz pro Umlauf (m). Muss grösser als die Streckenbreite sein, sonst trifft die Ausfahrt die Einfahrt")]
+        [Tooltip("Sideways offset per turn (m). Must be larger than the track width, otherwise the exit hits the entry")]
         [Min(0f)] public float lateralOffset = 18f;
-        [Tooltip("Versatz nach rechts (an) oder links (aus), in Fahrtrichtung gesehen")]
+        [Tooltip("Offset to the right (on) or left (off), seen in driving direction")]
         public bool offsetToRight = true;
-        [Tooltip("Anzahl Umläufe (2 = Doppel-Looping)")]
+        [Tooltip("Number of turns (2 = double loop)")]
         [Range(1, 3)] public int turns = 1;
-        [Tooltip("Spline-Knoten pro Umlauf. Mehr = runder, 12 reicht meistens")]
+        [Tooltip("Spline knots per turn. More = rounder, 12 is usually enough")]
         [Range(6, 24)] public int knotsPerTurn = 12;
 
         public LoopSettings Clone() => (LoopSettings)MemberwiseClone();

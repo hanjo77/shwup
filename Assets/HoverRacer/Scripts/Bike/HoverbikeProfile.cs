@@ -7,57 +7,57 @@ namespace HoverRacer
     /// a new bike design = new model + (optionally) a new profile.
     /// Tip: change values in Play mode - ScriptableObjects keep the change!
     /// </summary>
-    [CreateAssetMenu(menuName = "HoverRacer/Hoverbike Profil", fileName = "NewHoverbikeProfile")]
+    [CreateAssetMenu(menuName = "HoverRacer/Hoverbike Profile", fileName = "NewHoverbikeProfile")]
     public class HoverbikeProfile : ScriptableObject
     {
-        [Header("Schweben")]
-        [Tooltip("Ziel-Schwebehöhe über der Strecke (m)")]
+        [Header("Hover")]
+        [Tooltip("Target hover height above the track (m)")]
         public float hoverHeight = 1.1f;
-        [Tooltip("Federhärte: wie stark die Höhe korrigiert wird")]
+        [Tooltip("Spring stiffness: how strongly the height is corrected")]
         public float hoverStiffness = 120f;
-        [Tooltip("Dämpfung: verhindert Nachwippen (kritisch gedämpft ca. 2*sqrt(Federhärte))")]
+        [Tooltip("Damping: prevents bouncing (critically damped approx. 2*sqrt(stiffness))")]
         public float hoverDamping = 16f;
-        [Tooltip("Begrenzung der Schwebe-Beschleunigung (m/s²)")]
+        [Tooltip("Limit for the hover acceleration (m/s²)")]
         public float maxHoverAccel = 150f;
-        [Tooltip("Wie weit die Sonden nach unten suchen (m)")]
+        [Tooltip("How far the probes search downwards (m)")]
         public float probeLength = 6f;
-        [Tooltip("'Magnetische' Anziehung zur Strecke - hält dich in Röhren und Loopings")]
+        [Tooltip("'Magnetic' pull towards the track - keeps you in tubes and loops")]
         public float trackGravity = 25f;
-        [Tooltip("Wie schnell sich das Bike an die Streckenneigung anpasst")]
+        [Tooltip("How quickly the bike aligns with the track tilt")]
         public float alignSpeed = 10f;
 
-        [Header("In der Luft")]
+        [Header("Airborne")]
         public float airGravity = 25f;
-        [Tooltip("Wie schnell die Schwerkraft in der Luft wieder nach 'unten' (Welt) dreht")]
+        [Tooltip("How quickly gravity turns back to world 'down' while airborne")]
         public float airGravityReturn = 0.6f;
         public float airAlignSpeed = 1.5f;
         [Range(0f, 1f)] public float airThrustFactor = 0.3f;
         [Range(0f, 1f)] public float airGripFactor = 0.2f;
 
-        [Header("Antrieb")]
-        [Tooltip("Höchstgeschwindigkeit in m/s (x 3.6 = km/h)")]
+        [Header("Propulsion")]
+        [Tooltip("Top speed in m/s (x 3.6 = km/h)")]
         public float maxSpeed = 75f;
-        [Tooltip("Schub-Beschleunigung (m/s²)")]
+        [Tooltip("Thrust acceleration (m/s²)")]
         public float thrust = 28f;
-        [Tooltip("Ausrollwiderstand ohne Gas")]
+        [Tooltip("Rolling drag without throttle")]
         public float coastDrag = 0.15f;
-        [Tooltip("Bremsstärke")]
+        [Tooltip("Brake strength")]
         public float brakeStrength = 1.2f;
-        [Tooltip("Zusätzliche Höchstgeschwindigkeit beim Ducken (nach vorne lehnen), 0.08 = +8%")]
+        [Tooltip("Extra top speed when tucking (leaning forward), 0.08 = +8%")]
         public float tuckSpeedBonus = 0.08f;
 
-        [Header("Lenkung")]
-        [Tooltip("Drehrate in Grad/s bei voller Neigung")]
+        [Header("Steering")]
+        [Tooltip("Turn rate in degrees/s at full lean")]
         public float steerRate = 85f;
-        [Tooltip("Lenkfaktor bei Höchstgeschwindigkeit (kleiner = ruhiger bei hohem Tempo)")]
+        [Tooltip("Steering factor at top speed (smaller = calmer at high speed)")]
         [Range(0.1f, 1f)] public float highSpeedSteerFactor = 0.55f;
-        [Tooltip("Bremse + Lenken = engere Kurve (Airbrake-Gefühl)")]
+        [Tooltip("Brake + steer = tighter turn (airbrake feel)")]
         public float brakeSteerBonus = 0.4f;
-        [Tooltip("Seitenhaftung: hoch = schienenartig, tief = driftig")]
+        [Tooltip("Side grip: high = on rails, low = drifty")]
         public float grip = 6f;
 
-        [Header("Optik")]
-        [Tooltip("Maximale sichtbare Schräglage des Bike-Modells (Grad)")]
+        [Header("Visuals")]
+        [Tooltip("Maximum visible lean of the bike model (degrees)")]
         public float visualLeanAngle = 28f;
         public float visualLeanSpeed = 6f;
     }

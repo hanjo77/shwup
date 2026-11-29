@@ -12,7 +12,7 @@ namespace HoverRacer
     [DefaultExecutionOrder(-100)]
     public class HeadPoseTracker : MonoBehaviour
     {
-        [Tooltip("Nach dem Aufsetzen automatisch neu zentrieren (einmal kurz still sitzen)")]
+        [Tooltip("Recenter automatically after putting on the headset (sit still for a moment)")]
         public bool autoRecenter = true;
         public float autoRecenterDelay = 1.5f;
 
@@ -82,6 +82,15 @@ namespace HoverRacer
             if (!IsTracking) return;
             transform.localPosition = neutralInv * (rawPos - neutralPos);
             transform.localRotation = neutralInv * rawRot;
+        }
+
+        /// <summary>
+        /// Converts a pose from XR tracking space (e.g. a controller) into the rig space the camera lives in,
+        /// using the same recentering as the head. Objects parented to the rig can use it as local pose.
+        /// </summary>
+        public Pose TrackingToRig(Vector3 position, Quaternion rotation)
+        {
+            return new Pose(neutralInv * (position - neutralPos), neutralInv * rotation);
         }
 
         /// <summary>Store the current head pose as neutral (view direction only, not head tilt).</summary>
