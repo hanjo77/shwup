@@ -35,11 +35,15 @@ Assets/HoverRacer/
   Scripts/UI/       BikeHUD (Cockpit-Anzeige, World Space)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, nur Quest/Android), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
-  Scripts/Menu/     MainMenu (Titel + Optionen), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
+  Scripts/Content/  TrackDefinition, BikeDefinition (ScriptableObjects), ContentCatalog (Resources/ContentCatalog.asset), RaceSelection (gewählte Strecke/Bike, PlayerPrefs)
+  Scripts/Menu/     MainMenu (Titel + Streckenauswahl + Optionen), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
   Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
   Scripts/Comfort/  SpeedVignette (Komfort)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
-                    LoopTool ("HoverRacer/Loop Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents")
+                    LoopTool ("HoverRacer/Loop Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
+                    ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog")
+  Content/          Track-/Bike-Definitionen des Entwicklers – Builder legen sie nur an, wenn sie fehlen, nie überschreiben
+  Resources/        ContentCatalog (Liste der wählbaren Strecken und Bikes)
   Tests/Editor/     EditMode-Tests (Test Runner)
   Generated/        vom Builder erzeugte Assets – nicht von Hand bearbeiten, wird überschrieben
   Scenes/
