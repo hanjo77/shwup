@@ -13,7 +13,7 @@ using static HoverRacer.EditorTools.StarterSceneBuilder;
 namespace HoverRacer.EditorTools
 {
     /// <summary>
-    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with an options page (language choice, cadence sensor).
+    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with an options page (language choice) and a cadence sensor page.
     /// Same neon look as the starter track: dark night, magenta grid floor, glowing pylons and cyan edges.
     /// The menu is a world-space canvas about 2 m in front of the player; it is clicked with a controller
     /// laser (trigger) in VR or with the mouse on the desktop. The camera never moves on its own (VR comfort).
@@ -232,24 +232,51 @@ namespace HoverRacer.EditorTools
             MenuButton english = Button(opts, "English Button", null, new Vector2(135f, 45f), new Vector2(250f, 84f));
             english.label.text = Localization.NativeName(Language.English).ToUpperInvariant();
 
-            // Cadence sensor: on/off + "search again"; the label texts are set by MainMenu at runtime
-            Localized(Label(opts, "Cadence Label", "", 34, new Vector2(0f, -45f), new Vector2(800f, 50f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "options.cadence");
-            MenuButton cadenceToggle = Button(opts, "Cadence Toggle Button", null, new Vector2(-165f, -120f), new Vector2(310f, 84f));
-            cadenceToggle.label.text = Localization.Get("options.cadence.off");
-            MenuButton cadenceSearch = Button(opts, "Cadence Search Button", "options.cadence.search", new Vector2(165f, -120f), new Vector2(310f, 84f));
-            Text cadenceStatus = Label(opts, "Cadence Status", "", 24, new Vector2(0f, -190f), new Vector2(950f, 40f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal);
+            // Opens the cadence sensor page
+            MenuButton sensorOpen = Button(opts, "Cadence Sensor Button", "options.cadence", new Vector2(0f, -100f), new Vector2(600f, 84f));
 
-            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -290f), new Vector2(480f, 84f));
+            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -250f), new Vector2(480f, 84f));
             opts.gameObject.SetActive(false);
+
+            // ---------- Cadence sensor page ----------
+            // Labels of the toggle, device and rpm texts are filled in by MainMenu at runtime
+            Color soft = new Color(0.5f, 0.55f, 0.7f);
+            RectTransform sensor = Stretch(crt, "Sensor Panel");
+            Text sensorTitle = Localized(Label(sensor, "Title", "", 60, new Vector2(0f, 310f), new Vector2(1000f, 90f), NeonCyan, FontStyle.Bold), "options.cadence");
+            ChromaShadow(sensorTitle);
+            Line(sensor, new Vector2(0f, 255f), 560f);
+            MenuButton cadenceToggle = Button(sensor, "Cadence Toggle Button", null, new Vector2(-165f, 190f), new Vector2(310f, 72f));
+            cadenceToggle.label.text = Localization.Get("options.cadence.off");
+            MenuButton cadenceSearch = Button(sensor, "Cadence Search Button", "options.cadence.search", new Vector2(165f, 190f), new Vector2(310f, 72f));
+            Text cadenceStatus = Label(sensor, "Cadence Status", "", 24, new Vector2(0f, 125f), new Vector2(950f, 40f), soft, FontStyle.Normal);
+
+            Localized(Label(sensor, "Devices Label", "", 24, new Vector2(0f, 82f), new Vector2(800f, 36f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "cadence.devices");
+            var deviceButtons = new MenuButton[3];
+            for (int i = 0; i < deviceButtons.Length; i++)
+            {
+                deviceButtons[i] = Button(sensor, $"Device Button {i + 1}", null, new Vector2(0f, 32f - i * 58f), new Vector2(720f, 50f));
+                deviceButtons[i].label.fontSize = 28;
+                deviceButtons[i].gameObject.SetActive(false);
+            }
+
+            Text zeroLabel = RpmRow(sensor, "Zero Thrust", -165f, out MenuButton zeroMinus, out MenuButton zeroPlus);
+            Text fullLabel = RpmRow(sensor, "Full Thrust", -235f, out MenuButton fullMinus, out MenuButton fullPlus);
+
+            MenuButton sensorBack = Button(sensor, "Back Button", "options.back", new Vector2(0f, -320f), new Vector2(480f, 72f));
+            sensor.gameObject.SetActive(false);
 
             // ---------- Wiring (visible in the Inspector under each button's "On Click") ----------
             menu.mainPanel = main.gameObject;
             menu.optionsPanel = opts.gameObject;
             menu.germanButton = german;
             menu.englishButton = english;
+            menu.sensorPanel = sensor.gameObject;
             menu.cadenceToggleButton = cadenceToggle;
             menu.cadenceSearchButton = cadenceSearch;
             menu.cadenceStatus = cadenceStatus;
+            menu.cadenceDeviceButtons = deviceButtons;
+            menu.zeroThrustLabel = zeroLabel;
+            menu.fullThrustLabel = fullLabel;
             UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.StartRace));
             UnityEventTools.AddPersistentListener(options.onClick, new UnityAction(menu.ShowOptions));
             UnityEventTools.AddPersistentListener(quit.onClick, new UnityAction(menu.Quit));
@@ -257,6 +284,14 @@ namespace HoverRacer.EditorTools
             UnityEventTools.AddIntPersistentListener(english.onClick, menu.SetLanguage, (int)Language.English);
             UnityEventTools.AddPersistentListener(cadenceToggle.onClick, new UnityAction(menu.ToggleCadenceSensor));
             UnityEventTools.AddPersistentListener(cadenceSearch.onClick, new UnityAction(menu.SearchNewCadenceSensor));
+            UnityEventTools.AddPersistentListener(sensorOpen.onClick, new UnityAction(menu.ShowSensor));
+            UnityEventTools.AddPersistentListener(sensorBack.onClick, new UnityAction(menu.ShowOptions));
+            for (int i = 0; i < deviceButtons.Length; i++)
+                UnityEventTools.AddIntPersistentListener(deviceButtons[i].onClick, menu.SelectCadenceDevice, i);
+            UnityEventTools.AddIntPersistentListener(zeroMinus.onClick, menu.ChangeZeroThrust, -1);
+            UnityEventTools.AddIntPersistentListener(zeroPlus.onClick, menu.ChangeZeroThrust, 1);
+            UnityEventTools.AddIntPersistentListener(fullMinus.onClick, menu.ChangeFullThrust, -1);
+            UnityEventTools.AddIntPersistentListener(fullPlus.onClick, menu.ChangeFullThrust, 1);
             UnityEventTools.AddPersistentListener(back.onClick, new UnityAction(menu.ShowMain));
         }
 
@@ -338,6 +373,18 @@ namespace HoverRacer.EditorTools
             var img = Centered(parent, "Line", position, new Vector2(width, 4f)).gameObject.AddComponent<Image>();
             img.color = NeonMagenta;
             img.raycastTarget = false;
+        }
+
+        /// <summary>One "THRUST FROM 10 RPM  [-] [+]" row of the sensor page.</summary>
+        static Text RpmRow(RectTransform parent, string name, float y, out MenuButton minus, out MenuButton plus)
+        {
+            Text label = Label(parent, name + " Label", "", 32, new Vector2(-110f, y), new Vector2(560f, 60f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Bold);
+            label.alignment = TextAnchor.MiddleLeft;
+            minus = Button(parent, name + " Minus", null, new Vector2(250f, y), new Vector2(84f, 60f));
+            minus.label.text = "-";
+            plus = Button(parent, name + " Plus", null, new Vector2(350f, y), new Vector2(84f, 60f));
+            plus.label.text = "+";
+            return label;
         }
 
         static MenuButton Button(RectTransform parent, string name, string key, Vector2 position, Vector2 size)

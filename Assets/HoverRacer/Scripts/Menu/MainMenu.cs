@@ -15,6 +15,8 @@ namespace HoverRacer
     {
         public GameObject mainPanel;
         public GameObject optionsPanel;
+        [Tooltip("Sub-page of the options for the cadence sensor")]
+        public GameObject sensorPanel;
 
         [Header("Language buttons")]
         public MenuButton germanButton;
@@ -27,6 +29,12 @@ namespace HoverRacer
         public MenuButton cadenceSearchButton;
         [Tooltip("Shows the connection state and the current cadence")]
         public UnityEngine.UI.Text cadenceStatus;
+        [Tooltip("One button per found Bluetooth device (hidden when unused)")]
+        public MenuButton[] cadenceDeviceButtons = new MenuButton[0];
+        [Tooltip("Shows 'thrust from X rpm'")]
+        public UnityEngine.UI.Text zeroThrustLabel;
+        [Tooltip("Shows 'full throttle at X rpm'")]
+        public UnityEngine.UI.Text fullThrustLabel;
 
         [Tooltip("Scene loaded by 'Start race' (must be in File > Build Profiles)")]
         public string raceScene = "StarterTrack";
@@ -50,9 +58,10 @@ namespace HoverRacer
 #else
             if (Input.GetKeyDown(KeyCode.Escape)) back = true;
 #endif
-            if (back && optionsPanel != null && optionsPanel.activeSelf) ShowMain();
+            if (back && sensorPanel != null && sensorPanel.activeSelf) ShowOptions();
+            else if (back && optionsPanel != null && optionsPanel.activeSelf) ShowMain();
 
-            if (optionsPanel != null && optionsPanel.activeSelf) RefreshCadence();
+            if (sensorPanel != null && sensorPanel.activeSelf) RefreshCadence();
         }
 
         public void StartRace()
@@ -69,13 +78,23 @@ namespace HoverRacer
         {
             if (mainPanel != null) mainPanel.SetActive(true);
             if (optionsPanel != null) optionsPanel.SetActive(false);
+            if (sensorPanel != null) sensorPanel.SetActive(false);
         }
 
         public void ShowOptions()
         {
             if (mainPanel != null) mainPanel.SetActive(false);
             if (optionsPanel != null) optionsPanel.SetActive(true);
+            if (sensorPanel != null) sensorPanel.SetActive(false);
             RefreshLanguageButtons();
+        }
+
+        /// <summary>Opens the cadence sensor page (from the options).</summary>
+        public void ShowSensor()
+        {
+            if (mainPanel != null) mainPanel.SetActive(false);
+            if (optionsPanel != null) optionsPanel.SetActive(false);
+            if (sensorPanel != null) sensorPanel.SetActive(true);
             RefreshCadence();
         }
 
@@ -88,6 +107,19 @@ namespace HoverRacer
         /// <summary>Called by the "search again" button.</summary>
         public void SearchNewCadenceSensor() => CadenceSensor.Instance.SearchNewSensor();
 
+        /// <summary>Called by the device buttons with their index in the list.</summary>
+        public void SelectCadenceDevice(int index)
+        {
+            var devices = CadenceSensor.Instance.FoundDevices;
+            if (index >= 0 && index < devices.Count) CadenceSensor.Instance.ConnectTo(devices[index]);
+        }
+
+        /// <summary>Called by the - / + buttons of "thrust from" with -1 or +1.</summary>
+        public void ChangeZeroThrust(int direction) => CadenceSettings.ZeroThrustRpm += direction * CadenceSettings.Step;
+
+        /// <summary>Called by the - / + buttons of "full throttle at" with -1 or +1.</summary>
+        public void ChangeFullThrust(int direction) => CadenceSettings.FullThrustRpm += direction * CadenceSettings.Step;
+
         public void Quit()
         {
 #if UNITY_EDITOR
@@ -97,7 +129,7 @@ namespace HoverRacer
 #endif
         }
 
-        /// <summary>Updates the sensor button and status line (every frame while the options are open, the cadence changes).</summary>
+        /// <summary>Updates the sensor page (every frame while it is open: the cadence and the device list change).</summary>
         void RefreshCadence()
         {
             bool on = CadenceSensor.Enabled;
@@ -108,8 +140,25 @@ namespace HoverRacer
                     cadenceToggleButton.label.text = Localization.Get(on ? "options.cadence.on" : "options.cadence.off");
             }
             if (cadenceSearchButton != null) cadenceSearchButton.gameObject.SetActive(on);
-            if (cadenceStatus == null) return;
+            if (zeroThrustLabel != null) zeroThrustLabel.text = Localization.Format("cadence.zero", CadenceSettings.ZeroThrustRpm);
+            if (fullThrustLabel != null) fullThrustLabel.text = Localization.Format("cadence.full", CadenceSettings.FullThrustRpm);
 
+            // Device list: everything found nearby, standard cadence sensors first; the remembered one is highlighted
+            var devices = on ? CadenceSensor.Instance.FoundDevices : null;
+            string saved = CadenceSensor.SavedAddress;
+            for (int i = 0; i < cadenceDeviceButtons.Length; i++)
+            {
+                MenuButton b = cadenceDeviceButtons[i];
+                if (b == null) continue;
+                bool show = devices != null && i < devices.Count;
+                b.gameObject.SetActive(show);
+                if (!show) continue;
+                CadenceDevice d = devices[i];
+                b.Selected = d.Address == saved;
+                if (b.label != null) b.label.text = d.HasCsc ? Localization.Format("cadence.device.csc", d.Name) : d.Name;
+            }
+
+            if (cadenceStatus == null) return;
             if (!on) { cadenceStatus.text = Localization.Get("cadence.off"); return; }
             CadenceSensor sensor = CadenceSensor.Instance;
             cadenceStatus.text = sensor.State switch
@@ -119,8 +168,9 @@ namespace HoverRacer
                 CadenceSensorState.BluetoothOff => Localization.Get("cadence.bluetoothoff"),
                 CadenceSensorState.Connecting => Localization.Format("cadence.connecting", sensor.DeviceName),
                 CadenceSensorState.Connected => Localization.Format("cadence.connected", sensor.DeviceName, Mathf.RoundToInt(sensor.Rpm)),
+                CadenceSensorState.ConnectedUnknown => Localization.Format("cadence.unknown", sensor.DeviceName),
                 CadenceSensorState.Off => Localization.Get("cadence.off"),
-                _ => Localization.Get("cadence.searching"),
+                _ => Localization.Format("cadence.searching", sensor.SeenDeviceCount),
             };
         }
 

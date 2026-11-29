@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using UnityEngine.Android;
@@ -17,7 +18,23 @@ namespace HoverRacer
         BluetoothOff,
         Searching,
         Connecting,
+        /// <summary>Connected to a standard cadence sensor: pedalling drives the bike.</summary>
         Connected,
+        /// <summary>Connected to a device without the standard cadence profile: its data is only recorded to a log file.</summary>
+        ConnectedUnknown,
+    }
+
+    /// <summary>A Bluetooth device found while searching.</summary>
+    public struct CadenceDevice
+    {
+        public string Address;
+        public string Name;
+        /// <summary>Signal strength in dBm (closer to 0 = nearer).</summary>
+        public int Rssi;
+        /// <summary>Advertises the standard "Cycling Speed and Cadence" service.</summary>
+        public bool HasCsc;
+        /// <summary>Advertised service UUIDs, comma separated (for the log file).</summary>
+        public string Services;
     }
 
     /// <summary>
@@ -54,6 +71,16 @@ namespace HoverRacer
         public string DeviceName { get; private set; } = "";
         /// <summary>True when the sensor should drive the bike right now.</summary>
         public bool IsDriving => State == CadenceSensorState.Connected;
+        /// <summary>Devices found while searching: standard cadence sensors first, then by signal strength.</summary>
+        public IReadOnlyList<CadenceDevice> FoundDevices => foundDevices;
+        /// <summary>All Bluetooth devices seen while searching, also unnamed ones (shows that scanning works).</summary>
+        public int SeenDeviceCount { get; private set; }
+        /// <summary>Address of the remembered sensor ("" if none).</summary>
+        public static string SavedAddress => PlayerPrefs.GetString(PrefAddress, "");
+        /// <summary>Where the data of unknown devices is recorded (see <see cref="CadenceSensorState.ConnectedUnknown"/>).</summary>
+        public static string LogPath => System.IO.Path.Combine(Application.persistentDataPath, "cadence-log.txt");
+
+        readonly List<CadenceDevice> foundDevices = new List<CadenceDevice>();
 
         public static bool Enabled
         {
@@ -115,7 +142,7 @@ namespace HoverRacer
                 Begin(); // also a retry after a declined permission or Bluetooth being off
         }
 
-        /// <summary>Forgets the remembered sensor and connects to the next one that is found.</summary>
+        /// <summary>Forgets the remembered sensor and searches again (shows the list of found devices).</summary>
         public void SearchNewSensor()
         {
             PlayerPrefs.DeleteKey(PrefAddress);
@@ -124,6 +151,29 @@ namespace HoverRacer
             Enabled = true;
             End();
             Begin();
+        }
+
+        /// <summary>Connects to a device from <see cref="FoundDevices"/> (chosen in the options menu) and remembers it.</summary>
+        public void ConnectTo(CadenceDevice device)
+        {
+            PlayerPrefs.SetString(PrefAddress, device.Address);
+            PlayerPrefs.SetString(PrefName, device.Name);
+            PlayerPrefs.Save();
+            Enabled = true;
+            DeviceName = device.Name;
+            crank.Reset();
+            wheel.Reset();
+#if UNITY_EDITOR
+            State = CadenceSensorState.Connected; // simulated sensor
+#elif UNITY_ANDROID
+            if (plugin == null) { Begin(); return; }
+            LogFoundDevices(device);
+            loggedServices = false;
+            plugin.Call("connect", device.Address);
+            State = CadenceSensorState.Connecting;
+#else
+            State = CadenceSensorState.Unsupported;
+#endif
         }
 
         // ------------------------------------------------------------------ per frame
@@ -172,6 +222,8 @@ namespace HoverRacer
             State = CadenceSensorState.Off;
             DeviceName = "";
             Rpm = 0f;
+            foundDevices.Clear();
+            SeenDeviceCount = 0;
         }
 
         void OnApplicationQuit()
@@ -202,7 +254,7 @@ namespace HoverRacer
         // ------------------------------------------------------------------ Android / Quest
 
         // Keep in sync with CadenceBle.java
-        const int JavaIdle = 0, JavaScanning = 1, JavaConnecting = 2, JavaConnected = 3;
+        const int JavaIdle = 0, JavaScanning = 1, JavaConnecting = 2, JavaConnected = 3, JavaConnectedUnknown = 4;
         const string PermScan = "android.permission.BLUETOOTH_SCAN";
         const string PermConnect = "android.permission.BLUETOOTH_CONNECT";
         const string PermLocation = "android.permission.ACCESS_FINE_LOCATION";
@@ -211,6 +263,9 @@ namespace HoverRacer
         bool permissionPending;
         int unansweredPermissions; // the callbacks may come from another thread, so they only count down
         float nextRetry;
+        float nextListUpdate;
+        bool loggedServices;
+        readonly System.Text.StringBuilder rawBuffer = new System.Text.StringBuilder();
 
         void BeginAndroid()
         {
@@ -306,16 +361,32 @@ namespace HoverRacer
                 case CadenceSensorState.Unsupported:
                     return;
                 case CadenceSensorState.Searching:
-                    PickSensor();
+                    if (now >= nextListUpdate)
+                    {
+                        nextListUpdate = now + 0.5f;
+                        UpdateFoundDevices();
+                        AutoConnect();
+                    }
                     break;
             }
 
             int javaState = plugin.Call<int>("getState");
-            if (State == CadenceSensorState.Connecting || State == CadenceSensorState.Connected)
+            if (State is CadenceSensorState.Connecting or CadenceSensorState.Connected or CadenceSensorState.ConnectedUnknown)
             {
-                State = javaState == JavaConnected ? CadenceSensorState.Connected : CadenceSensorState.Connecting;
+                State = javaState switch
+                {
+                    JavaConnected => CadenceSensorState.Connected,
+                    JavaConnectedUnknown => CadenceSensorState.ConnectedUnknown,
+                    _ => CadenceSensorState.Connecting,
+                };
                 string name = plugin.Call<string>("getConnectedName");
                 if (!string.IsNullOrEmpty(name)) DeviceName = name;
+            }
+            if (State == CadenceSensorState.ConnectedUnknown && !loggedServices)
+            {
+                loggedServices = true;
+                AppendLog($"--- connected to {DeviceName}: no standard cadence service, recording all notifications\n" +
+                          plugin.Call<string>("getServiceDump"));
             }
 
             string error = plugin.Call<string>("getLastError");
@@ -329,31 +400,71 @@ namespace HoverRacer
                 if (hex == null) break;
                 if (CscParser.TryParseHex(hex, out CscMeasurement m)) Feed(m, now);
             }
+            // Packets of devices with an unknown protocol: record them, so the protocol can be worked out
+            rawBuffer.Clear();
+            for (int i = 0; i < 128; i++)
+            {
+                string raw = plugin.Call<string>("pollRawPacket");
+                if (raw == null) break;
+                rawBuffer.Append(now.ToString("0.000")).Append(' ').Append(raw).Append('\n');
+            }
+            if (rawBuffer.Length > 0) AppendLog(rawBuffer.ToString());
         }
 
-        /// <summary>Connects to the remembered sensor, or to the first one found if none is remembered.</summary>
-        void PickSensor()
+        /// <summary>Reads the device list from the plugin: standard cadence sensors first, then the nearest.</summary>
+        void UpdateFoundDevices()
         {
+            SeenDeviceCount = plugin.Call<int>("getSeenDeviceCount");
+            foundDevices.Clear();
             string list = plugin.Call<string>("getFoundDevices");
             if (string.IsNullOrEmpty(list)) return;
-            string saved = PlayerPrefs.GetString(PrefAddress, "");
             foreach (string line in list.Split('\n'))
             {
-                int tab = line.IndexOf('\t');
-                if (tab <= 0) continue;
-                string address = line.Substring(0, tab);
-                string name = line.Substring(tab + 1);
-                if (saved.Length > 0 && address != saved) continue;
+                string[] f = line.Split('\t');
+                if (f.Length < 5 || f[0].Length == 0) continue;
+                int.TryParse(f[2], out int rssi);
+                foundDevices.Add(new CadenceDevice { Address = f[0], Name = f[1], Rssi = rssi, HasCsc = f[3] == "1", Services = f[4] });
+            }
+            foundDevices.Sort((a, b) => a.HasCsc != b.HasCsc ? (a.HasCsc ? -1 : 1) : b.Rssi.CompareTo(a.Rssi));
+        }
 
-                PlayerPrefs.SetString(PrefAddress, address);
-                PlayerPrefs.SetString(PrefName, name);
-                PlayerPrefs.Save();
-                DeviceName = name;
-                crank.Reset();
-                wheel.Reset();
-                plugin.Call("connect", address);
-                State = CadenceSensorState.Connecting;
-                return;
+        /// <summary>Connects by itself only to the remembered device, or (if none) to a standard cadence sensor.</summary>
+        void AutoConnect()
+        {
+            string saved = SavedAddress;
+            foreach (CadenceDevice d in foundDevices)
+            {
+                if (saved.Length > 0 ? d.Address == saved : d.HasCsc)
+                {
+                    ConnectTo(d);
+                    return;
+                }
+            }
+        }
+
+        void LogFoundDevices(CadenceDevice chosen)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"=== {DateTime.Now:yyyy-MM-dd HH:mm:ss}  connecting to {chosen.Name} ({chosen.Address})\n");
+            sb.Append($"devices seen: {SeenDeviceCount}, named:\n");
+            foreach (CadenceDevice d in foundDevices)
+                sb.Append($"  {d.Name}  {d.Address}  rssi {d.Rssi}  csc {(d.HasCsc ? "yes" : "no")}  services {d.Services}\n");
+            AppendLog(sb.ToString());
+        }
+
+        /// <summary>Appends a line to <see cref="LogPath"/> (and logcat). Stops at 2 MB, so it cannot fill the headset.</summary>
+        static void AppendLog(string text)
+        {
+            Debug.Log("[HoverRacer] Cadence: " + text);
+            try
+            {
+                var info = new System.IO.FileInfo(LogPath);
+                if (info.Exists && info.Length > 2 * 1024 * 1024) return;
+                System.IO.File.AppendAllText(LogPath, text.EndsWith("\n") ? text : text + "\n");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[HoverRacer] Cadence log failed: {e.Message}");
             }
         }
 #endif
