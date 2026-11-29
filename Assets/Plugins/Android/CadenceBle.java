@@ -46,6 +46,14 @@ public class CadenceBle {
     static final UUID CSC_MEASUREMENT = UUID.fromString("00002a5b-0000-1000-8000-00805f9b34fb");
     static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
     static final UUID DEVICE_INFO = UUID.fromString("0000180a-0000-1000-8000-00805f9b34fb");
+    // VirZOOM VZ-S sensor: vendor service + characteristics, named as in the VZfit app
+    static final UUID VZ_SERVICE = UUID.fromString("6b623db8-5f53-40c1-ace1-4a965e3b655c");
+    static final UUID VZ_DEVICE_DATA = UUID.fromString("43a1e71b-8e1f-4c20-84d1-f3ebc61de463"); // read
+    static final UUID VZ_CMD = UUID.fromString("6fba5c80-5876-4815-9167-26d19aaa25ec");         // write/indicate
+    static final UUID VZ_DATA = UUID.fromString("8ae8c95d-e52e-486d-87b9-f28b5e28f5fc");         // write/notify (motion)
+    static final UUID VZ_CMD_RESPONSE = UUID.fromString("8ae8c95d-e52e-486d-87b9-f28b5e28f101"); // read/notify
+    // Benign command the app sends on the command characteristic; NOT an OTA/firmware command
+    static final byte VZ_CMD_GET_TIMER_STAMP = 0x14;
 
     // Keep in sync with CadenceSensor.cs
     public static final int STATE_IDLE = 0;
@@ -331,6 +339,17 @@ public class CadenceBle {
         enqueue(() -> { if (!g.readCharacteristic(ch)) main.post(this::nextOp); });
     }
 
+    private void writeChar(final BluetoothGatt g, final BluetoothGattCharacteristic ch, final byte[] value) {
+        enqueue(() -> {
+            ch.setValue(value);
+            boolean noResponse = (ch.getProperties() & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0;
+            ch.setWriteType(noResponse ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+                                       : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+            pushNote("write " + ch.getUuid() + ' ' + hex(value));
+            if (!g.writeCharacteristic(ch)) main.post(this::nextOp);
+        });
+    }
+
     private void onServices(BluetoothGatt g) {
         BluetoothGattService csc = g.getService(CSC_SERVICE);
         BluetoothGattCharacteristic measurement = csc != null ? csc.getCharacteristic(CSC_MEASUREMENT) : null;
@@ -351,14 +370,37 @@ public class CadenceBle {
             return;
         }
 
-        // Unknown protocol: read the device information, listen to everything that can notify and
-        // poll every readable characteristic of the vendor services (some sensors only update a value).
-        // Nothing is written to the device apart from the standard notification switches (CCCD).
         try {
             pushNote("bond state " + g.getDevice().getBondState() + " (10 none, 11 bonding, 12 bonded)");
         } catch (SecurityException e) {
             Log.w(TAG, "bond state", e);
         }
+
+        // VirZOOM VZ-S: it does not stream from a plain notification subscription. The VZfit app
+        // enables notifications on the motion characteristic AND the command characteristic, reads
+        // the device-data characteristic, then sends GET_TIMER_STAMP on the command characteristic.
+        // Only after that does the sensor start streaming. We reproduce exactly that sequence.
+        // The only write is GET_TIMER_STAMP on the command characteristic (0x6fba5c80); nothing is
+        // written to the command-data characteristic, which is the firmware-update channel.
+        BluetoothGattService vz = g.getService(VZ_SERVICE);
+        if (vz != null) {
+            BluetoothGattCharacteristic vzData = vz.getCharacteristic(VZ_DATA);
+            BluetoothGattCharacteristic vzCmd = vz.getCharacteristic(VZ_CMD);
+            BluetoothGattCharacteristic vzDeviceData = vz.getCharacteristic(VZ_DEVICE_DATA);
+            if (vzData != null) {
+                pushNote("VZ-S sensor: running the VZfit connection sequence");
+                subscribe(g, vzData);
+                if (vzCmd != null) subscribe(g, vzCmd);
+                if (vzDeviceData != null) read(g, vzDeviceData);
+                if (vzCmd != null) writeChar(g, vzCmd, new byte[] { VZ_CMD_GET_TIMER_STAMP });
+                state = STATE_CONNECTED_UNKNOWN;
+                return; // no generic probing: extra reads disturb this sensor
+            }
+        }
+
+        // Unknown protocol: read the device information, listen to everything that can notify and
+        // poll every readable characteristic of the vendor services (some sensors only update a value).
+        // Nothing is written to the device apart from the standard notification switches (CCCD).
         probeReads.clear();
         for (BluetoothGattService s : services) {
             boolean vendor = !isSigUuid(s.getUuid());
@@ -418,6 +460,12 @@ public class CadenceBle {
                 lastError = "";
                 onServices(g);
             });
+        }
+
+        @Override
+        public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic ch, int status) {
+            pushNote("write " + ch.getUuid() + " status " + status);
+            main.post(CadenceBle.this::nextOp);
         }
 
         @Override
