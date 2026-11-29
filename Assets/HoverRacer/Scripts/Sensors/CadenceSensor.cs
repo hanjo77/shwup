@@ -156,6 +156,10 @@ namespace HoverRacer
         /// <summary>Connects to a device from <see cref="FoundDevices"/> (chosen in the options menu) and remembers it.</summary>
         public void ConnectTo(CadenceDevice device)
         {
+            // Selecting the same device again (e.g. a double click) must not tear down a running connection
+            if (device.Address == SavedAddress && State is CadenceSensorState.Connecting
+                    or CadenceSensorState.Connected or CadenceSensorState.ConnectedUnknown)
+                return;
             PlayerPrefs.SetString(PrefAddress, device.Address);
             PlayerPrefs.SetString(PrefName, device.Name);
             PlayerPrefs.Save();
