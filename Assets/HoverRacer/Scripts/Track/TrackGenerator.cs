@@ -10,13 +10,13 @@ namespace HoverRacer
     [Serializable]
     public class TrackSection
     {
-        [Tooltip("Streckenbreite in Metern (bei Wölbung = Bogenlänge des Querschnitts)")]
+        [Tooltip("Track width in metres (with arc = arc length of the cross-section)")]
         [Min(2f)] public float width = 14f;
-        [Tooltip("Neigung in Grad. Positiv = rechte Kante tiefer (für Rechtskurven), negativ für Linkskurven")]
+        [Tooltip("Bank angle in degrees. Positive = right edge lower (for right turns), negative for left turns")]
         [Range(-90f, 90f)] public float bank = 0f;
-        [Tooltip("Wölbung des Querschnitts in Grad: 0 = flach, 180 = Halfpipe, 360 = geschlossene Röhre")]
+        [Tooltip("Cross-section arc in degrees: 0 = flat, 180 = half-pipe, 360 = closed tube")]
         [Range(0f, 360f)] public float arc = 0f;
-        [Tooltip("Höhe der Leuchtbanden (werden bei starker Wölbung automatisch flacher)")]
+        [Tooltip("Height of the glowing side walls (automatically lower on strongly arched sections)")]
         [Min(0f)] public float wallHeight = 1.2f;
 
         public TrackSection Clone() => (TrackSection)MemberwiseClone();
@@ -45,13 +45,13 @@ namespace HoverRacer
     [RequireComponent(typeof(MeshCollider))]
     public class TrackGenerator : MonoBehaviour
     {
-        [Tooltip("Länge eines Mesh-Abschnitts entlang der Strecke (m). Kleiner = runder, aber mehr Polygone")]
+        [Tooltip("Length of one mesh segment along the track (m). Smaller = smoother, but more polygons")]
         [Range(0.5f, 10f)] public float segmentLength = 2f;
-        [Tooltip("Unterteilungen quer zur Fahrbahn")]
+        [Tooltip("Subdivisions across the track")]
         [Range(2, 64)] public int crossSegments = 24;
-        [Tooltip("UV-Länge entlang der Strecke (m pro Texturwiederholung)")]
+        [Tooltip("UV length along the track (m per texture repeat)")]
         public float uvLength = 8f;
-        [Tooltip("Eine Einstellung pro Spline-Knoten (wird automatisch angepasst)")]
+        [Tooltip("One setting per spline knot (kept in sync automatically)")]
         public List<TrackSection> sections = new List<TrackSection>();
 
         SplineContainer container;
@@ -226,7 +226,7 @@ namespace HoverRacer
 
             if (mesh == null)
             {
-                mesh = new Mesh { name = "Track (generiert)", hideFlags = HideFlags.DontSave };
+                mesh = new Mesh { name = "Track (generated)", hideFlags = HideFlags.DontSave };
                 mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             }
             mesh.Clear();

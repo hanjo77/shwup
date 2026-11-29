@@ -13,13 +13,13 @@ namespace HoverRacer
         public HoverbikeController bike;
         public BikeInput input;
 
-        [Tooltip("Startposition auf der Strecke (0..1)")]
+        [Tooltip("Start position on the track (0..1)")]
         [Range(0f, 1f)] public float startT = 0f;
-        [Tooltip("Nach so vielen Sekunden in der Luft wird zurückgesetzt")]
+        [Tooltip("Reset after this many seconds in the air")]
         public float respawnAirTime = 2.5f;
-        [Tooltip("Maximaler Abstand zur Streckenmitte, bevor zurückgesetzt wird (m)")]
+        [Tooltip("Maximum distance from the track centre before a reset (m)")]
         public float maxDistanceFromTrack = 40f;
-        [Tooltip("Physik-Takt. 90 Hz passt zu VR und ist bei hohem Tempo stabiler als Unitys Standard (50 Hz)")]
+        [Tooltip("Physics rate. 90 Hz matches VR and is more stable at high speed than Unity's default (50 Hz)")]
         public float physicsRate = 90f;
 
         public int Lap { get; private set; } = 1;

@@ -12,9 +12,9 @@ namespace HoverRacer
 {
     public enum SteeringMode
     {
-        [Tooltip("Nur Körperneigung (wie V-Racer)")] Lean,
-        [Tooltip("Nur Thumbstick")] Stick,
-        [Tooltip("Beides - das stärkere Signal gewinnt")] LeanAndStick
+        [Tooltip("Body lean only (like V-Racer)")] Lean,
+        [Tooltip("Thumbstick only")] Stick,
+        [Tooltip("Both - the stronger signal wins")] LeanAndStick
     }
 
     /// <summary>
@@ -32,20 +32,20 @@ namespace HoverRacer
         public HeadPoseTracker head;
         public SteeringMode steeringMode = SteeringMode.LeanAndStick;
 
-        [Header("Neigungssteuerung")]
-        [Tooltip("Seitlicher Kopfversatz (m) für volle Lenkung")]
+        [Header("Lean steering")]
+        [Tooltip("Sideways head offset (m) for full steering")]
         public float fullLeanDistance = 0.20f;
-        [Tooltip("Kopfkippen (Grad) für volle Lenkung")]
+        [Tooltip("Head tilt (degrees) for full steering")]
         public float fullLeanRoll = 22f;
-        [Tooltip("Anteil Kopfkippen vs. Oberkörper-Versatz (0 = nur Versatz, 1 = nur Kippen)")]
+        [Tooltip("Share of head tilt vs. upper body offset (0 = offset only, 1 = tilt only)")]
         [Range(0f, 1f)] public float rollWeight = 0.35f;
-        [Tooltip("Totzone (Anteil), damit kleine Kopfbewegungen nicht lenken")]
+        [Tooltip("Dead zone (fraction), so small head movements do not steer")]
         [Range(0f, 0.5f)] public float deadzone = 0.08f;
-        [Tooltip("Kurve: >1 = feinfühlig in der Mitte, kräftig aussen")]
+        [Tooltip("Response curve: >1 = fine near the centre, strong at the edges")]
         [Range(1f, 3f)] public float responseExponent = 1.3f;
-        [Tooltip("Nach vorne lehnen (m) für volles Ducken")]
+        [Tooltip("Forward lean (m) for a full tuck")]
         public float fullTuckDistance = 0.15f;
-        [Tooltip("Glättung der Lenkung (höher = direkter)")]
+        [Tooltip("Steering smoothing (higher = more direct)")]
         public float steerSmoothing = 12f;
 
         public float Steer { get; private set; }

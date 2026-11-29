@@ -12,7 +12,7 @@ namespace HoverRacer
     [DefaultExecutionOrder(-100)]
     public class HeadPoseTracker : MonoBehaviour
     {
-        [Tooltip("Nach dem Aufsetzen automatisch neu zentrieren (einmal kurz still sitzen)")]
+        [Tooltip("Recenter automatically after putting on the headset (sit still for a moment)")]
         public bool autoRecenter = true;
         public float autoRecenterDelay = 1.5f;
 
