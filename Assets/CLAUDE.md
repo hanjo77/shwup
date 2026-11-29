@@ -19,6 +19,8 @@ Der Agent baut das technische Fundament, der Mensch gestaltet Strecken, Fahrzeug
 - Unity-6-APIs verwenden: `rb.linearVelocity` (nicht `velocity`), `linearDamping`, `PhysicsMaterial`, `FindFirstObjectByType`.
 - Eingabe: `UnityEngine.XR.InputDevices` für Headset/Controller, Input System (`ENABLE_INPUT_SYSTEM`) für Tastatur/Gamepad.
 - Namespace `HoverRacer`, Editor-Code in `HoverRacer.EditorTools`.
+- Sprache: Editor-Texte (Tooltips, Menüs, Inspector) auf Englisch. Texte im Spiel nie hart codieren, sondern als Schlüssel in `StringTable` (Deutsch + Englisch) und per `Localization.Get` / `LocalizedText` anzeigen.
+- Menüs in VR: World-Space-Canvas, Klick per `MenuButton` (BoxCollider + Physik-Ray), kein EventSystem.
 - Physik: 90 Hz Fixed Timestep (wird vom `RaceManager` gesetzt). Physik in `FixedUpdate`, Optik in `Update`.
 
 ## Struktur
@@ -29,8 +31,11 @@ Assets/HoverRacer/
   Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten), LoopShape (Looping-Mathematik)
   Scripts/Race/     RaceManager (Runden, Zeiten, Respawn)
   Scripts/UI/       BikeHUD (Cockpit-Anzeige, World Space)
+  Scripts/Menu/     MainMenu (Titel + Optionen), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
+  Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
   Scripts/Comfort/  SpeedVignette (Komfort)
-  Editor/           StarterSceneBuilder (Menü "HoverRacer"), LoopTool (Menü "HoverRacer/Looping-Werkzeug")
+  Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
+                    LoopTool ("HoverRacer/Loop Tool")
   Tests/Editor/     EditMode-Tests (Test Runner)
   Generated/        vom Builder erzeugte Assets – nicht von Hand bearbeiten, wird überschrieben
   Scenes/

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HoverRacer
 {
@@ -21,6 +22,8 @@ namespace HoverRacer
         public float maxDistanceFromTrack = 40f;
         [Tooltip("Physics rate. 90 Hz matches VR and is more stable at high speed than Unity's default (50 Hz)")]
         public float physicsRate = 90f;
+        [Tooltip("Scene loaded when the menu button is pressed (must be in File > Build Profiles)")]
+        public string menuScene = "MainMenu";
 
         public int Lap { get; private set; } = 1;
         public float CurrentLapTime { get; private set; }
@@ -51,6 +54,11 @@ namespace HoverRacer
             CurrentLapTime += Time.deltaTime;
 
             if (input != null && input.ConsumeResetRequest()) Respawn(lastSafeT);
+            if (input != null && input.ConsumeMenuRequest() && Application.CanStreamedLevelBeLoaded(menuScene))
+            {
+                SceneManager.LoadScene(menuScene);
+                return;
+            }
             if (bike.TimeAirborne > respawnAirTime) Respawn(lastSafeT);
 
             // Check progress 10x per second (GetNearestT is not free)

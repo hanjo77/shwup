@@ -84,6 +84,15 @@ namespace HoverRacer
             transform.localRotation = neutralInv * rawRot;
         }
 
+        /// <summary>
+        /// Converts a pose from XR tracking space (e.g. a controller) into the rig space the camera lives in,
+        /// using the same recentering as the head. Objects parented to the rig can use it as local pose.
+        /// </summary>
+        public Pose TrackingToRig(Vector3 position, Quaternion rotation)
+        {
+            return new Pose(neutralInv * (position - neutralPos), neutralInv * rotation);
+        }
+
         /// <summary>Store the current head pose as neutral (view direction only, not head tilt).</summary>
         public void Recenter()
         {

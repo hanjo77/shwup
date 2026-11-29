@@ -23,9 +23,9 @@ namespace HoverRacer
     ///
     /// Lean steering: sideways head offset (leaning the upper body) and head tilt are mixed.
     /// VR:      right trigger = throttle, left trigger = brake/airbrake,
-    ///          A = recenter, X = reset onto track, thumbstick = steer (optional)
-    /// Desktop: W/S or arrows = throttle/brake, A/D = steer, space = tuck, R = reset, C = recenter
-    /// Gamepad: RT/LT = throttle/brake, left stick = steer, Y = reset
+    ///          A = recenter, X = reset onto track, thumbstick = steer (optional), left menu button = main menu
+    /// Desktop: W/S or arrows = throttle/brake, A/D = steer, space = tuck, R = reset, C = recenter, Esc = main menu
+    /// Gamepad: RT/LT = throttle/brake, left stick = steer, Y = reset, Start = main menu
     /// </summary>
     public class BikeInput : MonoBehaviour
     {
@@ -63,8 +63,17 @@ namespace HoverRacer
             return r;
         }
 
+        /// <summary>Was the menu button pressed (back to the main menu)? Cleared when read.</summary>
+        public bool ConsumeMenuRequest()
+        {
+            bool r = menuRequested;
+            menuRequested = false;
+            return r;
+        }
+
         bool resetRequested;
-        bool prevA, prevX;
+        bool menuRequested;
+        bool prevA, prevX, prevMenu;
 
         void Update()
         {
@@ -104,6 +113,9 @@ namespace HoverRacer
                 leftHand.TryGetFeatureValue(CommonUsages.primaryButton, out bool x);
                 if (x && !prevX) resetRequested = true;
                 prevX = x;
+                leftHand.TryGetFeatureValue(CommonUsages.menuButton, out bool menu);
+                if (menu && !prevMenu) menuRequested = true;
+                prevMenu = menu;
             }
 
             // --- Keyboard & gamepad (desktop testing) ---
@@ -118,6 +130,7 @@ namespace HoverRacer
                 if (kb.spaceKey.isPressed) tuck = 1f;
                 if (kb.rKey.wasPressedThisFrame) resetRequested = true;
                 if (kb.cKey.wasPressedThisFrame) recenter = true;
+                if (kb.escapeKey.wasPressedThisFrame) menuRequested = true;
             }
             Gamepad gp = Gamepad.current;
             if (gp != null)
@@ -126,6 +139,7 @@ namespace HoverRacer
                 brake = Mathf.Max(brake, gp.leftTrigger.ReadValue());
                 steerStick = AbsMax(steerStick, gp.leftStick.ReadValue().x);
                 if (gp.buttonNorth.wasPressedThisFrame) resetRequested = true;
+                if (gp.startButton.wasPressedThisFrame) menuRequested = true;
             }
 #else
             if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) throttle = 1f;
@@ -135,6 +149,7 @@ namespace HoverRacer
             if (Input.GetKey(KeyCode.Space)) tuck = 1f;
             if (Input.GetKeyDown(KeyCode.R)) resetRequested = true;
             if (Input.GetKeyDown(KeyCode.C)) recenter = true;
+            if (Input.GetKeyDown(KeyCode.Escape)) menuRequested = true;
 #endif
 
             if (recenter && head != null) head.Recenter();

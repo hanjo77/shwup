@@ -18,17 +18,18 @@ namespace HoverRacer.EditorTools
     /// </summary>
     public static class StarterSceneBuilder
     {
-        const string Root = "Assets/HoverRacer";
-        const string GenDir = Root + "/Generated";
-        const string SceneDir = Root + "/Scenes";
-        const string ScenePath = SceneDir + "/StarterTrack.unity";
+        // internal: shared with MenuSceneBuilder, so both scenes use the same look
+        internal const string Root = "Assets/HoverRacer";
+        internal const string GenDir = Root + "/Generated";
+        internal const string SceneDir = Root + "/Scenes";
+        internal const string ScenePath = SceneDir + "/StarterTrack.unity";
 
-        static readonly Color NeonCyan = new Color(0.1f, 0.9f, 1f);
-        static readonly Color NeonMagenta = new Color(1f, 0.15f, 0.75f);
-        static readonly Color NeonOrange = new Color(1f, 0.45f, 0.05f);
-        static readonly Color Night = new Color(0.02f, 0.02f, 0.06f);
+        internal static readonly Color NeonCyan = new Color(0.1f, 0.9f, 1f);
+        internal static readonly Color NeonMagenta = new Color(1f, 0.15f, 0.75f);
+        internal static readonly Color NeonOrange = new Color(1f, 0.45f, 0.05f);
+        internal static readonly Color Night = new Color(0.02f, 0.02f, 0.06f);
 
-        [MenuItem("HoverRacer/Starter-Szene erstellen", priority = 0)]
+        [MenuItem("HoverRacer/Build Starter Scene", priority = 0)]
         public static void BuildStarterScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -37,7 +38,7 @@ namespace HoverRacer.EditorTools
             if (lit == null)
             {
                 EditorUtility.DisplayDialog("HoverRacer",
-                    "URP wurde nicht gefunden. Bitte das Projekt mit der Vorlage 'Universal 3D' erstellen (siehe ANLEITUNG.md).", "OK");
+                    "URP was not found. Please create the project from the 'Universal 3D' template.", "OK");
                 return;
             }
 
@@ -75,7 +76,7 @@ namespace HoverRacer.EditorTools
             light.shadows = LightShadows.None; // Quest-friendly
             lightGO.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
-            Volume volume = CreateGlobalVolume();
+            Volume volume = CreateGlobalVolume("PostProcessing");
 
             // ---------- Track ----------
             TrackGenerator track = CreateTrack(trackMat, edgeMat);
@@ -101,7 +102,7 @@ namespace HoverRacer.EditorTools
             Transform visual = CreateBikeVisual(bikeGO.transform, bikeMat, bikeGlowMat);
 
             // VR rig: CameraRig = seat point, the camera moves relative to it with the head
-            var rigGO = new GameObject("CameraRig (Sitzpunkt)");
+            var rigGO = new GameObject("CameraRig (seat)");
             rigGO.transform.SetParent(bikeGO.transform, false);
             rigGO.transform.localPosition = new Vector3(0f, 0.75f, -0.25f);
 
@@ -146,19 +147,19 @@ namespace HoverRacer.EditorTools
 
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
-            AddSceneToBuildSettings(ScenePath);
+            AddSceneToBuildSettings(ScenePath, false);
             AssetDatabase.SaveAssets();
             Selection.activeGameObject = track.gameObject;
-            Debug.Log("[HoverRacer] Starter-Szene erstellt: " + ScenePath + "  -> Play drücken (Desktop: WASD) oder Headset über Link verbinden.");
+            Debug.Log("[HoverRacer] Starter scene built: " + ScenePath + "  -> press Play (desktop: WASD) or connect a headset via Link.");
         }
 
-        [MenuItem("HoverRacer/Deko neu verteilen", priority = 20)]
+        [MenuItem("HoverRacer/Rebuild Decoration", priority = 20)]
         public static void RebuildDecorationMenu()
         {
             var track = Object.FindFirstObjectByType<TrackGenerator>();
             if (track == null)
             {
-                EditorUtility.DisplayDialog("HoverRacer", "Keine Strecke (TrackGenerator) in der Szene gefunden.", "OK");
+                EditorUtility.DisplayDialog("HoverRacer", "No track (TrackGenerator) found in the scene.", "OK");
                 return;
             }
             Shader lit = Shader.Find("Universal Render Pipeline/Lit");
@@ -218,23 +219,23 @@ namespace HoverRacer.EditorTools
 
         // ======================================================================== Bike model
 
-        static Transform CreateBikeVisual(Transform bike, Material body, Material glow)
+        internal static Transform CreateBikeVisual(Transform bike, Material body, Material glow)
         {
             // Placeholder made of primitives - replace "Visual" with your own model later!
-            var visual = new GameObject("Visual (dein Modell hier)").transform;
+            var visual = new GameObject("Visual (your model here)").transform;
             visual.SetParent(bike, false);
 
-            Part(PrimitiveType.Capsule, visual, "Rumpf", new Vector3(0f, 0.05f, 0f), new Vector3(90f, 0f, 0f), new Vector3(0.5f, 1.1f, 0.4f), body);
-            Part(PrimitiveType.Cube, visual, "Verkleidung", new Vector3(0f, 0.3f, 0.75f), new Vector3(-20f, 0f, 0f), new Vector3(0.45f, 0.25f, 0.6f), body);
-            Part(PrimitiveType.Cube, visual, "Lenker", new Vector3(0f, 0.45f, 0.55f), Vector3.zero, new Vector3(0.9f, 0.05f, 0.05f), body);
-            Part(PrimitiveType.Cube, visual, "Sitz", new Vector3(0f, 0.3f, -0.35f), Vector3.zero, new Vector3(0.35f, 0.1f, 0.7f), body);
-            Part(PrimitiveType.Cylinder, visual, "Antrieb vorne", new Vector3(0f, -0.25f, 0.85f), Vector3.zero, new Vector3(0.75f, 0.05f, 0.75f), glow);
-            Part(PrimitiveType.Cylinder, visual, "Antrieb hinten", new Vector3(0f, -0.25f, -0.85f), Vector3.zero, new Vector3(0.75f, 0.05f, 0.75f), glow);
-            Part(PrimitiveType.Cube, visual, "Rücklicht", new Vector3(0f, 0.15f, -1.12f), Vector3.zero, new Vector3(0.3f, 0.06f, 0.04f), glow);
+            Part(PrimitiveType.Capsule, visual, "Hull", new Vector3(0f, 0.05f, 0f), new Vector3(90f, 0f, 0f), new Vector3(0.5f, 1.1f, 0.4f), body);
+            Part(PrimitiveType.Cube, visual, "Fairing", new Vector3(0f, 0.3f, 0.75f), new Vector3(-20f, 0f, 0f), new Vector3(0.45f, 0.25f, 0.6f), body);
+            Part(PrimitiveType.Cube, visual, "Handlebar", new Vector3(0f, 0.45f, 0.55f), Vector3.zero, new Vector3(0.9f, 0.05f, 0.05f), body);
+            Part(PrimitiveType.Cube, visual, "Seat", new Vector3(0f, 0.3f, -0.35f), Vector3.zero, new Vector3(0.35f, 0.1f, 0.7f), body);
+            Part(PrimitiveType.Cylinder, visual, "Thruster Front", new Vector3(0f, -0.25f, 0.85f), Vector3.zero, new Vector3(0.75f, 0.05f, 0.75f), glow);
+            Part(PrimitiveType.Cylinder, visual, "Thruster Rear", new Vector3(0f, -0.25f, -0.85f), Vector3.zero, new Vector3(0.75f, 0.05f, 0.75f), glow);
+            Part(PrimitiveType.Cube, visual, "Tail Light", new Vector3(0f, 0.15f, -1.12f), Vector3.zero, new Vector3(0.3f, 0.06f, 0.04f), glow);
             return visual;
         }
 
-        static void Part(PrimitiveType type, Transform parent, string name, Vector3 pos, Vector3 euler, Vector3 scale, Material mat)
+        internal static void Part(PrimitiveType type, Transform parent, string name, Vector3 pos, Vector3 euler, Vector3 scale, Material mat)
         {
             GameObject go = GameObject.CreatePrimitive(type);
             go.name = name;
@@ -261,7 +262,7 @@ namespace HoverRacer.EditorTools
             rt.localScale = Vector3.one * 0.0009f;
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Text speed = MakeText(canvasGO.transform, "Tempo", font, 64, TextAnchor.UpperCenter, new Vector2(0f, 0.62f), new Vector2(1f, 1f), NeonCyan);
+            Text speed = MakeText(canvasGO.transform, "Speed", font, 64, TextAnchor.UpperCenter, new Vector2(0f, 0.62f), new Vector2(1f, 1f), NeonCyan);
             Text info = MakeText(canvasGO.transform, "Info", font, 26, TextAnchor.UpperCenter, new Vector2(0f, 0f), new Vector2(1f, 0.62f), Color.white);
 
             var hud = canvasGO.AddComponent<BikeHUD>();
@@ -272,7 +273,7 @@ namespace HoverRacer.EditorTools
             hud.infoText = info;
         }
 
-        static Text MakeText(Transform parent, string name, Font font, int size, TextAnchor anchor, Vector2 min, Vector2 max, Color color)
+        internal static Text MakeText(Transform parent, string name, Font font, int size, TextAnchor anchor, Vector2 min, Vector2 max, Color color)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -296,14 +297,18 @@ namespace HoverRacer.EditorTools
 
         static void BuildDecoration(TrackGenerator track, Material groundMat, Material pylonMat)
         {
-            GameObject old = GameObject.Find("Deko");
-            if (old != null) Object.DestroyImmediate(old);
-            var deko = new GameObject("Deko").transform;
+            // "Deko" is the old (German) name used by scenes built before the rename
+            foreach (string oldName in new[] { "Decoration", "Deko" })
+            {
+                GameObject old = GameObject.Find(oldName);
+                if (old != null) Object.DestroyImmediate(old);
+            }
+            var deko = new GameObject("Decoration").transform;
 
             // Glowing ground grid far below: gives the eye depth and a sense of speed
             Bounds b = track.GetComponent<MeshRenderer>().bounds;
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Bodengitter";
+            ground.name = "Ground Grid";
             Object.DestroyImmediate(ground.GetComponent<Collider>());
             ground.transform.SetParent(deko, false);
             ground.transform.position = new Vector3(b.center.x, b.min.y - 60f, b.center.z);
@@ -334,9 +339,10 @@ namespace HoverRacer.EditorTools
 
         // ======================================================================== Post-Processing
 
-        static Volume CreateGlobalVolume()
+        /// <summary>Global bloom/vignette/tonemapping volume. Each scene gets its own profile asset (it is recreated on every build).</summary>
+        internal static Volume CreateGlobalVolume(string assetName)
         {
-            string path = GenDir + "/PostProcessing.asset";
+            string path = $"{GenDir}/{assetName}.asset";
             AssetDatabase.DeleteAsset(path);
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, path);
@@ -367,7 +373,7 @@ namespace HoverRacer.EditorTools
 
         // ======================================================================== Assets
 
-        static Material GetOrCreateMaterial(string name, Shader shader, Color baseColor, Color emission, Texture2D map,
+        internal static Material GetOrCreateMaterial(string name, Shader shader, Color baseColor, Color emission, Texture2D map,
             Vector2 tiling, float smoothness, float metallic, bool doubleSided)
         {
             string path = $"{GenDir}/{name}.mat";
@@ -397,7 +403,7 @@ namespace HoverRacer.EditorTools
             return mat;
         }
 
-        static Texture2D GetOrCreateGridTexture()
+        internal static Texture2D GetOrCreateGridTexture()
         {
             string path = GenDir + "/Grid.asset";
             var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -451,15 +457,22 @@ namespace HoverRacer.EditorTools
             return mat;
         }
 
-        static void AddSceneToBuildSettings(string path)
+        /// <summary>
+        /// Adds the scene to the build list. <paramref name="first"/> = move it to index 0,
+        /// which is the scene the built game starts with (the main menu).
+        /// </summary>
+        internal static void AddSceneToBuildSettings(string path, bool first)
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            if (scenes.Exists(s => s.path == path)) return;
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+            int index = scenes.FindIndex(s => s.path == path);
+            if (index >= 0 && (!first || index == 0)) return;
+            if (index >= 0) scenes.RemoveAt(index);
+            if (first) scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+            else scenes.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 
-        static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
