@@ -35,7 +35,7 @@ Assets/HoverRacer/
   Scripts/UI/       BikeHUD (Cockpit-Anzeige, World Space)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, nur Quest/Android), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
-  Scripts/Content/  TrackDefinition, BikeDefinition (ScriptableObjects), ContentCatalog (Resources/ContentCatalog.asset), RaceSelection (gewählte Strecke/Bike, PlayerPrefs)
+  Scripts/Content/  TrackDefinition, BikeDefinition (ScriptableObjects), ContentCatalog (Resources/ContentCatalog.asset: Strecken, Spieler-Bikes, Gegner-Bikes), RaceSelection (gewählte Strecke/Bike, PlayerPrefs)
   Scripts/Menu/     MainMenu (Titel + Streckenauswahl + Optionen), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
   Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
   Scripts/Comfort/  SpeedVignette (Komfort)

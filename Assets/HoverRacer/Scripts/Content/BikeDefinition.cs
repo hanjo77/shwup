@@ -6,7 +6,8 @@ namespace HoverRacer
     /// One selectable hoverbike: its look (a model prefab) and its handling (a <see cref="HoverbikeProfile"/>).
     /// Both are optional - an empty field keeps what the race scene already has, so a bike can be
     /// "same look, different handling" or "new look, same handling".
-    /// Create one with Assets > Create > HoverRacer > Bike Definition and drag it into the <see cref="ContentCatalog"/>.
+    /// Create one with Assets > Create > HoverRacer > Bike Definition and drag it into the <see cref="ContentCatalog"/>:
+    /// into "Bikes" for the player's choice, into "Opponent Bikes" for the AI opponents (or both).
     /// </summary>
     [CreateAssetMenu(menuName = "HoverRacer/Bike Definition", fileName = "NewBike")]
     public class BikeDefinition : ScriptableObject
@@ -33,7 +34,7 @@ namespace HoverRacer
         public string Id => string.IsNullOrEmpty(id) ? name : id;
         public string DisplayName => TrackDefinition.Localized(nameKey, displayName);
 
-        /// <summary>Puts this bike's profile and model onto the player's bike (called by the RaceManager at race start).</summary>
+        /// <summary>Puts this bike's profile and model onto a bike (player or AI; called by the RaceManager at race start).</summary>
         public void ApplyTo(HoverbikeController bike)
         {
             if (bike == null) return;
@@ -42,12 +43,14 @@ namespace HoverRacer
         }
 
         /// <summary>
-        /// Shows <paramref name="prefab"/> under <paramref name="root"/> instead of root's other children
-        /// (they are only hidden, so null brings the original model back).
+        /// Shows <paramref name="prefab"/> under <paramref name="root"/> instead of root's other children and root's own renderer
+        /// (the AI bikes draw their placeholder directly on "Visual"). They are only hidden, so null brings the original model back.
         /// </summary>
         public static void ShowModel(Transform root, GameObject prefab)
         {
             if (root == null) return;
+            Renderer own = root.GetComponent<Renderer>();
+            if (own != null) own.enabled = prefab == null;
             // Remove an earlier swapped-in model, show/hide the original children
             var oldModels = new System.Collections.Generic.List<GameObject>();
             foreach (Transform child in root)

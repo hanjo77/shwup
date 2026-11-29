@@ -52,6 +52,30 @@ namespace HoverRacer.Tests
         }
 
         [Test]
+        public void OpponentBike_RepeatsThroughList_AndKeepsSceneBikeWhenEmpty()
+        {
+            Assert.That(catalog.OpponentBike(0), Is.Null, "empty list = keep the scene's bike");
+
+            var a = ScriptableObject.CreateInstance<BikeDefinition>();
+            var b = ScriptableObject.CreateInstance<BikeDefinition>();
+            try
+            {
+                catalog.opponentBikes.Add(a);
+                catalog.opponentBikes.Add(null); // empty slot = this opponent keeps its scene bike
+                catalog.opponentBikes.Add(b);
+                Assert.That(catalog.OpponentBike(0), Is.SameAs(a));
+                Assert.That(catalog.OpponentBike(1), Is.Null);
+                Assert.That(catalog.OpponentBike(2), Is.SameAs(b));
+                Assert.That(catalog.OpponentBike(3), Is.SameAs(a), "more opponents than entries: the list repeats");
+            }
+            finally
+            {
+                Object.DestroyImmediate(a);
+                Object.DestroyImmediate(b);
+            }
+        }
+
+        [Test]
         public void FindTrackByScene_ReturnsMatchingDefinition()
         {
             Assert.That(catalog.FindTrackByScene("SceneC"), Is.SameAs(catalog.tracks[2]));
