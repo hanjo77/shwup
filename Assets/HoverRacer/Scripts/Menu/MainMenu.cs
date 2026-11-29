@@ -7,13 +7,15 @@ using UnityEngine.InputSystem;
 namespace HoverRacer
 {
     /// <summary>
-    /// Title screen logic: switches between the main panel and the options panel,
-    /// starts the race and applies the language choice. The buttons call these methods
+    /// Title screen logic: switches between the main panel, the track selection and the options,
+    /// starts the race on the chosen track and applies the language choice. The buttons call these methods
     /// through their onClick events (see the MenuButton components in the Inspector).
     /// </summary>
     public class MainMenu : MonoBehaviour
     {
         public GameObject mainPanel;
+        [Tooltip("Track and bike choice, opened by 'Start race'")]
+        public GameObject trackPanel;
         public GameObject optionsPanel;
         [Tooltip("Sub-page of the options for the cadence sensor")]
         public GameObject sensorPanel;
@@ -30,6 +32,22 @@ namespace HoverRacer
         [Tooltip("Shows 'laps: X'")]
         public UnityEngine.UI.Text lapsLabel;
 
+        [Header("Track selection (content comes from Resources/ContentCatalog)")]
+        [Tooltip("Shows the preview picture of the track")]
+        public UnityEngine.UI.RawImage trackPreview;
+        [Tooltip("Shown instead of the picture when the track has none")]
+        public UnityEngine.UI.Text trackPreviewMissing;
+        public UnityEngine.UI.Text trackName;
+        public UnityEngine.UI.Text trackDescription;
+        [Tooltip("Shows 'track 1/3 · laps: 4'")]
+        public UnityEngine.UI.Text trackInfo;
+        [Tooltip("Shows 'bike: name'")]
+        public UnityEngine.UI.Text bikeLabel;
+        [Tooltip("Arrow buttons, hidden when there is nothing to switch to")]
+        public MenuButton trackPrevButton, trackNextButton, bikePrevButton, bikeNextButton;
+        [Tooltip("The turntable bike: shows the model of the chosen bike")]
+        public Transform bikeDisplay;
+
         [Header("Cadence sensor")]
         [Tooltip("Switches the Bluetooth cadence sensor on/off")]
         public MenuButton cadenceToggleButton;
@@ -44,16 +62,23 @@ namespace HoverRacer
         [Tooltip("Shows 'full throttle at X rpm'")]
         public UnityEngine.UI.Text fullThrustLabel;
 
-        [Tooltip("Scene loaded by 'Start race' (must be in File > Build Profiles)")]
+        [Tooltip("Fallback scene for 'Go!' when the content catalog has no tracks (must be in File > Build Profiles)")]
         public string raceScene = "StarterTrack";
 
-        void OnEnable() => Localization.Changed += RefreshLanguageButtons;
-        void OnDisable() => Localization.Changed -= RefreshLanguageButtons;
+        void OnEnable() => Localization.Changed += OnLanguageChanged;
+        void OnDisable() => Localization.Changed -= OnLanguageChanged;
 
         void Start()
         {
             ShowMain();
             RefreshLanguageButtons();
+            ShowChosenBikeModel();
+        }
+
+        void OnLanguageChanged()
+        {
+            RefreshLanguageButtons();
+            RefreshTrackSelect();
         }
 
         void Update()
@@ -69,34 +94,103 @@ namespace HoverRacer
             if (back && IsLanguageListOpen) CloseLanguageList();
             else if (back && sensorPanel != null && sensorPanel.activeSelf) ShowOptions();
             else if (back && optionsPanel != null && optionsPanel.activeSelf) ShowMain();
+            else if (back && trackPanel != null && trackPanel.activeSelf) ShowMain();
 
             if (sensorPanel != null && sensorPanel.activeSelf) RefreshCadence();
         }
 
+        /// <summary>Called by "Go!": loads the scene of the chosen track.</summary>
         public void StartRace()
         {
-            if (!Application.CanStreamedLevelBeLoaded(raceScene))
+            TrackDefinition track = RaceSelection.Track;
+            string scene = track != null && !string.IsNullOrEmpty(track.sceneName) ? track.sceneName : raceScene;
+            if (!Application.CanStreamedLevelBeLoaded(scene))
             {
-                Debug.LogWarning($"[HoverRacer] Scene '{raceScene}' is not in the build list. Run 'HoverRacer/Build Starter Scene' first.");
+                Debug.LogWarning($"[HoverRacer] Scene '{scene}' is not in the build list. Add it under File > Build Profiles " +
+                                 "(or run 'HoverRacer/Register Open Scene as Track' in that scene).");
                 return;
             }
-            SceneManager.LoadScene(raceScene);
+            SceneManager.LoadScene(scene);
         }
 
-        public void ShowMain()
+        /// <summary>Shows exactly one of the menu pages.</summary>
+        void ShowPanel(GameObject panel)
         {
             CloseLanguageList();
-            if (mainPanel != null) mainPanel.SetActive(true);
-            if (optionsPanel != null) optionsPanel.SetActive(false);
-            if (sensorPanel != null) sensorPanel.SetActive(false);
+            foreach (GameObject p in new[] { mainPanel, trackPanel, optionsPanel, sensorPanel })
+                if (p != null) p.SetActive(p == panel);
+        }
+
+        public void ShowMain() => ShowPanel(mainPanel);
+
+        /// <summary>Called by "Start race": opens the track and bike choice.</summary>
+        public void ShowTrackSelect()
+        {
+            ShowPanel(trackPanel);
+            RefreshTrackSelect();
+        }
+
+        /// <summary>Called by the track arrow buttons with -1 or +1.</summary>
+        public void ChangeTrack(int direction)
+        {
+            RaceSelection.TrackIndex += direction;
+            RefreshTrackSelect();
+        }
+
+        /// <summary>Called by the bike arrow buttons with -1 or +1.</summary>
+        public void ChangeBike(int direction)
+        {
+            RaceSelection.BikeIndex += direction;
+            ShowChosenBikeModel();
+            RefreshTrackSelect();
+        }
+
+        void ShowChosenBikeModel()
+        {
+            BikeDefinition bike = RaceSelection.Bike;
+            BikeDefinition.ShowModel(bikeDisplay, bike != null ? bike.modelPrefab : null);
+        }
+
+        void RefreshTrackSelect()
+        {
+            if (trackPanel == null || !trackPanel.activeSelf) return;
+
+            TrackDefinition track = RaceSelection.Track;
+            int trackCount = RaceSelection.TrackCount;
+            Texture2D preview = track != null ? track.preview : null;
+            if (trackPreview != null)
+            {
+                trackPreview.texture = preview;
+                // Without a picture the RawImage would be a white box - dim it to a dark plate instead
+                trackPreview.color = preview != null ? Color.white : new Color(0.06f, 0.06f, 0.12f);
+            }
+            if (trackPreviewMissing != null) trackPreviewMissing.gameObject.SetActive(preview == null);
+            if (trackName != null) trackName.text = track != null ? track.DisplayName.ToUpperInvariant() : Localization.Get("track.empty");
+            if (trackDescription != null) trackDescription.text = track != null ? track.Description : "";
+            if (trackInfo != null)
+            {
+                int laps = track != null ? track.Laps : RaceSettings.Laps;
+                trackInfo.text = Localization.Format("track.counter", RaceSelection.TrackIndex + 1, Mathf.Max(1, trackCount)) +
+                                 "  ·  " + Localization.Format("options.laps", laps);
+            }
+
+            BikeDefinition bike = RaceSelection.Bike;
+            if (bikeLabel != null) bikeLabel.text = Localization.Format("track.bike", bike != null ? bike.DisplayName.ToUpperInvariant() : "-");
+
+            SetVisible(trackPrevButton, trackCount > 1);
+            SetVisible(trackNextButton, trackCount > 1);
+            SetVisible(bikePrevButton, RaceSelection.BikeCount > 1);
+            SetVisible(bikeNextButton, RaceSelection.BikeCount > 1);
+        }
+
+        static void SetVisible(MenuButton button, bool visible)
+        {
+            if (button != null) button.gameObject.SetActive(visible);
         }
 
         public void ShowOptions()
         {
-            if (mainPanel != null) mainPanel.SetActive(false);
-            if (optionsPanel != null) optionsPanel.SetActive(true);
-            if (sensorPanel != null) sensorPanel.SetActive(false);
-            CloseLanguageList();
+            ShowPanel(optionsPanel);
             RefreshLanguageButtons();
             RefreshLaps();
         }
@@ -116,9 +210,7 @@ namespace HoverRacer
         /// <summary>Opens the cadence sensor page (from the options).</summary>
         public void ShowSensor()
         {
-            if (mainPanel != null) mainPanel.SetActive(false);
-            if (optionsPanel != null) optionsPanel.SetActive(false);
-            if (sensorPanel != null) sensorPanel.SetActive(true);
+            ShowPanel(sensorPanel);
             RefreshCadence();
         }
 
