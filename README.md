@@ -1,0 +1,168 @@
+<div align="center">
+
+# ⚡ SHWUP ⚡
+
+**A neon-drenched VR hoverbike racer for Meta Quest.**
+
+Lean into the curves, tuck for speed, and pedal your way to the podium.
+
+![Unity](https://img.shields.io/badge/Unity-6000.0.49f1-000000?logo=unity&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Meta%20Quest-1c1e20?logo=meta&logoColor=white)
+![XR](https://img.shields.io/badge/XR-OpenXR-ff00ff)
+![Render pipeline](https://img.shields.io/badge/Render-URP-00e5ff)
+![Languages](https://img.shields.io/badge/Languages-9-ff2fd6)
+
+</div>
+
+---
+
+## 🏍️ What is SHWUP?
+
+SHWUP is a futuristic anti-gravity racing game built for virtual reality. You ride a hoverbike through a
+glowing cyberpunk night: magenta grid floors, neon pylons, cyan track edges and loops that turn the world upside down.
+
+You steer with your **body**. Lean your upper body or tilt your head and the bike follows. Duck forward to tuck
+and squeeze out a little extra speed. If you own a stationary bike, hook up a Bluetooth cadence sensor and your
+legs become the throttle.
+
+It is a hobby and learning project, built step by step in Unity 6.
+
+## ✨ Features
+
+- 🌃 **Neon cyberpunk look**: dark night sky, glowing grid, bloom and neon edges, tuned for Quest performance.
+- 🧍 **Lean steering**: steer by leaning your body or tilting your head, or use the thumbstick (or both).
+- 🔄 **Loops and banked tracks**: tracks are generated from splines with per-section width, banking, arc
+  (flat, half-pipe, tube) and wall height. A built-in **Loop Tool** drops a loop into any track.
+- 🤖 **3 AI opponents** that follow the racing line, brake before corners and avoid each other, with a start grid
+  and live race positions.
+- 🏁 **Configurable races**: choose the number of laps in the options (default **4**, range 1 to 20).
+- 🎉 **Bravo / Pfui result screen**: finish in the top half and get celebrated, finish at the back and get booed.
+- 🚴 **Optional cadence sensor drive**: pedal a stationary bike to accelerate (see below).
+- 🌍 **9 languages**: English, German, French, Italian, Spanish, Japanese, Chinese, Korean and Russian,
+  selectable from a dropdown in the options menu.
+- 🖥️ **Title and options menu** in VR, clicked with a controller laser (or the mouse on desktop).
+- 🛋️ **VR comfort first**: no forced camera motion, no camera shake, no roll you didn't cause yourself,
+  plus an optional speed vignette.
+
+## 🛋️ VR comfort
+
+Comfort is a hard rule in this project, not an afterthought:
+
+- The camera is **never** attached to the bike's visual lean. The bike tilts, your view does not.
+- No forced camera movement: no shake, no automatic rolling, no cutscene camera.
+- A speed vignette narrows the view at high speed and can be turned off.
+- Thumbstick steering is available for players who prefer not to lean.
+
+## 🎮 Controls
+
+| Action | Meta Quest controllers | Keyboard (desktop testing) | Gamepad |
+| --- | --- | --- | --- |
+| Accelerate | Right trigger | W / ↑ | Right trigger |
+| Brake / airbrake | Left trigger | S / ↓ | Left trigger |
+| Steer | Lean body / tilt head, or thumbstick | A / D, ← / → | Left stick |
+| Tuck (speed bonus) | Lean head forward | Space | - |
+| Recenter view | A | C | - |
+| Confirm / restart after finish | A | Enter | A |
+| Reset onto track | X | R | Y |
+| Main menu | Left menu button | Esc | Start |
+| Accelerate (bike) | Pedal (optional cadence sensor) | - | - |
+
+> 💡 Sit (or stand) in your normal riding position and press **A** to recenter before the start.
+> Lean steering is measured relative to that position.
+
+## 🚴 Cadence sensor drive (optional)
+
+Turn your stationary bike into a hoverbike. When enabled in the options menu, SHWUP reads your pedalling cadence
+over Bluetooth Low Energy and uses it as throttle. The trigger keeps working as well; the stronger signal wins.
+
+- Works with any standard **BLE Cycling Speed and Cadence (CSC)** sensor, for example common crank-mounted
+  cadence sensors.
+- Thrust starts at **10 rpm** and reaches full power at **75 rpm** by default. Both thresholds can be adjusted
+  in the options menu.
+- Runs on Quest (Android) only. Bluetooth permissions are added to the Android manifest automatically.
+- Most sensors accept only one connection at a time, so close other fitness apps first.
+- ⚠️ The **VZfit VZ-S sensor kit is not supported**. It only streams data after a licensed handshake through the
+  VZfit app, and SHWUP does not work around that licence check.
+
+## 🧰 Requirements
+
+- **Unity 6000.0.49f1** (Unity 6 LTS) with the **Android Build Support** module (incl. OpenJDK and Android SDK/NDK)
+- A **Meta Quest** headset (Quest 2, Quest 3 or Quest Pro) with developer mode enabled
+- Packages (installed automatically from `Packages/manifest.json`):
+  Universal Render Pipeline, OpenXR, XR Plugin Management, Input System, Splines, Test Framework
+- Optional: a BLE cadence sensor and a stationary bike
+
+Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
+
+## 🚀 Getting started
+
+1. **Clone** the repository and open the folder with Unity Hub using Unity **6000.0.49f1**.
+2. Let Unity import the project and resolve the packages.
+3. Use the **HoverRacer** menu in the Unity menu bar to generate the scenes:
+
+   | Menu item | What it does |
+   | --- | --- |
+   | `HoverRacer → Build Starter Scene` | Builds a playable race scene: track, hoverbike with VR rig, HUD, lighting, post-processing and decoration. |
+   | `HoverRacer → Build Menu Scene` | Builds the title screen with the options page (laps, language, cadence sensor) and sets it as the first scene of the build. |
+   | `HoverRacer → Add AI Opponents` | Adds three AI bikes to the open race scene. |
+   | `HoverRacer → Rebuild Decoration` | Regenerates the neon decoration around the track. |
+   | `HoverRacer → Loop Tool` | Opens the loop tool to insert a loop into the selected track. |
+
+4. Press **Play** to test on the desktop (keyboard or gamepad), or use Quest Link for a quick VR test.
+
+> Everything the builders create lands in `Assets/HoverRacer/Generated/`. Don't edit those assets by hand,
+> they are overwritten on the next build.
+
+## 📦 Building for Meta Quest
+
+1. Open **File → Build Profiles** and switch the platform to **Android**.
+2. Make sure the menu scene is first in the scene list (`Build Menu Scene` does this for you), followed by the race scene.
+3. In **Project Settings → XR Plug-in Management**, enable **OpenXR** on the Android tab with the Meta Quest feature group.
+4. Connect your Quest via USB, select it as the run device and click **Build And Run**.
+
+## 🛤️ Building your own track
+
+1. Select the track object (it has a `TrackGenerator` and a spline).
+2. Move, add or remove spline knots in the Scene view. Each knot has a **section** with width, banking,
+   arc (0° flat, 180° half-pipe, 360° tube) and wall height.
+3. Open `HoverRacer → Loop Tool`, choose the entry knot, adjust radius and offset while watching the preview,
+   then click **Insert loop**. `Ctrl+Z` undoes it.
+4. The mesh and colliders are regenerated from the spline automatically.
+
+## 🗂️ Project structure
+
+```
+Assets/HoverRacer/
+  Scripts/Bike/          Hoverbike physics, tuning profile and player input (lean + controller)
+  Scripts/XR/            Head tracking and recentering
+  Scripts/Track/         Spline-to-mesh track generator and loop math
+  Scripts/Race/          Race manager, lap counting, positions, race settings
+  Scripts/AI/            AI opponents
+  Scripts/UI/            Cockpit HUD and result screen
+  Scripts/Menu/          Title and options menu, VR laser pointer, mouse pointer
+  Scripts/Sensors/       Bluetooth cadence sensor
+  Scripts/Localization/  String table and language switching (9 languages)
+  Scripts/Comfort/       Speed vignette
+  Editor/                Scene builders, Loop Tool, AI opponent builder, Android manifest setup
+  Tests/Editor/          EditMode tests
+  Generated/             Builder output (do not edit by hand)
+Assets/Plugins/Android/  CadenceBle.java, the BLE client for the CSC profile
+```
+
+## 🧪 Tests
+
+Pure logic (loop math, lap counting and positions, AI math, cadence parsing, localization completeness) is covered
+by EditMode tests. Run them via **Window → General → Test Runner → EditMode → Run All**.
+
+## 🌍 Adding a language or text
+
+All in-game texts live in `StringTable` and are shown via `Localization.Get` or the `LocalizedText` component.
+Never hard-code UI strings. Every new row needs all nine language columns; an EditMode test fails if one is missing.
+
+---
+
+<div align="center">
+
+Made with 💜 and a lot of neon.
+
+</div>
