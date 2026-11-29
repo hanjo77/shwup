@@ -5,8 +5,8 @@ using UnityEngine.XR;
 namespace HoverRacer
 {
     /// <summary>
-    /// Cockpit-Anzeige auf einem World-Space-Canvas am Lenker.
-    /// In VR gehören Anzeigen IN die Welt (Cockpit), nicht an den Bildschirmrand.
+    /// Cockpit display on a world-space canvas at the handlebar.
+    /// In VR, displays belong IN the world (cockpit), not at the screen edge.
     /// </summary>
     public class BikeHUD : MonoBehaviour
     {
@@ -48,7 +48,7 @@ namespace HoverRacer
             return $"{m}:{s:00.00}";
         }
 
-        /// <summary>Zeigt Neigung (|) und tatsächliche Lenkung (#) - hilfreich beim Feintuning.</summary>
+        /// <summary>Shows lean (|) and actual steering (#) - useful for fine tuning.</summary>
         static string LeanBar(float lean, float steer)
         {
             const int half = 8;

@@ -3,9 +3,9 @@ using UnityEngine;
 namespace HoverRacer
 {
     /// <summary>
-    /// Einfacher Renn-Loop: Start, Runden zählen, Rundenzeiten, Respawn nach Absturz.
-    /// Fortschritt wird über die nächstgelegene Stelle auf der Spline bestimmt - keine Checkpoint-Trigger nötig.
-    /// Eine Runde zählt nur, wenn die Streckenhälfte passiert wurde (kein Abkürzen rückwärts über die Ziellinie).
+    /// Simple race loop: start, lap counting, lap times, respawn after a crash.
+    /// Progress is measured via the closest point on the spline - no checkpoint triggers needed.
+    /// A lap only counts once the halfway point was passed (no cheating backwards over the finish line).
     /// </summary>
     public class RaceManager : MonoBehaviour
     {
@@ -53,7 +53,7 @@ namespace HoverRacer
             if (input != null && input.ConsumeResetRequest()) Respawn(lastSafeT);
             if (bike.TimeAirborne > respawnAirTime) Respawn(lastSafeT);
 
-            // Fortschritt 10x pro Sekunde prüfen (GetNearestT ist nicht ganz gratis)
+            // Check progress 10x per second (GetNearestT is not free)
             sampleTimer -= Time.deltaTime;
             if (sampleTimer > 0f) return;
             sampleTimer = 0.1f;
@@ -80,7 +80,7 @@ namespace HoverRacer
             halfwayPassed = false;
         }
 
-        /// <summary>Bike an Stelle t in Fahrtrichtung auf die Fahrbahnmitte setzen.</summary>
+        /// <summary>Place the bike at t on the road centre, facing the driving direction.</summary>
         public void Respawn(float t)
         {
             if (track == null || bike == null) return;

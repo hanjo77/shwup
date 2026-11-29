@@ -3,9 +3,9 @@ using UnityEngine;
 namespace HoverRacer
 {
     /// <summary>
-    /// Alle Fahr-Werte eines Hoverbikes an einem Ort. Physik und Optik sind getrennt:
-    /// Ein neues Bike-Design = neues Modell + (optional) neues Profil.
-    /// Tipp: Werte im Play-Mode ändern - ScriptableObjects behalten die Änderung!
+    /// All handling values of a hoverbike in one place. Physics and visuals are separate:
+    /// a new bike design = new model + (optionally) a new profile.
+    /// Tip: change values in Play mode - ScriptableObjects keep the change!
     /// </summary>
     [CreateAssetMenu(menuName = "HoverRacer/Hoverbike Profil", fileName = "NewHoverbikeProfile")]
     public class HoverbikeProfile : ScriptableObject

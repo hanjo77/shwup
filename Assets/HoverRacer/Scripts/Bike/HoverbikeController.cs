@@ -3,12 +3,12 @@ using UnityEngine;
 namespace HoverRacer
 {
     /// <summary>
-    /// Fahrphysik des Hoverbikes:
-    /// 1. Zwei Sonden (vorne/hinten) tasten die Strecke per Raycast ab.
-    /// 2. Ein Feder-Dämpfer-System hält die Schwebehöhe.
-    /// 3. Die Schwerkraft zeigt immer zur Strecke (Röhren, Steilkurven, Loopings).
-    /// 4. Schub, Luftwiderstand, Seitenhaftung (Grip) und Lenkung um die Hochachse.
-    /// Die Rotation wird direkt gesetzt (FreezeRotation), damit Kollisionen das Bike nicht verdrehen.
+    /// Hoverbike driving physics:
+    /// 1. Two probes (front/back) sample the track via raycasts.
+    /// 2. A spring-damper system holds the hover height.
+    /// 3. Gravity always points towards the track (tubes, banked turns, loops).
+    /// 4. Thrust, drag, lateral grip and steering around the up axis.
+    /// Rotation is set directly (FreezeRotation) so collisions don't twist the bike.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class HoverbikeController : MonoBehaviour
@@ -60,8 +60,8 @@ namespace HoverRacer
             Vector3 fwd = rot * Vector3.forward;
             Vector3 right = rot * Vector3.right;
 
-            // --- 1. Strecke abtasten ---
-            const float originLift = 0.5f; // Sonde startet etwas höher, falls das Bike einsinkt
+            // --- 1. Sample the track ---
+            const float originLift = 0.5f; // probe starts a bit higher in case the bike sinks in
             int hitCount = 0;
             float distSum = 0f;
             Vector3 normalSum = Vector3.zero;
@@ -77,7 +77,7 @@ namespace HoverRacer
             }
             IsGrounded = hitCount > 0;
 
-            // --- 2. Schweben + Streckenschwerkraft ---
+            // --- 2. Hover + track gravity ---
             if (IsGrounded)
             {
                 TimeAirborne = 0f;
@@ -102,12 +102,12 @@ namespace HoverRacer
                 rb.AddForce(gravityDir * profile.airGravity, ForceMode.Acceleration);
             }
 
-            // --- 3. Antrieb, Luftwiderstand, Bremse ---
+            // --- 3. Thrust, drag, brake ---
             Vector3 v = rb.linearVelocity;
             Vector3 planar = Vector3.ProjectOnPlane(v, up);
             float speed = planar.magnitude;
             float maxSpeed = profile.maxSpeed * (1f + profile.tuckSpeedBonus * tuck);
-            // Quadratischer Widerstand so gewählt, dass Schub und Widerstand bei maxSpeed gleich gross sind
+            // Quadratic drag chosen so that thrust and drag are equal at maxSpeed
             float dragCoef = profile.thrust / (maxSpeed * maxSpeed);
             float thrustFactor = IsGrounded ? 1f : profile.airThrustFactor;
 
@@ -116,12 +116,12 @@ namespace HoverRacer
             rb.AddForce(-planar * (profile.coastDrag * (1f - throttle)), ForceMode.Acceleration);
             rb.AddForce(-planar * (profile.brakeStrength * brake), ForceMode.Acceleration);
 
-            // --- 4. Seitenhaftung (Grip): Seitwärtsbewegung abbauen ---
+            // --- 4. Lateral grip: reduce sideways motion ---
             float lateral = Vector3.Dot(v, right);
             float grip = IsGrounded ? profile.grip : profile.grip * profile.airGripFactor;
             rb.AddForce(-right * (lateral * grip), ForceMode.Acceleration);
 
-            // --- 5. Ausrichten an der Strecke + Lenken ---
+            // --- 5. Align to the track + steer ---
             float speed01 = Mathf.Clamp01(speed / profile.maxSpeed);
             float steerRate = profile.steerRate
                               * Mathf.Lerp(1f, profile.highSpeedSteerFactor, speed01)
@@ -138,7 +138,7 @@ namespace HoverRacer
 
         void Update()
         {
-            // Rein optische Schräglage des Modells - die Kamera bleibt davon unberührt (Komfort!)
+            // Purely visual lean of the model - the camera is not affected (comfort!)
             if (visual == null || profile == null) return;
             float target = input != null ? input.Steer : 0f;
             visualLean = Mathf.Lerp(visualLean, target, 1f - Mathf.Exp(-profile.visualLeanSpeed * Time.deltaTime));
@@ -153,7 +153,7 @@ namespace HoverRacer
             bool found = false;
             for (int i = 0; i < n; i++)
             {
-                if (hitBuffer[i].rigidbody == rb) continue; // eigenen Collider ignorieren
+                if (hitBuffer[i].rigidbody == rb) continue; // ignore our own collider
                 if (hitBuffer[i].distance < bestDist)
                 {
                     bestDist = hitBuffer[i].distance;
@@ -164,7 +164,7 @@ namespace HoverRacer
             return found;
         }
 
-        /// <summary>Bike sofort an eine Position setzen (Start, Respawn).</summary>
+        /// <summary>Instantly place the bike at a position (start, respawn).</summary>
         public void Teleport(Vector3 position, Quaternion rotation)
         {
             if (rb == null) rb = GetComponent<Rigidbody>();

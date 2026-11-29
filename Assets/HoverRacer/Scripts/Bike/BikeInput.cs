@@ -18,14 +18,14 @@ namespace HoverRacer
     }
 
     /// <summary>
-    /// Sammelt alle Eingaben und liefert saubere Werte für den Controller:
+    /// Collects all inputs and provides clean values for the controller:
     /// Steer (-1..1), Throttle (0..1), Brake (0..1), Tuck (0..1).
     ///
-    /// Neigungssteuerung: Seitlicher Kopfversatz (Oberkörper lehnen) und Kopfkippen werden gemischt.
-    /// VR:      Rechter Trigger = Gas, linker Trigger = Bremse/Airbrake,
-    ///          A = neu zentrieren, X = auf Strecke zurücksetzen, Thumbstick = Lenken (optional)
-    /// Desktop: W/S oder Pfeile = Gas/Bremse, A/D = Lenken, Leertaste = Ducken, R = Reset, C = Zentrieren
-    /// Gamepad: RT/LT = Gas/Bremse, linker Stick = Lenken, Y = Reset
+    /// Lean steering: sideways head offset (leaning the upper body) and head tilt are mixed.
+    /// VR:      right trigger = throttle, left trigger = brake/airbrake,
+    ///          A = recenter, X = reset onto track, thumbstick = steer (optional)
+    /// Desktop: W/S or arrows = throttle/brake, A/D = steer, space = tuck, R = reset, C = recenter
+    /// Gamepad: RT/LT = throttle/brake, left stick = steer, Y = reset
     /// </summary>
     public class BikeInput : MonoBehaviour
     {
@@ -52,10 +52,10 @@ namespace HoverRacer
         public float Throttle { get; private set; }
         public float Brake { get; private set; }
         public float Tuck { get; private set; }
-        /// <summary>Ungeformtes Neigungssignal -1..1 (für HUD-Anzeige und Tuning).</summary>
+        /// <summary>Raw lean signal -1..1 (for the HUD and tuning).</summary>
         public float LeanRaw { get; private set; }
 
-        /// <summary>Wurde Reset gedrückt? Wird beim Abfragen zurückgesetzt.</summary>
+        /// <summary>Was reset pressed? Cleared when read.</summary>
         public bool ConsumeResetRequest()
         {
             bool r = resetRequested;
@@ -71,12 +71,12 @@ namespace HoverRacer
             float steerLean = 0f, steerStick = 0f, throttle = 0f, brake = 0f, tuck = 0f;
             bool recenter = false;
 
-            // --- Körperneigung über das Headset ---
+            // --- Body lean via the headset ---
             if (head != null && head.IsTracking)
             {
                 Vector3 offset = head.LocalOffset;
                 float lateral = offset.x / fullLeanDistance;
-                float roll = -head.RollDegrees / fullLeanRoll; // Kopf nach rechts kippen = rechts lenken
+                float roll = -head.RollDegrees / fullLeanRoll; // tilt head right = steer right
                 LeanRaw = Mathf.Clamp(Mathf.Lerp(lateral, roll, rollWeight), -1f, 1f);
                 steerLean = Shape(LeanRaw);
                 tuck = Mathf.Clamp01(offset.z / fullTuckDistance);
@@ -86,7 +86,7 @@ namespace HoverRacer
                 LeanRaw = 0f;
             }
 
-            // --- VR-Controller ---
+            // --- VR controllers ---
             InputDevice rightHand = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             InputDevice leftHand = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
             if (rightHand.isValid)
@@ -106,7 +106,7 @@ namespace HoverRacer
                 prevX = x;
             }
 
-            // --- Tastatur & Gamepad (Desktop-Test) ---
+            // --- Keyboard & gamepad (desktop testing) ---
 #if ENABLE_INPUT_SYSTEM
             Keyboard kb = Keyboard.current;
             if (kb != null)
@@ -139,14 +139,14 @@ namespace HoverRacer
 
             if (recenter && head != null) head.Recenter();
 
-            // --- Lenkmodus anwenden ---
+            // --- Apply steering mode ---
             float steerTarget = steeringMode switch
             {
                 SteeringMode.Lean => steerLean,
                 SteeringMode.Stick => steerStick,
                 _ => AbsMax(steerLean, steerStick)
             };
-            // Tastatur soll auch im reinen Lean-Modus am Desktop funktionieren
+            // Keyboard should also work in pure lean mode on the desktop
             if (steeringMode == SteeringMode.Lean && (head == null || !head.IsTracking)) steerTarget = steerStick;
 
             Steer = Mathf.Lerp(Steer, steerTarget, 1f - Mathf.Exp(-steerSmoothing * Time.deltaTime));

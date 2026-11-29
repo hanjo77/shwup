@@ -4,10 +4,10 @@ using UnityEngine.XR;
 namespace HoverRacer
 {
     /// <summary>
-    /// Liest die Kopfposition des Headsets und bewegt die Kamera relativ zum Sitzplatz auf dem Bike.
-    /// "Zentrieren" merkt sich deine neutrale Sitzhaltung - jede Abweichung davon ist deine Neigung.
-    /// Ohne Headset passiert nichts (Desktop-Test mit Tastatur).
-    /// Hängt an der Kamera, die ein Kind des "CameraRig" (= Sitzpunkt) auf dem Bike ist.
+    /// Reads the headset's head pose and moves the camera relative to the seat on the bike.
+    /// "Recenter" stores your neutral seated pose - any deviation from it is your lean.
+    /// Without a headset nothing happens (desktop testing with keyboard).
+    /// Attach to the camera, which is a child of the "CameraRig" (= seat point) on the bike.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public class HeadPoseTracker : MonoBehaviour
@@ -19,10 +19,10 @@ namespace HoverRacer
         public bool IsTracking { get; private set; }
         public bool IsCalibrated { get; private set; }
 
-        /// <summary>Kopfversatz gegenüber der neutralen Haltung, im Bike-Koordinatensystem (m).</summary>
+        /// <summary>Head offset from the neutral pose, in bike space (m).</summary>
         public Vector3 LocalOffset => IsTracking ? transform.localPosition : Vector3.zero;
 
-        /// <summary>Kopfneigung seitlich in Grad (positiv = nach links gekippt).</summary>
+        /// <summary>Sideways head tilt in degrees (positive = tilted left).</summary>
         public float RollDegrees => IsTracking ? Mathf.DeltaAngle(0f, transform.localEulerAngles.z) : 0f;
 
         public event System.Action Recentered;
@@ -42,18 +42,18 @@ namespace HoverRacer
             Poll();
             if (IsTracking)
             {
-                if (!IsCalibrated) Recenter(); // sofort grob zentrieren
+                if (!IsCalibrated) Recenter(); // rough recenter right away
                 trackingTime += Time.deltaTime;
                 if (autoRecenter && !delayedRecenterDone && trackingTime > autoRecenterDelay)
                 {
                     delayedRecenterDone = true;
-                    Recenter(); // nochmals, wenn der Spieler sitzt
+                    Recenter(); // again once the player is seated
                 }
             }
             Apply();
         }
 
-        // Kurz vor dem Rendern nochmals lesen = weniger Latenz
+        // Read again just before rendering = less latency
         void OnBeforeRender()
         {
             Poll();
@@ -84,7 +84,7 @@ namespace HoverRacer
             transform.localRotation = neutralInv * rawRot;
         }
 
-        /// <summary>Aktuelle Kopfhaltung als neutral übernehmen (nur Blickrichtung, nicht Kopfneigung).</summary>
+        /// <summary>Store the current head pose as neutral (view direction only, not head tilt).</summary>
         public void Recenter()
         {
             if (!IsTracking) return;
