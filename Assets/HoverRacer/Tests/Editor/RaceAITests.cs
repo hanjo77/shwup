@@ -72,5 +72,24 @@ namespace HoverRacer.Tests
             Assert.That(AIDriverMath.PursuitSteer(-10f, 30f, 50f, 60f), Is.LessThan(0f));
             Assert.That(AIDriverMath.PursuitSteer(0f, 30f, 50f, 60f), Is.EqualTo(0f));
         }
+
+        [Test]
+        public void Result_BetterHalfGetsBravo()
+        {
+            Assert.That(RaceResult.IsBravo(1, 4), Is.True);
+            Assert.That(RaceResult.IsBravo(2, 4), Is.True);
+            Assert.That(RaceResult.IsBravo(3, 4), Is.False);
+            Assert.That(RaceResult.IsBravo(1, 1), Is.True);
+            Assert.That(RaceResult.IsBravo(3, 4, bravoMaxPosition: 3), Is.True);
+        }
+
+        [Test]
+        public void Result_CommentMatchesPosition()
+        {
+            Assert.That(RaceResult.CommentKey(1, 4, true), Is.EqualTo("result.comment.win"));
+            Assert.That(RaceResult.CommentKey(2, 4, true), Is.EqualTo("result.comment.good"));
+            Assert.That(RaceResult.CommentKey(3, 4, false), Is.EqualTo("result.comment.bad"));
+            Assert.That(RaceResult.CommentKey(4, 4, false), Is.EqualTo("result.comment.last"));
+        }
     }
 }

@@ -13,5 +13,8 @@ namespace HoverRacer
         public float Throttle { get; protected set; }
         public float Brake { get; protected set; }
         public float Tuck { get; protected set; }
+
+        /// <summary>Set by the RaceManager after the finish: the bike ignores the throttle and rolls out (steering and brake still work).</summary>
+        public bool Coasting { get; set; }
     }
 }

@@ -26,6 +26,10 @@ namespace HoverRacer
         [Tooltip("One button per language, in Language enum order")]
         public MenuButton[] languageItems;
 
+        [Header("Race")]
+        [Tooltip("Shows 'laps: X'")]
+        public UnityEngine.UI.Text lapsLabel;
+
         [Header("Cadence sensor")]
         [Tooltip("Switches the Bluetooth cadence sensor on/off")]
         public MenuButton cadenceToggleButton;
@@ -94,6 +98,19 @@ namespace HoverRacer
             if (sensorPanel != null) sensorPanel.SetActive(false);
             CloseLanguageList();
             RefreshLanguageButtons();
+            RefreshLaps();
+        }
+
+        /// <summary>Called by the - / + buttons of the lap count with -1 or +1.</summary>
+        public void ChangeLaps(int direction)
+        {
+            RaceSettings.Laps += direction;
+            RefreshLaps();
+        }
+
+        void RefreshLaps()
+        {
+            if (lapsLabel != null) lapsLabel.text = Localization.Format("options.laps", RaceSettings.Laps);
         }
 
         /// <summary>Opens the cadence sensor page (from the options).</summary>
@@ -203,6 +220,7 @@ namespace HoverRacer
 
         void RefreshLanguageButtons()
         {
+            RefreshLaps();
             Language current = Localization.Current;
             if (languageDropdown != null)
             {

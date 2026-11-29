@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 namespace HoverRacer
 {
     /// <summary>
-    /// Simple race loop: start grid, lap counting, lap times, race position, respawn after a crash.
+    /// Simple race loop: start grid, lap counting, lap times, race position, finish + result screen, respawn after a crash.
     /// Progress is measured via the closest point on the spline - no checkpoint triggers needed.
     /// Lap counting itself lives in <see cref="LapTracker"/> (shared with the AI opponents).
     /// </summary>
@@ -18,6 +18,14 @@ namespace HoverRacer
         [Tooltip("Computer opponents (filled in by 'HoverRacer/Add AI Opponents')")]
         public List<AIDriver> opponents = new List<AIDriver>();
 
+        [Tooltip("Shown after the finish; created automatically when empty")]
+        public RaceResultScreen resultScreen;
+
+        [Header("Race")]
+        [Tooltip("Laps per race. 0 = use the setting from the options menu (default 4)")]
+        [Min(0)] public int lapsOverride = 0;
+        [Tooltip("Seconds after the finish before 'confirm' restarts the race (avoids restarting by accident)")]
+        public float restartLockTime = 1.5f;
         [Tooltip("Start position on the track (0..1)")]
         [Range(0f, 1f)] public float startT = 0f;
         [Header("Start grid")]
@@ -39,6 +47,11 @@ namespace HoverRacer
         public string menuScene = "MainMenu";
 
         public int Lap => laps.Lap;
+        /// <summary>Laps needed to finish.</summary>
+        public int TotalLaps => lapsOverride > 0 ? lapsOverride : RaceSettings.Laps;
+        public bool Finished { get; private set; }
+        /// <summary>Total race time; stops at the finish.</summary>
+        public float RaceTime { get; private set; }
         public float CurrentLapTime { get; private set; }
         public float LastLapTime { get; private set; } = -1f;
         public float BestLapTime { get; private set; } = -1f;
@@ -54,6 +67,8 @@ namespace HoverRacer
         readonly List<float> opponentTotals = new List<float>();
         float lastSafeT;
         float sampleTimer;
+        int finishedCount;
+        float finishedAt;
 
         int ActiveOpponentCount
         {
@@ -77,6 +92,7 @@ namespace HoverRacer
             laps.Reset(startT);
             PlaceStartGrid();
             if (!bikeCollisions) DisableBikeCollisions();
+            if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
         }
 
         void PlaceStartGrid()
@@ -109,6 +125,15 @@ namespace HoverRacer
             if (track == null || bike == null) return;
 
             CurrentLapTime += Time.deltaTime;
+            if (!Finished) RaceTime += Time.deltaTime;
+
+            // Always read "confirm", so an old press from the race can't restart instantly after the finish
+            bool confirm = input != null && input.ConsumeConfirmRequest();
+            if (Finished && confirm && Time.time > finishedAt + restartLockTime)
+            {
+                SceneManager.LoadScene(gameObject.scene.name);
+                return;
+            }
 
             if (input != null && input.ConsumeResetRequest()) Respawn(lastSafeT);
             if (input != null && input.ConsumeMenuRequest() && Application.CanStreamedLevelBeLoaded(menuScene))
@@ -127,7 +152,7 @@ namespace HoverRacer
             if (bike.IsGrounded) lastSafeT = t;
             if (laps.Sample(t, track.IsClosed)) CompleteLap();
 
-            UpdatePosition();
+            if (!Finished) UpdatePosition();
 
             if (distance > maxDistanceFromTrack) Respawn(lastSafeT);
         }
@@ -142,10 +167,25 @@ namespace HoverRacer
 
         void CompleteLap()
         {
+            if (Finished) return; // a cool-down lap after the finish does not count
             LastLapTime = CurrentLapTime;
             if (BestLapTime < 0f || LastLapTime < BestLapTime) BestLapTime = LastLapTime;
             CurrentLapTime = 0f;
+            if (Lap > TotalLaps) Finish();
         }
+
+        void Finish()
+        {
+            Finished = true;
+            finishedAt = Time.time;
+            Position = RegisterFinish();
+            // The bike rolls out gently instead of stopping (no forced deceleration of the camera)
+            if (input != null) input.Coasting = true;
+            if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime);
+        }
+
+        /// <summary>A bike crossed the line after its last lap. Returns its final position (finish order).</summary>
+        public int RegisterFinish() => ++finishedCount;
 
         /// <summary>Place the bike at t on the road centre, facing the driving direction.</summary>
         public void Respawn(float t) => PlaceBike(bike, t, 0f);
