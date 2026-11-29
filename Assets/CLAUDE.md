@@ -1,0 +1,48 @@
+# HoverRacer – Projektregeln für den KI-Agenten
+
+## Worum es geht
+Futuristisches VR-Rennspiel mit **Hoverbikes**, inspiriert von WipEout (Tempo, Neon, Antigrav-Strecken)
+und V-Racer Hoverbikes (**Neigungssteuerung**: Lenken durch Oberkörper-/Kopfneigung).
+Hobby- und Lernprojekt: Der Entwickler hat Grundkenntnisse in Unity und will verstehen, was passiert.
+Der Agent baut das technische Fundament, der Mensch gestaltet Strecken, Fahrzeuge und das Fahrgefühl.
+
+## Arbeitsweise
+- **Kleine, prüfbare Schritte.** Pro Auftrag ein Feature, danach kurz erklären, was sich geändert hat und warum.
+- **Lernen hat Vorrang:** Neue Konzepte (PID, Quaternions, Splines …) in 2–3 Sätzen erklären, Code verständlich kommentieren (Kommentare und Bezeichner auf Englisch).
+- Vor grösseren Umbauten kurz den Plan nennen und auf ein Okay warten.
+- Spielgefühl kann der Agent nicht beurteilen – Tuning-Werte immer in `HoverbikeProfile`, im Inspector oder in ScriptableObjects einstellbar machen, nie hart codieren.
+- Nach Änderungen: Kompilierfehler prüfen (Unity-Konsole bzw. `Editor.log`). Für reine Logik bevorzugt EditMode-Tests unter `Assets/HoverRacer/Tests`.
+- Git: ein Commit pro abgeschlossenem Schritt, klare Commit-Nachricht.
+
+## Technik
+- **Unity 6 (6000.x LTS)**, URP, OpenXR (Quest + PCVR aus einem Projekt), Splines-Paket.
+- Unity-6-APIs verwenden: `rb.linearVelocity` (nicht `velocity`), `linearDamping`, `PhysicsMaterial`, `FindFirstObjectByType`.
+- Eingabe: `UnityEngine.XR.InputDevices` für Headset/Controller, Input System (`ENABLE_INPUT_SYSTEM`) für Tastatur/Gamepad.
+- Namespace `HoverRacer`, Editor-Code in `HoverRacer.EditorTools`.
+- Physik: 90 Hz Fixed Timestep (wird vom `RaceManager` gesetzt). Physik in `FixedUpdate`, Optik in `Update`.
+
+## Struktur
+```
+Assets/HoverRacer/
+  Scripts/Bike/     HoverbikeController (Physik), HoverbikeProfile (Werte), BikeInput (Neigung + Controller)
+  Scripts/XR/       HeadPoseTracker (Kopf → Kamera, Zentrieren)
+  Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten)
+  Scripts/Race/     RaceManager (Runden, Zeiten, Respawn)
+  Scripts/UI/       BikeHUD (Cockpit-Anzeige, World Space)
+  Scripts/Comfort/  SpeedVignette (Komfort)
+  Editor/           StarterSceneBuilder (Menü "HoverRacer")
+  Generated/        vom Builder erzeugte Assets – nicht von Hand bearbeiten, wird überschrieben
+  Scenes/
+```
+
+## Nicht verhandelbar: VR-Komfort und Performance
+- Die Kamera ist **nie** an der optischen Schräglage des Bikes befestigt (`Visual` neigt sich, `CameraRig` nicht).
+- Keine erzwungenen Kamerabewegungen (kein Kamera-Shake, kein Rollen ohne Kopfbewegung des Spielers).
+- Ziel: stabile 72 fps auf Quest 2, 90 fps auf Quest 3/PCVR. Budget Quest: < 150k Dreiecke sichtbar, < 100 Draw Calls, keine Echtzeitschatten, Post-Processing sparsam.
+- Komfortoptionen (Vignette, Lenkmodus Stick statt Neigung) müssen abschaltbar bleiben.
+
+## Begriffe
+- **Neigung/Lean**: seitlicher Kopfversatz + Kopfkippen relativ zur zentrierten Haltung → `BikeInput.Steer`.
+- **Ducken/Tuck**: Kopf nach vorne → kleiner Tempobonus.
+- **Section**: Streckeneinstellung pro Spline-Knoten (Breite, Neigung/Banking, Wölbung/Arc, Bandenhöhe).
+- **Arc**: 0° flach, 180° Halfpipe, 360° Röhre.
