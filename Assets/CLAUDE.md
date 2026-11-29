@@ -26,11 +26,12 @@ Der Agent baut das technische Fundament, der Mensch gestaltet Strecken, Fahrzeug
 Assets/HoverRacer/
   Scripts/Bike/     HoverbikeController (Physik), HoverbikeProfile (Werte), BikeInput (Neigung + Controller)
   Scripts/XR/       HeadPoseTracker (Kopf → Kamera, Zentrieren)
-  Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten)
+  Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten), LoopShape (Looping-Mathematik)
   Scripts/Race/     RaceManager (Runden, Zeiten, Respawn)
   Scripts/UI/       BikeHUD (Cockpit-Anzeige, World Space)
   Scripts/Comfort/  SpeedVignette (Komfort)
-  Editor/           StarterSceneBuilder (Menü "HoverRacer")
+  Editor/           StarterSceneBuilder (Menü "HoverRacer"), LoopTool (Menü "HoverRacer/Looping-Werkzeug")
+  Tests/Editor/     EditMode-Tests (Test Runner)
   Generated/        vom Builder erzeugte Assets – nicht von Hand bearbeiten, wird überschrieben
   Scenes/
 ```
