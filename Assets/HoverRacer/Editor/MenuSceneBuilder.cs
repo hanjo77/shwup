@@ -13,7 +13,7 @@ using static HoverRacer.EditorTools.StarterSceneBuilder;
 namespace HoverRacer.EditorTools
 {
     /// <summary>
-    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with an options page (language choice).
+    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with an options page (language dropdown) and a cadence sensor page.
     /// Same neon look as the starter track: dark night, magenta grid floor, glowing pylons and cyan edges.
     /// The menu is a world-space canvas about 2 m in front of the player; it is clicked with a controller
     /// laser (trigger) in VR or with the mouse on the desktop. The camera never moves on its own (VR comfort).
@@ -225,26 +225,113 @@ namespace HoverRacer.EditorTools
             Text optTitle = Localized(Label(opts, "Title", "", 96, new Vector2(0f, 250f), new Vector2(1000f, 140f), NeonCyan, FontStyle.Bold), "options.title");
             ChromaShadow(optTitle);
             Line(opts, new Vector2(0f, 170f), 560f);
-            Localized(Label(opts, "Language Label", "", 34, new Vector2(0f, 90f), new Vector2(600f, 50f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "options.language");
+            Localized(Label(opts, "Language Label", "", 34, new Vector2(0f, 120f), new Vector2(600f, 50f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "options.language");
 
-            MenuButton german = Button(opts, "German Button", null, new Vector2(-135f, -10f), new Vector2(250f, 84f));
-            german.label.text = Localization.NativeName(Language.German).ToUpperInvariant();
-            MenuButton english = Button(opts, "English Button", null, new Vector2(135f, -10f), new Vector2(250f, 84f));
-            english.label.text = Localization.NativeName(Language.English).ToUpperInvariant();
-            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -200f), new Vector2(480f, 84f));
+            // Language dropdown: the button shows the current language; its list is built at the end (drawn on top)
+            MenuButton languageDropdown = Button(opts, "Language Dropdown", null, new Vector2(0f, 45f), new Vector2(480f, 84f));
+            languageDropdown.label.text = Localization.NativeName(Localization.Current).ToUpperInvariant() + "  ▼";
+
+            // Opens the cadence sensor page
+            MenuButton sensorOpen = Button(opts, "Cadence Sensor Button", "options.cadence", new Vector2(0f, -100f), new Vector2(600f, 84f));
+
+            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -250f), new Vector2(480f, 84f));
+
+            // Built last so it is drawn over the other options while open
+            MenuButton[] languageItems = BuildLanguageList(opts, new Vector2(0f, 3f), out GameObject languageList);
             opts.gameObject.SetActive(false);
+
+            // ---------- Cadence sensor page ----------
+            // Labels of the toggle, device and rpm texts are filled in by MainMenu at runtime
+            Color soft = new Color(0.5f, 0.55f, 0.7f);
+            RectTransform sensor = Stretch(crt, "Sensor Panel");
+            Text sensorTitle = Localized(Label(sensor, "Title", "", 60, new Vector2(0f, 310f), new Vector2(1000f, 90f), NeonCyan, FontStyle.Bold), "options.cadence");
+            ChromaShadow(sensorTitle);
+            Line(sensor, new Vector2(0f, 255f), 560f);
+            MenuButton cadenceToggle = Button(sensor, "Cadence Toggle Button", null, new Vector2(-165f, 190f), new Vector2(310f, 72f));
+            cadenceToggle.label.text = Localization.Get("options.cadence.off");
+            MenuButton cadenceSearch = Button(sensor, "Cadence Search Button", "options.cadence.search", new Vector2(165f, 190f), new Vector2(310f, 72f));
+            Text cadenceStatus = Label(sensor, "Cadence Status", "", 24, new Vector2(0f, 125f), new Vector2(950f, 40f), soft, FontStyle.Normal);
+
+            Localized(Label(sensor, "Devices Label", "", 24, new Vector2(0f, 82f), new Vector2(800f, 36f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "cadence.devices");
+            var deviceButtons = new MenuButton[3];
+            for (int i = 0; i < deviceButtons.Length; i++)
+            {
+                deviceButtons[i] = Button(sensor, $"Device Button {i + 1}", null, new Vector2(0f, 32f - i * 58f), new Vector2(720f, 50f));
+                deviceButtons[i].label.fontSize = 28;
+                deviceButtons[i].gameObject.SetActive(false);
+            }
+
+            Text zeroLabel = RpmRow(sensor, "Zero Thrust", -165f, out MenuButton zeroMinus, out MenuButton zeroPlus);
+            Text fullLabel = RpmRow(sensor, "Full Thrust", -235f, out MenuButton fullMinus, out MenuButton fullPlus);
+
+            MenuButton sensorBack = Button(sensor, "Back Button", "options.back", new Vector2(0f, -320f), new Vector2(480f, 72f));
+            sensor.gameObject.SetActive(false);
 
             // ---------- Wiring (visible in the Inspector under each button's "On Click") ----------
             menu.mainPanel = main.gameObject;
             menu.optionsPanel = opts.gameObject;
-            menu.germanButton = german;
-            menu.englishButton = english;
+            menu.languageDropdown = languageDropdown;
+            menu.languageList = languageList;
+            menu.languageItems = languageItems;
+            menu.sensorPanel = sensor.gameObject;
+            menu.cadenceToggleButton = cadenceToggle;
+            menu.cadenceSearchButton = cadenceSearch;
+            menu.cadenceStatus = cadenceStatus;
+            menu.cadenceDeviceButtons = deviceButtons;
+            menu.zeroThrustLabel = zeroLabel;
+            menu.fullThrustLabel = fullLabel;
             UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.StartRace));
             UnityEventTools.AddPersistentListener(options.onClick, new UnityAction(menu.ShowOptions));
             UnityEventTools.AddPersistentListener(quit.onClick, new UnityAction(menu.Quit));
-            UnityEventTools.AddIntPersistentListener(german.onClick, menu.SetLanguage, (int)Language.German);
-            UnityEventTools.AddIntPersistentListener(english.onClick, menu.SetLanguage, (int)Language.English);
+            UnityEventTools.AddPersistentListener(languageDropdown.onClick, new UnityAction(menu.ToggleLanguageList));
+            foreach (Language language in Localization.All)
+                UnityEventTools.AddIntPersistentListener(languageItems[(int)language].onClick, menu.SetLanguage, (int)language);
+            UnityEventTools.AddPersistentListener(cadenceToggle.onClick, new UnityAction(menu.ToggleCadenceSensor));
+            UnityEventTools.AddPersistentListener(cadenceSearch.onClick, new UnityAction(menu.SearchNewCadenceSensor));
+            UnityEventTools.AddPersistentListener(sensorOpen.onClick, new UnityAction(menu.ShowSensor));
+            UnityEventTools.AddPersistentListener(sensorBack.onClick, new UnityAction(menu.ShowOptions));
+            for (int i = 0; i < deviceButtons.Length; i++)
+                UnityEventTools.AddIntPersistentListener(deviceButtons[i].onClick, menu.SelectCadenceDevice, i);
+            UnityEventTools.AddIntPersistentListener(zeroMinus.onClick, menu.ChangeZeroThrust, -1);
+            UnityEventTools.AddIntPersistentListener(zeroPlus.onClick, menu.ChangeZeroThrust, 1);
+            UnityEventTools.AddIntPersistentListener(fullMinus.onClick, menu.ChangeFullThrust, -1);
+            UnityEventTools.AddIntPersistentListener(fullPlus.onClick, menu.ChangeFullThrust, 1);
             UnityEventTools.AddPersistentListener(back.onClick, new UnityAction(menu.ShowMain));
+        }
+
+        /// <summary>
+        /// Pop-up list with one button per language, hanging below <paramref name="top"/> (the dropdown's lower edge).
+        /// It sits a few centimetres in front of the canvas, so the pointer rays hit the list
+        /// and not the option buttons it covers. Starts hidden.
+        /// </summary>
+        static MenuButton[] BuildLanguageList(RectTransform parent, Vector2 top, out GameObject listObject)
+        {
+            const float itemHeight = 42f, padding = 6f, width = 480f;
+            Language[] languages = Localization.All;
+            float height = languages.Length * itemHeight + 2f * padding;
+
+            RectTransform list = Centered(parent, "Language List", top - new Vector2(0f, height * 0.5f), new Vector2(width + 2f * padding, height));
+            list.localPosition += new Vector3(0f, 0f, -20f); // towards the player (-z faces the camera)
+            var plate = list.gameObject.AddComponent<Image>();
+            plate.color = new Color(0.02f, 0.02f, 0.06f, 1f);
+            plate.raycastTarget = false;
+            var outline = list.gameObject.AddComponent<Outline>();
+            outline.effectColor = NeonCyan;
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var items = new MenuButton[languages.Length];
+            for (int i = 0; i < languages.Length; i++)
+            {
+                float y = height * 0.5f - padding - itemHeight * (i + 0.5f);
+                MenuButton item = Button(list, languages[i] + " Item", null, new Vector2(0f, y), new Vector2(width, itemHeight - 2f));
+                item.label.fontSize = 28;
+                item.label.text = Localization.NativeName(languages[i]).ToUpperInvariant();
+                item.frame.effectDistance = new Vector2(1.5f, -1.5f);
+                items[i] = item;
+            }
+            listObject = list.gameObject;
+            listObject.SetActive(false);
+            return items;
         }
 
         /// <summary>Thin glowing bars around the canvas: cyan top and bottom, magenta sides.</summary>
@@ -325,6 +412,18 @@ namespace HoverRacer.EditorTools
             var img = Centered(parent, "Line", position, new Vector2(width, 4f)).gameObject.AddComponent<Image>();
             img.color = NeonMagenta;
             img.raycastTarget = false;
+        }
+
+        /// <summary>One "THRUST FROM 10 RPM  [-] [+]" row of the sensor page.</summary>
+        static Text RpmRow(RectTransform parent, string name, float y, out MenuButton minus, out MenuButton plus)
+        {
+            Text label = Label(parent, name + " Label", "", 32, new Vector2(-110f, y), new Vector2(560f, 60f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Bold);
+            label.alignment = TextAnchor.MiddleLeft;
+            minus = Button(parent, name + " Minus", null, new Vector2(250f, y), new Vector2(84f, 60f));
+            minus.label.text = "-";
+            plus = Button(parent, name + " Plus", null, new Vector2(350f, y), new Vector2(84f, 60f));
+            plus.label.text = "+";
+            return label;
         }
 
         static MenuButton Button(RectTransform parent, string name, string key, Vector2 position, Vector2 size)

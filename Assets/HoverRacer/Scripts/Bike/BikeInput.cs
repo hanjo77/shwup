@@ -26,6 +26,8 @@ namespace HoverRacer
     ///          A = recenter, X = reset onto track, thumbstick = steer (optional), left menu button = main menu
     /// Desktop: W/S or arrows = throttle/brake, A/D = steer, space = tuck, R = reset, C = recenter, Esc = main menu
     /// Gamepad: RT/LT = throttle/brake, left stick = steer, Y = reset, Start = main menu
+    /// Bike:    optional Bluetooth cadence sensor (see <see cref="CadenceSensor"/>) = throttle by pedalling;
+    ///          the trigger keeps working, the stronger signal wins.
     /// </summary>
     public class BikeInput : MonoBehaviour
     {
@@ -48,12 +50,20 @@ namespace HoverRacer
         [Tooltip("Steering smoothing (higher = more direct)")]
         public float steerSmoothing = 12f;
 
+        [Header("Cadence sensor (exercise bike)")]
+        // Start of thrust and full throttle (rpm) are player settings in the options menu, see CadenceSettings
+        [Tooltip("Response curve. Top speed grows with the square root of the throttle, " +
+                 "so 2 makes the speed roughly proportional to the cadence")]
+        [Range(0.5f, 3f)] public float cadenceResponse = 2f;
+
         public float Steer { get; private set; }
         public float Throttle { get; private set; }
         public float Brake { get; private set; }
         public float Tuck { get; private set; }
         /// <summary>Raw lean signal -1..1 (for the HUD and tuning).</summary>
         public float LeanRaw { get; private set; }
+        /// <summary>Throttle share coming from the cadence sensor (0..1), for the HUD.</summary>
+        public float CadenceThrottle { get; private set; }
 
         /// <summary>Was reset pressed? Cleared when read.</summary>
         public bool ConsumeResetRequest()
@@ -152,6 +162,15 @@ namespace HoverRacer
             if (Input.GetKeyDown(KeyCode.Escape)) menuRequested = true;
 #endif
 
+            // --- Cadence sensor: pedalling = throttle ---
+            CadenceThrottle = 0f;
+            if (CadenceSensor.Enabled)
+            {
+                CadenceSensor sensor = CadenceSensor.Instance;
+                if (sensor.IsDriving) CadenceThrottle = CadenceToThrottle(sensor.Rpm);
+                throttle = Mathf.Max(throttle, CadenceThrottle);
+            }
+
             if (recenter && head != null) head.Recenter();
 
             // --- Apply steering mode ---
@@ -177,6 +196,10 @@ namespace HoverRacer
             float n = Mathf.Clamp01((a - deadzone) / (1f - deadzone));
             return Mathf.Sign(x) * Mathf.Pow(n, responseExponent);
         }
+
+        /// <summary>Maps cadence (rpm) to throttle 0..1 using the rider's options and the Inspector curve.</summary>
+        public float CadenceToThrottle(float rpm) =>
+            CadenceSettings.ToThrottle(rpm, CadenceSettings.ZeroThrustRpm, CadenceSettings.FullThrustRpm, cadenceResponse);
 
         static float AbsMax(float a, float b) => Mathf.Abs(a) >= Mathf.Abs(b) ? a : b;
     }
