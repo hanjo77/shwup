@@ -275,7 +275,7 @@ namespace HoverRacer.EditorTools
             // Opens the cadence sensor page
             MenuButton sensorOpen = Button(opts, "Cadence Sensor Button", "options.cadence", new Vector2(0f, -80f), new Vector2(600f, 84f));
 
-            // Laps per race: "LAPS: 4  [-] [+]" (text filled in by MainMenu)
+            // Laps per race: "LAPS: 3  [-] [+]" (text filled in by MainMenu)
             Text lapsLabel = RpmRow(opts, "Laps", -180f, out MenuButton lapsMinus, out MenuButton lapsPlus);
             lapsLabel.text = Localization.Format("options.laps", RaceSettings.Laps);
 
