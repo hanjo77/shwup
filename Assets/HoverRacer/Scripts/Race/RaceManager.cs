@@ -22,7 +22,7 @@ namespace HoverRacer
         public RaceResultScreen resultScreen;
 
         [Header("Race")]
-        [Tooltip("Laps per race. 0 = use the setting from the options menu (default 4)")]
+        [Tooltip("Laps per race. 0 = use the track's Track Definition, or the setting from the options menu (default 4)")]
         [Min(0)] public int lapsOverride = 0;
         [Tooltip("Seconds after the finish before 'confirm' restarts the race (avoids restarting by accident)")]
         public float restartLockTime = 1.5f;
@@ -48,7 +48,7 @@ namespace HoverRacer
 
         public int Lap => laps.Lap;
         /// <summary>Laps needed to finish.</summary>
-        public int TotalLaps => lapsOverride > 0 ? lapsOverride : RaceSettings.Laps;
+        public int TotalLaps => lapsOverride > 0 ? lapsOverride : trackDefinition != null ? trackDefinition.Laps : RaceSettings.Laps;
         public bool Finished { get; private set; }
         /// <summary>Total race time; stops at the finish.</summary>
         public float RaceTime { get; private set; }
@@ -64,6 +64,7 @@ namespace HoverRacer
         public int RacerCount => 1 + ActiveOpponentCount;
 
         readonly LapTracker laps = new LapTracker();
+        TrackDefinition trackDefinition; // catalog entry of this scene, null when it is not in the track menu
         readonly List<float> opponentTotals = new List<float>();
         float lastSafeT;
         float sampleTimer;
@@ -83,6 +84,10 @@ namespace HoverRacer
         void Awake()
         {
             Time.fixedDeltaTime = 1f / physicsRate;
+            if (RaceSelection.Catalog != null) trackDefinition = RaceSelection.Catalog.FindTrackByScene(gameObject.scene.name);
+            // The bike chosen in the menu (model + handling); nothing happens without a catalog
+            BikeDefinition chosen = RaceSelection.Bike;
+            if (chosen != null) chosen.ApplyTo(bike);
         }
 
         void Start()
