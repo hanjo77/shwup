@@ -57,6 +57,8 @@ public class CadenceBle {
     public static final int STATE_CONNECTED_UNKNOWN = 4;
 
     private static final long RECONNECT_DELAY_MS = 2000;
+    /** Unknown devices: how often readable characteristics are polled (only changes are logged). */
+    private static final long PROBE_INTERVAL_MS = 500;
     private static final int MAX_QUEUED = 256;
 
     private static class Found {
@@ -73,6 +75,8 @@ public class CadenceBle {
     private final Map<String, Found> found = new LinkedHashMap<>(); // address -> info
     private final ArrayDeque<Runnable> gattOps = new ArrayDeque<>(); // BLE allows only one operation at a time
     private boolean gattBusy;
+    private final List<BluetoothGattCharacteristic> probeReads = new java.util.ArrayList<>();
+    private final Map<UUID, String> lastRead = new java.util.HashMap<>();
 
     private volatile int state = STATE_IDLE;
     private volatile String lastError = "";
@@ -274,6 +278,8 @@ public class CadenceBle {
     private void closeGatt() {
         gattOps.clear();
         gattBusy = false;
+        probeReads.clear();
+        lastRead.clear();
         if (gatt == null) return;
         try {
             gatt.disconnect();
@@ -345,16 +351,44 @@ public class CadenceBle {
             return;
         }
 
-        // Unknown protocol: read the device information and listen to everything that can notify
+        // Unknown protocol: read the device information, listen to everything that can notify and
+        // poll every readable characteristic of the vendor services (some sensors only update a value).
+        // Nothing is written to the device apart from the standard notification switches (CCCD).
+        try {
+            pushNote("bond state " + g.getDevice().getBondState() + " (10 none, 11 bonding, 12 bonded)");
+        } catch (SecurityException e) {
+            Log.w(TAG, "bond state", e);
+        }
+        probeReads.clear();
         for (BluetoothGattService s : services) {
+            boolean vendor = !isSigUuid(s.getUuid());
             for (BluetoothGattCharacteristic ch : s.getCharacteristics()) {
                 int p = ch.getProperties();
-                if (DEVICE_INFO.equals(s.getUuid()) && (p & BluetoothGattCharacteristic.PROPERTY_READ) != 0) read(g, ch);
+                boolean readable = (p & BluetoothGattCharacteristic.PROPERTY_READ) != 0;
+                if (DEVICE_INFO.equals(s.getUuid()) && readable) read(g, ch);
                 if ((p & (BluetoothGattCharacteristic.PROPERTY_NOTIFY | BluetoothGattCharacteristic.PROPERTY_INDICATE)) != 0)
                     subscribe(g, ch);
+                if (vendor && readable) probeReads.add(ch);
             }
         }
         state = STATE_CONNECTED_UNKNOWN;
+        main.postDelayed(probeTick, PROBE_INTERVAL_MS);
+    }
+
+    private final Runnable probeTick = new Runnable() {
+        @Override
+        public void run() {
+            BluetoothGatt g = gatt;
+            if (g == null || state != STATE_CONNECTED_UNKNOWN) return;
+            if (!gattBusy && gattOps.isEmpty())
+                for (BluetoothGattCharacteristic ch : probeReads) read(g, ch);
+            main.postDelayed(this, PROBE_INTERVAL_MS);
+        }
+    };
+
+    private static boolean isSigUuid(UUID uuid) {
+        String s = uuid.toString();
+        return s.startsWith("0000") && s.endsWith("-0000-1000-8000-00805f9b34fb");
     }
 
     private final BluetoothGattCallback gattCallback = new BluetoothGattCallback() {
@@ -363,6 +397,7 @@ public class CadenceBle {
             main.post(() -> {
                 if (g != gatt) return; // callback of an old connection
                 try {
+                    pushNote("connection state " + newState + " status " + status + " (2 connected, 0 disconnected)");
                     if (newState == BluetoothProfile.STATE_CONNECTED) {
                         g.discoverServices();
                     } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
@@ -387,20 +422,20 @@ public class CadenceBle {
 
         @Override
         public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor d, int status) {
+            // status 0 = ok; 5/15 = the device wants pairing/encryption, other values = refused
+            pushNote("subscribe " + d.getCharacteristic().getUuid() + " status " + status);
             main.post(CadenceBle.this::nextOp);
         }
 
         @Override
         @SuppressWarnings("deprecation")
         public void onCharacteristicRead(BluetoothGatt g, BluetoothGattCharacteristic ch, int status) {
-            pushRaw("read " + ch.getUuid(), ch.getValue());
-            main.post(CadenceBle.this::nextOp);
+            onRead(ch, ch.getValue(), status);
         }
 
         // Android 13+ (API 33) calls these overloads. No @Override, so they also compile against older SDKs.
         public void onCharacteristicRead(BluetoothGatt g, BluetoothGattCharacteristic ch, byte[] value, int status) {
-            pushRaw("read " + ch.getUuid(), value);
-            main.post(CadenceBle.this::nextOp);
+            onRead(ch, value, status);
         }
 
         public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic ch, byte[] value) {
@@ -414,6 +449,19 @@ public class CadenceBle {
             push(ch, ch.getValue());
         }
     };
+
+    /** Logs a read value, but only when it differs from the last read of the same characteristic. */
+    private void onRead(BluetoothGattCharacteristic ch, byte[] value, int status) {
+        String text = status == 0 && value != null ? hex(value) : "failed status " + status;
+        synchronized (lastRead) {
+            if (!text.equals(lastRead.put(ch.getUuid(), text))) rawPackets.add("read " + ch.getUuid() + ' ' + text);
+        }
+        main.post(this::nextOp);
+    }
+
+    private void pushNote(String note) {
+        rawPackets.add("# " + note);
+    }
 
     private void push(BluetoothGattCharacteristic ch, byte[] value) {
         if (value == null) return;
