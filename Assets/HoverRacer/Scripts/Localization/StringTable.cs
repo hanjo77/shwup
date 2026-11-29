@@ -22,6 +22,26 @@ namespace HoverRacer
             ["options.title"]     = new[] { "OPTIONEN",                                "OPTIONS" },
             ["options.language"]  = new[] { "SPRACHE",                                 "LANGUAGE" },
             ["options.back"]      = new[] { "ZURÜCK",                                  "BACK" },
+            ["options.cadence"]   = new[] { "TRITTFREQUENZ-SENSOR (VELO)",             "CADENCE SENSOR (BIKE)" },
+            ["options.cadence.on"]  = new[] { "SENSOR: AN",                            "SENSOR: ON" },
+            ["options.cadence.off"] = new[] { "SENSOR: AUS",                           "SENSOR: OFF" },
+            ["options.cadence.search"] = new[] { "NEU SUCHEN",                         "SEARCH AGAIN" },
+
+            // ---------- Cadence sensor status (options page) ----------
+            ["cadence.off"]       = new[] { "Aus  ·  Gas gibst du mit dem rechten Trigger",
+                                            "Off  ·  the right trigger is your throttle" },
+            ["cadence.unsupported"] = new[] { "Auf diesem Gerät nicht verfügbar (nur Quest)",
+                                            "Not available on this device (Quest only)" },
+            ["cadence.permission"] = new[] { "Bluetooth-Berechtigung fehlt  ·  Quest-Einstellungen > Apps",
+                                            "Bluetooth permission missing  ·  Quest settings > Apps" },
+            ["cadence.bluetoothoff"] = new[] { "Bluetooth ist ausgeschaltet",          "Bluetooth is switched off" },
+            ["cadence.searching"] = new[] { "Suche …  VZfit schliessen und ein paar Mal in die Pedale treten",
+                                            "Searching …  close VZfit and pedal a few turns" },
+            ["cadence.connecting"] = new[] { "Verbinde mit {0} …",                     "Connecting to {0} …" },
+            ["cadence.connected"] = new[] { "Verbunden: {0}  ·  {1} U/min",            "Connected: {0}  ·  {1} rpm" },
+
+            // ---------- Cockpit HUD (cadence) ----------
+            ["hud.cadence"]       = new[] { "{0} U/min",                               "{0} rpm" },
 
             // ---------- Cockpit HUD ----------
             ["hud.lap"]           = new[] { "Runde {0}",                               "Lap {0}" },

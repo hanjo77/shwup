@@ -13,7 +13,7 @@ using static HoverRacer.EditorTools.StarterSceneBuilder;
 namespace HoverRacer.EditorTools
 {
     /// <summary>
-    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with an options page (language choice).
+    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with an options page (language choice, cadence sensor).
     /// Same neon look as the starter track: dark night, magenta grid floor, glowing pylons and cyan edges.
     /// The menu is a world-space canvas about 2 m in front of the player; it is clicked with a controller
     /// laser (trigger) in VR or with the mouse on the desktop. The camera never moves on its own (VR comfort).
@@ -225,13 +225,21 @@ namespace HoverRacer.EditorTools
             Text optTitle = Localized(Label(opts, "Title", "", 96, new Vector2(0f, 250f), new Vector2(1000f, 140f), NeonCyan, FontStyle.Bold), "options.title");
             ChromaShadow(optTitle);
             Line(opts, new Vector2(0f, 170f), 560f);
-            Localized(Label(opts, "Language Label", "", 34, new Vector2(0f, 90f), new Vector2(600f, 50f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "options.language");
+            Localized(Label(opts, "Language Label", "", 34, new Vector2(0f, 120f), new Vector2(600f, 50f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "options.language");
 
-            MenuButton german = Button(opts, "German Button", null, new Vector2(-135f, -10f), new Vector2(250f, 84f));
+            MenuButton german = Button(opts, "German Button", null, new Vector2(-135f, 45f), new Vector2(250f, 84f));
             german.label.text = Localization.NativeName(Language.German).ToUpperInvariant();
-            MenuButton english = Button(opts, "English Button", null, new Vector2(135f, -10f), new Vector2(250f, 84f));
+            MenuButton english = Button(opts, "English Button", null, new Vector2(135f, 45f), new Vector2(250f, 84f));
             english.label.text = Localization.NativeName(Language.English).ToUpperInvariant();
-            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -200f), new Vector2(480f, 84f));
+
+            // Cadence sensor: on/off + "search again"; the label texts are set by MainMenu at runtime
+            Localized(Label(opts, "Cadence Label", "", 34, new Vector2(0f, -45f), new Vector2(800f, 50f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "options.cadence");
+            MenuButton cadenceToggle = Button(opts, "Cadence Toggle Button", null, new Vector2(-165f, -120f), new Vector2(310f, 84f));
+            cadenceToggle.label.text = Localization.Get("options.cadence.off");
+            MenuButton cadenceSearch = Button(opts, "Cadence Search Button", "options.cadence.search", new Vector2(165f, -120f), new Vector2(310f, 84f));
+            Text cadenceStatus = Label(opts, "Cadence Status", "", 24, new Vector2(0f, -190f), new Vector2(950f, 40f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal);
+
+            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -290f), new Vector2(480f, 84f));
             opts.gameObject.SetActive(false);
 
             // ---------- Wiring (visible in the Inspector under each button's "On Click") ----------
@@ -239,11 +247,16 @@ namespace HoverRacer.EditorTools
             menu.optionsPanel = opts.gameObject;
             menu.germanButton = german;
             menu.englishButton = english;
+            menu.cadenceToggleButton = cadenceToggle;
+            menu.cadenceSearchButton = cadenceSearch;
+            menu.cadenceStatus = cadenceStatus;
             UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.StartRace));
             UnityEventTools.AddPersistentListener(options.onClick, new UnityAction(menu.ShowOptions));
             UnityEventTools.AddPersistentListener(quit.onClick, new UnityAction(menu.Quit));
             UnityEventTools.AddIntPersistentListener(german.onClick, menu.SetLanguage, (int)Language.German);
             UnityEventTools.AddIntPersistentListener(english.onClick, menu.SetLanguage, (int)Language.English);
+            UnityEventTools.AddPersistentListener(cadenceToggle.onClick, new UnityAction(menu.ToggleCadenceSensor));
+            UnityEventTools.AddPersistentListener(cadenceSearch.onClick, new UnityAction(menu.SearchNewCadenceSensor));
             UnityEventTools.AddPersistentListener(back.onClick, new UnityAction(menu.ShowMain));
         }
 
