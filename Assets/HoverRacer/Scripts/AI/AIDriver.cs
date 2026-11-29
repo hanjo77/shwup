@@ -69,6 +69,9 @@ namespace HoverRacer
         /// <summary>Progress in laps (same scale as <see cref="RaceManager.TotalProgress"/>).</summary>
         public float TotalProgress => laps.Total;
         public int Lap => laps.Lap;
+        /// <summary>Crossed the line after the last lap (keeps driving afterwards).</summary>
+        public bool Finished { get; private set; }
+        public int FinishPosition { get; private set; }
 
         HoverbikeController bike;
         readonly LapTracker laps = new LapTracker();
@@ -114,6 +117,7 @@ namespace HoverRacer
             lastSafeT = t;
             lane = laneNow;
             laps.Reset(t);
+            Finished = false;
             launchTime = Time.time + launchDelay;
             stuckTimer = 0f;
             cornerTimer = 0f;
@@ -133,6 +137,11 @@ namespace HoverRacer
             lateral = Vector3.Dot(pos - here.position, here.right);
             if (bike.IsGrounded) lastSafeT = trackT;
             laps.Sample(trackT, track.IsClosed);
+            if (!Finished && race != null && laps.Lap > race.TotalLaps)
+            {
+                Finished = true;
+                FinishPosition = race.RegisterFinish();
+            }
 
             if (NeedsRespawn(distanceFromCentre, speed, dt))
             {

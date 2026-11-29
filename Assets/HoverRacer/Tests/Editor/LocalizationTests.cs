@@ -35,8 +35,8 @@ namespace HoverRacer.Tests
         [Test]
         public void LapPlaceholder_IsFilledIn()
         {
-            Assert.That(string.Format(StringTable.Lookup("hud.lap", Language.German), 3), Is.EqualTo("Runde 3"));
-            Assert.That(string.Format(StringTable.Lookup("hud.lap", Language.English), 3), Is.EqualTo("Lap 3"));
+            Assert.That(string.Format(StringTable.Lookup("hud.lap", Language.German), 3, 4), Is.EqualTo("Runde 3/4"));
+            Assert.That(string.Format(StringTable.Lookup("hud.lap", Language.English), 3, 4), Is.EqualTo("Lap 3/4"));
         }
     }
 }

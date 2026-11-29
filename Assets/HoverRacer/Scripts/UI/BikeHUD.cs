@@ -30,7 +30,7 @@ namespace HoverRacer
             if (race != null)
             {
                 // Texts come from the StringTable, so they follow the language chosen in the options
-                sb.AppendFormat(Localization.Get("hud.lap"), race.Lap).Append("   ");
+                sb.AppendFormat(Localization.Get("hud.lap"), Mathf.Min(race.Lap, race.TotalLaps), race.TotalLaps).Append("   ");
                 if (race.RacerCount > 1)
                     sb.AppendFormat(Localization.Get("hud.position"), race.Position, race.RacerCount).Append("   ");
                 sb.Append(Format(race.CurrentLapTime)).Append('\n');

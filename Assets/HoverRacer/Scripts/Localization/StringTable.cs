@@ -43,6 +43,9 @@ namespace HoverRacer
             ["options.back"] = new[] {
                 "ZURÜCK", "BACK", "RETOUR", "INDIETRO", "VOLVER",
                 "戻る", "返回", "뒤로", "НАЗАД" },
+            ["options.laps"] = new[] {
+                "RUNDEN: {0}", "LAPS: {0}", "TOURS : {0}", "GIRI: {0}", "VUELTAS: {0}",
+                "周回数: {0}", "圈数：{0}", "랩 수: {0}", "КРУГОВ: {0}" },
             ["options.cadence"] = new[] {
                 "TRITTFREQUENZ-SENSOR", "CADENCE SENSOR", "CAPTEUR DE CADENCE", "SENSORE DI CADENZA", "SENSOR DE CADENCIA",
                 "ケイデンスセンサー", "踏频传感器", "케이던스 센서", "ДАТЧИК КАДЕНСА" },
@@ -144,13 +147,10 @@ namespace HoverRacer
                 "{0} rpm", "{0} 转/分", "{0} rpm", "{0} об/мин" },
 
             // ---------- Cockpit HUD ----------
+            // {0} = current lap, {1} = laps in the race
             ["hud.lap"] = new[] {
-                "Runde {0}", "Lap {0}", "Tour {0}", "Giro {0}", "Vuelta {0}",
-                "ラップ {0}", "第 {0} 圈", "랩 {0}", "Круг {0}" },
-            ["hud.last"] = new[] {
-                "Letzte", "Last", "Dernier", "Ultimo", "Última",
-                "前回", "上圈", "이전", "Посл." },
-            // {0} = own position, {1} = number of bikes in the race
+                "Runde {0}/{1}", "Lap {0}/{1}", "Tour {0}/{1}", "Giro {0}/{1}", "Vuelta {0}/{1}",
+                "ラップ {0}/{1}", "第 {0}/{1} 圈", "랩 {0}/{1}", "Круг {0}/{1}" },
             ["hud.position"] = new[] {
                 "Platz {0}/{1}", "Pos {0}/{1}", "Pos. {0}/{1}", "Pos. {0}/{1}", "Pos. {0}/{1}",
                 "{0}位/{1}", "第 {0}/{1} 名", "{0}위/{1}", "Место {0}/{1}" },
@@ -178,6 +178,83 @@ namespace HoverRacer
                 "WASD/方向键   空格：俯身   R：重置   Esc：菜单",
                 "WASD/방향키   스페이스: 숙이기   R: 리셋   Esc: 메뉴",
                 "WASD/Стрелки   Пробел: пригнуться   R: сброс   Esc: меню" },
+
+            // ---------- Result screen after the finish ----------
+            ["result.bravo"] = new[] {
+                "BRAVO!", "BRAVO!", "BRAVO !", "BRAVO!", "¡BRAVO!",
+                "ブラボー！", "太棒了！", "브라보!", "БРАВО!" },
+            ["result.pfui"] = new[] {
+                "PFUI!", "BOO!", "HOUUU !", "BUUU!", "¡BUUU!",
+                "ブーッ！", "嘘——！", "우우~!", "ФУ!" },
+            ["result.comment.win"] = new[] {
+                "Unschlagbar! Die KI hat nur deine Rücklichter gesehen.",
+                "Unbeatable! The AI only saw your tail lights.",
+                "Imbattable ! L'IA n'a vu que tes feux arrière.",
+                "Imbattibile! L'IA ha visto solo i tuoi fanali posteriori.",
+                "¡Imbatible! La IA solo vio tus luces traseras.",
+                "無敵！AIはあなたのテールライトしか見ていない。",
+                "无人能敌！AI 只看到了你的尾灯。",
+                "무적! AI는 당신의 후미등만 봤어요.",
+                "Непобедим! ИИ видел только твои задние огни." },
+            ["result.comment.good"] = new[] {
+                "Stark gefahren - fast ganz oben!",
+                "Strong ride - almost at the top!",
+                "Belle course - presque au sommet !",
+                "Bella gara: quasi in cima!",
+                "¡Buena carrera, casi en lo más alto!",
+                "ナイスラン！あと一歩でトップ！",
+                "跑得漂亮——差一点就登顶了！",
+                "멋진 주행! 정상까지 거의 다 왔어요!",
+                "Отличная гонка - почти на вершине!" },
+            ["result.comment.bad"] = new[] {
+                "Die KI winkt dir freundlich zu ... von weit vorne.",
+                "The AI waves at you kindly ... from far ahead.",
+                "L'IA te fait coucou ... de très loin devant.",
+                "L'IA ti saluta gentilmente ... da molto più avanti.",
+                "La IA te saluda amablemente ... desde muy por delante.",
+                "AIが手を振っている…はるか前方から。",
+                "AI 友好地向你挥手……在遥远的前方。",
+                "AI가 친절하게 손을 흔드네요... 저 멀리 앞에서.",
+                "ИИ дружелюбно машет тебе ... издалека впереди." },
+            ["result.comment.last"] = new[] {
+                "Letzter Platz. Ernsthaft? Die Hoverbikes schämen sich.",
+                "Last place. Seriously? Even the hoverbikes are embarrassed.",
+                "Dernier. Sérieusement ? Même les hoverbikes ont honte.",
+                "Ultimo posto. Sul serio? Si vergognano perfino gli hoverbike.",
+                "Último puesto. ¿En serio? Hasta las hoverbikes se avergüenzan.",
+                "最下位。本気？ホバーバイクも恥ずかしがってるよ。",
+                "倒数第一。认真的吗？连悬浮摩托都替你害臊。",
+                "꼴찌. 진심이에요? 호버바이크도 부끄러워해요.",
+                "Последнее место. Серьёзно? Даже ховербайкам стыдно." },
+            // {0} = own position, {1} = number of bikes
+            ["result.place"] = new[] {
+                "PLATZ {0} VON {1}", "PLACE {0} OF {1}", "PLACE {0} SUR {1}", "POSIZIONE {0} SU {1}", "PUESTO {0} DE {1}",
+                "{1}台中 {0}位", "第 {0} 名（共 {1} 名）", "{1}명 중 {0}위", "МЕСТО {0} ИЗ {1}" },
+            // {0} = race time, {1} = best lap
+            ["result.times"] = new[] {
+                "Zeit {0}   Beste Runde {1}", "Time {0}   Best lap {1}", "Temps {0}   Meilleur tour {1}",
+                "Tempo {0}   Giro migliore {1}", "Tiempo {0}   Mejor vuelta {1}",
+                "タイム {0}   ベストラップ {1}", "用时 {0}   最佳圈速 {1}", "기록 {0}   베스트 랩 {1}", "Время {0}   Лучший круг {1}" },
+            ["result.hint.vr"] = new[] {
+                "A: nochmal fahren   Menütaste: Hauptmenü",
+                "A: race again   Menu button: main menu",
+                "A : rejouer   Bouton menu : menu principal",
+                "A: corri di nuovo   Tasto menu: menu principale",
+                "A: correr otra vez   Botón menú: menú principal",
+                "A: もう一度   メニューボタン: メインメニュー",
+                "A：再来一局   菜单键：主菜单",
+                "A: 다시 달리기   메뉴 버튼: 메인 메뉴",
+                "A: ещё раз   Кнопка меню: главное меню" },
+            ["result.hint.desktop"] = new[] {
+                "Enter: nochmal fahren   Esc: Hauptmenü",
+                "Enter: race again   Esc: main menu",
+                "Entrée : rejouer   Échap : menu principal",
+                "Invio: corri di nuovo   Esc: menu principale",
+                "Intro: correr otra vez   Esc: menú principal",
+                "Enter: もう一度   Esc: メインメニュー",
+                "Enter：再来一局   Esc：主菜单",
+                "Enter: 다시 달리기   Esc: 메인 메뉴",
+                "Enter: ещё раз   Esc: главное меню" },
         };
 
         /// <summary>Text for key and language, or null if the key does not exist.</summary>

@@ -52,7 +52,7 @@ namespace HoverRacer
             float dt = Time.fixedDeltaTime;
 
             float steer = input != null ? input.Steer : 0f;
-            float throttle = input != null ? input.Throttle : 0f;
+            float throttle = input != null && !input.Coasting ? input.Throttle : 0f;
             float brake = input != null ? input.Brake : 0f;
             float tuck = input != null ? input.Tuck : 0f;
 

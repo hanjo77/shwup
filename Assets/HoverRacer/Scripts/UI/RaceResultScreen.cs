@@ -1,0 +1,149 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.XR;
+
+namespace HoverRacer
+{
+    /// <summary>
+    /// "BRAVO!" or "PFUI!" panel shown after the finish, depending on the final position.
+    /// It hangs in front of the rider as part of the bike (world-space canvas, child of the bike),
+    /// so it stays calm in view while the bike rolls out - nothing moves the camera.
+    /// Built in code by <see cref="Create"/>, so existing race scenes get it without a rebuild.
+    /// </summary>
+    public class RaceResultScreen : MonoBehaviour
+    {
+        public GameObject panel;
+        public Text title;
+        public Text comment;
+        public Text place;
+        public Text times;
+        public Text hint;
+
+        [Tooltip("Worst position that still gets a 'Bravo'. 0 = better half of the field")]
+        [Min(0)] public int bravoMaxPosition = 0;
+        public Color bravoColor = new Color(0.1f, 0.9f, 1f);
+        public Color pfuiColor = new Color(1f, 0.15f, 0.75f);
+
+        bool bravo;
+        float shownAt = -1f;
+
+        static readonly Color Soft = new Color(0.75f, 0.8f, 0.95f);
+
+        void Awake()
+        {
+            if (panel != null) panel.SetActive(false);
+        }
+
+        public void Show(int position, int racers, float raceTime, float bestLap)
+        {
+            bravo = RaceResult.IsBravo(position, racers, bravoMaxPosition);
+            Color main = bravo ? bravoColor : pfuiColor;
+            Color accent = bravo ? pfuiColor : bravoColor;
+
+            title.text = Localization.Get(bravo ? "result.bravo" : "result.pfui");
+            title.color = main;
+            var shadow = title.GetComponent<Shadow>();
+            if (shadow != null) shadow.effectColor = accent;
+            comment.text = Localization.Get(RaceResult.CommentKey(position, racers, bravo));
+            place.text = Localization.Format("result.place", position, racers);
+            times.text = Localization.Format("result.times", FormatTime(raceTime), FormatTime(bestLap));
+            hint.text = Localization.Get(XRSettings.isDeviceActive ? "result.hint.vr" : "result.hint.desktop");
+
+            var frame = panel.GetComponent<Outline>();
+            if (frame != null) frame.effectColor = main;
+
+            panel.SetActive(true);
+            shownAt = Time.time;
+        }
+
+        void Update()
+        {
+            if (shownAt < 0f || title == null) return;
+            float t = Time.time - shownAt;
+            // Only the title text moves (pop-in, then a pulse or a mocking wobble); the view stays still
+            float pop = 1f + 0.6f * Mathf.Exp(-8f * t) * Mathf.Cos(18f * t);
+            if (bravo)
+            {
+                title.transform.localScale = Vector3.one * (pop + 0.04f * Mathf.Sin(t * 4f));
+                title.transform.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                title.transform.localScale = Vector3.one * pop;
+                title.transform.localRotation = Quaternion.Euler(0f, 0f, 5f * Mathf.Sin(t * 7f));
+            }
+        }
+
+        static string FormatTime(float seconds)
+        {
+            if (seconds < 0f) return "--:--.--";
+            int m = (int)(seconds / 60f);
+            float s = seconds - m * 60f;
+            return $"{m}:{s:00.00}";
+        }
+
+        // ======================================================================== Building
+
+        /// <summary>Creates the hidden result panel in front of the rider seat of <paramref name="bike"/>.</summary>
+        public static RaceResultScreen Create(Transform bike)
+        {
+            var canvasGO = new GameObject("Result Screen", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            canvasGO.transform.SetParent(bike, false);
+            canvasGO.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            canvasGO.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 2f; // sharper text in world space
+            var rt = (RectTransform)canvasGO.transform;
+            rt.sizeDelta = new Vector2(1000f, 560f);
+            rt.localPosition = new Vector3(0f, 1.1f, 1.9f); // above the cockpit HUD, about 2 m in front of the eyes
+            rt.localRotation = Quaternion.identity;
+            rt.localScale = Vector3.one * 0.0013f;     // 1000 units = 1.3 m
+
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var screen = canvasGO.AddComponent<RaceResultScreen>();
+
+            var panelGO = new GameObject("Panel", typeof(RectTransform));
+            panelGO.transform.SetParent(rt, false);
+            var prt = (RectTransform)panelGO.transform;
+            prt.anchorMin = Vector2.zero;
+            prt.anchorMax = Vector2.one;
+            prt.offsetMin = prt.offsetMax = Vector2.zero;
+            var plate = panelGO.AddComponent<Image>();
+            plate.color = new Color(0.02f, 0.02f, 0.06f, 0.92f);
+            plate.raycastTarget = false;
+            var frame = panelGO.AddComponent<Outline>();
+            frame.effectDistance = new Vector2(6f, -6f);
+
+            screen.panel = panelGO;
+            screen.title = MakeText(prt, "Title", font, 150, FontStyle.Bold, new Vector2(0f, 165f), new Vector2(1000f, 190f), Color.white);
+            var chroma = screen.title.gameObject.AddComponent<Shadow>();
+            chroma.effectDistance = new Vector2(6f, -6f);
+            screen.comment = MakeText(prt, "Comment", font, 40, FontStyle.Normal, new Vector2(0f, 50f), new Vector2(980f, 60f), Color.white);
+            screen.place = MakeText(prt, "Place", font, 60, FontStyle.Bold, new Vector2(0f, -40f), new Vector2(980f, 80f), Color.white);
+            screen.times = MakeText(prt, "Times", font, 32, FontStyle.Normal, new Vector2(0f, -120f), new Vector2(980f, 50f), Soft);
+            screen.hint = MakeText(prt, "Hint", font, 26, FontStyle.Normal, new Vector2(0f, -215f), new Vector2(980f, 40f), new Color(0.5f, 0.55f, 0.7f));
+
+            panelGO.SetActive(false);
+            return screen;
+        }
+
+        static Text MakeText(RectTransform parent, string name, Font font, int size, FontStyle style, Vector2 position, Vector2 rectSize, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = rectSize;
+            rt.anchoredPosition = position;
+            var text = go.AddComponent<Text>();
+            text.font = font;
+            text.fontSize = size;
+            text.fontStyle = style;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = color;
+            text.supportRichText = true;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+            return text;
+        }
+    }
+}
