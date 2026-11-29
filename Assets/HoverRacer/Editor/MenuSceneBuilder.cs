@@ -13,7 +13,7 @@ using static HoverRacer.EditorTools.StarterSceneBuilder;
 namespace HoverRacer.EditorTools
 {
     /// <summary>
-    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with an options page (language dropdown) and a cadence sensor page.
+    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with a track selection page, an options page (language dropdown) and a cadence sensor page.
     /// Same neon look as the starter track: dark night, magenta grid floor, glowing pylons and cyan edges.
     /// The menu is a world-space canvas about 2 m in front of the player; it is clicked with a controller
     /// laser (trigger) in VR or with the mouse on the desktop. The camera never moves on its own (VR comfort).
@@ -105,14 +105,16 @@ namespace HoverRacer.EditorTools
             bikeStand.gameObject.AddComponent<Turntable>();
 
             // ---------- Menu ----------
-            BuildMenu(edgeMat, pylonMat);
+            ContentTools.GetOrCreateCatalog(); // tracks and bikes for the track selection
+            MainMenu menu = BuildMenu(edgeMat, pylonMat);
+            menu.bikeDisplay = bikeStand;
 
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, MenuScenePath);
             AddSceneToBuildSettings(MenuScenePath, true); // index 0 = the scene the game starts with
             AssetDatabase.SaveAssets();
             Debug.Log("[HoverRacer] Menu scene built: " + MenuScenePath +
-                      "  -> press Play. 'Start race' loads the starter track (build it first via 'HoverRacer/Build Starter Scene').");
+                      "  -> press Play. 'Start race' opens the track selection (tracks/bikes: Assets/HoverRacer/Resources/ContentCatalog).");
         }
 
         // ======================================================================== Rig
@@ -187,7 +189,7 @@ namespace HoverRacer.EditorTools
 
         // ======================================================================== Menu
 
-        static void BuildMenu(Material edgeMat, Material pylonMat)
+        static MainMenu BuildMenu(Material edgeMat, Material pylonMat)
         {
             var root = new GameObject("Menu");
             var menu = root.AddComponent<MainMenu>();
@@ -219,6 +221,45 @@ namespace HoverRacer.EditorTools
             MenuButton options = Button(main, "Options Button", "menu.options", new Vector2(0f, -100f), new Vector2(480f, 84f));
             MenuButton quit = Button(main, "Quit Button", "menu.quit", new Vector2(0f, -210f), new Vector2(480f, 84f));
             Localized(Label(main, "Hint", "", 22, new Vector2(0f, -330f), new Vector2(1000f, 40f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal), "menu.hint");
+
+            // ---------- Track selection panel ----------
+            // Texts, picture and arrow visibility are filled in by MainMenu from the content catalog
+            Color softText = new Color(0.75f, 0.8f, 0.95f);
+            RectTransform trackPanel = Stretch(crt, "Track Panel");
+            Text trackTitle = Localized(Label(trackPanel, "Title", "", 60, new Vector2(0f, 340f), new Vector2(1000f, 80f), NeonCyan, FontStyle.Bold), "track.title");
+            ChromaShadow(trackTitle);
+            Line(trackPanel, new Vector2(0f, 292f), 560f);
+
+            // Preview picture (16:9) with a cyan frame; the "no preview" text sits on top when there is no picture
+            RectTransform previewRect = Centered(trackPanel, "Track Preview", new Vector2(0f, 160f), new Vector2(400f, 225f));
+            var preview = previewRect.gameObject.AddComponent<RawImage>();
+            preview.raycastTarget = false;
+            preview.color = new Color(0.06f, 0.06f, 0.12f);
+            var previewFrame = previewRect.gameObject.AddComponent<Outline>();
+            previewFrame.effectColor = NeonCyan;
+            previewFrame.effectDistance = new Vector2(3f, -3f);
+            Text previewMissing = Localized(Label(previewRect, "No Preview", "", 26, Vector2.zero, new Vector2(400f, 225f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal), "track.nopreview");
+
+            MenuButton trackPrev = Button(trackPanel, "Track Prev", null, new Vector2(-300f, 160f), new Vector2(90f, 140f));
+            trackPrev.label.text = "<";
+            trackPrev.label.fontSize = 64;
+            MenuButton trackNext = Button(trackPanel, "Track Next", null, new Vector2(300f, 160f), new Vector2(90f, 140f));
+            trackNext.label.text = ">";
+            trackNext.label.fontSize = 64;
+
+            Text trackName = Label(trackPanel, "Track Name", "", 48, new Vector2(0f, 10f), new Vector2(1000f, 60f), NeonCyan, FontStyle.Bold);
+            ChromaShadow(trackName);
+            Text trackDescription = Label(trackPanel, "Track Description", "", 24, new Vector2(0f, -38f), new Vector2(900f, 36f), softText, FontStyle.Normal);
+            Text trackInfo = Label(trackPanel, "Track Info", "", 22, new Vector2(0f, -76f), new Vector2(900f, 32f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal);
+
+            // "BIKE: PROTOTYPE  [<] [>]"
+            Text bikeLabel = RpmRow(trackPanel, "Bike", -145f, out MenuButton bikePrev, out MenuButton bikeNext);
+            bikePrev.label.text = "<";
+            bikeNext.label.text = ">";
+
+            MenuButton go = Button(trackPanel, "Go Button", "track.go", new Vector2(0f, -235f), new Vector2(480f, 84f));
+            MenuButton trackBack = Button(trackPanel, "Back Button", "options.back", new Vector2(0f, -330f), new Vector2(480f, 72f));
+            trackPanel.gameObject.SetActive(false);
 
             // ---------- Options panel ----------
             RectTransform opts = Stretch(crt, "Options Panel");
@@ -273,6 +314,17 @@ namespace HoverRacer.EditorTools
 
             // ---------- Wiring (visible in the Inspector under each button's "On Click") ----------
             menu.mainPanel = main.gameObject;
+            menu.trackPanel = trackPanel.gameObject;
+            menu.trackPreview = preview;
+            menu.trackPreviewMissing = previewMissing;
+            menu.trackName = trackName;
+            menu.trackDescription = trackDescription;
+            menu.trackInfo = trackInfo;
+            menu.bikeLabel = bikeLabel;
+            menu.trackPrevButton = trackPrev;
+            menu.trackNextButton = trackNext;
+            menu.bikePrevButton = bikePrev;
+            menu.bikeNextButton = bikeNext;
             menu.optionsPanel = opts.gameObject;
             menu.languageDropdown = languageDropdown;
             menu.languageList = languageList;
@@ -285,7 +337,13 @@ namespace HoverRacer.EditorTools
             menu.zeroThrustLabel = zeroLabel;
             menu.fullThrustLabel = fullLabel;
             menu.lapsLabel = lapsLabel;
-            UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.StartRace));
+            UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.ShowTrackSelect));
+            UnityEventTools.AddPersistentListener(go.onClick, new UnityAction(menu.StartRace));
+            UnityEventTools.AddPersistentListener(trackBack.onClick, new UnityAction(menu.ShowMain));
+            UnityEventTools.AddIntPersistentListener(trackPrev.onClick, menu.ChangeTrack, -1);
+            UnityEventTools.AddIntPersistentListener(trackNext.onClick, menu.ChangeTrack, 1);
+            UnityEventTools.AddIntPersistentListener(bikePrev.onClick, menu.ChangeBike, -1);
+            UnityEventTools.AddIntPersistentListener(bikeNext.onClick, menu.ChangeBike, 1);
             UnityEventTools.AddPersistentListener(options.onClick, new UnityAction(menu.ShowOptions));
             UnityEventTools.AddPersistentListener(quit.onClick, new UnityAction(menu.Quit));
             UnityEventTools.AddPersistentListener(languageDropdown.onClick, new UnityAction(menu.ToggleLanguageList));
@@ -304,6 +362,7 @@ namespace HoverRacer.EditorTools
             UnityEventTools.AddIntPersistentListener(lapsMinus.onClick, menu.ChangeLaps, -1);
             UnityEventTools.AddIntPersistentListener(lapsPlus.onClick, menu.ChangeLaps, 1);
             UnityEventTools.AddPersistentListener(back.onClick, new UnityAction(menu.ShowMain));
+            return menu;
         }
 
         /// <summary>

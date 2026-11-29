@@ -41,6 +41,8 @@ It is a hobby and learning project, built step by step in Unity 6.
 - 🌍 **9 languages**: English, German, French, Italian, Spanish, Japanese, Chinese, Korean and Russian,
   selectable from a dropdown in the options menu.
 - 🖥️ **Title and options menu** in VR, clicked with a controller laser (or the mouse on desktop).
+- 🗺️ **Track and bike selection**: every track and bike is a small data asset in a catalog, so adding your own
+  is a matter of a few clicks (see below).
 - 🛋️ **VR comfort first**: no forced camera motion, no camera shake, no roll you didn't cause yourself,
   plus an optional speed vignette.
 
@@ -103,7 +105,9 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
    | Menu item | What it does |
    | --- | --- |
    | `HoverRacer → Build Starter Scene` | Builds a playable race scene: track, hoverbike with VR rig, HUD, lighting, post-processing and decoration. |
-   | `HoverRacer → Build Menu Scene` | Builds the title screen with the options page (laps, language, cadence sensor) and sets it as the first scene of the build. |
+   | `HoverRacer → Build Menu Scene` | Builds the title screen with the track selection and the options page (laps, language, cadence sensor) and sets it as the first scene of the build. |
+   | `HoverRacer → Register Open Scene as Track` | Adds the open race scene to the track selection, with a preview picture taken from the Scene view. |
+   | `HoverRacer → Open Content Catalog` | Selects the catalog that lists all tracks and bikes of the selection menu. |
    | `HoverRacer → Add AI Opponents` | Adds three AI bikes to the open race scene. |
    | `HoverRacer → Rebuild Decoration` | Regenerates the neon decoration around the track. |
    | `HoverRacer → Loop Tool` | Opens the loop tool to insert a loop into the selected track. |
@@ -129,6 +133,25 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
    then click **Insert loop**. `Ctrl+Z` undoes it.
 4. The mesh and colliders are regenerated from the spline automatically.
 
+To race it as an **extra** track next to the starter track:
+
+1. Duplicate `Assets/HoverRacer/Scenes/StarterTrack.unity` (`Ctrl+D`), rename it and open the copy.
+2. Reshape the track as above. Then point the Scene view at a nice spot and run `HoverRacer → Register Open Scene as Track`.
+   This creates a **Track Definition** in `Assets/HoverRacer/Content/Tracks/`, takes the preview picture,
+   adds the scene to the build list and lists it in the catalog.
+3. In the Track Definition, set the name, a description and optionally a fixed lap count (0 = use the options setting).
+   Run the menu item again any time to take a new preview picture.
+
+## 🏍️ Your own bike
+
+1. **Assets → Create → HoverRacer → Bike Definition** (in `Assets/HoverRacer/Content/Bikes/`).
+2. Give it a name, a **model prefab** (facing +Z, origin at the bike's centre; colliders in it are ignored) and/or
+   a **Hoverbike Profile** for the handling. Empty fields keep what the race scene has.
+3. Drag it into the **Bikes** list of the catalog (`HoverRacer → Open Content Catalog`). The menu shows its model on the turntable.
+
+The order of the catalog lists is the order in the menu. The catalog and definitions are yours: the builders only
+create them when they are missing and never overwrite them.
+
 ## 🗂️ Project structure
 
 ```
@@ -137,6 +160,7 @@ Assets/HoverRacer/
   Scripts/XR/            Head tracking and recentering
   Scripts/Track/         Spline-to-mesh track generator and loop math
   Scripts/Race/          Race manager, lap counting, positions, race settings
+  Scripts/Content/       Track/Bike Definitions, content catalog, saved track/bike choice
   Scripts/AI/            AI opponents
   Scripts/UI/            Cockpit HUD and result screen
   Scripts/Menu/          Title and options menu, VR laser pointer, mouse pointer
@@ -145,6 +169,8 @@ Assets/HoverRacer/
   Scripts/Comfort/       Speed vignette
   Editor/                Scene builders, Loop Tool, AI opponent builder, Android manifest setup
   Tests/Editor/          EditMode tests
+  Content/               Your Track and Bike Definitions (+ track preview pictures)
+  Resources/             ContentCatalog: which tracks and bikes the menu offers
   Generated/             Builder output (do not edit by hand)
 Assets/Plugins/Android/  CadenceBle.java, the BLE client for the CSC profile
 ```

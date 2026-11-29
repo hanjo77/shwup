@@ -151,6 +151,7 @@ namespace HoverRacer.EditorTools
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings(ScenePath, false);
+            ContentTools.GetOrCreateCatalog(); // lists this scene in the track selection (only created once)
             AssetDatabase.SaveAssets();
             Selection.activeGameObject = track.gameObject;
             Debug.Log("[HoverRacer] Starter scene built: " + ScenePath + "  -> press Play (desktop: WASD) or connect a headset via Link.");

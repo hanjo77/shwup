@@ -59,6 +59,47 @@ namespace HoverRacer
                 "NEU SUCHEN", "SEARCH AGAIN", "RECHERCHER", "CERCA DI NUOVO", "BUSCAR DE NUEVO",
                 "再検索", "重新搜索", "다시 검색", "ИСКАТЬ СНОВА" },
 
+            // ---------- Track selection (opens from "Start race") ----------
+            ["track.title"] = new[] {
+                "STRECKE WÄHLEN", "CHOOSE TRACK", "CHOISIR LE CIRCUIT", "SCEGLI IL CIRCUITO", "ELIGE CIRCUITO",
+                "コース選択", "选择赛道", "트랙 선택", "ВЫБОР ТРАССЫ" },
+            ["track.go"] = new[] {
+                "LOS!", "GO!", "C'EST PARTI !", "VIA!", "¡VAMOS!",
+                "スタート！", "出发！", "출발!", "ПОЕХАЛИ!" },
+            // {0} = name of the chosen bike
+            ["track.bike"] = new[] {
+                "BIKE: {0}", "BIKE: {0}", "MOTO : {0}", "MOTO: {0}", "MOTO: {0}",
+                "バイク: {0}", "摩托：{0}", "바이크: {0}", "БАЙК: {0}" },
+            // {0} = number of the shown track, {1} = number of tracks
+            ["track.counter"] = new[] {
+                "STRECKE {0}/{1}", "TRACK {0}/{1}", "CIRCUIT {0}/{1}", "CIRCUITO {0}/{1}", "CIRCUITO {0}/{1}",
+                "コース {0}/{1}", "赛道 {0}/{1}", "트랙 {0}/{1}", "ТРАССА {0}/{1}" },
+            ["track.nopreview"] = new[] {
+                "KEIN VORSCHAUBILD", "NO PREVIEW", "PAS D'APERÇU", "NESSUNA ANTEPRIMA", "SIN VISTA PREVIA",
+                "プレビューなし", "无预览", "미리보기 없음", "НЕТ ПРЕВЬЮ" },
+            ["track.empty"] = new[] {
+                "Keine Strecken im Katalog", "No tracks in the catalog", "Aucun circuit dans le catalogue",
+                "Nessun circuito nel catalogo", "No hay circuitos en el catálogo",
+                "カタログにコースがありません", "目录中没有赛道", "카탈로그에 트랙이 없습니다", "В каталоге нет трасс" },
+
+            // ---------- Built-in content (used by the default Track/Bike Definitions via their name keys) ----------
+            ["track.starter.name"] = new[] {
+                "STARTSTRECKE", "STARTER TRACK", "CIRCUIT DE DÉPART", "CIRCUITO INIZIALE", "CIRCUITO INICIAL",
+                "スターターコース", "入门赛道", "스타터 트랙", "СТАРТОВАЯ ТРАССА" },
+            ["track.starter.desc"] = new[] {
+                "Neon-Rundkurs mit Steilkurven, Halfpipe und Röhre",
+                "Neon circuit with banked turns, a half-pipe and a tube",
+                "Circuit néon avec virages relevés, half-pipe et tube",
+                "Circuito al neon con curve sopraelevate, half-pipe e tubo",
+                "Circuito de neón con curvas peraltadas, half-pipe y tubo",
+                "バンク、ハーフパイプ、チューブのあるネオンサーキット",
+                "带倾斜弯道、半管和管道的霓虹赛道",
+                "뱅크 코너, 하프파이프, 튜브가 있는 네온 서킷",
+                "Неоновая трасса с виражами, хафпайпом и трубой" },
+            ["bike.default.name"] = new[] {
+                "PROTOTYP", "PROTOTYPE", "PROTOTYPE", "PROTOTIPO", "PROTOTIPO",
+                "プロトタイプ", "原型机", "프로토타입", "ПРОТОТИП" },
+
             // ---------- Cadence sensor status (options page) ----------
             ["cadence.off"] = new[] {
                 "Aus  ·  Gas gibst du mit dem rechten Trigger",

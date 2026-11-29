@@ -1,0 +1,79 @@
+using UnityEngine;
+
+namespace HoverRacer
+{
+    /// <summary>
+    /// One selectable hoverbike: its look (a model prefab) and its handling (a <see cref="HoverbikeProfile"/>).
+    /// Both are optional - an empty field keeps what the race scene already has, so a bike can be
+    /// "same look, different handling" or "new look, same handling".
+    /// Create one with Assets > Create > HoverRacer > Bike Definition and drag it into the <see cref="ContentCatalog"/>.
+    /// </summary>
+    [CreateAssetMenu(menuName = "HoverRacer/Bike Definition", fileName = "NewBike")]
+    public class BikeDefinition : ScriptableObject
+    {
+        /// <summary>Name of the child object that holds a swapped-in model (so it can be found and replaced again).</summary>
+        public const string ModelObjectName = "Model (from Bike Definition)";
+
+        [Tooltip("Stable id used to remember the player's choice. Empty = the asset name")]
+        public string id;
+
+        [Header("Shown in the menu")]
+        [Tooltip("Name shown in the track menu (used when 'Name Key' is empty or unknown)")]
+        public string displayName = "New Bike";
+        [Tooltip("Optional StringTable key for a translated name, e.g. 'bike.default.name'")]
+        public string nameKey;
+
+        [Header("Look and handling")]
+        [Tooltip("Model shown instead of the placeholder bike. Point it forward along +Z, origin at the bike's centre. " +
+                 "Colliders and rigidbodies inside are removed (the bike's own box collider does the physics). Empty = keep the scene's model")]
+        public GameObject modelPrefab;
+        [Tooltip("Handling values. Empty = keep the scene's profile")]
+        public HoverbikeProfile profile;
+
+        public string Id => string.IsNullOrEmpty(id) ? name : id;
+        public string DisplayName => TrackDefinition.Localized(nameKey, displayName);
+
+        /// <summary>Puts this bike's profile and model onto the player's bike (called by the RaceManager at race start).</summary>
+        public void ApplyTo(HoverbikeController bike)
+        {
+            if (bike == null) return;
+            if (profile != null) bike.profile = profile;
+            if (bike.visual != null) ShowModel(bike.visual, modelPrefab);
+        }
+
+        /// <summary>
+        /// Shows <paramref name="prefab"/> under <paramref name="root"/> instead of root's other children
+        /// (they are only hidden, so null brings the original model back).
+        /// </summary>
+        public static void ShowModel(Transform root, GameObject prefab)
+        {
+            if (root == null) return;
+            // Remove an earlier swapped-in model, show/hide the original children
+            var oldModels = new System.Collections.Generic.List<GameObject>();
+            foreach (Transform child in root)
+            {
+                if (child.name == ModelObjectName) oldModels.Add(child.gameObject);
+                else child.gameObject.SetActive(prefab == null);
+            }
+            foreach (GameObject old in oldModels)
+            {
+                old.name += " (removed)"; // Destroy() only happens at the end of the frame
+                old.SetActive(false);
+                DestroySafe(old);
+            }
+            if (prefab == null) return;
+
+            GameObject model = Instantiate(prefab, root, false);
+            model.name = ModelObjectName;
+            // The model is only for looks: its colliders would block the hover probes and the menu pointer
+            foreach (Collider c in model.GetComponentsInChildren<Collider>(true)) DestroySafe(c);
+            foreach (Rigidbody rb in model.GetComponentsInChildren<Rigidbody>(true)) DestroySafe(rb);
+        }
+
+        static void DestroySafe(Object o)
+        {
+            if (Application.isPlaying) Destroy(o);
+            else DestroyImmediate(o);
+        }
+    }
+}
