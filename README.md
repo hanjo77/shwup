@@ -148,6 +148,9 @@ To race it as an **extra** track next to the starter track:
 2. Give it a name, a **model prefab** (facing +Z, origin at the bike's centre; colliders in it are ignored) and/or
    a **Hoverbike Profile** for the handling. Empty fields keep what the race scene has.
 3. Drag it into the **Bikes** list of the catalog (`HoverRacer → Open Content Catalog`). The menu shows its model on the turntable.
+4. For the **AI opponents**, drag Bike Definitions into the catalog's **Opponent Bikes** list: opponent 1 gets the first entry,
+   opponent 2 the second, and so on (the list repeats if it is shorter). An empty list or empty slot keeps the bike built
+   into the race scene. The same definition can be in both lists, and it applies to every track, also after rebuilding a scene.
 
 The order of the catalog lists is the order in the menu. The catalog and definitions are yours: the builders only
 create them when they are missing and never overwrite them.

@@ -84,10 +84,20 @@ namespace HoverRacer
         void Awake()
         {
             Time.fixedDeltaTime = 1f / physicsRate;
-            if (RaceSelection.Catalog != null) trackDefinition = RaceSelection.Catalog.FindTrackByScene(gameObject.scene.name);
-            // The bike chosen in the menu (model + handling); nothing happens without a catalog
+            ContentCatalog catalog = RaceSelection.Catalog;
+            if (catalog == null) return; // no catalog: everything stays as built in the scene
+            trackDefinition = catalog.FindTrackByScene(gameObject.scene.name);
+
+            // The bike chosen in the menu (model + handling)
             BikeDefinition chosen = RaceSelection.Bike;
             if (chosen != null) chosen.ApplyTo(bike);
+
+            // Opponent bikes from the catalog's "Opponent Bikes" list, in grid order
+            for (int i = 0; i < opponents.Count; i++)
+            {
+                BikeDefinition opponentBike = catalog.OpponentBike(i);
+                if (opponentBike != null && opponents[i] != null) opponentBike.ApplyTo(opponents[i].GetComponent<HoverbikeController>());
+            }
         }
 
         void Start()

@@ -6,7 +6,8 @@ namespace HoverRacer
     /// One selectable hoverbike: its look (a model prefab) and its handling (a <see cref="HoverbikeProfile"/>).
     /// Both are optional - an empty field keeps what the race scene already has, so a bike can be
     /// "same look, different handling" or "new look, same handling".
-    /// Create one with Assets > Create > HoverRacer > Bike Definition and drag it into the <see cref="ContentCatalog"/>.
+    /// Create one with Assets > Create > HoverRacer > Bike Definition and drag it into the <see cref="ContentCatalog"/>:
+    /// into "Bikes" for the player's choice, into "Opponent Bikes" for the AI opponents (or both).
     /// </summary>
     [CreateAssetMenu(menuName = "HoverRacer/Bike Definition", fileName = "NewBike")]
     public class BikeDefinition : ScriptableObject
@@ -33,21 +34,38 @@ namespace HoverRacer
         public string Id => string.IsNullOrEmpty(id) ? name : id;
         public string DisplayName => TrackDefinition.Localized(nameKey, displayName);
 
-        /// <summary>Puts this bike's profile and model onto the player's bike (called by the RaceManager at race start).</summary>
+        /// <summary>Puts this bike's profile and model onto a bike (player or AI; called by the RaceManager at race start).</summary>
         public void ApplyTo(HoverbikeController bike)
         {
             if (bike == null) return;
+            // Only change bikes that live in the scene: a reference to a prefab asset (e.g. a prefab dragged from the
+            // Project window into a list or into the "Visual" field) would permanently change the asset itself
+            if (!IsSceneObject(bike.gameObject))
+            {
+                Debug.LogWarning($"[HoverRacer] Bike Definition '{name}' was not applied: '{bike.name}' is a prefab asset, not an object in the scene. " +
+                                 "Drag the bike from the Hierarchy (not from the Project window) into the RaceManager's lists.", bike);
+                return;
+            }
             if (profile != null) bike.profile = profile;
-            if (bike.visual != null) ShowModel(bike.visual, modelPrefab);
+            if (bike.visual == null) return;
+            if (!IsSceneObject(bike.visual.gameObject))
+            {
+                Debug.LogWarning($"[HoverRacer] Model of Bike Definition '{name}' was not shown on '{bike.name}': its 'Visual' field points to a prefab asset. " +
+                                 "Drag the bike's own 'Visual' child from the Hierarchy into the HoverbikeController's 'Visual' field.", bike);
+                return;
+            }
+            ShowModel(bike.visual, modelPrefab);
         }
 
         /// <summary>
-        /// Shows <paramref name="prefab"/> under <paramref name="root"/> instead of root's other children
-        /// (they are only hidden, so null brings the original model back).
+        /// Shows <paramref name="prefab"/> under <paramref name="root"/> instead of root's other children and root's own renderer
+        /// (the AI bikes draw their placeholder directly on "Visual"). They are only hidden, so null brings the original model back.
         /// </summary>
         public static void ShowModel(Transform root, GameObject prefab)
         {
-            if (root == null) return;
+            if (root == null || !IsSceneObject(root.gameObject)) return;
+            Renderer own = root.GetComponent<Renderer>();
+            if (own != null) own.enabled = prefab == null;
             // Remove an earlier swapped-in model, show/hide the original children
             var oldModels = new System.Collections.Generic.List<GameObject>();
             foreach (Transform child in root)
@@ -69,6 +87,9 @@ namespace HoverRacer
             foreach (Collider c in model.GetComponentsInChildren<Collider>(true)) DestroySafe(c);
             foreach (Rigidbody rb in model.GetComponentsInChildren<Rigidbody>(true)) DestroySafe(rb);
         }
+
+        /// <summary>True for objects in a loaded scene, false for prefab assets in the Project window.</summary>
+        static bool IsSceneObject(GameObject go) => go.scene.IsValid();
 
         static void DestroySafe(Object o)
         {

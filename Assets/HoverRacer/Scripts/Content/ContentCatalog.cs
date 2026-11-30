@@ -16,13 +16,21 @@ namespace HoverRacer
         public const string ResourcePath = "ContentCatalog";
 
         public List<TrackDefinition> tracks = new List<TrackDefinition>();
+        [Tooltip("Bikes the player can choose in the menu")]
         public List<BikeDefinition> bikes = new List<BikeDefinition>();
+        [Tooltip("Bikes of the AI opponents: opponent 1 gets entry 1, opponent 2 entry 2 ... and the list repeats " +
+                 "when there are more opponents than entries. Empty list or empty slot = keep the model from the race scene")]
+        public List<BikeDefinition> opponentBikes = new List<BikeDefinition>();
 
         /// <summary>Index of the track with this id, or 0 when it is gone (e.g. the asset was deleted).</summary>
         public int IndexOfTrack(string id) => IndexOf(tracks, t => t.Id == id);
 
         /// <summary>Index of the bike with this id, or 0 when it is gone.</summary>
         public int IndexOfBike(string id) => IndexOf(bikes, b => b.Id == id);
+
+        /// <summary>Bike for the AI opponent with this index (repeats through the list), or null to keep the scene's bike.</summary>
+        public BikeDefinition OpponentBike(int opponentIndex) =>
+            opponentBikes.Count > 0 ? opponentBikes[Wrap(opponentIndex, opponentBikes.Count)] : null;
 
         /// <summary>The track that loads the given scene, or null (used by the race scene to find its own settings).</summary>
         public TrackDefinition FindTrackByScene(string sceneName)
