@@ -1,0 +1,137 @@
+{
+  "src": "SourceArt/quaternius/Swat.gltf",
+  "out": "Assets/HoverRacer/Content/Riders/Pilot/Pilot.fbx",
+  "name": "Pilot",
+  "drop": [
+    "Pistol",
+    "Icosphere"
+  ],
+  "drop_bones": [
+    "PT.L",
+    "PT.R"
+  ],
+  "body": [
+    "Swat_Body",
+    "Swat_Legs",
+    "Swat_Feet"
+  ],
+  "head": [
+    "Swat_Head"
+  ],
+  "palette": {
+    "Swat": {
+      "paint": true,
+      "color": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "smooth": 0.45
+    },
+    "Swat_Black": {
+      "smooth": 0.25
+    },
+    "Skin": {
+      "smooth": 0.2
+    },
+    "Visor": {
+      "metal": 0.6,
+      "smooth": 0.9
+    },
+    "Helmet": {
+      "paint": true,
+      "color": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "smooth": 0.7
+    }
+  },
+  "remap": {
+    "Head": {
+      "Swat_Black": "Helmet",
+      "Swat": "Swat_Black"
+    }
+  },
+  "pose": {
+    "hips": [
+      0,
+      0.13,
+      -0.32
+    ],
+    "spine": {
+      "Abdomen": 22,
+      "Torso": 22,
+      "Chest": 20
+    },
+    "neck": {
+      "Neck": -30,
+      "Head": -25
+    },
+    "feet": {
+      "L": [
+        -0.2,
+        -0.12,
+        -0.3
+      ],
+      "R": [
+        0.2,
+        -0.12,
+        -0.3
+      ]
+    },
+    "foot_pitch": 20,
+    "knee_pole": {
+      "L": [
+        -0.3,
+        0.4,
+        0.8
+      ],
+      "R": [
+        0.3,
+        0.4,
+        0.8
+      ]
+    },
+    "hands": {
+      "L": [
+        -0.3,
+        0.11,
+        0.2
+      ],
+      "R": [
+        0.3,
+        0.11,
+        0.2
+      ]
+    },
+    "elbow_pole": {
+      "L": [
+        -0.7,
+        -0.1,
+        -0.2
+      ],
+      "R": [
+        0.7,
+        -0.1,
+        -0.2
+      ]
+    },
+    "wrist_pitch": 0,
+    "finger_curl": {
+      "Index": 40,
+      "Middle": 40,
+      "Ring": 40,
+      "Pinky": 40,
+      "Thumb": 15
+    }
+  },
+  "lods": [
+    1.0,
+    0.35,
+    0.12
+  ],
+  "smooth": 50,
+  "preview": "SourceArt/quaternius/pilot_preview.blend"
+}
