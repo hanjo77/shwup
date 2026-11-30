@@ -273,13 +273,17 @@ namespace HoverRacer.EditorTools
             languageDropdown.label.text = Localization.NativeName(Localization.Current).ToUpperInvariant() + "  ▼";
 
             // Opens the cadence sensor page
-            MenuButton sensorOpen = Button(opts, "Cadence Sensor Button", "options.cadence", new Vector2(0f, -80f), new Vector2(600f, 84f));
+            MenuButton sensorOpen = Button(opts, "Cadence Sensor Button", "options.cadence", new Vector2(0f, -55f), new Vector2(600f, 76f));
+
+            // The player's own body on the bike on/off (label filled in by MainMenu)
+            MenuButton bodyToggle = Button(opts, "Player Body Button", null, new Vector2(0f, -140f), new Vector2(600f, 76f));
+            bodyToggle.label.text = Localization.Get(RiderSettings.ShowPlayerBody ? "options.body.on" : "options.body.off");
 
             // Laps per race: "LAPS: 3  [-] [+]" (text filled in by MainMenu)
-            Text lapsLabel = RpmRow(opts, "Laps", -180f, out MenuButton lapsMinus, out MenuButton lapsPlus);
+            Text lapsLabel = RpmRow(opts, "Laps", -225f, out MenuButton lapsMinus, out MenuButton lapsPlus);
             lapsLabel.text = Localization.Format("options.laps", RaceSettings.Laps);
 
-            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -280f), new Vector2(480f, 84f));
+            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -315f), new Vector2(480f, 76f));
 
             // Built last so it is drawn over the other options while open
             MenuButton[] languageItems = BuildLanguageList(opts, new Vector2(0f, 3f), out GameObject languageList);
@@ -337,6 +341,7 @@ namespace HoverRacer.EditorTools
             menu.zeroThrustLabel = zeroLabel;
             menu.fullThrustLabel = fullLabel;
             menu.lapsLabel = lapsLabel;
+            menu.playerBodyButton = bodyToggle;
             UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.ShowTrackSelect));
             UnityEventTools.AddPersistentListener(go.onClick, new UnityAction(menu.StartRace));
             UnityEventTools.AddPersistentListener(trackBack.onClick, new UnityAction(menu.ShowMain));
@@ -361,6 +366,7 @@ namespace HoverRacer.EditorTools
             UnityEventTools.AddIntPersistentListener(fullPlus.onClick, menu.ChangeFullThrust, 1);
             UnityEventTools.AddIntPersistentListener(lapsMinus.onClick, menu.ChangeLaps, -1);
             UnityEventTools.AddIntPersistentListener(lapsPlus.onClick, menu.ChangeLaps, 1);
+            UnityEventTools.AddPersistentListener(bodyToggle.onClick, new UnityAction(menu.TogglePlayerBody));
             UnityEventTools.AddPersistentListener(back.onClick, new UnityAction(menu.ShowMain));
             return menu;
         }

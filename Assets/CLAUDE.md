@@ -36,12 +36,15 @@ Assets/HoverRacer/
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, nur Quest/Android), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
   Scripts/Content/  TrackDefinition, BikeDefinition (ScriptableObjects), ContentCatalog (Resources/ContentCatalog.asset: Strecken, Spieler-Bikes, Gegner-Bikes), RaceSelection (gewählte Strecke/Bike, PlayerPrefs)
+  Scripts/Rider/    RiderDefinition (ScriptableObject: Modell, Knochennamen, VR-Tuning), RiderRig (Pose: Gegner lehnen sich, Spieler: Oberkörper folgt dem Kopf, Hände am Lenker, Kopf versteckt; optional Arme an den Controllern),
+                    TwoBoneIK (testbare IK-Mathematik), RiderSettings ("Mein Körper" an/aus, PlayerPrefs)
   Scripts/Menu/     MainMenu (Titel + Streckenauswahl + Optionen), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
   Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
   Scripts/Comfort/  SpeedVignette (Komfort)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog")
+  Content/Riders/<Name>/ Fahrer-Modell (FBX, Ruhepose = Sitzpose, _Body/_Head mit _LOD0.._LOD2), Palettentextur + Lackmaske, Rider Definition
   Content/Bikes/<Name>/  Bike-Modell (FBX mit _LOD0.._LOD2), Texturen (Android: ASTC), Materialien, Bike Definitions (eine pro Lackfarbe)
   Shaders/          BikePaint (URP-Lit-Variante: Lackflächen per Maske in ZX-Spectrum-Farbe, Farbe aus der Bike Definition)
   Content/          Track-/Bike-Definitionen des Entwicklers – Builder legen sie nur an, wenn sie fehlen, nie überschreiben
@@ -64,6 +67,7 @@ Assets/HoverRacer/
 - **Arc**: 0° flach, 180° Halfpipe, 360° Röhre.
 
 ## Assets für Quest
+- Fahrer mit `Tools/Blender/prepare_rider.py` aufbereiten (Sitzpose als Ruhepose, ein Material, Kopf als eigenes Mesh). Budget: LOD0 höchstens ca. 8k Dreiecke, 1 Material.
 - Fremde Modelle zuerst mit `Tools/Blender/prepare_bike.py` aufbereiten (Meshes zusammenfassen, Massstab, +Z vorne, LODs). Originale in `SourceArt/` (ausserhalb von Assets, von git ignoriert), nie in einen `Resources`-Ordner.
 - Bike-Budget: LOD0 höchstens ca. 25k Dreiecke, höchstens 3 Materialien, Texturen max. 2048 (Masken/Normal 1024 auf Android).
 - Fremde Assets nur mit kommerziell nutzbarer Lizenz (z. B. CC BY, nicht CC BY-NC) und mit Eintrag unter "Credits" im README.

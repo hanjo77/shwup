@@ -19,3 +19,8 @@ MonoBehaviour:
   profile: {fileID: 0}
   paintColor: 2
   paintBright: 1
+  rider: {fileID: 11400000, guid: 3d5fdad1069d4234864a514f5790a2b9, type: 2}
+  riderOffset: {x: 0, y: 0, z: -0.14}
+  riderUsesGrips: 1
+  leftGrip: {x: -0.3, y: 0.11, z: 0.06}
+  rightGrip: {x: 0.3, y: 0.11, z: 0.06}

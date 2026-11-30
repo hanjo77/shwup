@@ -41,6 +41,9 @@ It is a hobby and learning project, built step by step in Unity 6.
 - 🌍 **9 languages**: English, German, French, Italian, Spanish, Japanese, Chinese, Korean and Russian,
   selectable from a dropdown in the options menu.
 - 🖥️ **Title and options menu** in VR, clicked with a controller laser (or the mouse on desktop).
+- 🧑‍🚀 **Riders on every bike**: low-poly pilots in suits and helmets painted in the bike's colour. Opponents lean
+  into the turns; on your own bike you see your **own body**, whose upper body follows your head
+  (switch it off under *Options → My body* if it feels odd).
 - 🗺️ **Track and bike selection**: every track and bike is a small data asset in a catalog, so adding your own
   is a matter of a few clicks (see below).
 - 🛋️ **VR comfort first**: no forced camera motion, no camera shake, no roll you didn't cause yourself,
@@ -171,6 +174,29 @@ one model, so the Airbolt comes as red (player default) plus cyan, yellow and ma
 For a new model, put the paint areas as neutral grey into the albedo and mark them white in the green channel of the
 mask texture (R = metallic, G = paint, A = smoothness).
 
+### Riders
+
+Every Bike Definition can have a **Rider** (a *Rider Definition*, **Assets → Create → HoverRacer → Rider Definition**).
+The included **Pilot** (`Assets/HoverRacer/Content/Riders/Pilot/`) rides all Airbolt variants and wears the bike's paint colour
+(set *Paint* to *Fixed* or *None* in the Rider Definition to change that).
+
+- **Opponents** sit in a riding pose, keep their hands on the grips and lean into the turns (*Body Lean Angle*).
+- **You** get a full body as well: the spine bends to follow your head when you lean or tuck, the hands stay on the grips
+  (two-bone inverse kinematics adjusts the arms) and the head is hidden so it never blocks your view. Since you steer by
+  leaning, the controllers are not used; tick *Hands Follow Controllers* in the Rider Definition to let the arms follow
+  them instead. *Options → My body* switches the body off (an empty seat, as before).
+- In the Bike Definition, *Rider Offset* moves the rider on the seat and *Left/Right Grip* set where the wrists go,
+  so the same rider fits other bikes.
+- Tuning for VR (optionally moving the camera into the rider's eyes, maximum spine bend, and for controller hands the wrist offset and hand angle)
+  is in the Rider Definition.
+
+To make a new rider from a rigged character, use `Tools/Blender/prepare_rider.py` (settings for the Pilot in
+`Tools/Blender/pilot.json`): it bakes the riding pose into the model, merges the flat-colour materials into one tiny
+palette texture with a paint mask (one draw call, recolourable with the *Bike Paint* shader), keeps the head as a separate
+mesh and builds three LODs (about 7.8k, 2.7k and 0.9k triangles).
+
+> After updating, run `HoverRacer → Build Menu Scene` once so the options page gets the *My body* button.
+
 The order of the catalog lists is the order in the menu. The catalog and definitions are yours: the builders only
 create them when they are missing and never overwrite them.
 
@@ -220,3 +246,6 @@ Made with 💜 and a lot of neon.
 - **Airbolt** bike model: based on ["Hoverbike2" by **shiimosa**](https://sketchfab.com/3d-models/hoverbike2-0ea5bbf67cd44fce8f4c932d5795a500), licensed under
   [Creative Commons Attribution 4.0](http://creativecommons.org/licenses/by/4.0/). Changes: polygon count reduced,
   LODs added, rescaled and reoriented, textures repacked and the paint made recolourable.
+- **Pilot** rider: based on the "Swat" character from the [Ultimate Animated Character Pack by **Quaternius**](https://quaternius.com),
+  released under [CC0 1.0 (public domain)](https://creativecommons.org/publicdomain/zero/1.0/). Changes: riding pose,
+  meshes merged, palette texture with a paint mask, LODs added, weapon and animations removed.

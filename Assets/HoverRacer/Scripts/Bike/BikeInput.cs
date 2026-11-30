@@ -50,6 +50,11 @@ namespace HoverRacer
         [Tooltip("Steering smoothing (higher = more direct)")]
         public float steerSmoothing = 12f;
 
+        [Header("Desktop view")]
+        [Tooltip("Without a headset: tilt the camera down by this many degrees so the cockpit is visible. " +
+                 "In VR your own head decides where you look (never tilt the CameraRig, that would tilt the whole world)")]
+        [Range(0f, 60f)] public float desktopPitch = 25f;
+
         [Header("Cadence sensor (exercise bike)")]
         // Start of thrust and full throttle (rpm) are player settings in the options menu, see CadenceSettings
         [Tooltip("Response curve. Top speed grows with the square root of the throttle, " +
@@ -181,6 +186,7 @@ namespace HoverRacer
             }
 
             if (recenter && head != null) head.Recenter();
+            if (head != null && !head.IsTracking) head.transform.localRotation = Quaternion.Euler(desktopPitch, 0f, 0f);
 
             // --- Apply steering mode ---
             float steerTarget = steeringMode switch

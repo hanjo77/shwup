@@ -104,7 +104,7 @@ namespace HoverRacer.EditorTools
             // VR rig: CameraRig = seat point, the camera moves relative to it with the head
             var rigGO = new GameObject("CameraRig (seat)");
             rigGO.transform.SetParent(bikeGO.transform, false);
-            rigGO.transform.localPosition = new Vector3(0f, 0.5f, -0.5f);
+            rigGO.transform.localPosition = new Vector3(0f, 0.5f, 0.2f); // just behind the rider's eyes, cockpit in view
 
             var camGO = new GameObject("Main Camera");
             camGO.tag = "MainCamera";
