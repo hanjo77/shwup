@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7af2ff42e474ce38ef2b2047667f4d6, type: 3}
+  m_Name: Pilot
+  m_EditorClassIdentifier: 
+  modelPrefab: {fileID: 919132149155446097, guid: 9618dd889eeb4eba987a80f8c64df3a3, type: 3}
+  paint: 0
+  fixedColor: 7
+  fixedBright: 1
+  spineBones:
+  - Abdomen
+  - Torso
+  - Chest
+  neckBone: Neck
+  upperArmBone: UpperArm.{side}
+  lowerArmBone: LowerArm.{side}
+  handBone: Wrist.{side}
+  fingerBone: Middle2.{side}
+  thumbBone: Thumb2.{side}
+  headMeshTag: _Head
+  bodyLeanAngle: 12
+  leanSpeed: 6
+  neckFromEyes: {x: 0, y: -0.16, z: -0.08}
+  maxSpineBend: 35
+  wristFromController: {x: 0, y: -0.01, z: -0.07}
+  handRotation: {x: 20, y: 0, z: 0}

@@ -14,6 +14,8 @@ namespace HoverRacer
     {
         /// <summary>Name of the child object that holds a swapped-in model (so it can be found and replaced again).</summary>
         public const string ModelObjectName = "Model (from Bike Definition)";
+        /// <summary>Name of the child object that holds the rider.</summary>
+        public const string RiderObjectName = "Rider (from Bike Definition)";
         /// <summary>Material property the paint colour goes into (see the "HoverRacer/Bike Paint" shader).</summary>
         public const string PaintColorProperty = "_PaintColor";
         static readonly int PaintColorId = Shader.PropertyToID(PaintColorProperty);
@@ -39,6 +41,18 @@ namespace HoverRacer
         public SpectrumColor paintColor = SpectrumColor.Red;
         [Tooltip("BRIGHT version of the colour (100 % instead of about 84 %)")]
         public bool paintBright = true;
+
+        [Header("Rider")]
+        [Tooltip("Who rides this bike (opponents and, unless switched off in the options, the player). Empty = nobody")]
+        public RiderDefinition rider;
+        [Tooltip("Moves the rider on this bike (m, bike space). The rider model is made for the Airbolt's seat")]
+        public Vector3 riderOffset = Vector3.zero;
+        [Tooltip("Put the hands onto the grips below. Off = keep the hands where the rider model has them")]
+        public bool riderUsesGrips = true;
+        [Tooltip("Where the LEFT wrist goes (m, bike space: x right, y up, z forward)")]
+        public Vector3 leftGrip = new Vector3(-0.3f, 0.11f, 0.2f);
+        [Tooltip("Where the RIGHT wrist goes (m, bike space)")]
+        public Vector3 rightGrip = new Vector3(0.3f, 0.11f, 0.2f);
 
         public Color PaintColor => SpectrumPalette.ToColor(paintColor, paintBright);
 
@@ -66,6 +80,47 @@ namespace HoverRacer
                 return;
             }
             ShowModel(bike.visual, modelPrefab, PaintColor);
+
+            // The player's own rider (BikeInput with a VR camera) can be switched off in the options
+            HeadPoseTracker playerHead = bike.input is BikeInput playerInput ? playerInput.head : null;
+            bool isPlayer = bike.input is BikeInput;
+            RiderDefinition who = isPlayer && !RiderSettings.ShowPlayerBody ? null : rider;
+            ShowRider(bike.visual, who, this, bike.input, isPlayer ? playerHead : null);
+        }
+
+        /// <summary>
+        /// Puts <paramref name="riderDefinition"/> onto the bike whose visual model is <paramref name="root"/>
+        /// (replacing an earlier rider; null removes it). <paramref name="mount"/> gives the seat offset, grips and paint.
+        /// <paramref name="playerHead"/> is set only for the player's own rider (arms follow the controllers, head hidden).
+        /// </summary>
+        public static RiderRig ShowRider(Transform root, RiderDefinition riderDefinition, BikeDefinition mount,
+                                         BikeControls controls = null, HeadPoseTracker playerHead = null)
+        {
+            if (root == null || !IsSceneObject(root.gameObject)) return null;
+            var oldRiders = new System.Collections.Generic.List<GameObject>();
+            foreach (Transform child in root)
+                if (child.name == RiderObjectName) oldRiders.Add(child.gameObject);
+            foreach (GameObject old in oldRiders)
+            {
+                old.name += " (removed)"; // Destroy() only happens at the end of the frame
+                old.SetActive(false);
+                DestroySafe(old);
+            }
+            if (riderDefinition == null || riderDefinition.modelPrefab == null) return null;
+
+            GameObject model = Instantiate(riderDefinition.modelPrefab, root, false);
+            model.name = RiderObjectName;
+            model.transform.localPosition = mount != null ? mount.riderOffset : Vector3.zero;
+            foreach (Collider c in model.GetComponentsInChildren<Collider>(true)) DestroySafe(c);
+            foreach (Rigidbody rb in model.GetComponentsInChildren<Rigidbody>(true)) DestroySafe(rb);
+            Color? suit = riderDefinition.SuitColor(mount != null ? mount.PaintColor : Color.white);
+            if (suit.HasValue) ApplyPaint(model, suit.Value);
+
+            var rig = model.AddComponent<RiderRig>();
+            bool grips = mount != null && mount.riderUsesGrips;
+            rig.Setup(riderDefinition, root, controls, playerHead,
+                      grips ? mount.leftGrip : (Vector3?)null, grips ? mount.rightGrip : (Vector3?)null);
+            return rig;
         }
 
         /// <summary>
@@ -83,7 +138,7 @@ namespace HoverRacer
             foreach (Transform child in root)
             {
                 if (child.name == ModelObjectName) oldModels.Add(child.gameObject);
-                else child.gameObject.SetActive(prefab == null);
+                else if (!child.name.StartsWith(RiderObjectName)) child.gameObject.SetActive(prefab == null);
             }
             foreach (GameObject old in oldModels)
             {
