@@ -14,6 +14,9 @@ namespace HoverRacer
     {
         /// <summary>Name of the child object that holds a swapped-in model (so it can be found and replaced again).</summary>
         public const string ModelObjectName = "Model (from Bike Definition)";
+        /// <summary>Material property the paint colour goes into (see the "HoverRacer/Bike Paint" shader).</summary>
+        public const string PaintColorProperty = "_PaintColor";
+        static readonly int PaintColorId = Shader.PropertyToID(PaintColorProperty);
 
         [Tooltip("Stable id used to remember the player's choice. Empty = the asset name")]
         public string id;
@@ -30,6 +33,14 @@ namespace HoverRacer
         public GameObject modelPrefab;
         [Tooltip("Handling values. Empty = keep the scene's profile")]
         public HoverbikeProfile profile;
+
+        [Header("Paint (models with the 'HoverRacer/Bike Paint' shader)")]
+        [Tooltip("ZX Spectrum colour of the paint areas. Several Bike Definitions can share one model with different colours")]
+        public SpectrumColor paintColor = SpectrumColor.Red;
+        [Tooltip("BRIGHT version of the colour (100 % instead of about 84 %)")]
+        public bool paintBright = true;
+
+        public Color PaintColor => SpectrumPalette.ToColor(paintColor, paintBright);
 
         public string Id => string.IsNullOrEmpty(id) ? name : id;
         public string DisplayName => TrackDefinition.Localized(nameKey, displayName);
@@ -54,14 +65,15 @@ namespace HoverRacer
                                  "Drag the bike's own 'Visual' child from the Hierarchy into the HoverbikeController's 'Visual' field.", bike);
                 return;
             }
-            ShowModel(bike.visual, modelPrefab);
+            ShowModel(bike.visual, modelPrefab, PaintColor);
         }
 
         /// <summary>
         /// Shows <paramref name="prefab"/> under <paramref name="root"/> instead of root's other children and root's own renderer
         /// (the AI bikes draw their placeholder directly on "Visual"). They are only hidden, so null brings the original model back.
+        /// <paramref name="paint"/> recolours the paint areas of the model (null = keep the material's own colour).
         /// </summary>
-        public static void ShowModel(Transform root, GameObject prefab)
+        public static void ShowModel(Transform root, GameObject prefab, Color? paint = null)
         {
             if (root == null || !IsSceneObject(root.gameObject)) return;
             Renderer own = root.GetComponent<Renderer>();
@@ -86,6 +98,26 @@ namespace HoverRacer
             // The model is only for looks: its colliders would block the hover probes and the menu pointer
             foreach (Collider c in model.GetComponentsInChildren<Collider>(true)) DestroySafe(c);
             foreach (Rigidbody rb in model.GetComponentsInChildren<Rigidbody>(true)) DestroySafe(rb);
+            if (paint.HasValue) ApplyPaint(model, paint.Value);
+        }
+
+        /// <summary>
+        /// Sets the paint colour on every renderer of <paramref name="model"/> whose material has a paint colour (all LODs).
+        /// A MaterialPropertyBlock changes only this object, so bikes sharing one material can still have different colours.
+        /// </summary>
+        public static void ApplyPaint(GameObject model, Color paint)
+        {
+            var block = new MaterialPropertyBlock();
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                bool paintable = false;
+                foreach (Material m in r.sharedMaterials)
+                    if (m != null && m.HasProperty(PaintColorId)) paintable = true;
+                if (!paintable) continue;
+                r.GetPropertyBlock(block);
+                block.SetColor(PaintColorId, paint);
+                r.SetPropertyBlock(block);
+            }
         }
 
         /// <summary>True for objects in a loaded scene, false for prefab assets in the Project window.</summary>

@@ -136,3 +136,6 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Original downloaded models and textures (large, kept outside Assets so Unity does not import them)
+/SourceArt/

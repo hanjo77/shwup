@@ -152,6 +152,25 @@ To race it as an **extra** track next to the starter track:
    opponent 2 the second, and so on (the list repeats if it is shorter). An empty list or empty slot keeps the bike built
    into the race scene. The same definition can be in both lists, and it applies to every track, also after rebuilding a scene.
 
+### Preparing a downloaded model for Quest
+
+Models from the internet are often far too heavy for a standalone headset (the whole scene should stay under
+150k triangles). `Tools/Blender/prepare_bike.py` joins the meshes, sets scale and orientation, builds three LODs
+and exports an FBX that Unity turns into a model with a LODGroup. Keep the originals in `SourceArt/` (outside
+`Assets/`, ignored by git) and never in a `Resources` folder: everything in `Resources` ends up in the build.
+`Tools/Blender/airbolt.json` holds the settings used for the included Airbolt bike.
+
+In Unity, give each texture an **Android** override with **ASTC** compression (6x6 is a good default) and
+use URP/Lit materials with as few textures as possible (pack metallic + smoothness into one texture).
+
+### Paint colours
+
+Bikes whose body material uses the **HoverRacer/Bike Paint** shader can be repainted in any of the 15 colours of the
+ZX Spectrum palette: set **Paint Color** (and **Paint Bright**) in the Bike Definition. Several Bike Definitions can share
+one model, so the Airbolt comes as red (player default) plus cyan, yellow and magenta variants that the AI opponents use.
+For a new model, put the paint areas as neutral grey into the albedo and mark them white in the green channel of the
+mask texture (R = metallic, G = paint, A = smoothness).
+
 The order of the catalog lists is the order in the menu. The catalog and definitions are yours: the builders only
 create them when they are missing and never overwrite them.
 
@@ -195,3 +214,9 @@ Never hard-code UI strings. Every new row needs all nine language columns; an Ed
 Made with 💜 and a lot of neon.
 
 </div>
+
+## 🙏 Credits
+
+- **Airbolt** bike model: based on "Hoverbike2" by **shiimosa**, licensed under
+  [Creative Commons Attribution 4.0](http://creativecommons.org/licenses/by/4.0/). Changes: polygon count reduced,
+  LODs added, rescaled and reoriented, textures repacked and the paint made recolourable.
