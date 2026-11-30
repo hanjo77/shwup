@@ -255,6 +255,16 @@ if cfg.get('preview'):
 
 for o in scene.objects:
     o.select_set(o in lods or o == arm)
+# Unity's FBX axis conversion of a skinned model (armature) differs from the bikes' plain meshes and would make the
+# rider face backwards. Turning the finished rider by "export_yaw" degrees around the vertical axis compensates.
+yaw = cfg.get('export_yaw', 0)
+if yaw:
+    bpy.ops.object.mode_set(mode='OBJECT')
+    r = mathutils.Matrix.Rotation(math.radians(yaw), 4, 'Z')
+    arm.data.transform(r)       # bone rest positions (the skin follows, its bind pose is the rest pose)
+    for o in lods:
+        o.data.transform(r)     # mesh vertices (in armature space)
+    bpy.context.view_layer.update()
 bpy.ops.export_scene.fbx(filepath=cfg['out'], use_selection=True, object_types={'MESH', 'ARMATURE'},
                          apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y', bake_space_transform=False,
                          mesh_smooth_type='OFF', add_leaf_bones=False, bake_anim=False, path_mode='STRIP',

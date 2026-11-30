@@ -133,5 +133,6 @@
     0.12
   ],
   "smooth": 50,
+  "export_yaw": 180,
   "preview": "SourceArt/quaternius/pilot_preview.blend"
 }
