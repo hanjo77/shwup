@@ -145,7 +145,20 @@ namespace HoverRacer
             if (rig == null || neck == null) return;
             Transform headBone = Find(def.headBone);
             if (def.moveCameraToEyes && headBone != null && bikeSpace != null)
-                rig.position = headBone.position + bikeSpace.TransformVector(def.eyesFromHeadBone);
+            {
+                // Only local maths (rider -> Visual -> bike), so it does not matter where the bike is in the world right now
+                Vector3 eyesInRider = transform.InverseTransformPoint(headBone.position) + def.eyesFromHeadBone;
+                Vector3 eyesInVisual = transform.localPosition + transform.localRotation * eyesInRider;
+                Vector3 eyesInBike = bikeSpace.parent == rig.parent
+                    ? bikeSpace.localPosition + bikeSpace.localRotation * Vector3.Scale(bikeSpace.localScale, eyesInVisual)
+                    : rig.parent.InverseTransformPoint(bikeSpace.TransformPoint(eyesInVisual));
+                Vector3 shift = eyesInBike - rig.localPosition;
+                rig.localPosition = eyesInBike;
+                // The cockpit HUD keeps the same place in front of the eyes as before
+                if (def.moveHudWithCamera)
+                    foreach (BikeHUD hud in rig.parent.GetComponentsInChildren<BikeHUD>(true))
+                        hud.transform.localPosition += shift;
+            }
             neckInRig = rig.InverseTransformPoint(neck.position);
         }
 

@@ -55,6 +55,8 @@ namespace HoverRacer
         public bool moveCameraToEyes = true;
         [Tooltip("The rider's eyes relative to the head bone (m, bike space: x right, y up, z forward)")]
         public Vector3 eyesFromHeadBone = new Vector3(0f, 0.1f, 0.085f);
+        [Tooltip("Move the cockpit HUD by the same amount as the camera, so it stays where it was in front of the eyes")]
+        public bool moveHudWithCamera = true;
         [Tooltip("Name of the head bone (used to find the eyes)")]
         public string headBone = "Head";
         [Tooltip("Maximum bend per spine bone (degrees), so extreme head movements don't fold the body")]

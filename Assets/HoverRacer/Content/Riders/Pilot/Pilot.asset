@@ -31,6 +31,7 @@ MonoBehaviour:
   leanSpeed: 6
   moveCameraToEyes: 1
   eyesFromHeadBone: {x: 0, y: 0.1, z: 0.085}
+  moveHudWithCamera: 1
   headBone: Head
   maxSpineBend: 35
   handsFollowControllers: 0
