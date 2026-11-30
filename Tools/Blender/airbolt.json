@@ -1,0 +1,9 @@
+{
+  "src": "SourceArt/hoverbike2/source/Hoverbike2.fbx",
+  "out": "Assets/HoverRacer/Content/Bikes/Airbolt/Airbolt.fbx",
+  "name": "Airbolt",
+  "mats": {"mainMat": "Airbolt_Body", "lights": "Airbolt_Lights", "glass.001": "Airbolt_Glass"},
+  "scale": 0.26,
+  "offset": [0, 0.185, -0.48],
+  "lods": [24000, 8000, 2500]
+}
