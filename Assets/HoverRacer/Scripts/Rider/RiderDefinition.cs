@@ -54,6 +54,9 @@ namespace HoverRacer
         public Vector3 neckFromEyes = new Vector3(0f, -0.16f, -0.08f);
         [Tooltip("Maximum bend per spine bone (degrees), so extreme head movements don't fold the body")]
         [Range(0f, 90f)] public float maxSpineBend = 35f;
+        [Tooltip("Off (default) = the player's hands stay on the grips, only the head is followed (you steer by leaning). " +
+                 "On = the arms follow the VR controllers")]
+        public bool handsFollowControllers = false;
         [Tooltip("Wrist relative to the RIGHT controller (controller space, m); the left hand is mirrored")]
         public Vector3 wristFromController = new Vector3(0f, -0.01f, -0.07f);
         [Tooltip("Extra rotation of the RIGHT hand relative to the controller (degrees); the left hand is mirrored")]

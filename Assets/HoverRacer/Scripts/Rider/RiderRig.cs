@@ -10,9 +10,9 @@ namespace HoverRacer
     /// Moves a rider model on its bike. The model's rest pose already is the riding pose (see prepare_rider.py);
     /// every frame this component starts again from that pose and adds:
     ///  - Opponents: the upper body leans into the turn, hands stay on the grips.
-    ///  - Player: the spine bends so the neck sits under the VR camera (your real head), the arms follow
-    ///    the controllers with two-bone IK and the head is hidden, so it never blocks your view.
-    ///    Without tracked controllers (desktop, or controllers put down) the hands go to the grips.
+    ///  - Player: the spine bends so the neck sits under the VR camera (your real head), the hands stay on the
+    ///    grips (two-bone IK adjusts the arms) and the head is hidden, so it never blocks your view.
+    ///    Optionally (Rider Definition "Hands Follow Controllers") the arms follow the VR controllers instead.
     /// Added and set up by <see cref="BikeDefinition"/> when a race starts; the camera itself is never moved (comfort).
     /// </summary>
     public class RiderRig : MonoBehaviour
@@ -117,7 +117,7 @@ namespace HoverRacer
             foreach (Arm arm in arms)
             {
                 if (arm == null) continue;
-                if (IsPlayer && TryGetController(arm, out Vector3 wrist, out Quaternion handRot))
+                if (IsPlayer && def.handsFollowControllers && TryGetController(arm, out Vector3 wrist, out Quaternion handRot))
                 {
                     TwoBoneIK.Solve(arm.upper, arm.lower, arm.hand, wrist, arm.lower.position);
                     arm.hand.rotation = handRot * Quaternion.Inverse(arm.handAxes);

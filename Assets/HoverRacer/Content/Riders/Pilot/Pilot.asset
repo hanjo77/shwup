@@ -31,5 +31,6 @@ MonoBehaviour:
   leanSpeed: 6
   neckFromEyes: {x: 0, y: -0.16, z: -0.08}
   maxSpineBend: 35
+  handsFollowControllers: 0
   wristFromController: {x: 0, y: -0.01, z: -0.07}
   handRotation: {x: 20, y: 0, z: 0}

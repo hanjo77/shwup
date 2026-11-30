@@ -42,7 +42,7 @@ It is a hobby and learning project, built step by step in Unity 6.
   selectable from a dropdown in the options menu.
 - 🖥️ **Title and options menu** in VR, clicked with a controller laser (or the mouse on desktop).
 - 🧑‍🚀 **Riders on every bike**: low-poly pilots in suits and helmets painted in the bike's colour. Opponents lean
-  into the turns; on your own bike you see your **own body**, with the arms following your controllers
+  into the turns; on your own bike you see your **own body**, whose upper body follows your head
   (switch it off under *Options → My body* if it feels odd).
 - 🗺️ **Track and bike selection**: every track and bike is a small data asset in a catalog, so adding your own
   is a matter of a few clicks (see below).
@@ -181,12 +181,13 @@ The included **Pilot** (`Assets/HoverRacer/Content/Riders/Pilot/`) rides all Air
 (set *Paint* to *Fixed* or *None* in the Rider Definition to change that).
 
 - **Opponents** sit in a riding pose, keep their hands on the grips and lean into the turns (*Body Lean Angle*).
-- **You** get a full body as well: the spine bends so the neck sits under your real head, the arms follow the
-  controllers (two-bone inverse kinematics) and the head is hidden so it never blocks your view. Without tracked
-  controllers the hands stay on the grips. *Options → My body* switches it off (an empty seat, as before).
+- **You** get a full body as well: the spine bends so the neck sits under your real head, the hands stay on the grips
+  (two-bone inverse kinematics adjusts the arms) and the head is hidden so it never blocks your view. Since you steer by
+  leaning, the controllers are not used; tick *Hands Follow Controllers* in the Rider Definition to let the arms follow
+  them instead. *Options → My body* switches the body off (an empty seat, as before).
 - In the Bike Definition, *Rider Offset* moves the rider on the seat and *Left/Right Grip* set where the wrists go,
   so the same rider fits other bikes.
-- Tuning for VR (wrist offset and hand angle relative to the controllers, neck offset below the eyes, maximum spine bend)
+- Tuning for VR (neck offset below the eyes, maximum spine bend, and for controller hands the wrist offset and hand angle)
   is in the Rider Definition.
 
 To make a new rider from a rigged character, use `Tools/Blender/prepare_rider.py` (settings for the Pilot in
