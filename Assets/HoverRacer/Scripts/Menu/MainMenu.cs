@@ -148,7 +148,7 @@ namespace HoverRacer
         void ShowChosenBikeModel()
         {
             BikeDefinition bike = RaceSelection.Bike;
-            BikeDefinition.ShowModel(bikeDisplay, bike != null ? bike.modelPrefab : null);
+            BikeDefinition.ShowModel(bikeDisplay, bike != null ? bike.modelPrefab : null, bike != null ? bike.PaintColor : (Color?)null);
         }
 
         void RefreshTrackSelect()
