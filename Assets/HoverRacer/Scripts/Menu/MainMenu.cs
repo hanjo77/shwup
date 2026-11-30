@@ -31,6 +31,8 @@ namespace HoverRacer
         [Header("Race")]
         [Tooltip("Shows 'laps: X'")]
         public UnityEngine.UI.Text lapsLabel;
+        [Tooltip("Switches the player's own body on the bike on/off")]
+        public MenuButton playerBodyButton;
 
         [Header("Track selection (content comes from Resources/ContentCatalog)")]
         [Tooltip("Shows the preview picture of the track")]
@@ -79,6 +81,7 @@ namespace HoverRacer
         {
             RefreshLanguageButtons();
             RefreshTrackSelect();
+            RefreshPlayerBody();
         }
 
         void Update()
@@ -149,6 +152,7 @@ namespace HoverRacer
         {
             BikeDefinition bike = RaceSelection.Bike;
             BikeDefinition.ShowModel(bikeDisplay, bike != null ? bike.modelPrefab : null, bike != null ? bike.PaintColor : (Color?)null);
+            BikeDefinition.ShowRider(bikeDisplay, bike != null ? bike.rider : null, bike);
         }
 
         void RefreshTrackSelect()
@@ -193,6 +197,22 @@ namespace HoverRacer
             ShowPanel(optionsPanel);
             RefreshLanguageButtons();
             RefreshLaps();
+            RefreshPlayerBody();
+        }
+
+        /// <summary>Called by the "my body" button.</summary>
+        public void TogglePlayerBody()
+        {
+            RiderSettings.ShowPlayerBody = !RiderSettings.ShowPlayerBody;
+            RefreshPlayerBody();
+        }
+
+        void RefreshPlayerBody()
+        {
+            if (playerBodyButton == null) return;
+            bool on = RiderSettings.ShowPlayerBody;
+            playerBodyButton.Selected = on;
+            if (playerBodyButton.label != null) playerBodyButton.label.text = Localization.Get(on ? "options.body.on" : "options.body.off");
         }
 
         /// <summary>Called by the - / + buttons of the lap count with -1 or +1.</summary>

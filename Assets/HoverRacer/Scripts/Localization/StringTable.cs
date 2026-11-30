@@ -55,6 +55,12 @@ namespace HoverRacer
             ["options.cadence.off"] = new[] {
                 "SENSOR: AUS", "SENSOR: OFF", "CAPTEUR : DÉSACTIVÉ", "SENSORE: OFF", "SENSOR: DESACTIVADO",
                 "センサー: オフ", "传感器：关", "센서: 꺼짐", "ДАТЧИК: ВЫКЛ" },
+            ["options.body.on"] = new[] {
+                "MEIN KÖRPER: AN", "MY BODY: ON", "MON CORPS : ACTIVÉ", "IL MIO CORPO: ON", "MI CUERPO: ACTIVADO",
+                "自分の体: オン", "我的身体：开", "내 몸: 켜짐", "МОЁ ТЕЛО: ВКЛ" },
+            ["options.body.off"] = new[] {
+                "MEIN KÖRPER: AUS", "MY BODY: OFF", "MON CORPS : DÉSACTIVÉ", "IL MIO CORPO: OFF", "MI CUERPO: DESACTIVADO",
+                "自分の体: オフ", "我的身体：关", "내 몸: 꺼짐", "МОЁ ТЕЛО: ВЫКЛ" },
             ["options.cadence.search"] = new[] {
                 "NEU SUCHEN", "SEARCH AGAIN", "RECHERCHER", "CERCA DI NUOVO", "BUSCAR DE NUEVO",
                 "再検索", "重新搜索", "다시 검색", "ИСКАТЬ СНОВА" },
