@@ -217,6 +217,6 @@ Made with 💜 and a lot of neon.
 
 ## 🙏 Credits
 
-- **Airbolt** bike model: based on "Hoverbike2" by **shiimosa**, licensed under
+- **Airbolt** bike model: based on ["Hoverbike2" by **shiimosa**](https://sketchfab.com/3d-models/hoverbike2-0ea5bbf67cd44fce8f4c932d5795a500), licensed under
   [Creative Commons Attribution 4.0](http://creativecommons.org/licenses/by/4.0/). Changes: polygon count reduced,
   LODs added, rescaled and reoriented, textures repacked and the paint made recolourable.

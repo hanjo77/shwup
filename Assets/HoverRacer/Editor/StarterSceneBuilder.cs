@@ -261,7 +261,7 @@ namespace HoverRacer.EditorTools
             canvas.renderMode = RenderMode.WorldSpace;
             var rt = (RectTransform)canvasGO.transform;
             rt.sizeDelta = new Vector2(500f, 260f);
-            rt.localPosition = new Vector3(0f, 0.62f, 0.85f);
+            rt.localPosition = new Vector3(0f, 0.37f, 0.6f);
             rt.localRotation = Quaternion.Euler(25f, 0f, 0f); // tilted slightly towards the rider
             rt.localScale = Vector3.one * 0.0009f;
 
