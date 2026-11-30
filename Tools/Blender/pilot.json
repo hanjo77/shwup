@@ -61,9 +61,9 @@
       -0.32
     ],
     "spine": {
-      "Abdomen": 22,
-      "Torso": 22,
-      "Chest": 20
+      "Abdomen": 26,
+      "Torso": 26,
+      "Chest": 22
     },
     "neck": {
       "Neck": -30,
@@ -118,14 +118,24 @@
         -0.2
       ]
     },
-    "wrist_pitch": 0,
+    "wrist_pitch": -30,
     "finger_curl": {
-      "Index": 40,
-      "Middle": 40,
-      "Ring": 40,
-      "Pinky": 40,
-      "Thumb": 15
-    }
+      "Index2": -50,
+      "Index3": -40,
+      "Middle2": -50,
+      "Middle3": -40,
+      "Ring2": -50,
+      "Ring3": -40,
+      "Pinky2": -50,
+      "Pinky3": -40,
+      "Thumb2": -15,
+      "Thumb3": -20
+    },
+    "thumb_dir": [
+      1.0,
+      -0.2,
+      0.3
+    ]
   },
   "lods": [
     1.0,

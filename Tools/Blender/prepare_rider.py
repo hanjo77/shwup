@@ -126,6 +126,19 @@ for bone, deg in p.get('neck', {}).items():
 # Wrists: tilt the hands (positive = knuckles down)
 for side in ('L', 'R'):
     rotate_world(f"Wrist.{side}", 'X', p.get('wrist_pitch', 0))
+# Wrists: roll each hand around its knuckle direction so the thumb points the given way
+# (Unity bike space, left hand; mirrored for the right). Thumbs pointing inwards = palms down on the grips.
+if 'thumb_dir' in p:
+    for side, mirror in (('L', 1), ('R', -1)):
+        wrist = world_head(f"Wrist.{side}")
+        knuckles = (world_head(f"Middle2.{side}") - wrist).normalized()
+        thumb_now = (world_head(f"Thumb2.{side}") - wrist)
+        d = p['thumb_dir']
+        thumb_want = u2b((d[0] * mirror, d[1], d[2]))
+        a = (thumb_now - knuckles * thumb_now.dot(knuckles)).normalized()
+        b = (thumb_want - knuckles * thumb_want.dot(knuckles)).normalized()
+        angle = math.degrees(math.atan2(a.cross(b).dot(knuckles), a.dot(b)))
+        rotate_world(f"Wrist.{side}", knuckles, angle)
 # Curl the fingers around a grip (local X axis of each finger bone)
 for pb in pose:
     for prefix, deg in p.get('finger_curl', {}).items():

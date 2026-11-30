@@ -50,9 +50,9 @@ namespace HoverRacer
         public float leanSpeed = 6f;
 
         [Header("Player (VR)")]
-        [Tooltip("At race start, move the VR camera (CameraRig) into the rider's eyes, so your real head and the body match. " +
-                 "Off = keep the CameraRig where the scene has it (the body may then end up around the camera)")]
-        public bool moveCameraToEyes = true;
+        [Tooltip("At race start, move the VR camera (CameraRig) into the rider's eyes (and the HUD along with it). " +
+                 "Off = keep the CameraRig where the scene has it; the body still bends with your head")]
+        public bool moveCameraToEyes = false;
         [Tooltip("The rider's eyes relative to the head bone (m, bike space: x right, y up, z forward)")]
         public Vector3 eyesFromHeadBone = new Vector3(0f, 0.1f, 0.085f);
         [Tooltip("Move the cockpit HUD by the same amount as the camera, so it stays where it was in front of the eyes")]
