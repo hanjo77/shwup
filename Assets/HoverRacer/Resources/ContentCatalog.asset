@@ -16,11 +16,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e0c1a5eef43b6c2429d99ddee38878d2, type: 2}
   - {fileID: 11400000, guid: ec862288471e9f5419f3f231e2e98f4e, type: 2}
   bikes:
-  - {fileID: 11400000, guid: f5ffbc0d7d412dd4ba02da2a56eb5a2e, type: 2}
   - {fileID: 11400000, guid: fc11dfad9993483d920efe1c3a619bf6, type: 2}
-  - {fileID: 11400000, guid: 176389ffa1d44116b4cfc3902335c97a, type: 2}
-  - {fileID: 11400000, guid: dc2f1e8ffd8f4062bf1c75b346c9e038, type: 2}
-  - {fileID: 11400000, guid: ff08ef9f5c4845af8162dbf40bf68b94, type: 2}
   opponentBikes:
   - {fileID: 11400000, guid: 176389ffa1d44116b4cfc3902335c97a, type: 2}
   - {fileID: 11400000, guid: dc2f1e8ffd8f4062bf1c75b346c9e038, type: 2}
