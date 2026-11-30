@@ -50,8 +50,13 @@ namespace HoverRacer
         public float leanSpeed = 6f;
 
         [Header("Player (VR)")]
-        [Tooltip("Base of the neck relative to the eyes (camera space, m). The spine bends so the neck sits here")]
-        public Vector3 neckFromEyes = new Vector3(0f, -0.16f, -0.08f);
+        [Tooltip("At race start, move the VR camera (CameraRig) into the rider's eyes, so your real head and the body match. " +
+                 "Off = keep the CameraRig where the scene has it (the body may then end up around the camera)")]
+        public bool moveCameraToEyes = true;
+        [Tooltip("The rider's eyes relative to the head bone (m, bike space: x right, y up, z forward)")]
+        public Vector3 eyesFromHeadBone = new Vector3(0f, 0.1f, 0.085f);
+        [Tooltip("Name of the head bone (used to find the eyes)")]
+        public string headBone = "Head";
         [Tooltip("Maximum bend per spine bone (degrees), so extreme head movements don't fold the body")]
         [Range(0f, 90f)] public float maxSpineBend = 35f;
         [Tooltip("Off (default) = the player's hands stay on the grips, only the head is followed (you steer by leaning). " +

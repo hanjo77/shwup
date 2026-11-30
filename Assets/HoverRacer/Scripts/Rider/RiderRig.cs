@@ -26,6 +26,8 @@ namespace HoverRacer
 
         Transform[] spine;
         Transform neck;
+        Transform rig;            // the player's CameraRig (seat point); the camera moves inside it with the real head
+        Vector3 neckInRig;        // rest position of the neck in rig space = where it belongs when the head is in its neutral pose
         readonly Arm[] arms = new Arm[2];
         readonly List<Transform> posed = new List<Transform>();
         readonly List<Quaternion> restRotations = new List<Quaternion>();
@@ -97,6 +99,8 @@ namespace HoverRacer
             foreach (Arm a in arms)
                 if (a != null) { Remember(a.upper); Remember(a.lower); Remember(a.hand); }
 
+            if (IsPlayer) PlaceCameraAndNeck();
+
             // The player's own head would sit right in front of the camera
             if (IsPlayer && !string.IsNullOrEmpty(def.headMeshTag))
                 foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
@@ -111,7 +115,9 @@ namespace HoverRacer
             float steer = controls != null ? controls.Steer : 0f;
             lean = Mathf.Lerp(lean, steer, 1f - Mathf.Exp(-def.leanSpeed * Time.deltaTime));
 
-            if (IsPlayer) BendSpineTowards(head.transform.TransformPoint(def.neckFromEyes));
+            // Player: the neck follows the real head's movement away from its neutral (recentered) pose.
+            // The rig does not lean with the bike, so the body also stays upright under the head when the bike tilts.
+            if (IsPlayer && rig != null) BendSpineTowards(rig.TransformPoint(neckInRig + head.transform.localPosition));
             else LeanUpperBody(lean);
 
             foreach (Arm arm in arms)
@@ -127,6 +133,20 @@ namespace HoverRacer
                     TwoBoneIK.Solve(arm.upper, arm.lower, arm.hand, bikeSpace.TransformPoint(grips[arm.mirror < 0f ? 0 : 1]), arm.lower.position);
                 }
             }
+        }
+
+        /// <summary>
+        /// Player: puts the CameraRig (neutral head position) into the rider's eyes once, at race start, before anything
+        /// moves - this is a placement like recentering, not a camera motion. Then remembers where the neck sits in rig space.
+        /// </summary>
+        void PlaceCameraAndNeck()
+        {
+            rig = head.transform.parent;
+            if (rig == null || neck == null) return;
+            Transform headBone = Find(def.headBone);
+            if (def.moveCameraToEyes && headBone != null && bikeSpace != null)
+                rig.position = headBone.position + bikeSpace.TransformVector(def.eyesFromHeadBone);
+            neckInRig = rig.InverseTransformPoint(neck.position);
         }
 
         /// <summary>Opponents: tilt the spine sideways into the turn (the bike's Visual already leans as a whole).</summary>

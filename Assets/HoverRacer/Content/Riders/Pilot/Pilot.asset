@@ -29,7 +29,9 @@ MonoBehaviour:
   headMeshTag: _Head
   bodyLeanAngle: 12
   leanSpeed: 6
-  neckFromEyes: {x: 0, y: -0.16, z: -0.08}
+  moveCameraToEyes: 1
+  eyesFromHeadBone: {x: 0, y: 0.1, z: 0.085}
+  headBone: Head
   maxSpineBend: 35
   handsFollowControllers: 0
   wristFromController: {x: 0, y: -0.01, z: -0.07}

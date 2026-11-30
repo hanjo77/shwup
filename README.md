@@ -181,13 +181,14 @@ The included **Pilot** (`Assets/HoverRacer/Content/Riders/Pilot/`) rides all Air
 (set *Paint* to *Fixed* or *None* in the Rider Definition to change that).
 
 - **Opponents** sit in a riding pose, keep their hands on the grips and lean into the turns (*Body Lean Angle*).
-- **You** get a full body as well: the spine bends so the neck sits under your real head, the hands stay on the grips
+- **You** get a full body as well: at race start the VR camera is placed into the rider's eyes (*Move Camera To Eyes*
+  in the Rider Definition), then the spine bends to follow your head when you lean or tuck, the hands stay on the grips
   (two-bone inverse kinematics adjusts the arms) and the head is hidden so it never blocks your view. Since you steer by
   leaning, the controllers are not used; tick *Hands Follow Controllers* in the Rider Definition to let the arms follow
   them instead. *Options → My body* switches the body off (an empty seat, as before).
 - In the Bike Definition, *Rider Offset* moves the rider on the seat and *Left/Right Grip* set where the wrists go,
   so the same rider fits other bikes.
-- Tuning for VR (neck offset below the eyes, maximum spine bend, and for controller hands the wrist offset and hand angle)
+- Tuning for VR (camera placement in the eyes, maximum spine bend, and for controller hands the wrist offset and hand angle)
   is in the Rider Definition.
 
 To make a new rider from a rigged character, use `Tools/Blender/prepare_rider.py` (settings for the Pilot in
