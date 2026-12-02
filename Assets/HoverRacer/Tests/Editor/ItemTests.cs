@@ -44,6 +44,18 @@ namespace HoverRacer.Tests
         }
 
         [Test]
+        public void ClosestAhead_PicksNearestBikeInFront_WithinRange()
+        {
+            // Lap 1000 m; shooter at 1.50 laps. Others: 0.2 laps behind, 0.05 ahead (50 m), 0.1 ahead (100 m)
+            var others = new[] { 1.3f, 1.55f, 1.6f };
+            Assert.That(ItemMath.ClosestAhead(1.5f, others, 1000f, 300f), Is.EqualTo(1));
+            Assert.That(ItemMath.ClosestAhead(1.5f, others, 1000f, 40f), Is.EqualTo(-1), "out of range");
+            Assert.That(ItemMath.ClosestAhead(1.7f, others, 1000f, 300f), Is.EqualTo(-1), "leader has nobody ahead");
+            Assert.That(ItemMath.ClosestAhead(1.5f, new[] { 2.45f }, 1000f, 300f), Is.EqualTo(-1),
+                "a bike almost a lap ahead is 950 m away, not just in front");
+        }
+
+        [Test]
         public void EveryItemType_HasAName()
         {
             foreach (ItemType type in Enum.GetValues(typeof(ItemType)))

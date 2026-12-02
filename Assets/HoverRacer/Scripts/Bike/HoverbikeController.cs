@@ -33,6 +33,11 @@ namespace HoverRacer
         public ItemHolder Items { get; set; }
         /// <summary>Extra top speed and thrust from a Turbo (0.35 = +35 %), set by the <see cref="ItemHolder"/>.</summary>
         public float BoostFactor { get; set; }
+        /// <summary>Seconds without thrust after a weapon hit (the bike slows down by its own drag, no jolt).</summary>
+        public float ThrustCutTimeLeft { get; private set; }
+
+        /// <summary>No thrust for <paramref name="seconds"/> (weapon hits). The bike wobbles visibly meanwhile.</summary>
+        public void CutThrust(float seconds) => ThrustCutTimeLeft = Mathf.Max(ThrustCutTimeLeft, seconds);
 
         Rigidbody rb;
         Vector3 surfaceNormal = Vector3.up;
@@ -59,7 +64,8 @@ namespace HoverRacer
 
             float steer = input != null ? input.Steer : 0f;
             // No thrust after the finish (Coasting) or during a system failure (energy at 0): the bike rolls out
-            bool powerless = (input != null && input.Coasting) || (Energy != null && Energy.IsFailed);
+            if (ThrustCutTimeLeft > 0f) ThrustCutTimeLeft = Mathf.Max(0f, ThrustCutTimeLeft - dt);
+            bool powerless = (input != null && input.Coasting) || (Energy != null && Energy.IsFailed) || ThrustCutTimeLeft > 0f;
             float throttle = input != null && !powerless ? input.Throttle : 0f;
             float brake = input != null ? input.Brake : 0f;
             float tuck = input != null ? input.Tuck : 0f;
@@ -153,7 +159,9 @@ namespace HoverRacer
             if (visual == null || profile == null) return;
             float target = input != null ? input.Steer : 0f;
             visualLean = Mathf.Lerp(visualLean, target, 1f - Mathf.Exp(-profile.visualLeanSpeed * Time.deltaTime));
-            visual.localRotation = Quaternion.Euler(0f, 0f, -visualLean * profile.visualLeanAngle);
+            // After a weapon hit only the model wobbles; the camera hangs on the bike body, not on the model
+            float wobble = ThrustCutTimeLeft > 0f ? Mathf.Sin(Time.time * 25f) * 10f * Mathf.Clamp01(ThrustCutTimeLeft) : 0f;
+            visual.localRotation = Quaternion.Euler(0f, 0f, -visualLean * profile.visualLeanAngle + wobble);
         }
 
         bool Probe(Vector3 origin, Vector3 dir, out RaycastHit best)

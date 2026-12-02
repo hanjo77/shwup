@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HoverRacer
@@ -227,6 +228,13 @@ namespace HoverRacer
                 case ItemType.Shield:
                     if (energy < shieldBelowEnergy || Time.time >= itemReadyAt + 2f) items.Use();
                     break;
+                case ItemType.Missile:
+                    // Only fire with somebody to hit
+                    if (Time.time >= itemReadyAt && race != null && race.FindTargetAhead(bike, items.Held.range) != null) items.Use();
+                    break;
+                case ItemType.Shockwave:
+                    if (Time.time >= itemReadyAt && OtherBikeWithin(items.Held.range * 0.8f)) items.Use();
+                    break;
                 case ItemType.Autopilot:
                     // The AI drives itself already: turn it into energy (or just spend it when the energy is full)
                     if (Time.time >= itemReadyAt && !items.Convert()) items.Use();
@@ -235,6 +243,19 @@ namespace HoverRacer
                     if (Time.time >= itemReadyAt) items.Use();
                     break;
             }
+        }
+
+        readonly List<HoverbikeController> nearBikes = new List<HoverbikeController>();
+        readonly List<float> nearTotals = new List<float>();
+
+        bool OtherBikeWithin(float radius)
+        {
+            if (race == null) return false;
+            race.GetRacers(nearBikes, nearTotals);
+            foreach (HoverbikeController other in nearBikes)
+                if (other != null && other != bike && (other.transform.position - bike.transform.position).sqrMagnitude < radius * radius)
+                    return true;
+            return false;
         }
 
         /// <summary>Moves trackT to the point next to the bike (2 Newton-like steps) and returns the frame there.</summary>

@@ -48,7 +48,10 @@ It is a hobby and learning project, built step by step in Unity 6.
   is a matter of a few clicks (see below).
 - ⚡ **Pickup pads and extras**: every pad glows in the colour of the extra it holds (orange = **Turbo**, a short
   burst of top speed; blue = **Shield**, swallows crashes for a few seconds; green = **Autopilot**, the bike drives itself for 5 seconds
-  and hands control back smoothly, a welcome break from pedalling), so you can pick your line. Use it with
+  and hands control back smoothly, a welcome break from pedalling; red = **Seeker missile**, follows the track to
+  the next bike ahead; magenta = **Shockwave**, hits every bike around you), so you can pick your line.
+  A missile or shockwave hit costs energy and cuts the thrust for a moment; a Shield swallows one hit.
+  A blinking warning in the cockpit tells you when a missile is coming for you. Use it with
   **A**, or press **B** to turn it into energy instead. The AI collects and uses extras too.
   Place pads and choose their extras with the **Pad Tool**.
 - 🔋 **Bike energy**: crashing into walls or other bikes, or falling off the track and being put back,
@@ -63,7 +66,8 @@ Comfort is a hard rule in this project, not an afterthought:
 
 - The camera is **never** attached to the bike's visual lean. The bike tilts, your view does not.
 - No forced camera movement: no automatic rolling, no cutscene camera, and no shake by default.
-  Hits are felt through controller vibration and a short red flash at the edge of the view.
+  Hits are felt through controller vibration and a short red flash at the edge of the view. Weapon hits only cut
+  the thrust (the bike slows by its own drag) and make the bike model wobble; your view is never shoved sideways.
   *Options → Camera shake* adds a small, quickly fading shake for players who want it (off by default).
 - A speed vignette narrows the view at high speed and can be turned off.
 - Thumbstick steering is available for players who prefer not to lean.
@@ -154,7 +158,7 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 
 To tune the extras, create `Assets → Create → HoverRacer → Item Definition` assets (colour, duration, strength,
 energy value, chance for pads without a set extra) and list them under **Items** in the Content Catalog.
-With an empty list the built-in Turbo, Shield and Autopilot are used. If you list your own, add every extra you
+With an empty list the built-in Turbo, Shield, Autopilot, Seeker missile and Shockwave are used. If you list your own, add every extra you
 want on the pads: a pad whose extra is missing from the list gets a random one.
 
 To race it as an **extra** track next to the starter track:

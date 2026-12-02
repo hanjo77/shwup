@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace HoverRacer
 {
-    /// <summary>All extras a pickup pad can hand out. Turbo, Shield and Autopilot work so far; the weapons follow later.</summary>
+    /// <summary>All extras a pickup pad can hand out.</summary>
     public enum ItemType { Turbo, Shield, Autopilot, Missile, Shockwave }
 
     /// <summary>
@@ -17,10 +17,12 @@ namespace HoverRacer
         public ItemType type;
         [Tooltip("Colour of the pads that hold this extra and of its name in the cockpit HUD")]
         public Color color = Color.cyan;
-        [Tooltip("How long the effect lasts (s)")]
+        [Tooltip("How long the effect lasts (s). Weapons: how long a hit bike has no thrust")]
         [Min(0f)] public float duration = 3f;
-        [Tooltip("Turbo: extra top speed and thrust (0.35 = +35 %)")]
+        [Tooltip("Turbo: extra top speed and thrust (0.35 = +35 %). Weapons: energy a hit costs")]
         [Min(0f)] public float strength = 0.35f;
+        [Tooltip("Missile: how far ahead it locks on (m). Shockwave: radius (m)")]
+        [Min(0f)] public float range = 0f;
         [Tooltip("Energy gained when the extra is converted with B instead of used")]
         [Min(0f)] public float energyValue = 20f;
         [Tooltip("Chance (relative to the other extras) when a pad without a set extra is filled at random")]
@@ -33,7 +35,8 @@ namespace HoverRacer
         public bool IsImplemented => IsImplementedType(type);
 
         /// <summary>The extras that already work; pads can only hold these.</summary>
-        public static readonly ItemType[] ImplementedTypes = { ItemType.Turbo, ItemType.Shield, ItemType.Autopilot };
+        public static readonly ItemType[] ImplementedTypes =
+            { ItemType.Turbo, ItemType.Shield, ItemType.Autopilot, ItemType.Missile, ItemType.Shockwave };
 
         public static bool IsImplementedType(ItemType t) => System.Array.IndexOf(ImplementedTypes, t) >= 0;
 
@@ -55,11 +58,13 @@ namespace HoverRacer
                 Make(ItemType.Turbo, DefaultColor(ItemType.Turbo), 2.5f, 0.35f, 20f, 1f),
                 Make(ItemType.Shield, DefaultColor(ItemType.Shield), 6f, 0f, 25f, 1f),
                 Make(ItemType.Autopilot, DefaultColor(ItemType.Autopilot), 5f, 0f, 25f, 0.7f),
+                Make(ItemType.Missile, DefaultColor(ItemType.Missile), 1.2f, 25f, 20f, 0.8f, 300f),
+                Make(ItemType.Shockwave, DefaultColor(ItemType.Shockwave), 0.8f, 15f, 20f, 0.8f, 25f),
             };
         }
 
         public static ItemDefinition Make(ItemType type, Color color, float duration, float strength, float energyValue,
-                                          float randomWeight)
+                                          float randomWeight, float range = 0f)
         {
             var item = CreateInstance<ItemDefinition>();
             item.name = type.ToString();
@@ -69,6 +74,7 @@ namespace HoverRacer
             item.strength = strength;
             item.energyValue = energyValue;
             item.randomWeight = randomWeight;
+            item.range = range;
             return item;
         }
     }
