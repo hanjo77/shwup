@@ -43,7 +43,7 @@ Assets/HoverRacer/
   Scripts/Energy/   EnergyState (testbare Energieregeln), BikeEnergy (Energie pro Bike, Kollisionsschaden, Systemausfall bei 0),
                     HitFeedback (Spieler: Vibration, rotes Aufblitzen, optional Kamera-Wackeln) – vom RaceManager zur Laufzeit angehängt
   Scripts/Items/    ItemDefinition (ScriptableObject pro Extra, ohne Liste im ContentCatalog eingebaute Defaults), ItemMath (testbar: gewichteter Zufall),
-                    ItemHolder (Slot + aktive Effekte Turbo/Schild, A/B), PickupPadTrack (Pad-Reihen als Spline-t mit festem Extra pro Pad, baut Pads zur Laufzeit in der Farbe des Extras), PickupPad
+                    ItemHolder (Slot + aktive Effekte Turbo/Schild/Autopilot, A/B), AutopilotDriver (übernimmt das Spieler-Bike mit AIDriverMath, sanfte Übergabe), PickupPadTrack (Pad-Reihen als Spline-t mit festem Extra pro Pad, baut Pads zur Laufzeit in der Farbe des Extras), PickupPad
   Scripts/Comfort/  SpeedVignette (Komfort, Treffer-Aufblitzen), ComfortSettings (Kamera-Wackeln an/aus, PlayerPrefs)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),

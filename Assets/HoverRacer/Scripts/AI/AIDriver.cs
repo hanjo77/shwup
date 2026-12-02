@@ -227,6 +227,10 @@ namespace HoverRacer
                 case ItemType.Shield:
                     if (energy < shieldBelowEnergy || Time.time >= itemReadyAt + 2f) items.Use();
                     break;
+                case ItemType.Autopilot:
+                    // The AI drives itself already: turn it into energy (or just spend it when the energy is full)
+                    if (Time.time >= itemReadyAt && !items.Convert()) items.Use();
+                    break;
                 default:
                     if (Time.time >= itemReadyAt) items.Use();
                     break;

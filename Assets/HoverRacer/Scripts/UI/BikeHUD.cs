@@ -125,6 +125,7 @@ namespace HoverRacer
 
             AppendActive(items.ActiveTurbo, items.TurboTimeLeft);
             AppendActive(items.ActiveShield, items.ShieldTimeLeft);
+            AppendActive(items.ActiveAutopilot, items.AutopilotTimeLeft);
             itemText.text = itemSb.ToString();
         }
 
