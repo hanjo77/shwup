@@ -18,22 +18,29 @@ namespace HoverRacer.Tests
         [Test]
         public void Pick_FollowsWeights()
         {
-            // Item 0 weight 1, item 1 weight 3 (for the leader): random below 0.25 = item 0, above = item 1
-            var first = new[] { 1f, 3f };
-            var last = new[] { 3f, 1f };
-            Assert.That(ItemMath.Pick(first, last, 0f, 0.2f), Is.EqualTo(0));
-            Assert.That(ItemMath.Pick(first, last, 0f, 0.3f), Is.EqualTo(1));
-            Assert.That(ItemMath.Pick(first, last, 0f, 1f), Is.EqualTo(1), "upper end stays in range");
-            // Last place: the weights are swapped
-            Assert.That(ItemMath.Pick(first, last, 1f, 0.7f), Is.EqualTo(0));
+            // Item 0 weight 1, item 1 weight 3: random below 0.25 = item 0, above = item 1
+            var weights = new[] { 1f, 3f };
+            Assert.That(ItemMath.Pick(weights, 0.2f), Is.EqualTo(0));
+            Assert.That(ItemMath.Pick(weights, 0.3f), Is.EqualTo(1));
+            Assert.That(ItemMath.Pick(weights, 1f), Is.EqualTo(1), "upper end stays in range");
         }
 
         [Test]
         public void Pick_SkipsZeroWeights_AndReturnsMinusOneWhenEmpty()
         {
-            Assert.That(ItemMath.Pick(new[] { 0f, 2f }, new[] { 0f, 2f }, 0.5f, 0f), Is.EqualTo(1));
-            Assert.That(ItemMath.Pick(new[] { 0f, 0f }, new[] { 0f, 0f }, 0.5f, 0.5f), Is.EqualTo(-1));
-            Assert.That(ItemMath.Pick(new float[0], new float[0], 0f, 0.5f), Is.EqualTo(-1));
+            Assert.That(ItemMath.Pick(new[] { 0f, 2f }, 0f), Is.EqualTo(1));
+            Assert.That(ItemMath.Pick(new[] { 0f, 0f }, 0.5f), Is.EqualTo(-1));
+            Assert.That(ItemMath.Pick(new float[0], 0.5f), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void PadRow_SetExtraWins_MissingOnesAreOpen()
+        {
+            var row = new PadRow { count = 3 };
+            row.items.Add(ItemType.Shield);
+            Assert.That(row.TryGetItem(0, out ItemType first), Is.True);
+            Assert.That(first, Is.EqualTo(ItemType.Shield));
+            Assert.That(row.TryGetItem(1, out _), Is.False, "no entry = filled at random at race start");
         }
 
         [Test]

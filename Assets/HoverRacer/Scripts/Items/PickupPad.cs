@@ -3,21 +3,26 @@ using UnityEngine;
 namespace HoverRacer
 {
     /// <summary>
-    /// One pickup pad, built by <see cref="PickupPadTrack"/>. A trigger box above the road: a bike with an empty
-    /// slot that flies through gets an extra, then the pad stays dark for a few seconds.
+    /// One pickup pad, built by <see cref="PickupPadTrack"/>. It always holds the same extra and glows in its colour.
+    /// A trigger box above the road: a bike with an empty slot that flies through gets the extra,
+    /// then the pad stays dark for a few seconds.
     /// The trigger is ignored by the bikes' hover raycasts (QueryTriggerInteraction.Ignore).
     /// </summary>
     public class PickupPad : MonoBehaviour
     {
         PickupPadTrack owner;
+        ItemDefinition item;
+        Material glow;
         MeshRenderer plate, diamond;
         float emptyUntil = -1f;
 
         public bool IsEmpty => Time.time < emptyUntil;
 
-        public static PickupPad Create(PickupPadTrack owner, Transform parent, Pose pose)
+        public ItemDefinition Item => item;
+
+        public static PickupPad Create(PickupPadTrack owner, Transform parent, Pose pose, ItemDefinition item, Material glow)
         {
-            var go = new GameObject("Pickup Pad");
+            var go = new GameObject("Pickup Pad " + item.name);
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(pose.position, pose.rotation);
 
@@ -28,11 +33,13 @@ namespace HoverRacer
 
             var pad = go.AddComponent<PickupPad>();
             pad.owner = owner;
+            pad.item = item;
+            pad.glow = glow;
             pad.plate = MakeVisual(PrimitiveType.Cube, go.transform, new Vector3(0f, 0.06f, 0f),
-                new Vector3(owner.padSize.x, 0.04f, owner.padSize.y), Quaternion.identity, owner.ActiveMaterial);
+                new Vector3(owner.padSize.x, 0.04f, owner.padSize.y), Quaternion.identity, glow);
             if (owner.hoverDiamonds)
                 pad.diamond = MakeVisual(PrimitiveType.Cube, go.transform, new Vector3(0f, 1.9f, 0f),
-                    Vector3.one * 0.45f, Quaternion.Euler(45f, 0f, 45f), owner.ActiveMaterial);
+                    Vector3.one * 0.45f, Quaternion.Euler(45f, 0f, 45f), glow);
             return pad;
         }
 
@@ -54,7 +61,7 @@ namespace HoverRacer
         void Update()
         {
             bool empty = IsEmpty;
-            Material m = empty ? owner.EmptyMaterial : owner.ActiveMaterial;
+            Material m = empty ? owner.EmptyMaterial : glow;
             if (plate != null && plate.sharedMaterial != m) plate.sharedMaterial = m;
             if (diamond != null)
             {
@@ -70,12 +77,11 @@ namespace HoverRacer
 
         void TryHandOut(Collider other)
         {
-            if (IsEmpty || owner == null) return;
+            if (IsEmpty || owner == null || item == null) return;
             Rigidbody rb = other.attachedRigidbody;
             if (rb == null || !rb.TryGetComponent(out HoverbikeController bike) || bike.Items == null) return;
             if (bike.Items.Held != null) return;
-            ItemDefinition item = owner.PickItemFor(bike);
-            if (item != null && bike.Items.TryGive(item)) emptyUntil = Time.time + owner.RefillTime;
+            if (bike.Items.TryGive(item)) emptyUntil = Time.time + owner.RefillTime;
         }
     }
 }

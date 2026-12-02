@@ -4,23 +4,23 @@ using UnityEngine.XR;
 namespace HoverRacer
 {
     /// <summary>
-    /// The extra slot of a bike (player and AI). A pickup pad puts one extra in; it "spins" for a moment in the
-    /// HUD, then it can be used (A) or converted into energy (B). Also runs the active effects:
+    /// The extra slot of a bike (player and AI). A pickup pad puts one extra in; after a short moment
+    /// (so a button pressed just before the pad doesn't fire it) it can be used (A) or converted into energy (B). Also runs the active effects:
     /// Turbo raises top speed and thrust, the Shield blocks collision damage.
     /// Added to every bike by the <see cref="RaceManager"/>.
     /// </summary>
     [RequireComponent(typeof(HoverbikeController))]
     public class ItemHolder : MonoBehaviour
     {
-        [Tooltip("Seconds the new extra spins in the HUD before it can be used")]
-        public float rouletteDuration = 0.8f;
+        [Tooltip("Seconds after a pickup before the extra can be used")]
+        public float rouletteDuration = 0.3f;
         [Tooltip("Bubble shown around the bike while the shield is on (null = no bubble)")]
         public Material shieldMaterial;
         [Tooltip("Size of the shield bubble (m)")]
         public Vector3 shieldSize = new Vector3(2.6f, 2.2f, 4.2f);
 
         public ItemDefinition Held { get; private set; }
-        /// <summary>Time left until the held extra can be used (it is still "spinning").</summary>
+        /// <summary>Time left until the held extra can be used.</summary>
         public float RouletteTimeLeft { get; private set; }
         public bool CanUse => Held != null && RouletteTimeLeft <= 0f && !IsPowerless;
 

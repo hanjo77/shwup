@@ -7,7 +7,8 @@ namespace HoverRacer.EditorTools
     /// <summary>
     /// Menu "HoverRacer/Pad Tool": places rows of pickup pads on a track.
     /// Workflow: select the track, move the orange preview with the slider (or jump to the Scene view camera),
-    /// press "Add row". Rows are stored as position along the spline, so they follow later track edits.
+    /// choose the extra of each pad (or "Random"), press "Add row". Random pads get a fixed random extra right away,
+    /// which you can change later. Rows are stored as position along the spline, so they follow later track edits.
     /// Ctrl+Z undoes every change.
     /// </summary>
     public class PadTool : EditorWindow
@@ -15,6 +16,7 @@ namespace HoverRacer.EditorTools
         TrackGenerator track;
         readonly PadRow draft = new PadRow { t = 0.25f, count = 3 };
         int evenRows = 4;
+        readonly int[] draftChoice = new int[4]; // 0 = random, otherwise index + 1 into ItemDefinition.ImplementedTypes
         Vector2 scroll;
 
         static readonly Color PreviewColor = new Color(1f, 0.45f, 0.05f);
@@ -87,6 +89,9 @@ namespace HoverRacer.EditorTools
             draft.count = EditorGUILayout.IntSlider(new GUIContent("Pads", "Side by side"), draft.count, 1, 4);
             float half = track.GetWorldFrame(draft.t).width * 0.5f;
             draft.lateral = EditorGUILayout.Slider(new GUIContent("Sideways (m)", "+ = right"), draft.lateral, -half, half);
+            string[] draftOptions = DraftOptions();
+            for (int i = 0; i < draft.count; i++)
+                draftChoice[i] = EditorGUILayout.Popup($"Pad {i + 1} (left to right)", draftChoice[i], draftOptions);
             if (EditorGUI.EndChangeCheck()) SceneView.RepaintAll();
 
             using (new EditorGUILayout.HorizontalScope())
@@ -105,7 +110,10 @@ namespace HoverRacer.EditorTools
             if (GUILayout.Button("Add row", GUILayout.Height(30f)))
             {
                 Undo.RecordObject(pads, "Add pad row");
-                pads.rows.Add(new PadRow { t = draft.t, count = draft.count, lateral = draft.lateral });
+                var row = new PadRow { t = draft.t, count = draft.count, lateral = draft.lateral };
+                for (int i = 0; i < draft.count; i++)
+                    row.items.Add(draftChoice[i] > 0 ? ItemDefinition.ImplementedTypes[draftChoice[i] - 1] : RandomType());
+                pads.rows.Add(row);
                 pads.rows.Sort((a, b) => a.t.CompareTo(b.t));
                 Changed(pads);
             }
@@ -121,7 +129,11 @@ namespace HoverRacer.EditorTools
                 Undo.RecordObject(pads, "Spread pad rows");
                 pads.rows.Clear();
                 for (int i = 0; i < evenRows; i++)
-                    pads.rows.Add(new PadRow { t = Mathf.Repeat(start + (i + 0.5f) / evenRows, 1f), count = 3 });
+                {
+                    var row = new PadRow { t = Mathf.Repeat(start + (i + 0.5f) / evenRows, 1f), count = 3 };
+                    FillRandom(row, true);
+                    pads.rows.Add(row);
+                }
                 pads.rows.Sort((a, b) => a.t.CompareTo(b.t));
                 Changed(pads);
             }
@@ -129,6 +141,13 @@ namespace HoverRacer.EditorTools
             // ---------- Existing rows ----------
             EditorGUILayout.Space();
             EditorGUILayout.LabelField($"Rows ({pads.rows.Count})", EditorStyles.boldLabel);
+            if (HasOpenPads(pads) && GUILayout.Button(new GUIContent("Give every pad without an extra a random one",
+                    "Rows from before pads had fixed extras are filled at random every race until you do this")))
+            {
+                Undo.RecordObject(pads, "Fill pads");
+                foreach (PadRow r in pads.rows) FillRandom(r, false);
+                Changed(pads);
+            }
             for (int i = 0; i < pads.rows.Count; i++)
             {
                 PadRow row = pads.rows[i];
@@ -160,8 +179,68 @@ namespace HoverRacer.EditorTools
                         GUIUtility.ExitGUI();
                     }
                 }
+                // The extras of this row's pads, left to right
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Space(16f);
+                    string[] names = TypeNames();
+                    for (int p = 0; p < Mathf.Clamp(row.count, 1, 4); p++)
+                    {
+                        int current = row.TryGetItem(p, out ItemType type) ? System.Array.IndexOf(ItemDefinition.ImplementedTypes, type) : -1;
+                        GUI.color = current >= 0 ? ItemDefinition.DefaultColor(type) : Color.white;
+                        int chosen = EditorGUILayout.Popup(current, names);
+                        GUI.color = Color.white;
+                        if (chosen != current && chosen >= 0)
+                        {
+                            Undo.RecordObject(pads, "Change pad extra");
+                            SetItem(row, p, ItemDefinition.ImplementedTypes[chosen]);
+                            Changed(pads);
+                        }
+                    }
+                    if (GUILayout.Button(new GUIContent("Shuffle", "New random extras for this row"), GUILayout.Width(60f)))
+                    {
+                        Undo.RecordObject(pads, "Shuffle pad extras");
+                        FillRandom(row, true);
+                        Changed(pads);
+                    }
+                }
             }
             EditorGUILayout.EndScrollView();
+        }
+
+        // ------------------------------------------------------------------ Extras per pad
+
+        static string[] TypeNames() => System.Array.ConvertAll(ItemDefinition.ImplementedTypes, t => t.ToString());
+
+        static string[] DraftOptions()
+        {
+            var options = new string[ItemDefinition.ImplementedTypes.Length + 1];
+            options[0] = "Random";
+            for (int i = 0; i < ItemDefinition.ImplementedTypes.Length; i++) options[i + 1] = ItemDefinition.ImplementedTypes[i].ToString();
+            return options;
+        }
+
+        static ItemType RandomType() => ItemDefinition.ImplementedTypes[Random.Range(0, ItemDefinition.ImplementedTypes.Length)];
+
+        static void SetItem(PadRow row, int index, ItemType type)
+        {
+            while (row.items.Count <= index) row.items.Add(RandomType());
+            row.items[index] = type;
+        }
+
+        /// <summary>Random extras for the row's pads: all of them, or only the ones without a (working) extra.</summary>
+        static void FillRandom(PadRow row, bool all)
+        {
+            for (int i = 0; i < Mathf.Clamp(row.count, 1, 4); i++)
+                if (all || !row.TryGetItem(i, out _)) SetItem(row, i, RandomType());
+        }
+
+        static bool HasOpenPads(PickupPadTrack pads)
+        {
+            foreach (PadRow r in pads.rows)
+                for (int i = 0; i < Mathf.Clamp(r.count, 1, 4); i++)
+                    if (!r.TryGetItem(i, out _)) return true;
+            return false;
         }
 
         static void Changed(PickupPadTrack pads)
@@ -181,7 +260,8 @@ namespace HoverRacer.EditorTools
             for (int i = 0; i < draft.count; i++)
             {
                 Pose pose = PickupPadTrack.PadPose(track, draft, i, spacing);
-                using (new Handles.DrawingScope(PreviewColor, Matrix4x4.TRS(pose.position + pose.up * 0.15f, pose.rotation, Vector3.one)))
+                Color c = draftChoice[i] > 0 ? ItemDefinition.DefaultColor(ItemDefinition.ImplementedTypes[draftChoice[i] - 1]) : PreviewColor;
+                using (new Handles.DrawingScope(c, Matrix4x4.TRS(pose.position + pose.up * 0.15f, pose.rotation, Vector3.one)))
                 {
                     Handles.DrawWireCube(Vector3.zero, new Vector3(size.x, 0.1f, size.y));
                     Handles.DrawWireCube(Vector3.up * 1.9f, Vector3.one * 0.5f);
@@ -201,7 +281,7 @@ namespace HoverRacer.EditorTools
 
             Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
             Undo.RecordObject(pads, "Assign pad materials");
-            if (pads.padMaterial == null) pads.padMaterial = GetOrCreate("PickupPad", unlit, Color.magenta, false);
+            if (pads.padMaterial == null) pads.padMaterial = GetOrCreate("PickupPad", unlit, Color.white, false);
             if (pads.shieldMaterial == null) pads.shieldMaterial = GetOrCreate("ShieldBubble", unlit, new Color(0.1f, 0.45f, 0.8f, 1f), true);
             AssetDatabase.SaveAssets();
             Changed(pads);

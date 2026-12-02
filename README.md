@@ -46,10 +46,10 @@ It is a hobby and learning project, built step by step in Unity 6.
   (switch it off under *Options → My body* if it feels odd).
 - 🗺️ **Track and bike selection**: every track and bike is a small data asset in a catalog, so adding your own
   is a matter of a few clicks (see below).
-- ⚡ **Pickup pads and extras**: fly over a colour-cycling pad to get an extra. **Turbo** gives a short burst of
-  top speed, the **Shield** swallows crashes for a few seconds. Use it with **A**, or press **B** to turn it into
-  energy instead. Bikes at the back get Turbos more often, the leader gets more Shields. The AI collects and
-  uses extras too. Place pads with the **Pad Tool**.
+- ⚡ **Pickup pads and extras**: every pad glows in the colour of the extra it holds (orange = **Turbo**, a short
+  burst of top speed; blue = **Shield**, swallows crashes for a few seconds), so you can pick your line. Use it with
+  **A**, or press **B** to turn it into energy instead. The AI collects and uses extras too.
+  Place pads and choose their extras with the **Pad Tool**.
 - 🔋 **Bike energy**: crashing into walls or other bikes, or falling off the track and being put back,
   drains the energy bar in the cockpit. At 0 the bike
   suffers a short **system failure**: no thrust for 3 seconds, then it restarts with 30 % energy.
@@ -146,12 +146,13 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 3. Open `HoverRacer → Loop Tool`, choose the entry knot, adjust radius and offset while watching the preview,
    then click **Insert loop**. `Ctrl+Z` undoes it.
 4. The mesh and colliders are regenerated from the spline automatically.
-5. Open `HoverRacer → Pad Tool` to place **pickup pads**: click *Add pickup pads to this track*, move the orange
-   preview (or press *Jump to Scene camera*) and click **Add row**, or let *Quick start* spread a few rows over the lap.
-   Rows are stored as positions along the spline, so they move with the track when you edit it.
+5. Open `HoverRacer → Pad Tool` to place **pickup pads**: click *Add pickup pads to this track*, move the
+   preview (or press *Jump to Scene camera*), choose the extra of each pad (or *Random*) and click **Add row**,
+   or let *Quick start* spread a few rows over the lap. Random pads get a fixed extra right away; change it later
+   in the row list or press *Shuffle*. Rows are stored as positions along the spline, so they move with the track.
 
-To change what the pads hand out, create `Assets → Create → HoverRacer → Item Definition` assets (duration, strength,
-energy value, chance for the leader and for the last bike) and list them under **Items** in the Content Catalog.
+To tune the extras, create `Assets → Create → HoverRacer → Item Definition` assets (colour, duration, strength,
+energy value, chance for pads without a set extra) and list them under **Items** in the Content Catalog.
 With an empty list the built-in Turbo and Shield are used.
 
 To race it as an **extra** track next to the starter track:

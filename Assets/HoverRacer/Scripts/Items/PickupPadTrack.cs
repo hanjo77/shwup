@@ -13,13 +13,23 @@ namespace HoverRacer
         [Range(1, 4)] public int count = 3;
         [Tooltip("Sideways shift of the whole row (m, + = right)")]
         public float lateral;
+        [Tooltip("Extra of each pad, from left to right. A pad without an entry gets a random extra at race start")]
+        public List<ItemType> items = new List<ItemType>();
+
+        /// <summary>The extra set for pad <paramref name="index"/>; false when none is set (or it doesn't work yet).</summary>
+        public bool TryGetItem(int index, out ItemType type)
+        {
+            type = index < items.Count ? items[index] : ItemType.Turbo;
+            return index < items.Count && ItemDefinition.IsImplementedType(type);
+        }
     }
 
     /// <summary>
     /// Pickup pads of a track. Only the rows (position along the spline + sideways offset) are saved; the pads
     /// themselves are built when the race starts and sit on the road surface found by a raycast. So they follow
     /// the track when you edit it, also in banked turns, half-pipes and loops.
-    /// Place rows with "HoverRacer/Pad Tool". Pads cycle through the ZX Spectrum colours; an empty pad is dark.
+    /// Every pad holds one fixed extra and glows in its colour, so riders can aim for the one they want.
+    /// Place rows and choose the extras with "HoverRacer/Pad Tool". An empty (refilling) pad is dark.
     /// </summary>
     [RequireComponent(typeof(TrackGenerator))]
     public class PickupPadTrack : MonoBehaviour
@@ -42,52 +52,42 @@ namespace HoverRacer
         public Material padMaterial;
         [Tooltip("Given to every bike's shield bubble")]
         public Material shieldMaterial;
-        [Tooltip("Colour changes per second")]
-        public float colourCycleSpeed = 2f;
+        [Tooltip("Glow pulses per second")]
+        public float pulseSpeed = 1.5f;
+        [Tooltip("How much the glow pulses (0 = steady)")]
+        [Range(0f, 1f)] public float pulseAmount = 0.3f;
         [Range(0f, 1f)] public float emptyBrightness = 0.15f;
 
         TrackGenerator track;
-        RaceManager race;
-        Material activeMaterial, emptyMaterial;
-        readonly List<PickupPad> pads = new List<PickupPad>();
+        Material emptyMaterial;
+        // One glowing material per extra, so all pads of the same extra share it (fewer state changes)
+        readonly Dictionary<ItemDefinition, Material> itemMaterials = new Dictionary<ItemDefinition, Material>();
 
         static readonly RaycastHit[] HitBuffer = new RaycastHit[8];
-        static readonly SpectrumColor[] Cycle =
-            { SpectrumColor.Magenta, SpectrumColor.Cyan, SpectrumColor.Yellow, SpectrumColor.Green, SpectrumColor.Red, SpectrumColor.Blue };
 
         public TrackGenerator Track => track != null ? track : (track = GetComponent<TrackGenerator>());
         public float RefillTime => refillTime;
-        public Material ActiveMaterial => activeMaterial;
         public Material EmptyMaterial => emptyMaterial;
 
         void Start()
         {
-            race = FindFirstObjectByType<RaceManager>();
-            activeMaterial = padMaterial != null ? new Material(padMaterial) : MakeFallbackMaterial();
-            emptyMaterial = new Material(activeMaterial);
+            var race = FindFirstObjectByType<RaceManager>();
+            if (race == null || !race.itemsEnabled || race.Items.Count == 0) return; // no extras in this race: no pads
+            Material template = padMaterial != null ? padMaterial : MakeFallbackMaterial();
+            emptyMaterial = new Material(template);
             emptyMaterial.SetColor("_BaseColor", Color.white * emptyBrightness);
-            BuildPads();
+            BuildPads(race, template);
         }
 
         void Update()
         {
-            if (activeMaterial == null) return;
-            // Step through the palette like an old 8-bit attract screen
-            float f = Time.time * colourCycleSpeed;
-            int i = Mathf.FloorToInt(f);
-            Color a = SpectrumPalette.ToColor(Cycle[i % Cycle.Length], true);
-            Color b = SpectrumPalette.ToColor(Cycle[(i + 1) % Cycle.Length], true);
-            activeMaterial.SetColor("_BaseColor", Color.Lerp(a, b, Mathf.SmoothStep(0f, 1f, f - i)));
+            // A gentle pulse, so the pads read as "alive" without changing colour
+            float k = 1f - pulseAmount * 0.5f * (1f + Mathf.Sin(Time.time * pulseSpeed * 2f * Mathf.PI));
+            foreach (KeyValuePair<ItemDefinition, Material> pair in itemMaterials)
+                pair.Value.SetColor("_BaseColor", pair.Key.color * k);
         }
 
-        /// <summary>Hands out an extra for this bike, chosen by its race position. Null when there are no extras.</summary>
-        public ItemDefinition PickItemFor(HoverbikeController bike)
-        {
-            if (race == null) return null;
-            return race.PickItemFor(bike);
-        }
-
-        void BuildPads()
+        void BuildPads(RaceManager race, Material template)
         {
             if (Track == null) return;
             var root = new GameObject("Pickup Pads").transform;
@@ -97,10 +97,24 @@ namespace HoverRacer
                 int n = Mathf.Clamp(row.count, 1, 4);
                 for (int i = 0; i < n; i++)
                 {
+                    // The pad's own extra; pads without one (or with an extra this race doesn't have) get a random one
+                    ItemDefinition item = row.TryGetItem(i, out ItemType type) ? race.FindItem(type) : null;
+                    if (item == null) item = race.RandomItem();
+                    if (item == null) continue;
+
                     Pose pose = PadPose(Track, row, i, padSize.x + padGap);
-                    pads.Add(PickupPad.Create(this, root, pose));
+                    PickupPad.Create(this, root, pose, item, MaterialFor(item, template));
                 }
             }
+        }
+
+        Material MaterialFor(ItemDefinition item, Material template)
+        {
+            if (itemMaterials.TryGetValue(item, out Material m)) return m;
+            m = new Material(template) { name = "Pickup Pad " + item.name };
+            m.SetColor("_BaseColor", item.color);
+            itemMaterials.Add(item, m);
+            return m;
         }
 
         /// <summary>Lateral offset of pad i in a row of <paramref name="count"/> pads.</summary>
@@ -149,8 +163,12 @@ namespace HoverRacer
             float spacing = padSize.x + padGap;
             foreach (PadRow row in rows)
                 for (int i = 0; i < Mathf.Clamp(row.count, 1, 4); i++)
-                    DrawPadGizmo(PadPose(Track, row, i, spacing), padSize, new Color(1f, 0f, 1f, 0.8f));
+                    DrawPadGizmo(PadPose(Track, row, i, spacing), padSize, GizmoColor(row, i));
         }
+
+        /// <summary>Colour of the pad's extra, grey when it is chosen at random.</summary>
+        public static Color GizmoColor(PadRow row, int index) =>
+            row.TryGetItem(index, out ItemType type) ? ItemDefinition.DefaultColor(type) : new Color(0.7f, 0.7f, 0.7f, 0.8f);
 
         /// <summary>Outline of one pad (also used by the Pad Tool preview).</summary>
         public static void DrawPadGizmo(Pose pose, Vector2 size, Color color)

@@ -114,14 +114,7 @@ namespace HoverRacer
             if (items.Held != null)
             {
                 ItemDefinition shown = items.Held;
-                if (items.RouletteTimeLeft > 0f && race != null && race.Items.Count > 1)
-                {
-                    // Slot-machine spin: flick through the extras until the real one lands
-                    int i = Mathf.FloorToInt(Time.time * 14f) % race.Items.Count;
-                    shown = race.Items[i];
-                    AppendName(shown);
-                }
-                else if (items.RouletteTimeLeft > 0f) AppendName(shown);
+                if (items.RouletteTimeLeft > 0f) AppendName(shown);
                 else
                 {
                     string name = Colored(shown);

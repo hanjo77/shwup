@@ -172,19 +172,21 @@ namespace HoverRacer
         /// <summary>The extras pads can hand out in this race.</summary>
         public IReadOnlyList<ItemDefinition> Items => items;
 
-        /// <summary>Random extra for a bike: the further back it is, the more the "last place" weights count.</summary>
-        public ItemDefinition PickItemFor(HoverbikeController target)
+        /// <summary>The extra of this type in this race, or null when it isn't in the list.</summary>
+        public ItemDefinition FindItem(ItemType type)
         {
-            if (!itemsEnabled || items.Count == 0) return null;
-            weightsFirst.Clear();
-            weightsLast.Clear();
             foreach (ItemDefinition item in items)
-            {
-                weightsFirst.Add(item.weightFirst);
-                weightsLast.Add(item.weightLast);
-            }
-            float blend = ItemMath.PositionBlend(PositionOf(target), RacerCount);
-            int index = ItemMath.Pick(weightsFirst, weightsLast, blend, Random.value);
+                if (item.type == type) return item;
+            return null;
+        }
+
+        /// <summary>A random extra, using each one's "random weight" (for pads without a set extra).</summary>
+        public ItemDefinition RandomItem()
+        {
+            if (items.Count == 0) return null;
+            itemWeights.Clear();
+            foreach (ItemDefinition item in items) itemWeights.Add(item.randomWeight);
+            int index = ItemMath.Pick(itemWeights, Random.value);
             return index >= 0 ? items[index] : null;
         }
 
@@ -208,8 +210,7 @@ namespace HoverRacer
         }
 
         readonly List<ItemDefinition> items = new List<ItemDefinition>();
-        readonly List<float> weightsFirst = new List<float>();
-        readonly List<float> weightsLast = new List<float>();
+        readonly List<float> itemWeights = new List<float>();
         readonly List<float> positionTotals = new List<float>();
 
         BikeEnergy AddEnergy(HoverbikeController target)
