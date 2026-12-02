@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-5990560694614977673
+--- !u!114 &-4753291546981106842
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -53,10 +53,10 @@ MonoBehaviour:
   m_Name: MenuPostProcessing
   m_EditorClassIdentifier: 
   components:
-  - {fileID: 5600171908727164253}
-  - {fileID: 3158303658647883733}
-  - {fileID: -5990560694614977673}
---- !u!114 &3158303658647883733
+  - {fileID: 3052270942300339834}
+  - {fileID: 1588950576105981232}
+  - {fileID: -4753291546981106842}
+--- !u!114 &1588950576105981232
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -84,7 +84,7 @@ MonoBehaviour:
   rounded:
     m_OverrideState: 1
     m_Value: 0
---- !u!114 &5600171908727164253
+--- !u!114 &3052270942300339834
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
