@@ -12,10 +12,12 @@ namespace HoverRacer
     /// </summary>
     public class AutopilotDriver : BikeControls
     {
-        [Tooltip("Target speed on straights as a share of the bike's top speed")]
-        [Range(0.5f, 1.1f)] public float speedFactor = 0.95f;
-        [Tooltip("Safety margin in turns (lower = brakes earlier)")]
-        [Range(0.3f, 1f)] public float cornerMargin = 0.8f;
+        [Tooltip("Target speed on straights as a share of the bike's top speed (1 = flat out)")]
+        [Range(0.5f, 1f)] public float speedFactor = 1f;
+        [Tooltip("Tuck on straights for the extra top speed (like leaning forward yourself)")]
+        public bool tuck = true;
+        [Tooltip("Safety margin in turns (lower = brakes earlier, 1 = as late as the maths allows)")]
+        [Range(0.3f, 1f)] public float cornerMargin = 0.9f;
         [Tooltip("Assumed braking (m/s²) when planning for turns")]
         public float brakingDecel = 25f;
         [Tooltip("Steering strength")]
@@ -39,6 +41,7 @@ namespace HoverRacer
         float aiSteer;
         float cornerLimit = float.MaxValue;
         float cornerTimer;
+        float driveTuck;
 
         const int CornerSamples = 6;
 
@@ -87,10 +90,10 @@ namespace HoverRacer
                 Steer = Mathf.Lerp(aiSteer, player.Steer, toPlayer);
                 Throttle = Mathf.Lerp(Throttle, player.Throttle, toPlayer);
                 Brake = Mathf.Lerp(Brake, player.Brake, toPlayer);
-                Tuck = player.Tuck;
+                Tuck = Mathf.Lerp(driveTuck, player.Tuck, toPlayer);
                 Coasting = player.Coasting; // the finish still makes the bike roll out
             }
-            else Steer = aiSteer;
+            else { Steer = aiSteer; Tuck = driveTuck; }
 
             if (timeLeft <= 0f) Disengage();
         }
@@ -124,9 +127,14 @@ namespace HoverRacer
                 cornerTimer = 0.1f;
                 cornerLimit = ScanCorners(here, speed, length, p);
             }
-            float targetSpeed = Mathf.Min(p.maxSpeed * speedFactor * (1f + bike.BoostFactor), cornerLimit);
-            Throttle = AIDriverMath.ThrottleFor(targetSpeed, speed, p.maxSpeed);
+            // Flat out: the bike's real top speed including the tuck bonus and a running Turbo
+            float topSpeed = p.maxSpeed * (1f + (tuck ? p.tuckSpeedBonus : 0f)) * (1f + bike.BoostFactor);
+            float targetSpeed = Mathf.Min(topSpeed * speedFactor, cornerLimit);
+            bool straight = cornerLimit >= topSpeed * speedFactor;
+            // Full throttle when nothing is ahead (ThrottleFor eases off near the target and would never quite get there)
+            Throttle = straight ? 1f : AIDriverMath.ThrottleFor(targetSpeed, speed, p.maxSpeed);
             Brake = Mathf.Clamp01((speed - targetSpeed - 3f) * 0.1f);
+            driveTuck = tuck && straight ? 1f : 0f;
         }
 
         TrackFrame Follow(Vector3 pos, float length)
