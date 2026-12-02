@@ -68,6 +68,13 @@ namespace HoverRacer
             ["options.shake.off"] = new[] {
                 "KAMERA-WACKELN: AUS", "CAMERA SHAKE: OFF", "SECOUSSES CAMÉRA : NON", "SCOSSE CAMERA: OFF", "TEMBLOR DE CÁMARA: NO",
                 "カメラの揺れ: オフ", "镜头震动：关", "카메라 흔들림: 꺼짐", "ТРЯСКА КАМЕРЫ: ВЫКЛ" },
+            // {0} = volume in percent
+            ["options.music"] = new[] {
+                "MUSIK: {0} %", "MUSIC: {0} %", "MUSIQUE : {0} %", "MUSICA: {0} %", "MÚSICA: {0} %",
+                "音楽: {0}%", "音乐：{0}%", "음악: {0}%", "МУЗЫКА: {0} %" },
+            ["options.effects"] = new[] {
+                "EFFEKTE: {0} %", "EFFECTS: {0} %", "EFFETS : {0} %", "EFFETTI: {0} %", "EFECTOS: {0} %",
+                "効果音: {0}%", "音效：{0}%", "효과음: {0}%", "ЭФФЕКТЫ: {0} %" },
             ["options.cadence.search"] = new[] {
                 "NEU SUCHEN", "SEARCH AGAIN", "RECHERCHER", "CERCA DI NUOVO", "BUSCAR DE NUEVO",
                 "再検索", "重新搜索", "다시 검색", "ИСКАТЬ СНОВА" },

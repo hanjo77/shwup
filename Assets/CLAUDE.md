@@ -45,10 +45,13 @@ Assets/HoverRacer/
   Scripts/Items/    ItemDefinition (ScriptableObject pro Extra, ohne Liste im ContentCatalog eingebaute Defaults), ItemMath (testbar: gewichteter Zufall),
                     ItemHolder (Slot + aktive Effekte Turbo/Schild/Autopilot, A/B), AutopilotDriver (übernimmt das Spieler-Bike mit AIDriverMath, sanfte Übergabe),
                     SeekerMissile (folgt dem Spline zum nächsten Bike vor dir, zuletzt direkt), ShockwaveFx (Treffer im Radius + Ring), PickupPadTrack (Pad-Reihen als Spline-t mit festem Extra pro Pad, baut Pads zur Laufzeit in der Farbe des Extras), PickupPad
+  Scripts/Audio/    GameAudio (Clips per Dateiname aus Resources, Effekt-Pool 2D/3D), MusicPlayer (Soundtrack, szenenübergreifend),
+                    EngineAudio (Motor-Loop pro Bike, Pitch nach Tempo), BikeSfx (Effekte aus Energie-/Extra-Events), SoundSettings (Lautstärken, PlayerPrefs)
   Scripts/Comfort/  SpeedVignette (Komfort, Treffer-Aufblitzen), ComfortSettings (Kamera-Wackeln an/aus, PlayerPrefs)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
-                    ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog")
+                    ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog"),
+                    AudioImportRules (Importeinstellungen für shwup/engine/jingle)
   Content/Riders/<Name>/ Fahrer-Modell (FBX, Ruhepose = Sitzpose, _Body/_Head mit _LOD0.._LOD2), Palettentextur + Lackmaske, Rider Definition
   Content/Bikes/<Name>/  Bike-Modell (FBX mit _LOD0.._LOD2), Texturen (Android: ASTC), Materialien, Bike Definitions (eine pro Lackfarbe)
   Shaders/          BikePaint (URP-Lit-Variante: Lackflächen per Maske in ZX-Spectrum-Farbe, Farbe aus der Bike Definition)

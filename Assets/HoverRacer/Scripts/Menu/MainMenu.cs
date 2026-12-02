@@ -33,6 +33,10 @@ namespace HoverRacer
         public UnityEngine.UI.Text lapsLabel;
         [Tooltip("Switches the player's own body on the bike on/off")]
         public MenuButton playerBodyButton;
+        [Tooltip("Shows 'music: 60 %'")]
+        public UnityEngine.UI.Text musicLabel;
+        [Tooltip("Shows 'effects: 80 %'")]
+        public UnityEngine.UI.Text effectsLabel;
         [Tooltip("Switches the camera shake on hits on/off (off by default)")]
         public MenuButton cameraShakeButton;
 
@@ -201,6 +205,28 @@ namespace HoverRacer
             RefreshLaps();
             RefreshPlayerBody();
             RefreshCameraShake();
+            RefreshVolumes();
+        }
+
+        /// <summary>Called by the - / + buttons of the music volume with -1 or +1.</summary>
+        public void ChangeMusicVolume(int direction)
+        {
+            SoundSettings.MusicVolume = SoundSettings.Step(SoundSettings.MusicVolume, direction);
+            RefreshVolumes();
+        }
+
+        /// <summary>Called by the - / + buttons of the effects volume with -1 or +1 (plays a sample).</summary>
+        public void ChangeEffectsVolume(int direction)
+        {
+            SoundSettings.EffectsVolume = SoundSettings.Step(SoundSettings.EffectsVolume, direction);
+            RefreshVolumes();
+            GameAudio.PlayEffect(GameAudio.Jingle, 1f, 1f);
+        }
+
+        void RefreshVolumes()
+        {
+            if (musicLabel != null) musicLabel.text = Localization.Format("options.music", Mathf.RoundToInt(SoundSettings.MusicVolume * 100f));
+            if (effectsLabel != null) effectsLabel.text = Localization.Format("options.effects", Mathf.RoundToInt(SoundSettings.EffectsVolume * 100f));
         }
 
         /// <summary>Called by the "camera shake" button.</summary>

@@ -101,6 +101,7 @@ namespace HoverRacer
             Time.fixedDeltaTime = 1f / physicsRate;
             if (energyEnabled) SetUpEnergy();
             if (itemsEnabled) SetUpItems();
+            SetUpAudio();
             ContentCatalog catalog = RaceSelection.Catalog;
             if (catalog == null) return; // no catalog: everything stays as built in the scene
             trackDefinition = catalog.FindTrackByScene(gameObject.scene.name);
@@ -246,6 +247,21 @@ namespace HoverRacer
         readonly List<ItemDefinition> items = new List<ItemDefinition>();
         readonly List<float> itemWeights = new List<float>();
         readonly List<float> positionTotals = new List<float>();
+
+        /// <summary>Engine hum and effect sounds for every bike (built in code, no scene changes needed).</summary>
+        void SetUpAudio()
+        {
+            AddAudio(bike);
+            foreach (AIDriver ai in opponents)
+                if (ai != null) AddAudio(ai.GetComponent<HoverbikeController>());
+        }
+
+        static void AddAudio(HoverbikeController target)
+        {
+            if (target == null) return;
+            if (!target.TryGetComponent(out EngineAudio _)) target.gameObject.AddComponent<EngineAudio>();
+            if (!target.TryGetComponent(out BikeSfx _)) target.gameObject.AddComponent<BikeSfx>();
+        }
 
         BikeEnergy AddEnergy(HoverbikeController target)
         {
