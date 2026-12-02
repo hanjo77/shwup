@@ -29,6 +29,10 @@ namespace HoverRacer
         public HoverbikeProfile Profile => profile;
         /// <summary>Energy of this bike (set by <see cref="BikeEnergy"/> itself), null = no energy rules.</summary>
         public BikeEnergy Energy { get; set; }
+        /// <summary>Extra slot of this bike (set by <see cref="ItemHolder"/> itself), null = no extras.</summary>
+        public ItemHolder Items { get; set; }
+        /// <summary>Extra top speed and thrust from a Turbo (0.35 = +35 %), set by the <see cref="ItemHolder"/>.</summary>
+        public float BoostFactor { get; set; }
 
         Rigidbody rb;
         Vector3 surfaceNormal = Vector3.up;
@@ -111,12 +115,14 @@ namespace HoverRacer
             Vector3 v = rb.linearVelocity;
             Vector3 planar = Vector3.ProjectOnPlane(v, up);
             float speed = planar.magnitude;
-            float maxSpeed = profile.maxSpeed * (1f + profile.tuckSpeedBonus * tuck);
+            float boost = 1f + Mathf.Max(0f, BoostFactor); // Turbo: more top speed AND more push, so it kicks in at once
+            float maxSpeed = profile.maxSpeed * (1f + profile.tuckSpeedBonus * tuck) * boost;
+            float thrust = profile.thrust * boost;
             // Quadratic drag chosen so that thrust and drag are equal at maxSpeed
-            float dragCoef = profile.thrust / (maxSpeed * maxSpeed);
+            float dragCoef = thrust / (maxSpeed * maxSpeed);
             float thrustFactor = IsGrounded ? 1f : profile.airThrustFactor;
 
-            rb.AddForce(fwd * (throttle * profile.thrust * thrustFactor), ForceMode.Acceleration);
+            rb.AddForce(fwd * (throttle * thrust * thrustFactor), ForceMode.Acceleration);
             rb.AddForce(-planar * (speed * dragCoef), ForceMode.Acceleration);
             rb.AddForce(-planar * (profile.coastDrag * (1f - throttle)), ForceMode.Acceleration);
             rb.AddForce(-planar * (profile.brakeStrength * brake), ForceMode.Acceleration);

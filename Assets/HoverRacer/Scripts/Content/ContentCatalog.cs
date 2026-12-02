@@ -21,6 +21,8 @@ namespace HoverRacer
         [Tooltip("Bikes of the AI opponents: opponent 1 gets entry 1, opponent 2 entry 2 ... and the list repeats " +
                  "when there are more opponents than entries. Empty list or empty slot = keep the model from the race scene")]
         public List<BikeDefinition> opponentBikes = new List<BikeDefinition>();
+        [Tooltip("Extras the pickup pads hand out (Item Definitions). Empty = the built-in Turbo and Shield")]
+        public List<ItemDefinition> items = new List<ItemDefinition>();
 
         /// <summary>Index of the track with this id, or 0 when it is gone (e.g. the asset was deleted).</summary>
         public int IndexOfTrack(string id) => IndexOf(tracks, t => t.Id == id);
