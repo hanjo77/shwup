@@ -8,7 +8,7 @@ namespace HoverRacer.EditorTools
     /// Sets good import settings for the game's sound files automatically (when they are imported or reimported):
     /// the soundtrack is streamed from disk (a few minutes of music would otherwise sit in memory decompressed),
     /// short effects and the engine loop are mono and decompressed for instant, cheap playback on Quest.
-    /// Right-click the files > Reimport to apply it to files imported before this script existed.
+    /// Works for .wav, .mp3 and .ogg (WAV is the safest source format). Right-click the files > Reimport to apply it to files imported before this script existed.
     /// </summary>
     public class AudioImportRules : AssetPostprocessor
     {
@@ -35,6 +35,10 @@ namespace HoverRacer.EditorTools
                 importer.forceToMono = true;
             }
             else return;
+
+            // Load the sample data with the scene instead of on first play: on Quest the first Play()
+            // of a clip that is not loaded yet can stay silent.
+            s.preloadAudioData = true;
 
             importer.defaultSampleSettings = s;
         }

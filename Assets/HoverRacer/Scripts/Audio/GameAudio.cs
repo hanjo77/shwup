@@ -4,7 +4,7 @@ using UnityEngine;
 namespace HoverRacer
 {
     /// <summary>
-    /// Loads the sound files by name from any Resources folder (e.g. Assets/Resources/engine.mp3 = "engine")
+    /// Loads the sound files by name from any Resources folder (e.g. Assets/Resources/engine.wav = "engine")
     /// and plays short effects from a small pool of AudioSources (no new objects per sound).
     /// Missing files only log one warning, so the game also runs without sound.
     /// </summary>
@@ -25,7 +25,8 @@ namespace HoverRacer
         {
             if (Clips.TryGetValue(name, out AudioClip clip)) return clip;
             clip = Resources.Load<AudioClip>(name);
-            if (clip == null) Debug.LogWarning($"[HoverRacer] Sound '{name}' not found - put {name}.mp3 into a Resources folder.");
+            if (clip == null) Debug.LogWarning($"[HoverRacer] Sound '{name}' not found - put {name}.wav into a Resources folder.");
+            else if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
             Clips[name] = clip;
             return clip;
         }
