@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace HoverRacer
 {
-    /// <summary>All extras a pickup pad can hand out. Only Turbo and Shield work so far; the others follow in later steps.</summary>
+    /// <summary>All extras a pickup pad can hand out. Turbo, Shield and Autopilot work so far; the weapons follow later.</summary>
     public enum ItemType { Turbo, Shield, Autopilot, Missile, Shockwave }
 
     /// <summary>
@@ -33,7 +33,7 @@ namespace HoverRacer
         public bool IsImplemented => IsImplementedType(type);
 
         /// <summary>The extras that already work; pads can only hold these.</summary>
-        public static readonly ItemType[] ImplementedTypes = { ItemType.Turbo, ItemType.Shield };
+        public static readonly ItemType[] ImplementedTypes = { ItemType.Turbo, ItemType.Shield, ItemType.Autopilot };
 
         public static bool IsImplementedType(ItemType t) => System.Array.IndexOf(ImplementedTypes, t) >= 0;
 
@@ -54,6 +54,7 @@ namespace HoverRacer
             {
                 Make(ItemType.Turbo, DefaultColor(ItemType.Turbo), 2.5f, 0.35f, 20f, 1f),
                 Make(ItemType.Shield, DefaultColor(ItemType.Shield), 6f, 0f, 25f, 1f),
+                Make(ItemType.Autopilot, DefaultColor(ItemType.Autopilot), 5f, 0f, 25f, 0.7f),
             };
         }
 

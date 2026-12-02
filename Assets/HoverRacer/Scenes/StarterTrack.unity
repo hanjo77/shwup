@@ -2867,19 +2867,19 @@ MonoBehaviour:
   - t: 0.125
     count: 3
     lateral: 0
-    items: 000000000100000000000000
+    items: 000000000100000002000000
   - t: 0.375
     count: 3
     lateral: 0
-    items: 010000000000000001000000
+    items: 020000000000000001000000
   - t: 0.625
     count: 3
     lateral: 0
-    items: 000000000100000000000000
+    items: 000000000100000002000000
   - t: 0.875
     count: 3
     lateral: 0
-    items: 010000000000000001000000
+    items: 020000000000000001000000
   padSize: {x: 2.4, y: 2.4}
   padGap: 1.2
   refillTime: 3

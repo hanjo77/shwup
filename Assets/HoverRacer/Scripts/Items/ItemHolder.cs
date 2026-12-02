@@ -6,7 +6,8 @@ namespace HoverRacer
     /// <summary>
     /// The extra slot of a bike (player and AI). A pickup pad puts one extra in; after a short moment
     /// (so a button pressed just before the pad doesn't fire it) it can be used (A) or converted into energy (B). Also runs the active effects:
-    /// Turbo raises top speed and thrust, the Shield blocks collision damage.
+    /// Turbo raises top speed and thrust, the Shield blocks collision damage, the Autopilot drives the
+    /// player's bike for a few seconds (<see cref="AutopilotDriver"/>).
     /// Added to every bike by the <see cref="RaceManager"/>.
     /// </summary>
     [RequireComponent(typeof(HoverbikeController))]
@@ -29,6 +30,9 @@ namespace HoverRacer
         public bool ShieldActive => ShieldTimeLeft > 0f;
         public ItemDefinition ActiveTurbo { get; private set; }
         public ItemDefinition ActiveShield { get; private set; }
+        public ItemDefinition ActiveAutopilot { get; private set; }
+        /// <summary>Seconds the autopilot still drives (0 = off).</summary>
+        public float AutopilotTimeLeft => autopilot != null && autopilot.Engaged ? autopilot.TimeLeft : 0f;
 
         public event System.Action<ItemDefinition> Picked;
         public event System.Action<ItemDefinition> Used;
@@ -37,6 +41,7 @@ namespace HoverRacer
         HoverbikeController bike;
         BikeInput playerInput; // null for AI bikes
         Transform shieldBubble;
+        AutopilotDriver autopilot;
 
         bool IsPowerless => (bike.input != null && bike.input.Coasting) || (bike.Energy != null && bike.Energy.IsFailed);
 
@@ -78,6 +83,14 @@ namespace HoverRacer
                 case ItemType.Shield:
                     ActiveShield = item;
                     ShieldTimeLeft = item.duration;
+                    break;
+                case ItemType.Autopilot:
+                    // AI bikes drive themselves anyway, so for them the extra does nothing (they convert it instead)
+                    if (playerInput != null)
+                    {
+                        if (autopilot == null && !TryGetComponent(out autopilot)) autopilot = gameObject.AddComponent<AutopilotDriver>();
+                        if (autopilot.Engage(item.duration)) ActiveAutopilot = item;
+                    }
                     break;
                 default:
                     Debug.LogWarning($"Extra '{item.type}' has no effect yet.", this);

@@ -47,7 +47,8 @@ It is a hobby and learning project, built step by step in Unity 6.
 - 🗺️ **Track and bike selection**: every track and bike is a small data asset in a catalog, so adding your own
   is a matter of a few clicks (see below).
 - ⚡ **Pickup pads and extras**: every pad glows in the colour of the extra it holds (orange = **Turbo**, a short
-  burst of top speed; blue = **Shield**, swallows crashes for a few seconds), so you can pick your line. Use it with
+  burst of top speed; blue = **Shield**, swallows crashes for a few seconds; green = **Autopilot**, the bike drives itself for 5 seconds
+  and hands control back smoothly, a welcome break from pedalling), so you can pick your line. Use it with
   **A**, or press **B** to turn it into energy instead. The AI collects and uses extras too.
   Place pads and choose their extras with the **Pad Tool**.
 - 🔋 **Bike energy**: crashing into walls or other bikes, or falling off the track and being put back,
@@ -153,7 +154,8 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 
 To tune the extras, create `Assets → Create → HoverRacer → Item Definition` assets (colour, duration, strength,
 energy value, chance for pads without a set extra) and list them under **Items** in the Content Catalog.
-With an empty list the built-in Turbo and Shield are used.
+With an empty list the built-in Turbo, Shield and Autopilot are used. If you list your own, add every extra you
+want on the pads: a pad whose extra is missing from the list gets a random one.
 
 To race it as an **extra** track next to the starter track:
 
