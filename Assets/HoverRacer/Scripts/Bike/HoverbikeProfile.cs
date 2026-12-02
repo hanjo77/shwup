@@ -56,6 +56,18 @@ namespace HoverRacer
         [Tooltip("Side grip: high = on rails, low = drifty")]
         public float grip = 6f;
 
+        [Header("Energy")]
+        [Tooltip("Energy when full. Collisions cost energy; at 0 the bike has a short system failure")]
+        public float maxEnergy = 100f;
+        [Tooltip("Impacts slower than this (m/s, into the wall) cost nothing - light scrapes are free")]
+        public float minImpactSpeed = 4f;
+        [Tooltip("Energy lost per m/s of impact speed above the minimum (head-on at 40 m/s with 1.5 = 54)")]
+        public float damagePerImpactSpeed = 1.5f;
+        [Tooltip("Factor for bumps with other bikes (0 = bumping is free)")]
+        [Range(0f, 2f)] public float bikeCollisionDamageFactor = 0.5f;
+        [Tooltip("Ignore hits on the floor or ceiling (e.g. hard landings after a jump)")]
+        public bool ignoreFloorImpacts = true;
+
         [Header("Visuals")]
         [Tooltip("Maximum visible lean of the bike model (degrees)")]
         public float visualLeanAngle = 28f;

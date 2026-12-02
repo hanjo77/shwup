@@ -273,17 +273,21 @@ namespace HoverRacer.EditorTools
             languageDropdown.label.text = Localization.NativeName(Localization.Current).ToUpperInvariant() + "  ▼";
 
             // Opens the cadence sensor page
-            MenuButton sensorOpen = Button(opts, "Cadence Sensor Button", "options.cadence", new Vector2(0f, -55f), new Vector2(600f, 76f));
+            MenuButton sensorOpen = Button(opts, "Cadence Sensor Button", "options.cadence", new Vector2(0f, -42f), new Vector2(600f, 70f));
 
             // The player's own body on the bike on/off (label filled in by MainMenu)
-            MenuButton bodyToggle = Button(opts, "Player Body Button", null, new Vector2(0f, -140f), new Vector2(600f, 76f));
+            MenuButton bodyToggle = Button(opts, "Player Body Button", null, new Vector2(0f, -120f), new Vector2(600f, 70f));
             bodyToggle.label.text = Localization.Get(RiderSettings.ShowPlayerBody ? "options.body.on" : "options.body.off");
 
+            // Camera shake on hits on/off, off by default (label filled in by MainMenu)
+            MenuButton shakeToggle = Button(opts, "Camera Shake Button", null, new Vector2(0f, -198f), new Vector2(600f, 70f));
+            shakeToggle.label.text = Localization.Get(ComfortSettings.CameraShake ? "options.shake.on" : "options.shake.off");
+
             // Laps per race: "LAPS: 3  [-] [+]" (text filled in by MainMenu)
-            Text lapsLabel = RpmRow(opts, "Laps", -225f, out MenuButton lapsMinus, out MenuButton lapsPlus);
+            Text lapsLabel = RpmRow(opts, "Laps", -274f, out MenuButton lapsMinus, out MenuButton lapsPlus);
             lapsLabel.text = Localization.Format("options.laps", RaceSettings.Laps);
 
-            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -315f), new Vector2(480f, 76f));
+            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -350f), new Vector2(480f, 70f));
 
             // Built last so it is drawn over the other options while open
             MenuButton[] languageItems = BuildLanguageList(opts, new Vector2(0f, 3f), out GameObject languageList);
@@ -342,6 +346,7 @@ namespace HoverRacer.EditorTools
             menu.fullThrustLabel = fullLabel;
             menu.lapsLabel = lapsLabel;
             menu.playerBodyButton = bodyToggle;
+            menu.cameraShakeButton = shakeToggle;
             UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.ShowTrackSelect));
             UnityEventTools.AddPersistentListener(go.onClick, new UnityAction(menu.StartRace));
             UnityEventTools.AddPersistentListener(trackBack.onClick, new UnityAction(menu.ShowMain));
@@ -367,6 +372,7 @@ namespace HoverRacer.EditorTools
             UnityEventTools.AddIntPersistentListener(lapsMinus.onClick, menu.ChangeLaps, -1);
             UnityEventTools.AddIntPersistentListener(lapsPlus.onClick, menu.ChangeLaps, 1);
             UnityEventTools.AddPersistentListener(bodyToggle.onClick, new UnityAction(menu.TogglePlayerBody));
+            UnityEventTools.AddPersistentListener(shakeToggle.onClick, new UnityAction(menu.ToggleCameraShake));
             UnityEventTools.AddPersistentListener(back.onClick, new UnityAction(menu.ShowMain));
             return menu;
         }

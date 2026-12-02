@@ -221,7 +221,11 @@ namespace HoverRacer
         void Respawn()
         {
             float t = lastSafeT;
-            if (race != null) race.PlaceBike(bike, t, 0f);
+            if (race != null)
+            {
+                race.PlaceBike(bike, t, 0f);
+                race.ChargeRespawn(bike); // same energy cost as the player
+            }
             else
             {
                 TrackFrame f = track.GetWorldFrame(t);

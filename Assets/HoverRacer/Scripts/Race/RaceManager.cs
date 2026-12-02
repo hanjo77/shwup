@@ -36,6 +36,17 @@ namespace HoverRacer
         [Tooltip("Off = opponents drive through you like ghosts (no bumps, calmer in VR)")]
         public bool bikeCollisions = true;
 
+        [Header("Energy")]
+        [Tooltip("Collisions cost energy (values per bike in the Hoverbike Profile). Off = no energy rules at all")]
+        public bool energyEnabled = true;
+        [Tooltip("Seconds without thrust when a bike's energy reaches 0 (it rolls out, then restarts)")]
+        public float failureDuration = 3f;
+        [Tooltip("Energy after the restart, as a share of the maximum (0.3 = 30 %)")]
+        [Range(0f, 1f)] public float restartEnergy = 0.3f;
+        [Tooltip("Energy lost when a bike falls off the track and is put back (also when resetting by hand, " +
+                 "so pressing reset in mid-air doesn't avoid it). 0 = free")]
+        [Min(0f)] public float respawnEnergyCost = 20f;
+
         [Header("Respawn")]
         [Tooltip("Reset after this many seconds in the air")]
         public float respawnAirTime = 2.5f;
@@ -84,6 +95,7 @@ namespace HoverRacer
         void Awake()
         {
             Time.fixedDeltaTime = 1f / physicsRate;
+            if (energyEnabled) SetUpEnergy();
             ContentCatalog catalog = RaceSelection.Catalog;
             if (catalog == null) return; // no catalog: everything stays as built in the scene
             trackDefinition = catalog.FindTrackByScene(gameObject.scene.name);
@@ -108,6 +120,33 @@ namespace HoverRacer
             PlaceStartGrid();
             if (!bikeCollisions) DisableBikeCollisions();
             if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
+        }
+
+        /// <summary>
+        /// Gives every bike its energy (built in code, so existing race scenes need no rebuild)
+        /// and the player the hit feedback (vibration, red flash, optional camera shake).
+        /// </summary>
+        void SetUpEnergy()
+        {
+            BikeEnergy playerEnergy = AddEnergy(bike);
+            foreach (AIDriver ai in opponents)
+                if (ai != null) AddEnergy(ai.GetComponent<HoverbikeController>());
+
+            if (playerEnergy != null && !playerEnergy.TryGetComponent(out HitFeedback _))
+            {
+                var feedback = playerEnergy.gameObject.AddComponent<HitFeedback>();
+                feedback.energy = playerEnergy;
+                feedback.head = input != null ? input.head : null;
+            }
+        }
+
+        BikeEnergy AddEnergy(HoverbikeController target)
+        {
+            if (target == null) return null;
+            if (!target.TryGetComponent(out BikeEnergy energy)) energy = target.gameObject.AddComponent<BikeEnergy>();
+            energy.failureDuration = failureDuration;
+            energy.restartFraction = restartEnergy;
+            return energy;
         }
 
         void PlaceStartGrid()
@@ -203,7 +242,18 @@ namespace HoverRacer
         public int RegisterFinish() => ++finishedCount;
 
         /// <summary>Place the bike at t on the road centre, facing the driving direction.</summary>
-        public void Respawn(float t) => PlaceBike(bike, t, 0f);
+        public void Respawn(float t)
+        {
+            PlaceBike(bike, t, 0f);
+            ChargeRespawn(bike);
+        }
+
+        /// <summary>Takes <see cref="respawnEnergyCost"/> from a bike that was just put back on the track (player and AI).</summary>
+        public void ChargeRespawn(HoverbikeController target)
+        {
+            if (target == null || target.Energy == null || respawnEnergyCost <= 0f) return;
+            target.Energy.Damage(respawnEnergyCost, target.transform.position);
+        }
 
         /// <summary>Place any bike at t, <paramref name="lateral"/> metres right of the centre, facing the driving direction.</summary>
         public void PlaceBike(HoverbikeController target, float t, float lateral)

@@ -61,6 +61,13 @@ namespace HoverRacer
             ["options.body.off"] = new[] {
                 "MEIN KÖRPER: AUS", "MY BODY: OFF", "MON CORPS : DÉSACTIVÉ", "IL MIO CORPO: OFF", "MI CUERPO: DESACTIVADO",
                 "自分の体: オフ", "我的身体：关", "내 몸: 꺼짐", "МОЁ ТЕЛО: ВЫКЛ" },
+            // Hit camera shake, off by default (comfort)
+            ["options.shake.on"] = new[] {
+                "KAMERA-WACKELN: AN", "CAMERA SHAKE: ON", "SECOUSSES CAMÉRA : OUI", "SCOSSE CAMERA: ON", "TEMBLOR DE CÁMARA: SÍ",
+                "カメラの揺れ: オン", "镜头震动：开", "카메라 흔들림: 켜짐", "ТРЯСКА КАМЕРЫ: ВКЛ" },
+            ["options.shake.off"] = new[] {
+                "KAMERA-WACKELN: AUS", "CAMERA SHAKE: OFF", "SECOUSSES CAMÉRA : NON", "SCOSSE CAMERA: OFF", "TEMBLOR DE CÁMARA: NO",
+                "カメラの揺れ: オフ", "镜头震动：关", "카메라 흔들림: 꺼짐", "ТРЯСКА КАМЕРЫ: ВЫКЛ" },
             ["options.cadence.search"] = new[] {
                 "NEU SUCHEN", "SEARCH AGAIN", "RECHERCHER", "CERCA DI NUOVO", "BUSCAR DE NUEVO",
                 "再検索", "重新搜索", "다시 검색", "ИСКАТЬ СНОВА" },
@@ -201,6 +208,14 @@ namespace HoverRacer
             ["hud.position"] = new[] {
                 "Platz {0}/{1}", "Pos {0}/{1}", "Pos. {0}/{1}", "Pos. {0}/{1}", "Pos. {0}/{1}",
                 "{0}位/{1}", "第 {0}/{1} 名", "{0}위/{1}", "Место {0}/{1}" },
+            // {0} = energy in percent
+            ["hud.energy"] = new[] {
+                "ENERGIE {0} %", "ENERGY {0} %", "ÉNERGIE {0} %", "ENERGIA {0} %", "ENERGÍA {0} %",
+                "エネルギー {0}%", "能量 {0}%", "에너지 {0}%", "ЭНЕРГИЯ {0} %" },
+            // Shown (blinking) while the energy is at 0 and the bike has no thrust
+            ["hud.failure"] = new[] {
+                "SYSTEMAUSFALL", "SYSTEM FAILURE", "PANNE SYSTÈME", "GUASTO DI SISTEMA", "FALLO DEL SISTEMA",
+                "システムダウン", "系统故障", "시스템 고장", "СБОЙ СИСТЕМЫ" },
             ["hud.best"] = new[] {
                 "Beste", "Best", "Meilleur", "Migliore", "Mejor",
                 "ベスト", "最佳", "최고", "Лучший" },

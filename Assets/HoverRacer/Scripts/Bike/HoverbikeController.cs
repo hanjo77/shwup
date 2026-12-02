@@ -27,6 +27,8 @@ namespace HoverRacer
         public float TimeAirborne { get; private set; }
         public Vector3 SurfaceNormal => surfaceNormal;
         public HoverbikeProfile Profile => profile;
+        /// <summary>Energy of this bike (set by <see cref="BikeEnergy"/> itself), null = no energy rules.</summary>
+        public BikeEnergy Energy { get; set; }
 
         Rigidbody rb;
         Vector3 surfaceNormal = Vector3.up;
@@ -52,7 +54,9 @@ namespace HoverRacer
             float dt = Time.fixedDeltaTime;
 
             float steer = input != null ? input.Steer : 0f;
-            float throttle = input != null && !input.Coasting ? input.Throttle : 0f;
+            // No thrust after the finish (Coasting) or during a system failure (energy at 0): the bike rolls out
+            bool powerless = (input != null && input.Coasting) || (Energy != null && Energy.IsFailed);
+            float throttle = input != null && !powerless ? input.Throttle : 0f;
             float brake = input != null ? input.Brake : 0f;
             float tuck = input != null ? input.Tuck : 0f;
 
