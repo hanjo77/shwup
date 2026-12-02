@@ -43,7 +43,8 @@ Assets/HoverRacer/
   Scripts/Energy/   EnergyState (testbare Energieregeln), BikeEnergy (Energie pro Bike, Kollisionsschaden, Systemausfall bei 0),
                     HitFeedback (Spieler: Vibration, rotes Aufblitzen, optional Kamera-Wackeln) – vom RaceManager zur Laufzeit angehängt
   Scripts/Items/    ItemDefinition (ScriptableObject pro Extra, ohne Liste im ContentCatalog eingebaute Defaults), ItemMath (testbar: gewichteter Zufall),
-                    ItemHolder (Slot + aktive Effekte Turbo/Schild/Autopilot, A/B), AutopilotDriver (übernimmt das Spieler-Bike mit AIDriverMath, sanfte Übergabe), PickupPadTrack (Pad-Reihen als Spline-t mit festem Extra pro Pad, baut Pads zur Laufzeit in der Farbe des Extras), PickupPad
+                    ItemHolder (Slot + aktive Effekte Turbo/Schild/Autopilot, A/B), AutopilotDriver (übernimmt das Spieler-Bike mit AIDriverMath, sanfte Übergabe),
+                    SeekerMissile (folgt dem Spline zum nächsten Bike vor dir, zuletzt direkt), ShockwaveFx (Treffer im Radius + Ring), PickupPadTrack (Pad-Reihen als Spline-t mit festem Extra pro Pad, baut Pads zur Laufzeit in der Farbe des Extras), PickupPad
   Scripts/Comfort/  SpeedVignette (Komfort, Treffer-Aufblitzen), ComfortSettings (Kamera-Wackeln an/aus, PlayerPrefs)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
@@ -62,7 +63,8 @@ Assets/HoverRacer/
 - Die Kamera ist **nie** an der optischen Schräglage des Bikes befestigt (`Visual` neigt sich, `CameraRig` nicht).
 - Keine erzwungenen Kamerabewegungen (kein Kamera-Shake, kein Rollen ohne Kopfbewegung des Spielers).
   Einzige Ausnahme: die Option „Kamera-Wackeln“ (`ComfortSettings.CameraShake`, Standard **aus**) – nur Verschiebung des CameraRig um wenige cm, nie Rotation.
-  Treffer sonst über Controller-Vibration, Vignette-Aufblitzen und Sound spürbar machen.
+  Treffer sonst über Controller-Vibration, Vignette-Aufblitzen und Sound spürbar machen. Waffen bremsen nur über Schubausfall
+  (`HoverbikeController.CutThrust`), wackeln lässt nur das Modell (`visual`); das Spieler-Bike wird nie seitlich weggestossen.
 - Ziel: stabile 72 fps auf Quest 2, 90 fps auf Quest 3/PCVR. Budget Quest: < 150k Dreiecke sichtbar, < 100 Draw Calls, keine Echtzeitschatten, Post-Processing sparsam.
 - Komfortoptionen (Vignette, Lenkmodus Stick statt Neigung) müssen abschaltbar bleiben.
 

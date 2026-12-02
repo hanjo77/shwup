@@ -17,6 +17,10 @@ namespace HoverRacer
         public float rouletteDuration = 0.3f;
         [Tooltip("Bubble shown around the bike while the shield is on (null = no bubble)")]
         public Material shieldMaterial;
+        [Tooltip("Body of the missile (an unlit material, tinted in the extra's colour; null = made at runtime)")]
+        public Material effectMaterial;
+        [Tooltip("Shockwave: sideways shove for hit AI bikes (m/s). The player's bike is never shoved")]
+        public float shockwaveShove = 6f;
         [Tooltip("Size of the shield bubble (m)")]
         public Vector3 shieldSize = new Vector3(2.6f, 2.2f, 4.2f);
 
@@ -92,6 +96,12 @@ namespace HoverRacer
                         if (autopilot.Engage(item.duration)) ActiveAutopilot = item;
                     }
                     break;
+                case ItemType.Missile:
+                    FireMissile(item);
+                    break;
+                case ItemType.Shockwave:
+                    ShockwaveFx.Fire(bike, item, Race, shieldMaterial, shockwaveShove);
+                    break;
                 default:
                     Debug.LogWarning($"Extra '{item.type}' has no effect yet.", this);
                     break;
@@ -113,7 +123,30 @@ namespace HoverRacer
             return true;
         }
 
-        /// <summary>Ends the shield at once (later: a weapon hit uses it up).</summary>
+        RaceManager race;
+        RaceManager Race => race != null ? race : (race = FindFirstObjectByType<RaceManager>());
+        Material missileBody;
+
+        void FireMissile(ItemDefinition item)
+        {
+            RaceManager r = Race;
+            if (r == null || r.track == null) return;
+            if (missileBody == null)
+            {
+                Material template = effectMaterial;
+                if (template == null)
+                {
+                    Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+                    template = new Material(shader != null ? shader : Shader.Find("Sprites/Default"));
+                }
+                missileBody = new Material(template);
+                missileBody.SetColor("_BaseColor", item.color);
+            }
+            HoverbikeController target = r.FindTargetAhead(bike, item.range);
+            SeekerMissile.Launch(bike, target, r.track, item, missileBody, shieldMaterial);
+        }
+
+        /// <summary>Ends the shield at once (a weapon hit uses it up).</summary>
         public void BreakShield() => ShieldTimeLeft = 0f;
 
         void Update()

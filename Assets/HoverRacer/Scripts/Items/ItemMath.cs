@@ -11,6 +11,25 @@ namespace HoverRacer
             racers > 1 ? Mathf.Clamp01((position - 1) / (float)(racers - 1)) : 0f;
 
         /// <summary>
+        /// Index of the closest racer AHEAD of the shooter, at most <paramref name="maxMeters"/> in front, or -1.
+        /// Progress values are in laps (see <see cref="LapTracker.Total"/>), so a bike one lap down
+        /// counts as far behind, not as just ahead.
+        /// </summary>
+        public static int ClosestAhead(float ownTotal, IReadOnlyList<float> otherTotals, float lapLength, float maxMeters)
+        {
+            int best = -1;
+            float bestGap = float.MaxValue;
+            for (int i = 0; i < otherTotals.Count; i++)
+            {
+                float gap = (otherTotals[i] - ownTotal) * lapLength;
+                if (gap <= 0f || gap > maxMeters || gap >= bestGap) continue;
+                bestGap = gap;
+                best = i;
+            }
+            return best;
+        }
+
+        /// <summary>
         /// Weighted random choice: an entry with weight 3 comes up three times as often as one with weight 1.
         /// <paramref name="random01"/> is 0..1 (Random.value in the game, fixed numbers in tests).
         /// Returns -1 when all weights are 0.

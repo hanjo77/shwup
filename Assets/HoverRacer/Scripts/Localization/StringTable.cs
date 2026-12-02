@@ -274,6 +274,11 @@ namespace HoverRacer
                 "{0} {1} s", "{0} {1} s", "{0} {1} s", "{0} {1} s", "{0} {1} s",
                 "{0} {1}秒", "{0} {1} 秒", "{0} {1}초", "{0} {1} с" },
 
+            // Blinks in the cockpit while a seeker missile flies at the player
+            ["hud.missile.warning"] = new[] {
+                "RAKETE IM ANFLUG!", "MISSILE INCOMING!", "MISSILE EN APPROCHE !", "MISSILE IN ARRIVO!", "¡MISIL ENTRANTE!",
+                "ミサイル接近！", "导弹来袭！", "미사일 접근!", "РАКЕТА НА ПОДЛЁТЕ!" },
+
             // ---------- Result screen after the finish ----------
             ["result.bravo"] = new[] {
                 "BRAVO!", "BRAVO!", "BRAVO !", "BRAVO!", "¡BRAVO!",

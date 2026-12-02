@@ -59,6 +59,8 @@ namespace HoverRacer
             sb.Clear();
             if (bike.Energy != null && bike.Energy.IsFailed && Blink(4f))
                 sb.Append("<color=#FF1A33><b>").Append(Localization.Get("hud.failure")).Append("</b></color>\n");
+            if (SeekerMissile.IncomingFor(bike) > 0 && Blink(5f))
+                sb.Append("<color=#FF1A33><b>").Append(Localization.Get("hud.missile.warning")).Append("</b></color>\n");
             if (race != null)
             {
                 // Texts come from the StringTable, so they follow the language chosen in the options

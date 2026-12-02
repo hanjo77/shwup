@@ -157,16 +157,18 @@ namespace HoverRacer
 
             var pads = FindFirstObjectByType<PickupPadTrack>();
             Material shield = pads != null ? pads.shieldMaterial : null;
-            AddItems(bike, shield);
+            Material effect = pads != null ? pads.padMaterial : null;
+            AddItems(bike, shield, effect);
             foreach (AIDriver ai in opponents)
-                if (ai != null) AddItems(ai.GetComponent<HoverbikeController>(), shield);
+                if (ai != null) AddItems(ai.GetComponent<HoverbikeController>(), shield, effect);
         }
 
-        static void AddItems(HoverbikeController target, Material shield)
+        static void AddItems(HoverbikeController target, Material shield, Material effect)
         {
             if (target == null) return;
             if (!target.TryGetComponent(out ItemHolder holder)) holder = target.gameObject.AddComponent<ItemHolder>();
             if (holder.shieldMaterial == null) holder.shieldMaterial = shield;
+            if (holder.effectMaterial == null) holder.effectMaterial = effect;
         }
 
         /// <summary>The extras pads can hand out in this race.</summary>
@@ -189,6 +191,38 @@ namespace HoverRacer
             int index = ItemMath.Pick(itemWeights, Random.value);
             return index >= 0 ? items[index] : null;
         }
+
+        /// <summary>Fills two parallel lists: every bike in the race (player first) and its progress in laps.</summary>
+        public void GetRacers(List<HoverbikeController> bikes, List<float> totals)
+        {
+            bikes.Clear();
+            totals.Clear();
+            if (bike != null) { bikes.Add(bike); totals.Add(laps.Total); }
+            foreach (AIDriver ai in opponents)
+            {
+                if (ai == null || !ai.isActiveAndEnabled) continue;
+                if (!ai.TryGetComponent(out HoverbikeController c)) continue;
+                bikes.Add(c);
+                totals.Add(ai.TotalProgress);
+            }
+        }
+
+        /// <summary>The closest bike in front of <paramref name="shooter"/> (at most <paramref name="maxMeters"/>), or null.</summary>
+        public HoverbikeController FindTargetAhead(HoverbikeController shooter, float maxMeters)
+        {
+            if (track == null) return null;
+            GetRacers(racerBikes, racerTotals);
+            int own = racerBikes.IndexOf(shooter);
+            if (own < 0) return null;
+            float ownTotal = racerTotals[own];
+            racerBikes.RemoveAt(own);
+            racerTotals.RemoveAt(own);
+            int i = ItemMath.ClosestAhead(ownTotal, racerTotals, track.Length, maxMeters);
+            return i >= 0 ? racerBikes[i] : null;
+        }
+
+        readonly List<HoverbikeController> racerBikes = new List<HoverbikeController>();
+        readonly List<float> racerTotals = new List<float>();
 
         /// <summary>Current race position (1 = leading) of any bike in the race, player or AI.</summary>
         public int PositionOf(HoverbikeController target)
