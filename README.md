@@ -46,7 +46,8 @@ It is a hobby and learning project, built step by step in Unity 6.
   (switch it off under *Options → My body* if it feels odd).
 - 🗺️ **Track and bike selection**: every track and bike is a small data asset in a catalog, so adding your own
   is a matter of a few clicks (see below).
-- 🔋 **Bike energy**: crashing into walls or other bikes drains the energy bar in the cockpit. At 0 the bike
+- 🔋 **Bike energy**: crashing into walls or other bikes, or falling off the track and being put back,
+  drains the energy bar in the cockpit. At 0 the bike
   suffers a short **system failure**: no thrust for 3 seconds, then it restarts with 30 % energy.
 - 🛋️ **VR comfort first**: no forced camera motion, no roll you didn't cause yourself, plus an optional
   speed vignette. Camera shake on hits exists only as an opt-in option for the brave.
