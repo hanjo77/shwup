@@ -40,7 +40,9 @@ Assets/HoverRacer/
                     TwoBoneIK (testbare IK-Mathematik), RiderSettings ("Mein Körper" an/aus, PlayerPrefs)
   Scripts/Menu/     MainMenu (Titel + Streckenauswahl + Optionen), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
   Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
-  Scripts/Comfort/  SpeedVignette (Komfort)
+  Scripts/Energy/   EnergyState (testbare Energieregeln), BikeEnergy (Energie pro Bike, Kollisionsschaden, Systemausfall bei 0),
+                    HitFeedback (Spieler: Vibration, rotes Aufblitzen, optional Kamera-Wackeln) – vom RaceManager zur Laufzeit angehängt
+  Scripts/Comfort/  SpeedVignette (Komfort, Treffer-Aufblitzen), ComfortSettings (Kamera-Wackeln an/aus, PlayerPrefs)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog")
@@ -57,6 +59,8 @@ Assets/HoverRacer/
 ## Nicht verhandelbar: VR-Komfort und Performance
 - Die Kamera ist **nie** an der optischen Schräglage des Bikes befestigt (`Visual` neigt sich, `CameraRig` nicht).
 - Keine erzwungenen Kamerabewegungen (kein Kamera-Shake, kein Rollen ohne Kopfbewegung des Spielers).
+  Einzige Ausnahme: die Option „Kamera-Wackeln“ (`ComfortSettings.CameraShake`, Standard **aus**) – nur Verschiebung des CameraRig um wenige cm, nie Rotation.
+  Treffer sonst über Controller-Vibration, Vignette-Aufblitzen und Sound spürbar machen.
 - Ziel: stabile 72 fps auf Quest 2, 90 fps auf Quest 3/PCVR. Budget Quest: < 150k Dreiecke sichtbar, < 100 Draw Calls, keine Echtzeitschatten, Post-Processing sparsam.
 - Komfortoptionen (Vignette, Lenkmodus Stick statt Neigung) müssen abschaltbar bleiben.
 

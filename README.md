@@ -46,15 +46,19 @@ It is a hobby and learning project, built step by step in Unity 6.
   (switch it off under *Options → My body* if it feels odd).
 - 🗺️ **Track and bike selection**: every track and bike is a small data asset in a catalog, so adding your own
   is a matter of a few clicks (see below).
-- 🛋️ **VR comfort first**: no forced camera motion, no camera shake, no roll you didn't cause yourself,
-  plus an optional speed vignette.
+- 🔋 **Bike energy**: crashing into walls or other bikes drains the energy bar in the cockpit. At 0 the bike
+  suffers a short **system failure**: no thrust for 3 seconds, then it restarts with 30 % energy.
+- 🛋️ **VR comfort first**: no forced camera motion, no roll you didn't cause yourself, plus an optional
+  speed vignette. Camera shake on hits exists only as an opt-in option for the brave.
 
 ## 🛋️ VR comfort
 
 Comfort is a hard rule in this project, not an afterthought:
 
 - The camera is **never** attached to the bike's visual lean. The bike tilts, your view does not.
-- No forced camera movement: no shake, no automatic rolling, no cutscene camera.
+- No forced camera movement: no automatic rolling, no cutscene camera, and no shake by default.
+  Hits are felt through controller vibration and a short red flash at the edge of the view.
+  *Options → Camera shake* adds a small, quickly fading shake for players who want it (off by default).
 - A speed vignette narrows the view at high speed and can be turned off.
 - Thumbstick steering is available for players who prefer not to lean.
 
@@ -214,7 +218,8 @@ Assets/HoverRacer/
   Scripts/Menu/          Title and options menu, VR laser pointer, mouse pointer
   Scripts/Sensors/       Bluetooth cadence sensor
   Scripts/Localization/  String table and language switching (9 languages)
-  Scripts/Comfort/       Speed vignette
+  Scripts/Energy/        Bike energy, collision damage, system failure, hit feedback
+  Scripts/Comfort/       Speed vignette, comfort settings (camera shake)
   Editor/                Scene builders, Loop Tool, AI opponent builder, Android manifest setup
   Tests/Editor/          EditMode tests
   Content/               Your Track and Bike Definitions (+ track preview pictures)

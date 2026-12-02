@@ -33,6 +33,8 @@ namespace HoverRacer
         public UnityEngine.UI.Text lapsLabel;
         [Tooltip("Switches the player's own body on the bike on/off")]
         public MenuButton playerBodyButton;
+        [Tooltip("Switches the camera shake on hits on/off (off by default)")]
+        public MenuButton cameraShakeButton;
 
         [Header("Track selection (content comes from Resources/ContentCatalog)")]
         [Tooltip("Shows the preview picture of the track")]
@@ -198,6 +200,22 @@ namespace HoverRacer
             RefreshLanguageButtons();
             RefreshLaps();
             RefreshPlayerBody();
+            RefreshCameraShake();
+        }
+
+        /// <summary>Called by the "camera shake" button.</summary>
+        public void ToggleCameraShake()
+        {
+            ComfortSettings.CameraShake = !ComfortSettings.CameraShake;
+            RefreshCameraShake();
+        }
+
+        void RefreshCameraShake()
+        {
+            if (cameraShakeButton == null) return;
+            bool on = ComfortSettings.CameraShake;
+            cameraShakeButton.Selected = on;
+            if (cameraShakeButton.label != null) cameraShakeButton.label.text = Localization.Get(on ? "options.shake.on" : "options.shake.off");
         }
 
         /// <summary>Called by the "my body" button.</summary>
