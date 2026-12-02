@@ -41,12 +41,25 @@ namespace HoverRacer
             cameraShake = ComfortSettings.CameraShake; // read once per race (PlayerPrefs is not free)
             if (vignette == null) vignette = FindFirstObjectByType<SpeedVignette>();
             if (head != null) rig = head.transform.parent;
-            if (energy != null) energy.Damaged += OnDamaged;
+            if (energy != null)
+            {
+                energy.Damaged += OnDamaged;
+                energy.Blocked += OnBlocked;
+            }
+        }
+
+        // The shield took the hit: only a short, light buzz
+        void OnBlocked(float amount, Vector3 point)
+        {
+            Pulse(XRNode.LeftHand, 0f);
+            Pulse(XRNode.RightHand, 0f);
         }
 
         void OnDestroy()
         {
-            if (energy != null) energy.Damaged -= OnDamaged;
+            if (energy == null) return;
+            energy.Damaged -= OnDamaged;
+            energy.Blocked -= OnBlocked;
         }
 
         void OnDamaged(float amount, Vector3 point)

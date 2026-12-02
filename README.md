@@ -46,6 +46,10 @@ It is a hobby and learning project, built step by step in Unity 6.
   (switch it off under *Options → My body* if it feels odd).
 - 🗺️ **Track and bike selection**: every track and bike is a small data asset in a catalog, so adding your own
   is a matter of a few clicks (see below).
+- ⚡ **Pickup pads and extras**: every pad glows in the colour of the extra it holds (orange = **Turbo**, a short
+  burst of top speed; blue = **Shield**, swallows crashes for a few seconds), so you can pick your line. Use it with
+  **A**, or press **B** to turn it into energy instead. The AI collects and uses extras too.
+  Place pads and choose their extras with the **Pad Tool**.
 - 🔋 **Bike energy**: crashing into walls or other bikes, or falling off the track and being put back,
   drains the energy bar in the cockpit. At 0 the bike
   suffers a short **system failure**: no thrust for 3 seconds, then it restarts with 30 % energy.
@@ -71,13 +75,15 @@ Comfort is a hard rule in this project, not an afterthought:
 | Brake / airbrake | Left trigger | S / ↓ | Left trigger |
 | Steer | Lean body / tilt head, or thumbstick | A / D, ← / → | Left stick |
 | Tuck (speed bonus) | Lean head forward | Space | - |
-| Recenter view | A | C | - |
+| Use extra | A | E | A |
+| Turn extra into energy | B | Q | B |
+| Recenter view | Y | C | X |
 | Confirm / restart after finish | A | Enter | A |
 | Reset onto track | X | R | Y |
 | Main menu | Left menu button | Esc | Start |
 | Accelerate (bike) | Pedal (optional cadence sensor) | - | - |
 
-> 💡 Sit (or stand) in your normal riding position and press **A** to recenter before the start.
+> 💡 Sit (or stand) in your normal riding position and press **Y** to recenter before the start.
 > Lean steering is measured relative to that position.
 
 ## 🚴 Cadence sensor drive (optional)
@@ -140,6 +146,14 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 3. Open `HoverRacer → Loop Tool`, choose the entry knot, adjust radius and offset while watching the preview,
    then click **Insert loop**. `Ctrl+Z` undoes it.
 4. The mesh and colliders are regenerated from the spline automatically.
+5. Open `HoverRacer → Pad Tool` to place **pickup pads**: click *Add pickup pads to this track*, move the
+   preview (or press *Jump to Scene camera*), choose the extra of each pad (or *Random*) and click **Add row**,
+   or let *Quick start* spread a few rows over the lap. Random pads get a fixed extra right away; change it later
+   in the row list or press *Shuffle*. Rows are stored as positions along the spline, so they move with the track.
+
+To tune the extras, create `Assets → Create → HoverRacer → Item Definition` assets (colour, duration, strength,
+energy value, chance for pads without a set extra) and list them under **Items** in the Content Catalog.
+With an empty list the built-in Turbo and Shield are used.
 
 To race it as an **extra** track next to the starter track:
 
@@ -220,8 +234,9 @@ Assets/HoverRacer/
   Scripts/Sensors/       Bluetooth cadence sensor
   Scripts/Localization/  String table and language switching (9 languages)
   Scripts/Energy/        Bike energy, collision damage, system failure, hit feedback
+  Scripts/Items/         Extras (Item Definitions, slot, Turbo, Shield) and pickup pads
   Scripts/Comfort/       Speed vignette, comfort settings (camera shake)
-  Editor/                Scene builders, Loop Tool, AI opponent builder, Android manifest setup
+  Editor/                Scene builders, Loop Tool, Pad Tool, AI opponent builder, Android manifest setup
   Tests/Editor/          EditMode tests
   Content/               Your Track and Bike Definitions (+ track preview pictures)
   Resources/             ContentCatalog: which tracks and bikes the menu offers

@@ -220,15 +220,15 @@ namespace HoverRacer
                 "Beste", "Best", "Meilleur", "Migliore", "Mejor",
                 "ベスト", "最佳", "최고", "Лучший" },
             ["hud.hint.vr"] = new[] {
-                "A: zentrieren   X: zurücksetzen   Menütaste: Hauptmenü",
-                "A: recenter   X: reset   Menu button: main menu",
-                "A : recentrer   X : réinitialiser   Bouton menu : menu principal",
-                "A: ricentra   X: reset   Tasto menu: menu principale",
-                "A: recentrar   X: reiniciar   Botón menú: menú principal",
-                "A: リセンター   X: リセット   メニューボタン: メインメニュー",
-                "A：重新居中   X：重置   菜单键：主菜单",
-                "A: 재정렬   X: 리셋   메뉴 버튼: 메인 메뉴",
-                "A: центрировать   X: сброс   Кнопка меню: главное меню" },
+                "Y: zentrieren   X: zurücksetzen   Menütaste: Hauptmenü",
+                "Y: recenter   X: reset   Menu button: main menu",
+                "Y : recentrer   X : réinitialiser   Bouton menu : menu principal",
+                "Y: ricentra   X: reset   Tasto menu: menu principale",
+                "Y: recentrar   X: reiniciar   Botón menú: menú principal",
+                "Y: リセンター   X: リセット   メニューボタン: メインメニュー",
+                "Y：重新居中   X：重置   菜单键：主菜单",
+                "Y: 재정렬   X: 리셋   메뉴 버튼: 메인 메뉴",
+                "Y: центрировать   X: сброс   Кнопка меню: главное меню" },
             // Keys are physical positions (WASD on a US keyboard = ZQSD on a French AZERTY keyboard)
             ["hud.hint.desktop"] = new[] {
                 "WASD/Pfeile   Leertaste: ducken   R: zurück   Esc: Menü",
@@ -240,6 +240,39 @@ namespace HoverRacer
                 "WASD/方向键   空格：俯身   R：重置   Esc：菜单",
                 "WASD/방향키   스페이스: 숙이기   R: 리셋   Esc: 메뉴",
                 "WASD/Стрелки   Пробел: пригнуться   R: сброс   Esc: меню" },
+
+            // ---------- Extras (pickup pads) ----------
+            ["item.turbo"] = new[] {
+                "TURBO", "TURBO", "TURBO", "TURBO", "TURBO",
+                "ターボ", "涡轮", "터보", "ТУРБО" },
+            ["item.shield"] = new[] {
+                "SCHILD", "SHIELD", "BOUCLIER", "SCUDO", "ESCUDO",
+                "シールド", "护盾", "실드", "ЩИТ" },
+            ["item.autopilot"] = new[] {
+                "AUTOPILOT", "AUTOPILOT", "PILOTE AUTO", "AUTOPILOTA", "PILOTO AUTOMÁTICO",
+                "オートパイロット", "自动驾驶", "오토파일럿", "АВТОПИЛОТ" },
+            ["item.missile"] = new[] {
+                "SUCHRAKETE", "SEEKER MISSILE", "MISSILE CHERCHEUR", "MISSILE A RICERCA", "MISIL BUSCADOR",
+                "追尾ミサイル", "追踪导弹", "유도 미사일", "САМОНАВОДЯЩАЯСЯ РАКЕТА" },
+            ["item.shockwave"] = new[] {
+                "SCHOCKWELLE", "SHOCKWAVE", "ONDE DE CHOC", "ONDA D'URTO", "ONDA EXPANSIVA",
+                "衝撃波", "冲击波", "충격파", "УДАРНАЯ ВОЛНА" },
+            // {0} = name of the held extra (coloured), {1} = energy it gives when converted
+            ["hud.item.vr"] = new[] {
+                "{0}   A: einsetzen   B: +{1} Energie", "{0}   A: use   B: +{1} energy", "{0}   A : utiliser   B : +{1} énergie",
+                "{0}   A: usa   B: +{1} energia", "{0}   A: usar   B: +{1} energía",
+                "{0}   A: 使う   B: エネルギー +{1}", "{0}   A：使用   B：能量 +{1}", "{0}   A: 사용   B: 에너지 +{1}",
+                "{0}   A: применить   B: +{1} энергии" },
+            // Keys are physical positions: Q on a US keyboard is A on a French AZERTY keyboard
+            ["hud.item.desktop"] = new[] {
+                "{0}   E: einsetzen   Q: +{1} Energie", "{0}   E: use   Q: +{1} energy", "{0}   E : utiliser   A : +{1} énergie",
+                "{0}   E: usa   Q: +{1} energia", "{0}   E: usar   Q: +{1} energía",
+                "{0}   E: 使う   Q: エネルギー +{1}", "{0}   E：使用   Q：能量 +{1}", "{0}   E: 사용   Q: 에너지 +{1}",
+                "{0}   E: применить   Q: +{1} энергии" },
+            // {0} = name of the running extra, {1} = seconds left
+            ["hud.item.active"] = new[] {
+                "{0} {1} s", "{0} {1} s", "{0} {1} s", "{0} {1} s", "{0} {1} s",
+                "{0} {1}秒", "{0} {1} 秒", "{0} {1}초", "{0} {1} с" },
 
             // ---------- Result screen after the finish ----------
             ["result.bravo"] = new[] {

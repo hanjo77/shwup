@@ -47,6 +47,10 @@ namespace HoverRacer
                  "so pressing reset in mid-air doesn't avoid it). 0 = free")]
         [Min(0f)] public float respawnEnergyCost = 20f;
 
+        [Header("Extras")]
+        [Tooltip("Pickup pads hand out extras (Turbo, Shield ...). Off = pads stay dark")]
+        public bool itemsEnabled = true;
+
         [Header("Respawn")]
         [Tooltip("Reset after this many seconds in the air")]
         public float respawnAirTime = 2.5f;
@@ -96,6 +100,7 @@ namespace HoverRacer
         {
             Time.fixedDeltaTime = 1f / physicsRate;
             if (energyEnabled) SetUpEnergy();
+            if (itemsEnabled) SetUpItems();
             ContentCatalog catalog = RaceSelection.Catalog;
             if (catalog == null) return; // no catalog: everything stays as built in the scene
             trackDefinition = catalog.FindTrackByScene(gameObject.scene.name);
@@ -139,6 +144,74 @@ namespace HoverRacer
                 feedback.head = input != null ? input.head : null;
             }
         }
+
+        /// <summary>Gives every bike an extra slot and loads the list of extras (Content Catalog, or the built-in ones).</summary>
+        void SetUpItems()
+        {
+            ContentCatalog catalog = RaceSelection.Catalog;
+            items.Clear();
+            if (catalog != null)
+                foreach (ItemDefinition item in catalog.items)
+                    if (item != null && item.IsImplemented) items.Add(item);
+            if (items.Count == 0) items.AddRange(ItemDefinition.CreateDefaults());
+
+            var pads = FindFirstObjectByType<PickupPadTrack>();
+            Material shield = pads != null ? pads.shieldMaterial : null;
+            AddItems(bike, shield);
+            foreach (AIDriver ai in opponents)
+                if (ai != null) AddItems(ai.GetComponent<HoverbikeController>(), shield);
+        }
+
+        static void AddItems(HoverbikeController target, Material shield)
+        {
+            if (target == null) return;
+            if (!target.TryGetComponent(out ItemHolder holder)) holder = target.gameObject.AddComponent<ItemHolder>();
+            if (holder.shieldMaterial == null) holder.shieldMaterial = shield;
+        }
+
+        /// <summary>The extras pads can hand out in this race.</summary>
+        public IReadOnlyList<ItemDefinition> Items => items;
+
+        /// <summary>The extra of this type in this race, or null when it isn't in the list.</summary>
+        public ItemDefinition FindItem(ItemType type)
+        {
+            foreach (ItemDefinition item in items)
+                if (item.type == type) return item;
+            return null;
+        }
+
+        /// <summary>A random extra, using each one's "random weight" (for pads without a set extra).</summary>
+        public ItemDefinition RandomItem()
+        {
+            if (items.Count == 0) return null;
+            itemWeights.Clear();
+            foreach (ItemDefinition item in items) itemWeights.Add(item.randomWeight);
+            int index = ItemMath.Pick(itemWeights, Random.value);
+            return index >= 0 ? items[index] : null;
+        }
+
+        /// <summary>Current race position (1 = leading) of any bike in the race, player or AI.</summary>
+        public int PositionOf(HoverbikeController target)
+        {
+            float own = 0f;
+            positionTotals.Clear();
+            if (bike != null)
+            {
+                if (bike == target) own = laps.Total;
+                else positionTotals.Add(laps.Total);
+            }
+            foreach (AIDriver ai in opponents)
+            {
+                if (ai == null || !ai.isActiveAndEnabled) continue;
+                if (ai.gameObject == target.gameObject) own = ai.TotalProgress;
+                else positionTotals.Add(ai.TotalProgress);
+            }
+            return RaceStandings.PositionOf(own, positionTotals);
+        }
+
+        readonly List<ItemDefinition> items = new List<ItemDefinition>();
+        readonly List<float> itemWeights = new List<float>();
+        readonly List<float> positionTotals = new List<float>();
 
         BikeEnergy AddEnergy(HoverbikeController target)
         {
@@ -252,7 +325,7 @@ namespace HoverRacer
         public void ChargeRespawn(HoverbikeController target)
         {
             if (target == null || target.Energy == null || respawnEnergyCost <= 0f) return;
-            target.Energy.Damage(respawnEnergyCost, target.transform.position);
+            target.Energy.Damage(respawnEnergyCost, target.transform.position, DamageSource.Respawn);
         }
 
         /// <summary>Place any bike at t, <paramref name="lateral"/> metres right of the centre, facing the driving direction.</summary>

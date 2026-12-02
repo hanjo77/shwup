@@ -1,0 +1,166 @@
+using UnityEngine;
+using UnityEngine.XR;
+
+namespace HoverRacer
+{
+    /// <summary>
+    /// The extra slot of a bike (player and AI). A pickup pad puts one extra in; after a short moment
+    /// (so a button pressed just before the pad doesn't fire it) it can be used (A) or converted into energy (B). Also runs the active effects:
+    /// Turbo raises top speed and thrust, the Shield blocks collision damage.
+    /// Added to every bike by the <see cref="RaceManager"/>.
+    /// </summary>
+    [RequireComponent(typeof(HoverbikeController))]
+    public class ItemHolder : MonoBehaviour
+    {
+        [Tooltip("Seconds after a pickup before the extra can be used")]
+        public float rouletteDuration = 0.3f;
+        [Tooltip("Bubble shown around the bike while the shield is on (null = no bubble)")]
+        public Material shieldMaterial;
+        [Tooltip("Size of the shield bubble (m)")]
+        public Vector3 shieldSize = new Vector3(2.6f, 2.2f, 4.2f);
+
+        public ItemDefinition Held { get; private set; }
+        /// <summary>Time left until the held extra can be used.</summary>
+        public float RouletteTimeLeft { get; private set; }
+        public bool CanUse => Held != null && RouletteTimeLeft <= 0f && !IsPowerless;
+
+        public float TurboTimeLeft { get; private set; }
+        public float ShieldTimeLeft { get; private set; }
+        public bool ShieldActive => ShieldTimeLeft > 0f;
+        public ItemDefinition ActiveTurbo { get; private set; }
+        public ItemDefinition ActiveShield { get; private set; }
+
+        public event System.Action<ItemDefinition> Picked;
+        public event System.Action<ItemDefinition> Used;
+        public event System.Action<ItemDefinition, float> Converted;
+
+        HoverbikeController bike;
+        BikeInput playerInput; // null for AI bikes
+        Transform shieldBubble;
+
+        bool IsPowerless => (bike.input != null && bike.input.Coasting) || (bike.Energy != null && bike.Energy.IsFailed);
+
+        void Awake()
+        {
+            bike = GetComponent<HoverbikeController>();
+            bike.Items = this;
+        }
+
+        void Start()
+        {
+            playerInput = bike.input as BikeInput;
+            if (shieldMaterial != null) BuildShieldBubble();
+        }
+
+        /// <summary>Puts an extra into the empty slot. False when the slot is already taken.</summary>
+        public bool TryGive(ItemDefinition item)
+        {
+            if (item == null || Held != null) return false;
+            Held = item;
+            RouletteTimeLeft = rouletteDuration;
+            if (playerInput != null) Pulse(0.3f, 0.08f);
+            Picked?.Invoke(item);
+            return true;
+        }
+
+        /// <summary>Starts the held extra's effect (A). False when there is nothing ready.</summary>
+        public bool Use()
+        {
+            if (!CanUse) return false;
+            ItemDefinition item = Held;
+            Held = null;
+            switch (item.type)
+            {
+                case ItemType.Turbo:
+                    ActiveTurbo = item;
+                    TurboTimeLeft = item.duration;
+                    break;
+                case ItemType.Shield:
+                    ActiveShield = item;
+                    ShieldTimeLeft = item.duration;
+                    break;
+                default:
+                    Debug.LogWarning($"Extra '{item.type}' has no effect yet.", this);
+                    break;
+            }
+            if (playerInput != null) Pulse(0.5f, 0.12f);
+            Used?.Invoke(item);
+            return true;
+        }
+
+        /// <summary>Turns the held extra into energy (B). False when nothing is ready or the energy is already full.</summary>
+        public bool Convert()
+        {
+            if (!CanUse || bike.Energy == null || bike.Energy.Energy >= bike.Energy.MaxEnergy) return false;
+            ItemDefinition item = Held;
+            float gained = bike.Energy.Restore(item.energyValue);
+            Held = null;
+            if (playerInput != null) Pulse(0.3f, 0.15f);
+            Converted?.Invoke(item, gained);
+            return true;
+        }
+
+        /// <summary>Ends the shield at once (later: a weapon hit uses it up).</summary>
+        public void BreakShield() => ShieldTimeLeft = 0f;
+
+        void Update()
+        {
+            if (playerInput != null)
+            {
+                if (playerInput.ConsumeUseItemRequest()) Use();
+                if (playerInput.ConsumeConvertItemRequest()) Convert();
+            }
+
+            if (shieldBubble != null)
+            {
+                bool on = ShieldActive;
+                if (shieldBubble.gameObject.activeSelf != on) shieldBubble.gameObject.SetActive(on);
+                if (on)
+                {
+                    // Gentle "breathing", and a flicker in the last second so the end doesn't come as a surprise
+                    float s = 1f + 0.04f * Mathf.Sin(Time.time * 5f);
+                    shieldBubble.localScale = shieldSize * s;
+                    if (ShieldTimeLeft < 1f) shieldBubble.gameObject.SetActive(Mathf.Repeat(Time.time * 8f, 1f) < 0.6f);
+                }
+            }
+        }
+
+        void FixedUpdate()
+        {
+            float dt = Time.fixedDeltaTime;
+            if (RouletteTimeLeft > 0f) RouletteTimeLeft = Mathf.Max(0f, RouletteTimeLeft - dt);
+            if (TurboTimeLeft > 0f) TurboTimeLeft = Mathf.Max(0f, TurboTimeLeft - dt);
+            if (ShieldTimeLeft > 0f) ShieldTimeLeft = Mathf.Max(0f, ShieldTimeLeft - dt);
+            bike.BoostFactor = TurboTimeLeft > 0f && ActiveTurbo != null ? ActiveTurbo.strength : 0f;
+        }
+
+        void OnDisable()
+        {
+            if (bike != null) bike.BoostFactor = 0f;
+        }
+
+        void BuildShieldBubble()
+        {
+            // A stretched sphere around the bike. Seen from inside its faces are culled, so it never blocks the
+            // rider's own view - the player sees the shield in the HUD, the others see the bubble.
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "Shield Bubble";
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0f, 0.4f, 0f);
+            go.transform.localScale = shieldSize;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = shieldMaterial;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            go.SetActive(false);
+            shieldBubble = go.transform;
+        }
+
+        static void Pulse(float amplitude, float duration)
+        {
+            InputDevice right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+            if (right.isValid) right.SendHapticImpulse(0, amplitude, duration);
+        }
+    }
+}

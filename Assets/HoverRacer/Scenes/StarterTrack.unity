@@ -377,6 +377,9 @@ MonoBehaviour:
   avoidWidth: 2.5
   rubberBand: 0.06
   rubberBandDistance: 250
+  itemReactionTime: 1.5
+  convertBelowEnergy: 0.3
+  shieldBelowEnergy: 0.6
   stuckTime: 3
 --- !u!114 &122060539
 MonoBehaviour:
@@ -611,6 +614,9 @@ MonoBehaviour:
   avoidWidth: 2.5
   rubberBand: 0.06
   rubberBandDistance: 250
+  itemReactionTime: 1.5
+  convertBelowEnergy: 0.3
+  shieldBelowEnergy: 0.6
   stuckTime: 3
 --- !u!114 &251066263
 MonoBehaviour:
@@ -2290,6 +2296,9 @@ MonoBehaviour:
   avoidWidth: 2.5
   rubberBand: 0.06
   rubberBandDistance: 250
+  itemReactionTime: 1.5
+  convertBelowEnergy: 0.3
+  shieldBelowEnergy: 0.6
   stuckTime: 3
 --- !u!114 &673121147
 MonoBehaviour:
@@ -2471,6 +2480,7 @@ GameObject:
   - component: {fileID: 808938981}
   - component: {fileID: 808938980}
   - component: {fileID: 808938979}
+  - component: {fileID: 808938985}
   m_Layer: 0
   m_Name: Track
   m_TagString: Untagged
@@ -2841,6 +2851,45 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &808938985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 808938978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 154de63aab6345ac9a6c163b08ad13fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rows:
+  - t: 0.125
+    count: 3
+    lateral: 0
+    items: 000000000100000000000000
+  - t: 0.375
+    count: 3
+    lateral: 0
+    items: 010000000000000001000000
+  - t: 0.625
+    count: 3
+    lateral: 0
+    items: 000000000100000000000000
+  - t: 0.875
+    count: 3
+    lateral: 0
+    items: 010000000000000001000000
+  padSize: {x: 2.4, y: 2.4}
+  padGap: 1.2
+  refillTime: 3
+  triggerHeight: 3
+  hoverDiamonds: 1
+  padMaterial: {fileID: 2100000, guid: 7df01cadc8514c343b9ea796b666196f, type: 2}
+  shieldMaterial: {fileID: 2100000, guid: 9edb40b52fc5a6749a9c73f32ddc4eb7, type: 2}
+  pulseSpeed: 1.5
+  pulseAmount: 0.3
+  emptyBrightness: 0.15
 --- !u!1 &827618866
 GameObject:
   m_ObjectHideFlags: 0
@@ -2897,6 +2946,14 @@ MonoBehaviour:
   input: {fileID: 304779447}
   speedText: {fileID: 1083481164}
   infoText: {fileID: 272646642}
+  energySegments: []
+  energyLabel: {fileID: 0}
+  energyHigh: {r: 0.1, g: 0.95, b: 0.6, a: 1}
+  energyMid: {r: 1, g: 0.85, b: 0.1, a: 1}
+  energyLow: {r: 1, g: 0.1, b: 0.2, a: 1}
+  energyEmpty: {r: 1, g: 1, b: 1, a: 0.12}
+  segmentCount: 10
+  itemText: {fileID: 0}
 --- !u!223 &827618869
 Canvas:
   m_ObjectHideFlags: 0
@@ -2963,6 +3020,11 @@ MonoBehaviour:
   gridRowSpacing: 12
   gridLaneOffset: 3.5
   bikeCollisions: 1
+  energyEnabled: 1
+  failureDuration: 3
+  restartEnergy: 0.3
+  respawnEnergyCost: 20
+  itemsEnabled: 1
   respawnAirTime: 2.5
   maxDistanceFromTrack: 40
   physicsRate: 90
@@ -3873,6 +3935,9 @@ MonoBehaviour:
   startSpeedFraction: 0.5
   turnContribution: 0.6
   responsiveness: 4
+  flashColor: {r: 1, g: 0.05, b: 0.1, a: 1}
+  flashIntensity: 0.25
+  flashFade: 5
 --- !u!114 &1263171468
 MonoBehaviour:
   m_ObjectHideFlags: 0
