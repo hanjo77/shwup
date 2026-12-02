@@ -152,9 +152,9 @@ The game loads its sounds by file name from any `Resources` folder, so swapping 
 
 | File | Used for |
 | --- | --- |
-| `shwup.mp3` | Soundtrack (title screen and race, keeps playing across scenes) |
-| `engine.mp3` | Engine loop of every bike, pitched by speed and throttle |
-| `jingle.mp3` | All effects for now, told apart by pitch (low = crash, high = shield block, ...) |
+| `shwup.wav` | Soundtrack (title screen and race, keeps playing across scenes) |
+| `engine.wav` | Engine loop of every bike, pitched by speed and throttle |
+| `jingle.wav` | All effects for now, told apart by pitch (low = crash, high = shield block, ...) |
 
 Import settings are set automatically (`Editor/AudioImportRules.cs`): the soundtrack is streamed, the engine and
 effects are mono and decompressed for cheap playback on Quest. If the files were imported before, right-click → Reimport.
@@ -294,5 +294,5 @@ Made with 💜 and a lot of neon.
 - **Pilot** rider: based on the "Swat" character from the [Ultimate Animated Character Pack by **Quaternius**](https://quaternius.com),
   released under [CC0 1.0 (public domain)](https://creativecommons.org/publicdomain/zero/1.0/). Changes: riding pose,
   meshes merged, palette texture with a paint mask, LODs added, weapon and animations removed.
-- **Music and sounds** (`shwup.mp3`, `engine.mp3`, `jingle.mp3`): created by **Hanjo** with
+- **Music and sounds** (`shwup.wav`, `engine.wav`, `jingle.wav`): created by **Hanjo** with
   [ACE-Step 1.5](https://github.com/ace-step/ACE-Step) in ComfyUI.
