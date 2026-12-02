@@ -62,6 +62,14 @@ namespace HoverRacer
         [Tooltip("Gap (m) at which the full catch-up effect is reached")]
         public float rubberBandDistance = 250f;
 
+        [Header("Extras")]
+        [Tooltip("Seconds the AI waits before it uses a new extra (random between 0.5x and 1.5x)")]
+        public float itemReactionTime = 1.5f;
+        [Tooltip("Below this energy share the AI turns its extra into energy instead of using it")]
+        [Range(0f, 1f)] public float convertBelowEnergy = 0.3f;
+        [Tooltip("Below this energy share the AI raises a shield at once")]
+        [Range(0f, 1f)] public float shieldBelowEnergy = 0.6f;
+
         [Header("Respawn")]
         [Tooltip("Respawn after being nearly stopped for this long (s)")]
         public float stuckTime = 3f;
@@ -84,6 +92,8 @@ namespace HoverRacer
         float launchTime;
         float stuckTimer;
         float noiseSeed;
+        float itemReadyAt;
+        ItemDefinition seenItem;
         bool placed;
 
         const int CornerSamples = 6;
@@ -173,7 +183,9 @@ namespace HoverRacer
                 cornerTimer = 0.1f;
                 cornerSpeedLimit = ScanCorners(here, speed, length, p);
             }
-            float targetSpeed = Mathf.Min(p.maxSpeed * speedFactor * CatchUpFactor(length), cornerSpeedLimit);
+            float straightSpeed = p.maxSpeed * speedFactor * CatchUpFactor(length);
+            UseItems(straightSpeed);
+            float targetSpeed = Mathf.Min(straightSpeed * (1f + bike.BoostFactor), cornerSpeedLimit);
 
             if (Time.time < launchTime)
             {
@@ -186,6 +198,39 @@ namespace HoverRacer
                 Brake = Mathf.Clamp01((speed - targetSpeed - 3f) * 0.1f);
             }
             Tuck = 0f;
+        }
+
+        /// <summary>
+        /// Simple extra tactics: low energy = convert, Turbo only when no turn is coming,
+        /// Shield when energy runs low or after a short think.
+        /// </summary>
+        void UseItems(float straightSpeed)
+        {
+            ItemHolder items = bike.Items;
+            if (items == null || items.Held == null) { seenItem = null; return; }
+            if (items.Held != seenItem)
+            {
+                seenItem = items.Held;
+                itemReadyAt = Time.time + itemReactionTime * Random.Range(0.5f, 1.5f);
+            }
+            if (!items.CanUse || Time.time < launchTime) return;
+
+            float energy = bike.Energy != null ? bike.Energy.Fraction : 1f;
+            if (energy < convertBelowEnergy && items.Convert()) return;
+
+            switch (items.Held.type)
+            {
+                case ItemType.Turbo:
+                    // Corner limit at (or above) the straight-line speed = nothing to brake for in the next seconds
+                    if (Time.time >= itemReadyAt && cornerSpeedLimit >= straightSpeed * 0.98f) items.Use();
+                    break;
+                case ItemType.Shield:
+                    if (energy < shieldBelowEnergy || Time.time >= itemReadyAt + 2f) items.Use();
+                    break;
+                default:
+                    if (Time.time >= itemReadyAt) items.Use();
+                    break;
+            }
         }
 
         /// <summary>Moves trackT to the point next to the bike (2 Newton-like steps) and returns the frame there.</summary>

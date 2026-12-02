@@ -30,19 +30,27 @@ namespace HoverRacer
         [Tooltip("Number of segments when the bar is built automatically")]
         [Range(5, 20)] public int segmentCount = 10;
 
+        [Header("Extra slot (built automatically when empty)")]
+        [Tooltip("Shows the held extra and its buttons, or the running effect")]
+        public Text itemText;
+
         readonly System.Text.StringBuilder sb = new System.Text.StringBuilder(256);
+        readonly System.Text.StringBuilder itemSb = new System.Text.StringBuilder(128);
         int shownEnergy = -1;
 
         void Start()
         {
             if (bike != null && bike.Energy != null && (energySegments == null || energySegments.Length == 0))
                 BuildEnergyBar();
+            if (bike != null && bike.Items != null && itemText == null)
+                itemText = MakeLabel("Item", new Vector2(0f, 212f), 26, Color.white);
         }
 
         void Update()
         {
             if (bike == null) return;
             UpdateEnergyBar();
+            UpdateItem();
 
             if (speedText != null)
                 speedText.text = $"{bike.SpeedKmh:0}<size=28> km/h</size>";
@@ -95,6 +103,66 @@ namespace HoverRacer
                 shownEnergy = percent;
                 energyLabel.text = Localization.Format("hud.energy", percent);
             }
+        }
+
+        void UpdateItem()
+        {
+            ItemHolder items = bike.Items;
+            if (items == null || itemText == null) return;
+            itemSb.Clear();
+
+            if (items.Held != null)
+            {
+                ItemDefinition shown = items.Held;
+                if (items.RouletteTimeLeft > 0f && race != null && race.Items.Count > 1)
+                {
+                    // Slot-machine spin: flick through the extras until the real one lands
+                    int i = Mathf.FloorToInt(Time.time * 14f) % race.Items.Count;
+                    shown = race.Items[i];
+                    AppendName(shown);
+                }
+                else if (items.RouletteTimeLeft > 0f) AppendName(shown);
+                else
+                {
+                    string name = Colored(shown);
+                    string key = XRSettings.isDeviceActive ? "hud.item.vr" : "hud.item.desktop";
+                    itemSb.Append(Localization.Format(key, name, Mathf.RoundToInt(shown.energyValue)));
+                }
+            }
+
+            AppendActive(items.ActiveTurbo, items.TurboTimeLeft);
+            AppendActive(items.ActiveShield, items.ShieldTimeLeft);
+            itemText.text = itemSb.ToString();
+        }
+
+        void AppendName(ItemDefinition item) => itemSb.Append("<b>").Append(Colored(item)).Append("</b>");
+
+        void AppendActive(ItemDefinition item, float timeLeft)
+        {
+            if (item == null || timeLeft <= 0f) return;
+            if (itemSb.Length > 0) itemSb.Append("   ");
+            itemSb.Append(Localization.Format("hud.item.active", Colored(item), timeLeft.ToString("0.0")));
+        }
+
+        static string Colored(ItemDefinition item) =>
+            "<color=#" + ColorUtility.ToHtmlStringRGB(item.color) + ">" + Localization.Get(item.NameKey) + "</color>";
+
+        Text MakeLabel(string name, Vector2 position, int size, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.sizeDelta = new Vector2(480f, 34f);
+            rt.anchoredPosition = position;
+            var text = go.AddComponent<Text>();
+            text.font = speedText != null ? speedText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = size;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = color;
+            text.supportRichText = true;
+            text.raycastTarget = false;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return text;
         }
 
         /// <summary>A row of segments above the speed display, with "ENERGY 80 %" on top.</summary>
