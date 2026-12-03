@@ -47,6 +47,10 @@ namespace HoverRacer
                  "so pressing reset in mid-air doesn't avoid it). 0 = free")]
         [Min(0f)] public float respawnEnergyCost = 20f;
 
+        [Header("Ghost")]
+        [Tooltip("Records your laps and shows your best lap on this track as a see-through ghost bike (see GhostRace)")]
+        public bool bestLapGhost = true;
+
         [Header("Extras")]
         [Tooltip("Pickup pads hand out extras (Turbo, Shield ...). Off = pads stay dark")]
         public bool itemsEnabled = true;
@@ -60,6 +64,14 @@ namespace HoverRacer
         public float physicsRate = 90f;
         [Tooltip("Scene loaded when the menu button is pressed (must be in File > Build Profiles)")]
         public string menuScene = "MainMenu";
+
+        /// <summary>Raised when a new lap starts (after the previous one was completed, not after the finish).</summary>
+        public event System.Action LapStarted;
+        /// <summary>Raised when the player completes a lap, with its lap time in seconds (also the last lap of the race).</summary>
+        public event System.Action<float> LapCompleted;
+
+        /// <summary>Id of this track: the Track Definition's id, or the scene name when it is not in the catalog.</summary>
+        public string TrackId => trackDefinition != null ? trackDefinition.Id : gameObject.scene.name;
 
         public int Lap => laps.Lap;
         /// <summary>Laps needed to finish.</summary>
@@ -126,6 +138,12 @@ namespace HoverRacer
             PlaceStartGrid();
             if (!bikeCollisions) DisableBikeCollisions();
             if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
+            if (bestLapGhost && bike != null && track != null && !TryGetComponent(out GhostRace _))
+            {
+                var ghost = gameObject.AddComponent<GhostRace>();
+                ghost.race = this;
+                ghost.bike = bike;
+            }
         }
 
         /// <summary>
@@ -348,7 +366,9 @@ namespace HoverRacer
             LastLapTime = CurrentLapTime;
             if (BestLapTime < 0f || LastLapTime < BestLapTime) BestLapTime = LastLapTime;
             CurrentLapTime = 0f;
+            LapCompleted?.Invoke(LastLapTime);
             if (Lap > TotalLaps) Finish();
+            else LapStarted?.Invoke();
         }
 
         void Finish()
