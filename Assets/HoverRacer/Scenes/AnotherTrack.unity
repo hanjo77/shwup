@@ -2019,6 +2019,9 @@ MonoBehaviour:
   avoidWidth: 2.5
   rubberBand: 0.06
   rubberBandDistance: 250
+  itemReactionTime: 1.5
+  convertBelowEnergy: 0.3
+  shieldBelowEnergy: 0.6
   stuckTime: 3
 --- !u!114 &862721039
 MonoBehaviour:
@@ -3005,6 +3008,14 @@ MonoBehaviour:
   input: {fileID: 1002233992}
   speedText: {fileID: 1166294100}
   infoText: {fileID: 650184050}
+  energySegments: []
+  energyLabel: {fileID: 0}
+  energyHigh: {r: 0.1, g: 0.95, b: 0.6, a: 1}
+  energyMid: {r: 1, g: 0.85, b: 0.1, a: 1}
+  energyLow: {r: 1, g: 0.1, b: 0.2, a: 1}
+  energyEmpty: {r: 1, g: 1, b: 1, a: 0.12}
+  segmentCount: 10
+  itemText: {fileID: 0}
 --- !u!223 &1033097080
 Canvas:
   m_ObjectHideFlags: 0
@@ -3576,6 +3587,9 @@ MonoBehaviour:
   startSpeedFraction: 0.5
   turnContribution: 0.6
   responsiveness: 4
+  flashColor: {r: 1, g: 0.05, b: 0.1, a: 1}
+  flashIntensity: 0.25
+  flashFade: 5
 --- !u!114 &1210198257
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4345,6 +4359,7 @@ GameObject:
   - component: {fileID: 1658476086}
   - component: {fileID: 1658476085}
   - component: {fileID: 1658476084}
+  - component: {fileID: 1658476090}
   m_Layer: 0
   m_Name: Track
   m_TagString: Untagged
@@ -5291,6 +5306,72 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1658476090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1658476083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 154de63aab6345ac9a6c163b08ad13fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rows:
+<<<<<<< Updated upstream
+  - t: 0
+    count: 3
+    lateral: 0
+    items: 000000000200000000000000
+  - t: 0.35
+    count: 3
+    lateral: 0
+    items: 040000000100000003000000
+  - t: 0.62
+    count: 3
+    lateral: 0
+    items: 020000000000000002000000
+  - t: 0.82
+    count: 3
+    lateral: 0
+    items: 030000000100000004000000
+=======
+  - t: 0.2
+    count: 3
+    lateral: 0
+    items: 000000000100000002000000
+  - t: 0.31
+    count: 3
+    lateral: 0
+    items: 040000000100000003000000
+  - t: 0.37
+    count: 3
+    lateral: 0
+    items: 020000000100000000000000
+  - t: 0.48
+    count: 3
+    lateral: 0
+    items: 030000000100000004000000
+  - t: 0.68
+    count: 3
+    lateral: 0
+    items: 000000000100000002000000
+  - t: 0.85
+    count: 3
+    lateral: 0
+    items: 040000000100000003000000
+>>>>>>> Stashed changes
+  padSize: {x: 2.4, y: 2.4}
+  padGap: 1.2
+  refillTime: 3
+  triggerHeight: 3
+  hoverDiamonds: 1
+  padMaterial: {fileID: 2100000, guid: 7df01cadc8514c343b9ea796b666196f, type: 2}
+  shieldMaterial: {fileID: 2100000, guid: 9edb40b52fc5a6749a9c73f32ddc4eb7, type: 2}
+  pulseSpeed: 1.5
+  pulseAmount: 0.3
+  emptyBrightness: 0.15
 --- !u!1 &1667885948
 GameObject:
   m_ObjectHideFlags: 0
@@ -5506,6 +5587,11 @@ MonoBehaviour:
   gridRowSpacing: 12
   gridLaneOffset: 3.5
   bikeCollisions: 1
+  energyEnabled: 1
+  failureDuration: 3
+  restartEnergy: 0.3
+  respawnEnergyCost: 20
+  itemsEnabled: 1
   respawnAirTime: 2.5
   maxDistanceFromTrack: 40
   physicsRate: 90
@@ -5611,6 +5697,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1829170079}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1847300100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1847300101}
+  - component: {fileID: 1847300102}
+  m_Layer: 0
+  m_Name: Scene Music
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1847300101
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1847300100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1847300102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1847300100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ae585e161554825993f1b8e223aa1cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  music: {fileID: 8300000, guid: c6416786a39c7a14da39afebac092be2, type: 3}
+  volume: 1
 --- !u!1 &1877808555
 GameObject:
   m_ObjectHideFlags: 0
@@ -5850,6 +5982,9 @@ MonoBehaviour:
   avoidWidth: 2.5
   rubberBand: 0.06
   rubberBandDistance: 250
+  itemReactionTime: 1.5
+  convertBelowEnergy: 0.3
+  shieldBelowEnergy: 0.6
   stuckTime: 3
 --- !u!114 &1939271156
 MonoBehaviour:
@@ -6310,6 +6445,9 @@ MonoBehaviour:
   avoidWidth: 2.5
   rubberBand: 0.06
   rubberBandDistance: 250
+  itemReactionTime: 1.5
+  convertBelowEnergy: 0.3
+  shieldBelowEnergy: 0.6
   stuckTime: 3
 --- !u!114 &2096618752
 MonoBehaviour:
@@ -6459,52 +6597,6 @@ Transform:
   - {fileID: 551174942}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1847300100
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1847300101}
-  - component: {fileID: 1847300102}
-  m_Layer: 0
-  m_Name: Scene Music
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1847300101
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1847300100}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1847300102
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1847300100}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ae585e161554825993f1b8e223aa1cd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  music: {fileID: 8300000, guid: c6416786a39c7a14da39afebac092be2, type: 3}
-  volume: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

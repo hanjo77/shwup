@@ -1,6 +1,10 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+<<<<<<< Updated upstream
 --- !u!114 &-7262882378338788758
+=======
+--- !u!114 &-8676741058327692074
+>>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -40,7 +44,27 @@ MonoBehaviour:
   maxNits:
     m_OverrideState: 1
     m_Value: 1000
+<<<<<<< Updated upstream
 --- !u!114 &-3956613792432453008
+=======
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7fd9488000d3734a9e00ee676215985, type: 3}
+  m_Name: MenuPostProcessing
+  m_EditorClassIdentifier: 
+  components:
+  - {fileID: 7943585215049080756}
+  - {fileID: 1447299506254092577}
+  - {fileID: -8676741058327692074}
+--- !u!114 &1447299506254092577
+>>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -68,6 +92,7 @@ MonoBehaviour:
   rounded:
     m_OverrideState: 1
     m_Value: 0
+<<<<<<< Updated upstream
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -85,6 +110,9 @@ MonoBehaviour:
   - {fileID: -3956613792432453008}
   - {fileID: -7262882378338788758}
 --- !u!114 &376740138215720273
+=======
+--- !u!114 &7943585215049080756
+>>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
