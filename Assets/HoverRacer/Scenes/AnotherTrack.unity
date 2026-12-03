@@ -5319,24 +5319,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rows:
-<<<<<<< Updated upstream
-  - t: 0
-    count: 3
-    lateral: 0
-    items: 000000000200000000000000
-  - t: 0.35
-    count: 3
-    lateral: 0
-    items: 040000000100000003000000
-  - t: 0.62
-    count: 3
-    lateral: 0
-    items: 020000000000000002000000
-  - t: 0.82
-    count: 3
-    lateral: 0
-    items: 030000000100000004000000
-=======
   - t: 0.2
     count: 3
     lateral: 0
@@ -5361,7 +5343,6 @@ MonoBehaviour:
     count: 3
     lateral: 0
     items: 040000000100000003000000
->>>>>>> Stashed changes
   padSize: {x: 2.4, y: 2.4}
   padGap: 1.2
   refillTime: 3
