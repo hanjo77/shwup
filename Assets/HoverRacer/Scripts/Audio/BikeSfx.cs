@@ -13,65 +13,18 @@ namespace HoverRacer
     /// <item>Wall collision: "scratch", louder for harder hits.</item>
     /// <item>Pick up, convert, bike-on-bike crash, shield block, system failure: "jingle" at different pitches.</item>
     /// </list>
-    /// Intervals, pitches and volumes are all set here in the Inspector.
+    /// Clips, intervals, pitches and volumes come from the <see cref="SoundProfile"/> (one asset for all bikes).
     /// The player's sounds play in 2D; other bikes' in 3D at their position (beeps only for the player).
     /// Added to every bike by the <see cref="RaceManager"/>.
     /// </summary>
     [RequireComponent(typeof(HoverbikeController))]
     public class BikeSfx : MonoBehaviour
     {
-        [Tooltip("Opponents' effects relative to your own")]
-        [Range(0f, 1f)] public float opponentVolume = 0.6f;
-        [Tooltip("Damage that plays the crash at full volume")]
-        public float loudCrashDamage = 25f;
+        [Tooltip("Own settings for this bike (empty = the game's Sound Profile)")]
+        public SoundProfile profileOverride;
 
-        [Header("Jingle: pitch per event (1 = original)")]
-        public float pickupPitch = 1.25f;
-        public float convertPitch = 1.5f;
-        public float crashPitch = 0.55f;
-        public float shieldBlockPitch = 1.8f;
-        public float failurePitch = 0.4f;
-
-        [Header("Wall collision")]
-        [Tooltip("Volume of the lightest and of a hard (loudCrashDamage) wall hit")]
-        [Range(0f, 1f)] public float wallScratchMinVolume = 0.4f;
-        [Range(0f, 1f)] public float wallScratchMaxVolume = 1f;
-        public float wallScratchPitch = 1f;
-
-        [Header("Turbo and Shield: engine hum on top")]
-        public float turboHumPitch = 1.8f;
-        public float shieldHumPitch = 0.5f;
-        [Range(0f, 1f)] public float humVolume = 0.5f;
-        [Tooltip("Seconds to fade the hum in and out")]
-        public float humFade = 0.25f;
-
-        [Header("Autopilot: periodic beep")]
-        public float autopilotBeepInterval = 1f;
-        [Range(0f, 1f)] public float autopilotBeepVolume = 0.6f;
-        public float autopilotBeepPitch = 1f;
-
-        [Header("Missile")]
-        [Range(0f, 1f)] public float missileLaunchVolume = 1f;
-        public float missileLaunchPitch = 1f;
-        [Tooltip("Without a rocket file the boom is used, pitched up by this")]
-        public float missileFallbackPitch = 1.6f;
-        [Tooltip("Beep interval while a missile is coming at you")]
-        public float missileWarningInterval = 1f;
-        [Range(0f, 1f)] public float missileWarningVolume = 0.3f;
-        public float missileWarningPitch = 1.3f;
-
-        [Header("Shockwave")]
-        [Range(0f, 1f)] public float shockwaveVolume = 0.9f;
-        public float shockwavePitch = 0.6f;
-        [Tooltip("Muffles the boom: highs above this frequency are cut (Hz)")]
-        public float shockwaveLowPass = 1200f;
-
-        [Header("Low energy: periodic beep")]
-        [Tooltip("Beeps below this share of the energy (0.25 = 25 %, where the HUD bar turns red)")]
-        [Range(0f, 1f)] public float lowEnergyThreshold = 0.25f;
-        public float lowEnergyBeepInterval = 1f;
-        [Range(0f, 1f)] public float lowEnergyBeepVolume = 0.25f;
-        public float lowEnergyBeepPitch = 0.8f;
+        SoundProfile Profile => profileOverride != null ? profileOverride : SoundProfile.Active;
+        EffectSoundSettings S => Profile.effects;
 
         HoverbikeController bike;
         BikeEnergy energy;
@@ -100,7 +53,7 @@ namespace HoverRacer
                 items.Converted += OnConverted;
             }
 
-            AudioClip engineClip = GameAudio.Clip(GameAudio.Engine);
+            AudioClip engineClip = Profile.Engine;
             if (engineClip != null && items != null)
             {
                 hum = gameObject.AddComponent<AudioSource>();
@@ -139,16 +92,16 @@ namespace HoverRacer
             if (!isPlayer) return;
 
             bool autopilot = items != null && items.AutopilotTimeLeft > 0f;
-            if (autopilotBeep.Tick(dt, autopilot, autopilotBeepInterval))
-                Beep(autopilotBeepVolume, autopilotBeepPitch);
+            if (autopilotBeep.Tick(dt, autopilot, S.autopilotBeepInterval))
+                Beep(S.autopilotBeepVolume, S.autopilotBeepPitch);
 
             bool incoming = SeekerMissile.IncomingFor(bike) > 0;
-            if (missileBeep.Tick(dt, incoming, missileWarningInterval))
-                Beep(missileWarningVolume, missileWarningPitch);
+            if (missileBeep.Tick(dt, incoming, S.missileWarningInterval))
+                Beep(S.missileWarningVolume, S.missileWarningPitch);
 
-            bool low = energy != null && energy.enabled && !energy.IsFailed && energy.Fraction <= lowEnergyThreshold;
-            if (lowEnergyBeep.Tick(dt, low, lowEnergyBeepInterval))
-                Beep(lowEnergyBeepVolume, lowEnergyBeepPitch);
+            bool low = energy != null && energy.enabled && !energy.IsFailed && energy.Fraction <= S.lowEnergyThreshold;
+            if (lowEnergyBeep.Tick(dt, low, S.lowEnergyBeepInterval))
+                Beep(S.lowEnergyBeepVolume, S.lowEnergyBeepPitch);
         }
 
         void UpdateHum(float dt)
@@ -157,55 +110,53 @@ namespace HoverRacer
             bool turbo = items.TurboTimeLeft > 0f;
             bool shield = items.ShieldActive;
             float target = turbo || shield ? 1f : 0f;
-            humLevel = Mathf.MoveTowards(humLevel, target, dt / Mathf.Max(0.01f, humFade));
-            if (turbo) hum.pitch = turboHumPitch;           // Turbo wins when both run at once
-            else if (shield) hum.pitch = shieldHumPitch;
+            humLevel = Mathf.MoveTowards(humLevel, target, dt / Mathf.Max(0.01f, S.humFade));
+            if (turbo) hum.pitch = S.turboHumPitch;           // Turbo wins when both run at once
+            else if (shield) hum.pitch = S.shieldHumPitch;
 
-            hum.volume = humLevel * humVolume * SoundSettings.EffectsVolume * (isPlayer ? 1f : opponentVolume);
+            hum.volume = humLevel * S.humVolume * SoundSettings.EffectsVolume * (isPlayer ? 1f : S.opponentVolume);
             if (humLevel > 0f && !hum.isPlaying) hum.Play();
             else if (humLevel <= 0f && hum.isPlaying) hum.Stop();
         }
 
         void OnDamaged(float amount, Vector3 point)
         {
-            float hard = amount / Mathf.Max(1f, loudCrashDamage);
+            float hard = amount / Mathf.Max(1f, S.loudCrashDamage);
             float variation = Random.Range(0.95f, 1.05f); // the same hit never sounds exactly twice the same
             AudioClip scratch = energy.LastSource == DamageSource.Collision && !energy.LastHitWasBike
-                ? GameAudio.Clip(GameAudio.Scratch, false) : null;
+                ? Profile.Scratch : null;
             if (scratch != null)
-                Play(scratch, Mathf.Lerp(wallScratchMinVolume, wallScratchMaxVolume, hard), wallScratchPitch * variation, point);
+                Play(scratch, Mathf.Lerp(S.wallScratchMinVolume, S.wallScratchMaxVolume, hard), S.wallScratchPitch * variation, point);
             else
-                Play(GameAudio.Jingle, Mathf.Lerp(0.4f, 1f, hard), crashPitch * variation, point);
+                Play(Profile.Jingle, Mathf.Lerp(0.4f, 1f, hard), S.crashPitch * variation, point);
         }
-        void OnBlocked(float amount, Vector3 point) => Play(GameAudio.Jingle, 0.7f, shieldBlockPitch, point);
-        void OnFailure() => Play(GameAudio.Jingle, 1f, failurePitch, transform.position);
-        void OnPicked(ItemDefinition item) => Play(GameAudio.Jingle, 0.7f, pickupPitch, transform.position);
-        void OnConverted(ItemDefinition item, float gained) => Play(GameAudio.Jingle, 0.7f, convertPitch, transform.position);
+        void OnBlocked(float amount, Vector3 point) => Play(Profile.Jingle, 0.7f, S.shieldBlockPitch, point);
+        void OnFailure() => Play(Profile.Jingle, 1f, S.failurePitch, transform.position);
+        void OnPicked(ItemDefinition item) => Play(Profile.Jingle, 0.7f, S.pickupPitch, transform.position);
+        void OnConverted(ItemDefinition item, float gained) => Play(Profile.Jingle, 0.7f, S.convertPitch, transform.position);
 
         void OnUsed(ItemDefinition item)
         {
             switch (item.type)
             {
                 case ItemType.Missile:
-                    AudioClip rocket = GameAudio.Clip(GameAudio.Rocket, false);
-                    if (rocket != null) Play(rocket, missileLaunchVolume, missileLaunchPitch, transform.position);
-                    else Play(GameAudio.Clip(GameAudio.Boom), missileLaunchVolume, missileLaunchPitch * missileFallbackPitch, transform.position);
+                    AudioClip rocket = Profile.Rocket;
+                    if (rocket != null) Play(rocket, S.missileLaunchVolume, S.missileLaunchPitch, transform.position);
+                    else Play(Profile.Boom, S.missileLaunchVolume, S.missileLaunchPitch * S.missileFallbackPitch, transform.position);
                     break;
                 case ItemType.Shockwave:
-                    Play(GameAudio.Clip(GameAudio.Boom), shockwaveVolume, shockwavePitch, transform.position, shockwaveLowPass);
+                    Play(Profile.Boom, S.shockwaveVolume, S.shockwavePitch, transform.position, S.shockwaveLowPass);
                     break;
                 // Turbo and Shield hum while they last (UpdateHum), Autopilot beeps (Update)
             }
         }
 
-        void Beep(float volume, float pitch) => GameAudio.PlayEffect(GameAudio.Beep, volume, pitch);
-
-        void Play(string clip, float volume, float pitch, Vector3 position) => Play(GameAudio.Clip(clip), volume, pitch, position);
+        void Beep(float volume, float pitch) => GameAudio.PlayEffect(Profile.Beep, volume, pitch);
 
         void Play(AudioClip clip, float volume, float pitch, Vector3 position, float lowPassHz = 0f)
         {
             if (isPlayer) GameAudio.PlayEffect(clip, volume, pitch, null, lowPassHz);
-            else GameAudio.PlayEffect(clip, volume * opponentVolume, pitch, position, lowPassHz);
+            else GameAudio.PlayEffect(clip, volume * S.opponentVolume, pitch, position, lowPassHz);
         }
     }
 }

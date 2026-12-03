@@ -126,6 +126,8 @@ namespace HoverRacer.EditorTools
             controller.input = input;
             controller.visual = visual;
 
+            new GameObject("Scene Music").AddComponent<SceneMusic>(); // empty = the Sound Profile's race music
+
             // ---------- Race logic ----------
             var raceGO = new GameObject("Race");
             var race = raceGO.AddComponent<RaceManager>();

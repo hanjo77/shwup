@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7454ad757c8744299252b02e0c3dbf54, type: 3}
+  m_Name: SoundProfile
+  m_EditorClassIdentifier: 
+  menuMusic: {fileID: 8300000, guid: 1e6d20705a2a15745b5164a82a1bcacd, type: 3}
+  raceMusic: {fileID: 8300000, guid: c6416786a39c7a14da39afebac092be2, type: 3}
+  musicFade: 0.8
+  engine: {fileID: 8300000, guid: d198ab28adee5f4479b93fdcefa4b28a, type: 3}
+  jingle: {fileID: 8300000, guid: cd461e93a3ac697478ccb409585bc284, type: 3}
+  beep: {fileID: 8300000, guid: f347fbfe10534eb4d9cdeca346245e42, type: 3}
+  rocket: {fileID: 8300000, guid: 867a5846c3cc00141a02a29caeda4346, type: 3}
+  boom: {fileID: 8300000, guid: 5c386294aee9d374bb0aa31df288c9e2, type: 3}
+  scratch: {fileID: 8300000, guid: 91052e28a5c280c4d8c9f9ea197e970d, type: 3}
