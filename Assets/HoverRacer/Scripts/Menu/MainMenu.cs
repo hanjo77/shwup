@@ -220,7 +220,7 @@ namespace HoverRacer
         {
             SoundSettings.EffectsVolume = SoundSettings.Step(SoundSettings.EffectsVolume, direction);
             RefreshVolumes();
-            GameAudio.PlayEffect(GameAudio.Jingle, 1f, 1f);
+            GameAudio.PlayEffect(SoundProfile.Active.Jingle, 1f, SoundProfile.Active.effects.menuClickPitch);
         }
 
         void RefreshVolumes()

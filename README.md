@@ -148,7 +148,10 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 
 ## 🔊 Sound files
 
-The game loads its sounds by file name from any `Resources` folder, so swapping a sound means replacing a file:
+All sounds are set in one asset, **HoverRacer → Sound Profile** (`Assets/HoverRacer/Resources/SoundProfile.asset`):
+which clip plays for what, and every pitch, volume and beep interval (engine curve under *Engine Sound*, effects
+under *Effects*). Changes there apply to all bikes and also stick when changed in Play mode. An empty clip slot falls
+back to the file of that name in a `Resources` folder:
 
 | File | Used for |
 | --- | --- |
@@ -163,11 +166,14 @@ The game loads its sounds by file name from any `Resources` folder, so swapping 
 
 Import settings are set automatically (`Editor/AudioImportRules.cs`): the soundtrack is streamed, the engine and
 effects are mono and decompressed for cheap playback on Quest. If the files were imported before, right-click → Reimport.
-Any format Unity imports works (`.wav`, `.mp3`, `.ogg`). Missing files only log a warning. Pitch, volume and beep interval per effect are tunable on `BikeSfx`, the engine curve on `EngineAudio`
-(both are added to the bikes at race start).
-To tune them for good, add `BikeSfx` / `EngineAudio` to the player bike in the race scene yourself: the race keeps
-components that are already there. (Values changed in Play mode are lost when you stop; use the component's
-⋮ menu → Copy Component in Play mode and Paste Component Values after stopping.)
+Any format Unity imports works (`.wav`, `.mp3`, `.ogg`). Missing files only log a warning.
+
+**Music per scene:** every scene has a *Scene Music* object with a `SceneMusic` component. Pick the clip that should
+play there (and a volume to even out loud and quiet files); leave it empty to use the Sound Profile's menu or race
+music. When the scene changes, the music fades over; the same clip keeps playing without a break.
+
+A single bike can use its own profile via `profileOverride` on its `BikeSfx` / `EngineAudio` (both are added to the
+bikes at race start; add them to a bike in the scene yourself to set that).
 
 ## 🛤️ Building your own track
 
