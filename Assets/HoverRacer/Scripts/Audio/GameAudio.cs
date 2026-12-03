@@ -19,9 +19,10 @@ namespace HoverRacer
         public const string Beep = "beep";
         public const string Rocket = "rocket";
         public const string Boom = "boom";
+        public const string Scratch = "scratch";
 
         /// <summary>Every sound file the game looks for (the import rules use this list).</summary>
-        public static readonly string[] Effects = { Engine, Jingle, Beep, Rocket, Boom };
+        public static readonly string[] Effects = { Engine, Jingle, Beep, Rocket, Boom, Scratch };
 
         static readonly Dictionary<string, AudioClip> Clips = new Dictionary<string, AudioClip>();
         static readonly List<AudioSource> Pool = new List<AudioSource>();

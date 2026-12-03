@@ -10,7 +10,8 @@ namespace HoverRacer
     /// <item>Missile: "rocket" on launch; a quiet beep while one is coming at you.</item>
     /// <item>Shockwave: "boom", pitched down and muffled.</item>
     /// <item>Low energy: a dimmed beep every second.</item>
-    /// <item>Pick up, convert, crash, shield block, system failure: "jingle" at different pitches.</item>
+    /// <item>Wall collision: "scratch", louder for harder hits.</item>
+    /// <item>Pick up, convert, bike-on-bike crash, shield block, system failure: "jingle" at different pitches.</item>
     /// </list>
     /// Intervals, pitches and volumes are all set here in the Inspector.
     /// The player's sounds play in 2D; other bikes' in 3D at their position (beeps only for the player).
@@ -30,6 +31,12 @@ namespace HoverRacer
         public float crashPitch = 0.55f;
         public float shieldBlockPitch = 1.8f;
         public float failurePitch = 0.4f;
+
+        [Header("Wall collision")]
+        [Tooltip("Volume of the lightest and of a hard (loudCrashDamage) wall hit")]
+        [Range(0f, 1f)] public float wallScratchMinVolume = 0.4f;
+        [Range(0f, 1f)] public float wallScratchMaxVolume = 1f;
+        public float wallScratchPitch = 1f;
 
         [Header("Turbo and Shield: engine hum on top")]
         public float turboHumPitch = 1.8f;
@@ -159,8 +166,17 @@ namespace HoverRacer
             else if (humLevel <= 0f && hum.isPlaying) hum.Stop();
         }
 
-        void OnDamaged(float amount, Vector3 point) =>
-            Play(GameAudio.Jingle, Mathf.Lerp(0.4f, 1f, amount / Mathf.Max(1f, loudCrashDamage)), crashPitch * Random.Range(0.95f, 1.05f), point);
+        void OnDamaged(float amount, Vector3 point)
+        {
+            float hard = amount / Mathf.Max(1f, loudCrashDamage);
+            float variation = Random.Range(0.95f, 1.05f); // the same hit never sounds exactly twice the same
+            AudioClip scratch = energy.LastSource == DamageSource.Collision && !energy.LastHitWasBike
+                ? GameAudio.Clip(GameAudio.Scratch, false) : null;
+            if (scratch != null)
+                Play(scratch, Mathf.Lerp(wallScratchMinVolume, wallScratchMaxVolume, hard), wallScratchPitch * variation, point);
+            else
+                Play(GameAudio.Jingle, Mathf.Lerp(0.4f, 1f, hard), crashPitch * variation, point);
+        }
         void OnBlocked(float amount, Vector3 point) => Play(GameAudio.Jingle, 0.7f, shieldBlockPitch, point);
         void OnFailure() => Play(GameAudio.Jingle, 1f, failurePitch, transform.position);
         void OnPicked(ItemDefinition item) => Play(GameAudio.Jingle, 0.7f, pickupPitch, transform.position);

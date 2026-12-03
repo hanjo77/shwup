@@ -158,12 +158,16 @@ The game loads its sounds by file name from any `Resources` folder, so swapping 
 | `beep` | Periodic beeps: Autopilot, quiet missile warning, dimmed low-energy warning (every second by default) |
 | `rocket` | Missile launch (falls back to `boom`, pitched up) |
 | `boom` | Shockwave, pitched down and muffled |
-| `jingle` | Pick up, convert, crash, shield block and system failure, told apart by pitch |
+| `scratch` | Wall collision, louder for harder hits (falls back to `jingle`) |
+| `jingle` | Pick up, convert, bike-on-bike crash, shield block and system failure, told apart by pitch |
 
 Import settings are set automatically (`Editor/AudioImportRules.cs`): the soundtrack is streamed, the engine and
 effects are mono and decompressed for cheap playback on Quest. If the files were imported before, right-click → Reimport.
 Any format Unity imports works (`.wav`, `.mp3`, `.ogg`). Missing files only log a warning. Pitch, volume and beep interval per effect are tunable on `BikeSfx`, the engine curve on `EngineAudio`
 (both are added to the bikes at race start).
+To tune them for good, add `BikeSfx` / `EngineAudio` to the player bike in the race scene yourself: the race keeps
+components that are already there. (Values changed in Play mode are lost when you stop; use the component's
+⋮ menu → Copy Component in Play mode and Paste Component Values after stopping.)
 
 ## 🛤️ Building your own track
 
