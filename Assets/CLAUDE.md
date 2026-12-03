@@ -29,8 +29,12 @@ Assets/HoverRacer/
   Scripts/Bike/     HoverbikeController (Physik), HoverbikeProfile (Werte), BikeControls (Basis: Steer/Throttle/Brake/Tuck),
                     BikeInput (Spieler: Neigung + Controller)
   Scripts/XR/       HeadPoseTracker (Kopf → Kamera, Zentrieren)
-  Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten), LoopShape (Looping-Mathematik)
-  Scripts/Race/     RaceManager (Startaufstellung, Runden, Zeiten, Platzierung, Respawn), LapTracker (Rundenzählung + Platzierung, testbar)
+  Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten), LoopShape (Looping-Mathematik),
+                    TrackJson (Strecke als JSON: Knoten, Sections, Pads, Start; Hash = Fingerabdruck der Fahrbahn),
+                    StartFinishGate (setzt ein Tor-Modell auf die Rundenlinie t = 0 und legt eine Karolinie über die Fahrbahn)
+  Scripts/Race/     RaceManager (Startaufstellung, Runden, Zeiten, Platzierung, Respawn, Events LapStarted/LapCompleted), LapTracker (Rundenzählung + Platzierung, testbar),
+                    GhostRace (nimmt jede Runde auf, zeigt die beste Runde als durchsichtiges Bike), GhostData (Aufnahme + Binärformat, testbar),
+                    GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts)
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
   Scripts/UI/       BikeHUD (Cockpit-Anzeige, World Space)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, nur Quest/Android), CadenceMath (CSC-Paket → U/min)
@@ -52,7 +56,10 @@ Assets/HoverRacer/
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog"),
-                    AudioImportRules (Importeinstellungen der Sound-Files), SoundProfileMenu (HoverRacer > Sound Profile)
+                    AudioImportRules (Importeinstellungen der Sound-Files), SoundProfileMenu (HoverRacer > Sound Profile),
+                    TrackJsonTools ("HoverRacer/Track JSON": Export/Import), StartGateBuilder ("HoverRacer/Start Gate", "HoverRacer/Ghost")
+  Content/Gates/    Start-Tor-Prefab (Cyberpunk-Torii) + Materialien – vom Builder nur angelegt, wenn sie fehlen
+  Content/Tracks/   auch <id>.track.json (Export der Strecken)
   Content/Riders/<Name>/ Fahrer-Modell (FBX, Ruhepose = Sitzpose, _Body/_Head mit _LOD0.._LOD2), Palettentextur + Lackmaske, Rider Definition
   Content/Bikes/<Name>/  Bike-Modell (FBX mit _LOD0.._LOD2), Texturen (Android: ASTC), Materialien, Bike Definitions (eine pro Lackfarbe)
   Shaders/          BikePaint (URP-Lit-Variante: Lackflächen per Maske in ZX-Spectrum-Farbe, Farbe aus der Bike Definition)

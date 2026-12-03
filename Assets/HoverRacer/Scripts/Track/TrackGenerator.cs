@@ -199,7 +199,7 @@ namespace HoverRacer
         }
 
         /// <summary>Point + normal on the cross-section. s = -0.5 (left edge) .. 0.5 (right edge).</summary>
-        static void CrossSectionPoint(in TrackFrame f, float s, out Vector3 point, out Vector3 normal)
+        public static void CrossSectionPoint(in TrackFrame f, float s, out Vector3 point, out Vector3 normal)
         {
             if (f.arc < 1f)
             {
