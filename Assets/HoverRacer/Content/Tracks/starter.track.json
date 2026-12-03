@@ -1,0 +1,329 @@
+{
+    "format": "hoverracer.track",
+    "version": 1,
+    "id": "starter",
+    "name": "Starter Track",
+    "laps": 0,
+    "closed": true,
+    "startT": 0.0,
+    "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+    },
+    "scale": 1.0,
+    "segmentLength": 2.0,
+    "crossSegments": 24,
+    "uvLength": 8.0,
+    "knots": [
+        {
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "tangentIn": {
+                "x": -0.0,
+                "y": -0.0,
+                "z": -57.249172
+            },
+            "tangentOut": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 67.56167
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": -0.09498319,
+                "z": -0.0,
+                "w": 0.9954789
+            },
+            "tangentMode": 0,
+            "tension": 0.5,
+            "width": 14.0,
+            "bank": 0.0,
+            "arc": 0.0,
+            "wallHeight": 1.2
+        },
+        {
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 225.0
+            },
+            "tangentIn": {
+                "x": -0.0,
+                "y": -0.0,
+                "z": -63.974354
+            },
+            "tangentOut": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 52.318214
+            },
+            "rotation": {
+                "x": -0.020763544,
+                "y": 0.15988447,
+                "z": 0.003363795,
+                "w": 0.98691165
+            },
+            "tangentMode": 0,
+            "tension": 0.5,
+            "width": 14.0,
+            "bank": 0.0,
+            "arc": 0.0,
+            "wallHeight": 1.2
+        },
+        {
+            "position": {
+                "x": 90.0,
+                "y": 12.0,
+                "z": 345.0
+            },
+            "tangentIn": {
+                "x": -0.0,
+                "y": -0.0,
+                "z": -44.84861
+            },
+            "tangentOut": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 44.795048
+            },
+            "rotation": {
+                "x": -0.03784926,
+                "y": 0.5250984,
+                "z": 0.0024247703,
+                "w": 0.85019594
+            },
+            "tangentMode": 0,
+            "tension": 0.5,
+            "width": 16.0,
+            "bank": 25.0,
+            "arc": 0.0,
+            "wallHeight": 1.2
+        },
+        {
+            "position": {
+                "x": 240.0,
+                "y": 18.0,
+                "z": 345.0
+            },
+            "tangentIn": {
+                "x": -0.0,
+                "y": -0.0,
+                "z": -46.23762
+            },
+            "tangentOut": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 47.657352
+            },
+            "rotation": {
+                "x": -0.010093202,
+                "y": 0.8405692,
+                "z": 0.0004094523,
+                "w": 0.54160994
+            },
+            "tangentMode": 0,
+            "tension": 0.5,
+            "width": 16.0,
+            "bank": 0.0,
+            "arc": 30.0,
+            "wallHeight": 1.2
+        },
+        {
+            "position": {
+                "x": 345.0,
+                "y": 15.0,
+                "z": 225.0
+            },
+            "tangentIn": {
+                "x": -0.0,
+                "y": -0.0,
+                "z": -54.044834
+            },
+            "tangentOut": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 64.21927
+            },
+            "rotation": {
+                "x": 0.0060608634,
+                "y": 0.9837497,
+                "z": -0.0148553075,
+                "w": 0.17882742
+            },
+            "tangentMode": 0,
+            "tension": 0.5,
+            "width": 14.0,
+            "bank": 20.0,
+            "arc": 0.0,
+            "wallHeight": 1.2
+        },
+        {
+            "position": {
+                "x": 345.0,
+                "y": 6.0,
+                "z": 0.0
+            },
+            "tangentIn": {
+                "x": -0.0,
+                "y": -0.0,
+                "z": -69.29968
+            },
+            "tangentOut": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 60.413143
+            },
+            "rotation": {
+                "x": 0.0013873742,
+                "y": 0.99760616,
+                "z": -0.019062297,
+                "w": -0.06645781
+            },
+            "tangentMode": 0,
+            "tension": 0.5,
+            "width": 20.0,
+            "bank": 0.0,
+            "arc": 140.0,
+            "wallHeight": 1.2
+        },
+        {
+            "position": {
+                "x": 300.0,
+                "y": 0.0,
+                "z": -165.0
+            },
+            "tangentIn": {
+                "x": -0.0,
+                "y": -0.0,
+                "z": -45.233387
+            },
+            "tangentOut": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 38.456253
+            },
+            "rotation": {
+                "x": 0.0042306227,
+                "y": 0.9217475,
+                "z": -0.012799882,
+                "w": -0.3875563
+            },
+            "tangentMode": 0,
+            "tension": 0.5,
+            "width": 28.0,
+            "bank": 0.0,
+            "arc": 320.0,
+            "wallHeight": 1.2
+        },
+        {
+            "position": {
+                "x": 180.0,
+                "y": 0.0,
+                "z": -195.0
+            },
+            "tangentIn": {
+                "x": -0.0,
+                "y": -0.0,
+                "z": -39.715755
+            },
+            "tangentOut": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 40.426514
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": -0.6867076,
+                "z": -0.0,
+                "w": 0.7269338
+            },
+            "tangentMode": 0,
+            "tension": 0.5,
+            "width": 18.0,
+            "bank": 10.0,
+            "arc": 140.0,
+            "wallHeight": 1.2
+        },
+        {
+            "position": {
+                "x": 60.0,
+                "y": 0.0,
+                "z": -150.0
+            },
+            "tangentIn": {
+                "x": -0.0,
+                "y": -0.0,
+                "z": -41.340603
+            },
+            "tangentOut": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 46.415234
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": -0.38769805,
+                "z": -0.0,
+                "w": 0.9217864
+            },
+            "tangentMode": 0,
+            "tension": 0.5,
+            "width": 14.0,
+            "bank": 25.0,
+            "arc": 0.0,
+            "wallHeight": 1.2
+        }
+    ],
+    "pads": [
+        {
+            "t": 0.125,
+            "count": 3,
+            "lateral": 0.0,
+            "items": [
+                "Missile",
+                "Shield",
+                "Shockwave"
+            ]
+        },
+        {
+            "t": 0.375,
+            "count": 3,
+            "lateral": 0.0,
+            "items": [
+                "Shockwave",
+                "Turbo",
+                "Missile"
+            ]
+        },
+        {
+            "t": 0.625,
+            "count": 3,
+            "lateral": 0.0,
+            "items": [
+                "Missile",
+                "Autopilot",
+                "Shockwave"
+            ]
+        },
+        {
+            "t": 0.875,
+            "count": 3,
+            "lateral": 0.0,
+            "items": [
+                "Shockwave",
+                "Shield",
+                "Missile"
+            ]
+        }
+    ]
+}
