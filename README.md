@@ -6,7 +6,7 @@
 
 Lean into the curves, tuck for speed, and pedal your way to the podium.
 
-![Unity](https://img.shields.io/badge/Unity-6000.0.49f1-000000?logo=unity&logoColor=white)
+![Unity](https://img.shields.io/badge/Unity-6000.3.29f1-000000?logo=unity&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Meta%20Quest-1c1e20?logo=meta&logoColor=white)
 ![XR](https://img.shields.io/badge/XR-OpenXR-ff00ff)
 ![Render pipeline](https://img.shields.io/badge/Render-URP-00e5ff)
@@ -110,7 +110,8 @@ over Bluetooth Low Energy and uses it as throttle. The trigger keeps working as 
 
 ## 🧰 Requirements
 
-- **Unity 6000.0.49f1** (Unity 6 LTS) with the **Android Build Support** module (incl. OpenJDK and Android SDK/NDK)
+- **Unity 6000.3.29f1** (Unity 6.3 LTS) with the **Android Build Support** module (incl. OpenJDK and Android SDK/NDK);
+  for iPhone builds on a Mac also **iOS Build Support** (see [Docs/UnityVersion.md](Docs/UnityVersion.md))
 - A **Meta Quest** headset (Quest 2, Quest 3 or Quest Pro) with developer mode enabled
 - Packages (installed automatically from `Packages/manifest.json`):
   Universal Render Pipeline, OpenXR, XR Plugin Management, Input System, Splines, Test Framework
@@ -120,7 +121,7 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 
 ## 🚀 Getting started
 
-1. **Clone** the repository and open the folder with Unity Hub using Unity **6000.0.49f1**.
+1. **Clone** the repository and open the folder with Unity Hub using Unity **6000.3.29f1**.
 2. Let Unity import the project and resolve the packages.
 3. Use the **HoverRacer** menu in the Unity menu bar to generate the scenes:
 
