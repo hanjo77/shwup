@@ -6,7 +6,7 @@ namespace HoverRacer.EditorTools
 {
     /// <summary>
     /// Sets good import settings for the game's sound files automatically (when they are imported or reimported):
-    /// the soundtrack is streamed from disk (a few minutes of music would otherwise sit in memory decompressed),
+    /// the soundtracks are streamed from disk (a few minutes of music would otherwise sit in memory decompressed),
     /// short effects and the engine loop are mono and decompressed for instant, cheap playback on Quest.
     /// Works for .wav, .mp3 and .ogg (WAV is the safest source format). Right-click the files > Reimport to apply it to files imported before this script existed.
     /// </summary>
@@ -18,7 +18,7 @@ namespace HoverRacer.EditorTools
             var importer = (AudioImporter)assetImporter;
             AudioImporterSampleSettings s = importer.defaultSampleSettings;
 
-            if (name == GameAudio.Music)
+            if (name == GameAudio.Music || name == GameAudio.RaceMusic)
             {
                 s.loadType = AudioClipLoadType.Streaming;
                 s.compressionFormat = AudioCompressionFormat.Vorbis;
@@ -26,7 +26,7 @@ namespace HoverRacer.EditorTools
                 importer.forceToMono = false;
                 importer.loadInBackground = true;
             }
-            else if (name == GameAudio.Engine || name == GameAudio.Jingle)
+            else if (System.Array.IndexOf(GameAudio.Effects, name) >= 0)
             {
                 // 3D sounds are mono anyway; half the memory and correct positioning
                 s.loadType = AudioClipLoadType.DecompressOnLoad;

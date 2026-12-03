@@ -1,17 +1,23 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HoverRacer
 {
     /// <summary>
-    /// The soundtrack ("shwup" from a Resources folder). Created automatically when the game starts and kept
-    /// across scene loads, so the music runs on from the title screen into the race without restarting.
-    /// Volume follows the options menu.
+    /// The soundtrack. Created automatically when the game starts and kept across scene loads.
+    /// Which track plays: a <see cref="SceneMusic"/> component in the scene, otherwise the <see cref="SoundProfile"/>'s
+    /// menu music (title screen) or race music (scenes with a <see cref="RaceManager"/>). When the scene changes
+    /// the music fades over; the same track keeps playing without a break. Volume follows the options menu.
     /// </summary>
     public class MusicPlayer : MonoBehaviour
     {
         public static MusicPlayer Instance { get; private set; }
 
         AudioSource source;
+        float fade = 1f;
+        float trackVolume = 1f;
+        Coroutine switching;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void CreateOnStart()
@@ -27,25 +33,74 @@ namespace HoverRacer
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             source = gameObject.AddComponent<AudioSource>();
-            source.clip = GameAudio.Clip(GameAudio.Music);
             source.loop = true;
             source.spatialBlend = 0f;
             source.priority = 0; // never cut the music for effects
             source.playOnAwake = false;
+            SoundSettings.Changed += ApplyVolume;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            // Created after the first scene has loaded, so choose for it right away (no fade at game start)
+            source.clip = ClipForScene(out trackVolume);
             ApplyVolume();
             if (source.clip != null) source.Play();
-            SoundSettings.Changed += ApplyVolume;
         }
 
         void OnDestroy()
         {
             SoundSettings.Changed -= ApplyVolume;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             if (Instance == this) Instance = null;
+        }
+
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            AudioClip wanted = ClipForScene(out float wantedVolume);
+            if (wanted == source.clip && source.isPlaying)
+            {
+                trackVolume = wantedVolume; // same track: keep playing without a break
+                ApplyVolume();
+                return;
+            }
+            if (switching != null) StopCoroutine(switching);
+            switching = StartCoroutine(SwitchTo(wanted, wantedVolume));
+        }
+
+        static AudioClip ClipForScene(out float volume)
+        {
+            volume = 1f;
+            SceneMusic sceneMusic = FindAnyObjectByType<SceneMusic>();
+            if (sceneMusic != null && sceneMusic.music != null)
+            {
+                volume = sceneMusic.volume;
+                return sceneMusic.music;
+            }
+            SoundProfile profile = SoundProfile.Active;
+            bool race = FindAnyObjectByType<RaceManager>() != null;
+            AudioClip clip = race ? profile.RaceMusic : null;
+            return clip != null ? clip : profile.MenuMusic;
+        }
+
+        static float FadeTime => Mathf.Max(0.01f, SoundProfile.Active.musicFade);
+
+        IEnumerator SwitchTo(AudioClip clip, float volume)
+        {
+            if (source.isPlaying)
+                for (; fade > 0f; fade -= Time.unscaledDeltaTime / FadeTime) { ApplyVolume(); yield return null; }
+            fade = 0f;
+            source.Stop();
+            source.clip = clip;
+            trackVolume = volume;
+            if (clip == null) { switching = null; yield break; }
+            source.Play();
+            for (; fade < 1f; fade += Time.unscaledDeltaTime / FadeTime) { ApplyVolume(); yield return null; }
+            fade = 1f;
+            ApplyVolume();
+            switching = null;
         }
 
         void ApplyVolume()
         {
-            if (source != null) source.volume = SoundSettings.MusicVolume;
+            if (source != null) source.volume = SoundSettings.MusicVolume * trackVolume * Mathf.Clamp01(fade);
         }
     }
 }

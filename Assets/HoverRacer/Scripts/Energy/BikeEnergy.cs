@@ -60,8 +60,14 @@ namespace HoverRacer
         public event System.Action<float, Vector3> Blocked;
 
         /// <summary>Removes energy (walls, bikes, respawns, later weapons). Returns the energy actually lost.</summary>
+        /// <summary>What caused the latest damage (read in <see cref="Damaged"/>, e.g. for the matching sound).</summary>
+        public DamageSource LastSource { get; private set; }
+        /// <summary>True when the latest collision was with another bike, false for walls and obstacles.</summary>
+        public bool LastHitWasBike { get; private set; }
+
         public float Damage(float amount, Vector3 point, DamageSource source = DamageSource.Collision)
         {
+            LastSource = source;
             // An active shield swallows crashes, and a weapon hit uses it up. Falling off the track still costs.
             ItemHolder items = bike != null ? bike.Items : null;
             if (source != DamageSource.Respawn && items != null && items.ShieldActive && amount > 0f && !State.IsFailed)
@@ -106,6 +112,7 @@ namespace HoverRacer
             if (damage <= 0f) return;
 
             lastHitTime = Time.time;
+            LastHitWasBike = otherBike;
             Damage(damage, point);
         }
     }

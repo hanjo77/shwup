@@ -148,18 +148,32 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 
 ## 🔊 Sound files
 
-The game loads its sounds by file name from any `Resources` folder, so swapping a sound means replacing a file:
+All sounds are set in one asset, **HoverRacer → Sound Profile** (`Assets/HoverRacer/Resources/SoundProfile.asset`):
+which clip plays for what, and every pitch, volume and beep interval (engine curve under *Engine Sound*, effects
+under *Effects*). Changes there apply to all bikes and also stick when changed in Play mode. An empty clip slot falls
+back to the file of that name in a `Resources` folder:
 
 | File | Used for |
 | --- | --- |
-| `shwup.wav` | Soundtrack (title screen and race, keeps playing across scenes) |
-| `engine.wav` | Engine loop of every bike, pitched by speed and throttle |
-| `jingle.wav` | All effects for now, told apart by pitch (low = crash, high = shield block, ...) |
+| `shwup` | Soundtrack of the title screen (fades over to the race track when a race starts) |
+| `schwup-track` | Soundtrack during the race (falls back to `shwup` if missing) |
+| `engine` | Engine loop of every bike, pitched by speed and throttle; also hums on top while Turbo (high) or Shield (low) runs |
+| `beep` | Periodic beeps: Autopilot, quiet missile warning, dimmed low-energy warning (every second by default) |
+| `rocket` | Missile launch (falls back to `boom`, pitched up) |
+| `boom` | Shockwave, pitched down and muffled |
+| `scratch` | Wall collision, louder for harder hits (falls back to `jingle`) |
+| `jingle` | Pick up, convert, bike-on-bike crash, shield block and system failure, told apart by pitch |
 
 Import settings are set automatically (`Editor/AudioImportRules.cs`): the soundtrack is streamed, the engine and
 effects are mono and decompressed for cheap playback on Quest. If the files were imported before, right-click → Reimport.
-Missing files only log a warning. The pitch per effect is tunable on `BikeSfx`, the engine curve on `EngineAudio`
-(both are added to the bikes at race start).
+Any format Unity imports works (`.wav`, `.mp3`, `.ogg`). Missing files only log a warning.
+
+**Music per scene:** every scene has a *Scene Music* object with a `SceneMusic` component. Pick the clip that should
+play there (and a volume to even out loud and quiet files); leave it empty to use the Sound Profile's menu or race
+music. When the scene changes, the music fades over; the same clip keeps playing without a break.
+
+A single bike can use its own profile via `profileOverride` on its `BikeSfx` / `EngineAudio` (both are added to the
+bikes at race start; add them to a bike in the scene yourself to set that).
 
 ## 🛤️ Building your own track
 
@@ -294,5 +308,5 @@ Made with 💜 and a lot of neon.
 - **Pilot** rider: based on the "Swat" character from the [Ultimate Animated Character Pack by **Quaternius**](https://quaternius.com),
   released under [CC0 1.0 (public domain)](https://creativecommons.org/publicdomain/zero/1.0/). Changes: riding pose,
   meshes merged, palette texture with a paint mask, LODs added, weapon and animations removed.
-- **Music and sounds** (`shwup.wav`, `engine.wav`, `jingle.wav`): created by **Hanjo** with
+- **Music and sounds** (all files in `Assets/Resources`): created by **Hanjo** with
   [ACE-Step 1.5](https://github.com/ace-step/ACE-Step) in ComfyUI.

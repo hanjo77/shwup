@@ -74,6 +74,7 @@ namespace HoverRacer.EditorTools
             lightGO.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
             CreateGlobalVolume("MenuPostProcessing");
+            new GameObject("Scene Music").AddComponent<SceneMusic>(); // empty = the Sound Profile's menu music
 
             // ---------- Player rig ----------
             var rig = new GameObject("XR Rig").transform;
