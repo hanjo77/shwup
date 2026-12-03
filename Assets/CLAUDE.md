@@ -49,10 +49,15 @@ Assets/HoverRacer/
                     SoundProfile (zentrales Asset Resources/SoundProfile: Clips + alle Sound-Werte), BeepPulse (periodische Beeps),
                     EngineAudio (Motor-Loop pro Bike, Pitch nach Tempo), BikeSfx (Effekte aus Energie-/Extra-Events), SoundSettings (Lautstärken, PlayerPrefs)
   Scripts/Comfort/  SpeedVignette (Komfort, Treffer-Aufblitzen), ComfortSettings (Kamera-Wackeln an/aus, PlayerPrefs)
+  Scripts/Flat/     Handy-Version (iOS / Android "flat", kein VR): FlatMode (aktiv bei iOS, Define HOVER_FLAT oder Editor-Vorschau),
+                    FlatRaceRig (baut beim Rennstart per Code um: Verfolgerkamera, HUD auf den Bildschirm), FlatChaseCamera,
+                    FlatControls (Bildschirmtasten + Pause-Menü mit den Flat-Optionen, BikeInput liest daraus), FlatSettings (PlayerPrefs),
+                    FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog"),
                     AudioImportRules (Importeinstellungen der Sound-Files), SoundProfileMenu (HoverRacer > Sound Profile)
+                    MobileFlatBuild ("HoverRacer/Flat Mode/...": Editor-Vorschau, Android-Flat-APK, iOS-Xcode-Projekt; stellt Quest-Einstellungen danach wieder her)
   Content/Riders/<Name>/ Fahrer-Modell (FBX, Ruhepose = Sitzpose, _Body/_Head mit _LOD0.._LOD2), Palettentextur + Lackmaske, Rider Definition
   Content/Bikes/<Name>/  Bike-Modell (FBX mit _LOD0.._LOD2), Texturen (Android: ASTC), Materialien, Bike Definitions (eine pro Lackfarbe)
   Shaders/          BikePaint (URP-Lit-Variante: Lackflächen per Maske in ZX-Spectrum-Farbe, Farbe aus der Bike Definition)
@@ -71,6 +76,8 @@ Assets/HoverRacer/
   (`HoverbikeController.CutThrust`), wackeln lässt nur das Modell (`visual`); das Spieler-Bike wird nie seitlich weggestossen.
 - Ziel: stabile 72 fps auf Quest 2, 90 fps auf Quest 3/PCVR. Budget Quest: < 150k Dreiecke sichtbar, < 100 Draw Calls, keine Echtzeitschatten, Post-Processing sparsam.
 - Komfortoptionen (Vignette, Lenkmodus Stick statt Neigung) müssen abschaltbar bleiben.
+- Die Handy-Version (`FlatMode.IsActive`) darf den Quest-Build nie verändern: Szenen bleiben VR-Szenen, umgebaut wird nur zur Laufzeit.
+  Die Verfolgerkamera folgt dem Bike-Körper (nie `Visual`) und ist nur im Flat-Modus erlaubt.
 
 ## Begriffe
 - **Neigung/Lean**: seitlicher Kopfversatz + Kopfkippen relativ zur zentrierten Haltung → `BikeInput.Steer`.
