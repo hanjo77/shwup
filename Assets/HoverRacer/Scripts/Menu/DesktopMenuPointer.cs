@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace HoverRacer
 {
-    /// <summary>Mouse control for the menu when no headset is active (desktop testing). Put it on the camera.</summary>
+    /// <summary>Mouse (desktop testing) or touch (phone build) control for the menu when no headset is active. Put it on the camera.</summary>
     [RequireComponent(typeof(Camera))]
     public class DesktopMenuPointer : MenuPointerBase
     {
@@ -16,11 +16,20 @@ namespace HoverRacer
 
         void Update()
         {
-            if (XRSettings.isDeviceActive)
+            if (XRSettings.isDeviceActive && !FlatMode.IsActive)
             {
                 ClearHover();
                 return;
             }
+
+            // Touch (phones, tablets): a tap clicks the button under the finger
+            if (Input.touchCount > 0)
+            {
+                Touch touch = Input.GetTouch(0);
+                UpdatePointer(cam.ScreenPointToRay(touch.position), touch.phase == UnityEngine.TouchPhase.Began);
+                return;
+            }
+            if (FlatMode.IsActive && Application.isMobilePlatform) return; // no finger on the screen: nothing hovered
 
 #if ENABLE_INPUT_SYSTEM
             Mouse mouse = Mouse.current;

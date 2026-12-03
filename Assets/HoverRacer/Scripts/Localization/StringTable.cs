@@ -362,6 +362,97 @@ namespace HoverRacer
                 "Enter：再来一局   Esc：主菜单",
                 "Enter: 다시 달리기   Esc: 메인 메뉴",
                 "Enter: ещё раз   Esc: главное меню" },
+
+            // ---------- Flat mode (phones, tablets): on-screen buttons and pause menu ----------
+            ["flat.brake"] = new[] {
+                "BREMSE", "BRAKE", "FREIN", "FRENO", "FRENO",
+                "ブレーキ", "刹车", "브레이크", "ТОРМОЗ" },
+            ["flat.gas"] = new[] {
+                "GAS", "GAS", "GAZ", "GAS", "GAS",
+                "アクセル", "油门", "가속", "ГАЗ" },
+            ["flat.item"] = new[] {
+                "EXTRA", "USE EXTRA", "BONUS", "EXTRA", "EXTRA",
+                "アイテム", "道具", "아이템", "БОНУС" },
+            ["flat.convert"] = new[] {
+                "+ ENERGIE", "+ ENERGY", "+ ÉNERGIE", "+ ENERGIA", "+ ENERGÍA",
+                "+ エネルギー", "+ 能量", "+ 에너지", "+ ЭНЕРГИЯ" },
+            ["flat.again"] = new[] {
+                "NOCHMAL", "RACE AGAIN", "REJOUER", "DI NUOVO", "OTRA VEZ",
+                "もう一度", "再来一局", "다시 달리기", "ЕЩЁ РАЗ" },
+            ["flat.menu"] = new[] {
+                "HAUPTMENÜ", "MAIN MENU", "MENU PRINCIPAL", "MENU PRINCIPALE", "MENÚ PRINCIPAL",
+                "メインメニュー", "主菜单", "메인 메뉴", "ГЛАВНОЕ МЕНЮ" },
+            ["flat.resume"] = new[] {
+                "WEITER", "RESUME", "REPRENDRE", "RIPRENDI", "CONTINUAR",
+                "再開", "继续", "계속", "ПРОДОЛЖИТЬ" },
+            ["flat.reset"] = new[] {
+                "BIKE ZURÜCKSETZEN", "RESET BIKE", "REPLACER LA MOTO", "RIPOSIZIONA MOTO", "REINICIAR MOTO",
+                "バイクをリセット", "重置摩托", "바이크 리셋", "СБРОСИТЬ БАЙК" },
+            // {0} = steering mode
+            ["flat.steering"] = new[] {
+                "LENKEN: {0}", "STEERING: {0}", "DIRECTION : {0}", "STERZO: {0}", "DIRECCIÓN: {0}",
+                "操作: {0}", "转向：{0}", "조향: {0}", "РУЛЕНИЕ: {0}" },
+            ["flat.steering.touch"] = new[] {
+                "TASTEN", "BUTTONS", "BOUTONS", "PULSANTI", "BOTONES",
+                "ボタン", "按钮", "버튼", "КНОПКИ" },
+            ["flat.steering.tilt"] = new[] {
+                "HANDY NEIGEN", "TILT PHONE", "INCLINER LE TÉLÉPHONE", "INCLINA TELEFONO", "INCLINAR MÓVIL",
+                "端末を傾ける", "倾斜手机", "폰 기울이기", "НАКЛОН ТЕЛЕФОНА" },
+            ["flat.steering.head"] = new[] {
+                "KOPF NEIGEN", "TILT HEAD", "INCLINER LA TÊTE", "INCLINA LA TESTA", "INCLINAR CABEZA",
+                "頭を傾ける", "歪头", "머리 기울이기", "НАКЛОН ГОЛОВЫ" },
+            ["flat.calibrate"] = new[] {
+                "JETZT GERADEAUS = MITTE", "CALIBRATE: THIS IS STRAIGHT", "CALIBRER : TOUT DROIT", "CALIBRA: DRITTO COSÌ", "CALIBRAR: ESTO ES RECTO",
+                "キャリブレーション: 今を直進に", "校准：当前为直行", "보정: 지금이 직진", "КАЛИБРОВКА: ЭТО ПРЯМО" },
+            // {0} = degrees of phone or head tilt for full steering lock
+            ["flat.fullangle"] = new[] {
+                "VOLLER EINSCHLAG BEI {0}°", "FULL LOCK AT {0}°", "BRAQUAGE MAX À {0}°", "STERZATA MAX A {0}°", "GIRO MÁXIMO A {0}°",
+                "最大舵角 {0}°", "满舵 {0}°", "최대 조향 {0}°", "ПОЛНЫЙ ПОВОРОТ ПРИ {0}°" },
+            ["flat.deadzone"] = new[] {
+                "TOTZONE: {0} %", "DEAD ZONE: {0} %", "ZONE MORTE : {0} %", "ZONA MORTA: {0} %", "ZONA MUERTA: {0} %",
+                "デッドゾーン: {0} %", "死区：{0} %", "데드존: {0} %", "МЁРТВАЯ ЗОНА: {0} %" },
+            ["flat.invert.on"] = new[] {
+                "LINKS/RECHTS: VERTAUSCHT", "LEFT/RIGHT: SWAPPED", "GAUCHE/DROITE : INVERSÉS", "SINISTRA/DESTRA: INVERTITI", "IZQUIERDA/DERECHA: INVERTIDO",
+                "左右: 反転", "左右：反转", "좌우: 반전", "ЛЕВО/ПРАВО: ИНВЕРСИЯ" },
+            ["flat.invert.off"] = new[] {
+                "LINKS/RECHTS: NORMAL", "LEFT/RIGHT: NORMAL", "GAUCHE/DROITE : NORMAL", "SINISTRA/DESTRA: NORMALE", "IZQUIERDA/DERECHA: NORMAL",
+                "左右: 通常", "左右：正常", "좌우: 보통", "ЛЕВО/ПРАВО: ОБЫЧНО" },
+            ["flat.autothrottle.on"] = new[] {
+                "AUTOMATISCH GAS: AN", "AUTO THROTTLE: ON", "ACCÉLÉRATION AUTO : ACTIVÉE", "ACCELERAZIONE AUTO: ON", "ACELERACIÓN AUTO: ACTIVADA",
+                "自動アクセル: オン", "自动油门：开", "자동 가속: 켜짐", "АВТОГАЗ: ВКЛ" },
+            ["flat.autothrottle.off"] = new[] {
+                "AUTOMATISCH GAS: AUS", "AUTO THROTTLE: OFF", "ACCÉLÉRATION AUTO : DÉSACTIVÉE", "ACCELERAZIONE AUTO: OFF", "ACELERACIÓN AUTO: DESACTIVADA",
+                "自動アクセル: オフ", "自动油门：关", "자동 가속: 꺼짐", "АВТОГАЗ: ВЫКЛ" },
+            // {0} = camera view
+            ["flat.camera"] = new[] {
+                "KAMERA: {0}", "CAMERA: {0}", "CAMÉRA : {0}", "TELECAMERA: {0}", "CÁMARA: {0}",
+                "カメラ: {0}", "镜头：{0}", "카메라: {0}", "КАМЕРА: {0}" },
+            ["flat.camera.chase"] = new[] {
+                "HINTER DEM BIKE", "CHASE", "POURSUITE", "INSEGUIMENTO", "PERSECUCIÓN",
+                "後方視点", "追尾", "추격", "СЗАДИ" },
+            ["flat.camera.cockpit"] = new[] {
+                "COCKPIT", "COCKPIT", "COCKPIT", "ABITACOLO", "CABINA",
+                "コックピット", "驾驶舱", "콕핏", "КОКПИТ" },
+            ["flat.camera.next"] = new[] {
+                "ab dem nächsten Rennen", "from the next race", "dès la prochaine course", "dalla prossima gara", "desde la próxima carrera",
+                "次のレースから", "下一场比赛起生效", "다음 레이스부터", "со следующей гонки" },
+            ["flat.head.starting"] = new[] {
+                "Selfie-Kamera startet …", "Starting selfie camera …", "Démarrage de la caméra selfie …", "Avvio fotocamera frontale …", "Iniciando cámara frontal …",
+                "インカメラを起動中 …", "正在启动前置摄像头 …", "셀피 카메라 시작 중 …", "Запуск фронтальной камеры …" },
+            ["flat.head.noface"] = new[] {
+                "Kein Gesicht erkannt: schau aufs Display", "No face found: look at the screen", "Aucun visage détecté : regardez l'écran", "Nessun volto rilevato: guarda lo schermo", "No se detecta la cara: mira la pantalla",
+                "顔が見つかりません: 画面を見てください", "未检测到面部：请看屏幕", "얼굴이 감지되지 않음: 화면을 보세요", "Лицо не найдено: смотрите на экран" },
+            ["flat.head.unsupported"] = new[] {
+                "Kopfsteuerung geht auf diesem Gerät nicht, du lenkst mit Tasten", "Head steering is not available on this device, using buttons", "Direction par la tête indisponible sur cet appareil, boutons utilisés", "Sterzo con la testa non disponibile su questo dispositivo, uso i pulsanti", "Dirección con la cabeza no disponible en este dispositivo, se usan botones",
+                "この端末では頭操作が使えません。ボタン操作になります", "此设备不支持头部转向，改用按钮", "이 기기에서는 머리 조향을 쓸 수 없어 버튼을 사용합니다", "Управление головой недоступно на этом устройстве, используются кнопки" },
+            // {0} = angle from the calibrated centre, {1} = resulting steering in percent
+            ["flat.live"] = new[] {
+                "Neigung {0}°  →  Lenkung {1} %", "Tilt {0}°  →  steering {1} %", "Inclinaison {0}°  →  direction {1} %", "Inclinazione {0}°  →  sterzo {1} %", "Inclinación {0}°  →  dirección {1} %",
+                "傾き {0}°  →  操作 {1} %", "倾斜 {0}°  →  转向 {1} %", "기울기 {0}°  →  조향 {1} %", "Наклон {0}°  →  руление {1} %" },
+            // {0} = name of the held extra (coloured), {1} = energy it gives when converted (phones: on-screen buttons)
+            ["hud.item.flat"] = new[] {
+                "{0}   +{1} Energie", "{0}   +{1} energy", "{0}   +{1} énergie", "{0}   +{1} energia", "{0}   +{1} energía",
+                "{0}   エネルギー +{1}", "{0}   能量 +{1}", "{0}   에너지 +{1}", "{0}   +{1} энергии" },
         };
 
         /// <summary>Text for key and language, or null if the key does not exist.</summary>
