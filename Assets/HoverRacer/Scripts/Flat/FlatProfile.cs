@@ -1,0 +1,73 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace HoverRacer
+{
+    /// <summary>
+    /// Tuning values for the flat (phone/tablet) mode, in one asset: chase camera, tilt and head steering ranges,
+    /// performance. Lives at Resources/FlatProfile (create it with Assets > Create > HoverRacer > Flat Profile);
+    /// without the asset the defaults below are used. Player choices (steering mode, sensitivity ...) are not here
+    /// but in <see cref="FlatSettings"/>, because they belong to the player, not to the game design.
+    /// </summary>
+    [CreateAssetMenu(menuName = "HoverRacer/Flat Profile", fileName = "FlatProfile")]
+    public class FlatProfile : ScriptableObject
+    {
+        [Header("Chase camera")]
+        [Tooltip("Distance behind the bike (m)")]
+        public float chaseDistance = 4.2f;
+        [Tooltip("Height above the bike (m), along the track's up direction")]
+        public float chaseHeight = 1.5f;
+        [Tooltip("The camera looks at this point: metres above the bike ...")]
+        public float lookHeight = 0.8f;
+        [Tooltip("... and this many metres ahead of it")]
+        public float lookAhead = 6f;
+        [Tooltip("How quickly the camera catches up with the bike's position (higher = stiffer)")]
+        public float positionStiffness = 10f;
+        [Tooltip("How quickly the camera turns with the bike and the track (higher = stiffer)")]
+        public float rotationStiffness = 6f;
+        [Tooltip("Field of view when standing still (degrees, vertical)")]
+        [Range(40f, 100f)] public float baseFov = 62f;
+        [Tooltip("Extra field of view at the speed below (speed feeling)")]
+        [Range(0f, 30f)] public float speedFov = 12f;
+        [Tooltip("Speed (km/h) at which the full extra field of view is reached")]
+        public float speedFovAtKmh = 300f;
+
+        [Header("Cockpit view")]
+        [Tooltip("Camera pitch in the cockpit view (degrees down), so the cockpit HUD is visible")]
+        [Range(0f, 40f)] public float cockpitPitch = 12f;
+
+        [Header("Steering")]
+        [Tooltip("Response curve for tilt and head steering: >1 = fine near the centre, strong at the edges")]
+        [Range(1f, 3f)] public float responseExponent = 1.3f;
+        [Tooltip("Touch buttons: how fast the steering reaches full lock (1/s); the release is instant")]
+        public float touchSteerRate = 5f;
+
+        [Header("Performance")]
+        [Tooltip("Frames per second on phones (60 is smooth; 30 saves battery)")]
+        public int targetFrameRate = 60;
+        [Tooltip("URP render scale on phones (1 = native resolution; 0.75 saves a lot of GPU on high-DPI screens)")]
+        [Range(0.5f, 1f)] public float renderScale = 0.8f;
+
+        static FlatProfile active;
+
+        /// <summary>The asset from Resources/FlatProfile, or the defaults when there is none.</summary>
+        public static FlatProfile Active
+        {
+            get
+            {
+                if (active != null) return active;
+                active = Resources.Load<FlatProfile>("FlatProfile");
+                if (active == null) active = CreateInstance<FlatProfile>();
+                return active;
+            }
+        }
+
+        /// <summary>Lowers the resolution the 3D view is rendered at (the UI stays sharp). Only on phones and tablets.</summary>
+        public void ApplyRenderScale()
+        {
+            if (!Application.isMobilePlatform) return; // never touch the shared asset in the editor
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp) urp.renderScale = renderScale;
+        }
+    }
+}
