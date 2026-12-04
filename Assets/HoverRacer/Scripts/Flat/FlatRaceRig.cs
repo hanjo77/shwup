@@ -31,6 +31,8 @@ namespace HoverRacer
             if (FlatSettings.CameraView == FlatCameraView.Cockpit)
             {
                 if (input != null) input.desktopPitch = FlatProfile.Active.cockpitPitch;
+                if (cam != null && !cam.TryGetComponent(out FlatCameraFit _))
+                    cam.gameObject.AddComponent<FlatCameraFit>().mode = FlatCameraFit.Mode.Portrait;
                 return;
             }
 
@@ -46,12 +48,14 @@ namespace HoverRacer
                 chase.bike = bike;
             }
 
-            // The cockpit HUD can't be read from behind the bike: show it in the top left corner of the screen.
+            // The cockpit HUD can't be read from behind the bike: show it in the top left corner of the screen
+            // (portrait too: the pause button is top right, the controls at the bottom).
             // The HUD canvas content reaches about 100 units above its own top edge (energy bar, extra), hence the offset.
             foreach (BikeHUD hud in bike.GetComponentsInChildren<BikeHUD>(true))
             {
                 if (!hud.TryGetComponent(out Canvas canvas)) continue;
-                FlatControls.MoveCanvasToScreen(canvas, new Vector2(0f, 1f), new Vector2(30f, -110f), 0.85f, 10);
+                FlatControls.MoveCanvasToScreen(canvas, new Vector2(0f, 1f), new Vector2(30f, -110f), 0.85f, 10,
+                                                new Vector2(20f, -110f), 0.8f);
             }
         }
     }

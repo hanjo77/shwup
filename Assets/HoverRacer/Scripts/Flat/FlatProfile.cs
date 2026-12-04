@@ -33,6 +33,21 @@ namespace HoverRacer
         [Tooltip("Speed (km/h) at which the full extra field of view is reached")]
         public float speedFovAtKmh = 300f;
 
+        [Header("Chase camera in portrait (blended in as the phone turns upright)")]
+        [Tooltip("Field of view in portrait when standing still (degrees, vertical). Higher than in landscape, " +
+                 "or the narrow screen only shows the bike and a slice of road")]
+        [Range(50f, 110f)] public float portraitFov = 80f;
+        [Tooltip("Extra field of view at full speed in portrait")]
+        [Range(0f, 30f)] public float portraitSpeedFov = 10f;
+        [Tooltip("Distance behind the bike in portrait (m)")]
+        public float portraitChaseDistance = 5f;
+        [Tooltip("Height above the bike in portrait (m): higher, so the bike sits in the lower third with more track ahead")]
+        public float portraitChaseHeight = 2.6f;
+        [Tooltip("Look point in portrait: metres above the bike ...")]
+        public float portraitLookHeight = 1.2f;
+        [Tooltip("... and this many metres ahead of it")]
+        public float portraitLookAhead = 14f;
+
         [Header("Cockpit view")]
         [Tooltip("Camera pitch in the cockpit view (degrees down), so the cockpit HUD is visible")]
         [Range(0f, 40f)] public float cockpitPitch = 12f;

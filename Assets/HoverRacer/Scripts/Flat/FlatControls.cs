@@ -6,7 +6,8 @@ namespace HoverRacer
 {
     /// <summary>
     /// Flat mode: the on-screen controls of a race and where the steering comes from.
-    /// - Touch: big ◄ ► buttons bottom left. Tilt: turn the phone like a wheel. Head: tilt your head (selfie camera).
+    /// - Works in portrait and landscape; the layout changes when the phone turns (<see cref="FlatScreenCanvas"/>).
+    /// - Touch: big ◄ ► buttons bottom left (portrait: in the two bottom corners). Tilt: turn the phone like a wheel. Head: tilt your head (selfie camera).
     /// - Bottom right: brake (and gas when auto throttle is off), extra, extra into energy. Top right: pause.
     /// - The pause menu holds the flat options: steering mode, calibrate, sensitivity, dead zone, invert, auto throttle, camera.
     /// <see cref="BikeInput"/> reads the values from <see cref="Active"/>, so the bike, the AI and the race code stay
@@ -76,6 +77,7 @@ namespace HoverRacer
         {
             if (Active == this) Active = null;
             if (paused) SetPaused(false); // never leave the game frozen when the scene changes
+            FlatScreen.SetAutoRotate(true);
         }
 
         void Update()
@@ -96,6 +98,9 @@ namespace HoverRacer
             again.Show(finished && !paused);
             toMenu.Show(finished && !paused);
             if (pausePanel.activeSelf != paused) pausePanel.SetActive(paused);
+            // Tilt steering: turning the phone like a wheel must not flip the screen between portrait and landscape,
+            // so the orientation is held while driving. Paused or finished, the screen follows the phone again.
+            FlatScreen.SetAutoRotate(!(driving && mode == FlatSteering.Tilt));
 
             // ---- Buttons ----
             if (pause.tapped || BackPressed()) SetPaused(!paused);
@@ -161,7 +166,7 @@ namespace HoverRacer
             }
         }
 
-        static float CurrentTiltAngle() => FlatSteeringMath.TiltAngle(Input.acceleration, Screen.orientation);
+        static float CurrentTiltAngle() => FlatSteeringMath.TiltAngle(Input.acceleration, FlatScreen.CurrentOrientation);
 
         static bool BackPressed()
         {
@@ -324,37 +329,78 @@ namespace HoverRacer
 
         void BuildUi()
         {
-            var canvasGO = new GameObject("Flat Controls", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-            canvasGO.transform.SetParent(transform, false);
-            var canvas = canvasGO.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 20;
-            ConfigureScaler(canvasGO.GetComponent<CanvasScaler>());
-            root = (RectTransform)canvasGO.transform;
+            // Overlay canvas that follows the phone's orientation; everything sits inside its safe area
+            FlatScreenCanvas screen = FlatScreenCanvas.Create("Flat Controls", 20, transform);
+            root = (RectTransform)screen.transform;
+            RectTransform safe = screen.SafeArea;
 
-            // Safe area (notch, rounded corners): everything sits inside it
-            var safe = new GameObject("Safe Area", typeof(RectTransform)).GetComponent<RectTransform>();
-            safe.SetParent(root, false);
-            Rect s = Screen.safeArea;
-            safe.anchorMin = new Vector2(s.xMin / Screen.width, s.yMin / Screen.height);
-            safe.anchorMax = new Vector2(s.xMax / Screen.width, s.yMax / Screen.height);
-            safe.offsetMin = safe.offsetMax = Vector2.zero;
-
-            Vector2 bl = new Vector2(0f, 0f), br = new Vector2(1f, 0f), tr = new Vector2(1f, 1f), bc = new Vector2(0.5f, 0f);
-            left = MakePad(safe, "Steer Left", "◄", bl, new Vector2(40f, 40f), new Vector2(260f, 260f), 90);
-            right = MakePad(safe, "Steer Right", "►", bl, new Vector2(330f, 40f), new Vector2(260f, 260f), 90);
-            brake = MakePad(safe, "Brake", Localization.Get("flat.brake"), br, new Vector2(-40f, 40f), new Vector2(240f, 240f), 38);
-            gas = MakePad(safe, "Gas", Localization.Get("flat.gas"), br, new Vector2(-310f, 40f), new Vector2(240f, 240f), 38);
-            item = MakePad(safe, "Use Extra", Localization.Get("flat.item"), br, new Vector2(-40f, 310f), new Vector2(240f, 140f), 32);
-            convert = MakePad(safe, "Extra To Energy", Localization.Get("flat.convert"), br, new Vector2(-310f, 310f), new Vector2(240f, 140f), 28);
-            pause = MakePad(safe, "Pause", "II", tr, new Vector2(-30f, -30f), new Vector2(130f, 130f), 54);
-            again = MakePad(safe, "Race Again", Localization.Get("flat.again"), bc, new Vector2(-230f, 60f), new Vector2(420f, 130f), 40);
-            toMenu = MakePad(safe, "Main Menu", Localization.Get("flat.menu"), bc, new Vector2(230f, 60f), new Vector2(420f, 130f), 40);
+            left = MakePad(safe, "Steer Left", "◄", 90);
+            right = MakePad(safe, "Steer Right", "►", 90);
+            brake = MakePad(safe, "Brake", Localization.Get("flat.brake"), 38);
+            gas = MakePad(safe, "Gas", Localization.Get("flat.gas"), 38);
+            item = MakePad(safe, "Use Extra", Localization.Get("flat.item"), 32);
+            convert = MakePad(safe, "Extra To Energy", Localization.Get("flat.convert"), 28);
+            pause = MakePad(safe, "Pause", "II", 54);
+            again = MakePad(safe, "Race Again", Localization.Get("flat.again"), 40);
+            toMenu = MakePad(safe, "Main Menu", Localization.Get("flat.menu"), 40);
 
             statusText = MakeText(safe, "Status", 34, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(1200f, 60f));
             statusText.color = Cyan;
 
             BuildPauseMenu(safe);
+            screen.Subscribe(Layout);
+        }
+
+        /// <summary>
+        /// Places the race buttons for the current screen shape (called again whenever the phone turns).
+        /// Landscape: steering bottom left, brake/gas/extras bottom right.
+        /// Portrait (1080 units wide): ◄ and ► in the two bottom corners under the thumbs, brake between them,
+        /// gas above the brake, the two extra buttons above the steering buttons.
+        /// </summary>
+        void Layout(bool portrait)
+        {
+            Vector2 bl = new Vector2(0f, 0f), br = new Vector2(1f, 0f), tr = new Vector2(1f, 1f), bc = new Vector2(0.5f, 0f), tc = new Vector2(0.5f, 1f);
+            if (portrait)
+            {
+                Place(left, bl, new Vector2(30f, 40f), new Vector2(300f, 260f));
+                Place(right, br, new Vector2(-30f, 40f), new Vector2(300f, 260f));
+                Place(brake, bc, new Vector2(0f, 40f), new Vector2(300f, 260f));
+                Place(gas, bc, new Vector2(0f, 330f), new Vector2(300f, 200f));
+                Place(convert, bl, new Vector2(30f, 330f), new Vector2(300f, 140f));
+                Place(item, br, new Vector2(-30f, 330f), new Vector2(300f, 140f));
+                Place(pause, tr, new Vector2(-30f, -30f), new Vector2(130f, 130f));
+                Place(again, bc, new Vector2(-230f, 60f), new Vector2(420f, 130f));
+                Place(toMenu, bc, new Vector2(230f, 60f), new Vector2(420f, 130f));
+                // Below the HUD in the top left corner
+                Place(statusText.rectTransform, tc, new Vector2(0f, -470f), new Vector2(1000f, 60f));
+            }
+            else
+            {
+                Place(left, bl, new Vector2(40f, 40f), new Vector2(260f, 260f));
+                Place(right, bl, new Vector2(330f, 40f), new Vector2(260f, 260f));
+                Place(brake, br, new Vector2(-40f, 40f), new Vector2(240f, 240f));
+                Place(gas, br, new Vector2(-310f, 40f), new Vector2(240f, 240f));
+                Place(item, br, new Vector2(-40f, 310f), new Vector2(240f, 140f));
+                Place(convert, br, new Vector2(-310f, 310f), new Vector2(240f, 140f));
+                Place(pause, tr, new Vector2(-30f, -30f), new Vector2(130f, 130f));
+                Place(again, bc, new Vector2(-230f, 60f), new Vector2(420f, 130f));
+                Place(toMenu, bc, new Vector2(230f, 60f), new Vector2(420f, 130f));
+                Place(statusText.rectTransform, tc, new Vector2(0f, -40f), new Vector2(1200f, 60f));
+            }
+        }
+
+        static void Place(Pad pad, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            Place(pad.rect, anchor, position, size);
+            pad.rect.pivot = new Vector2(anchor.x == 0.5f ? 0.5f : anchor.x, anchor.y);
+            pad.label.rectTransform.sizeDelta = size;
+        }
+
+        static void Place(RectTransform rt, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.anchoredPosition = position;
+            rt.sizeDelta = size;
         }
 
         void BuildPauseMenu(RectTransform parent)
@@ -404,12 +450,9 @@ namespace HoverRacer
             pausePanel.SetActive(false);
         }
 
-        static void ConfigureScaler(CanvasScaler scaler)
-        {
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 1f; // landscape: always 1080 units high, wider phones get more room at the sides
-        }
+        /// <summary>A race button whose place is set later by <see cref="Layout"/>.</summary>
+        Pad MakePad(RectTransform parent, string name, string text, int fontSize) =>
+            MakePad(parent, name, text, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 200f), fontSize);
 
         Pad MakePad(RectTransform parent, string name, string text, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
         {
@@ -455,24 +498,31 @@ namespace HoverRacer
             return text;
         }
 
-        /// <summary>Puts a world-space canvas (cockpit HUD, result screen) onto the screen: a root overlay canvas that holds it.</summary>
-        public static void MoveCanvasToScreen(Canvas worldCanvas, Vector2 anchor, Vector2 position, float scale, int sortingOrder)
+        /// <summary>
+        /// Puts a world-space canvas (cockpit HUD, result screen) onto the screen: a root overlay canvas that holds it,
+        /// inside the safe area. Portrait may use its own place and size (by default the landscape ones);
+        /// it switches whenever the phone turns.
+        /// </summary>
+        public static void MoveCanvasToScreen(Canvas worldCanvas, Vector2 anchor, Vector2 position, float scale, int sortingOrder,
+                                              Vector2? portraitPosition = null, float portraitScale = 0f)
         {
-            var holder = new GameObject(worldCanvas.name + " (Screen)", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-            var canvas = holder.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = sortingOrder;
-            ConfigureScaler(holder.GetComponent<CanvasScaler>());
+            FlatScreenCanvas screen = FlatScreenCanvas.Create(worldCanvas.name + " (Screen)", sortingOrder);
             // Keep it in the race scene (it is a root object now), so it goes away with the scene
-            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(holder, worldCanvas.gameObject.scene);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(screen.gameObject, worldCanvas.gameObject.scene);
 
             var rt = (RectTransform)worldCanvas.transform;
-            rt.SetParent(holder.transform, false);
+            rt.SetParent(screen.SafeArea, false);
             rt.anchorMin = rt.anchorMax = anchor;
             rt.pivot = anchor;
-            rt.anchoredPosition = position;
             rt.localRotation = Quaternion.identity;
-            rt.localScale = Vector3.one * scale;
+            Vector2 pPos = portraitPosition ?? position;
+            float pScale = portraitScale > 0f ? portraitScale : scale;
+            screen.Subscribe(portrait =>
+            {
+                if (rt == null) return;
+                rt.anchoredPosition = portrait ? pPos : position;
+                rt.localScale = Vector3.one * (portrait ? pScale : scale);
+            });
         }
     }
 }

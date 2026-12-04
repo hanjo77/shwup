@@ -129,7 +129,8 @@ namespace HoverRacer
             {
                 prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
                 prt.sizeDelta = rt.sizeDelta;
-                FlatControls.MoveCanvasToScreen(canvasGO.GetComponent<Canvas>(), new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), 1f, 15);
+                FlatControls.MoveCanvasToScreen(canvasGO.GetComponent<Canvas>(), new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), 1f, 15,
+                                                new Vector2(0f, 120f), 0.95f); // portrait: 1000 units wide on a 1080 wide screen
             }
             return screen;
         }
