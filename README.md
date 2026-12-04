@@ -103,7 +103,8 @@ over Bluetooth Low Energy and uses it as throttle. The trigger keeps working as 
   cadence sensors.
 - Thrust starts at **10 rpm** and reaches full power at **75 rpm** by default. Both thresholds can be adjusted
   in the options menu.
-- Runs on Quest (Android) only. Bluetooth permissions are added to the Android manifest automatically.
+- Runs on Quest/Android and on iPhone/iPad (the flat phone version). The Bluetooth permissions are added to the
+  Android manifest and the iOS Info.plist automatically; the phone asks once whether SHWUP may use Bluetooth.
 - Most sensors accept only one connection at a time, so close other fitness apps first.
 - ⚠️ The **VZfit VZ-S sensor kit is not supported**. It only streams data after a licensed handshake through the
   VZfit app, and SHWUP does not work around that licence check.
