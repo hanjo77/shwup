@@ -420,6 +420,10 @@ namespace HoverRacer
             ["flat.autothrottle.on"] = new[] {
                 "AUTOMATISCH GAS: AN", "AUTO THROTTLE: ON", "ACCÉLÉRATION AUTO : ACTIVÉE", "ACCELERAZIONE AUTO: ON", "ACELERACIÓN AUTO: ACTIVADA",
                 "自動アクセル: オン", "自动油门：开", "자동 가속: 켜짐", "АВТОГАЗ: ВКЛ" },
+            // Shown instead of the auto gas switch while the cadence sensor is on (pedalling is the gas then)
+            ["flat.autothrottle.sensor"] = new[] {
+                "GAS: TRETEN (SENSOR AN)", "GAS: PEDALLING (SENSOR ON)", "GAZ : PÉDALAGE (CAPTEUR ACTIVÉ)", "GAS: PEDALATA (SENSORE ON)", "GAS: PEDALEO (SENSOR ACTIVADO)",
+                "アクセル: ペダル (センサー オン)", "油门：踩踏 (传感器开)", "가속: 페달 (센서 켜짐)", "ГАЗ: ПЕДАЛИ (ДАТЧИК ВКЛ)" },
             ["flat.autothrottle.off"] = new[] {
                 "AUTOMATISCH GAS: AUS", "AUTO THROTTLE: OFF", "ACCÉLÉRATION AUTO : DÉSACTIVÉE", "ACCELERAZIONE AUTO: OFF", "ACELERACIÓN AUTO: DESACTIVADA",
                 "自動アクセル: オフ", "自动油门：关", "자동 가속: 꺼짐", "АВТОГАЗ: ВЫКЛ" },

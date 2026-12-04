@@ -89,7 +89,7 @@ namespace HoverRacer
             left.Show(driving && mode == FlatSteering.Touch);
             right.Show(driving && mode == FlatSteering.Touch);
             brake.Show(driving);
-            gas.Show(driving && !FlatSettings.AutoThrottle);
+            gas.Show(driving && !AutoThrottleActive);
             item.Show(driving);
             convert.Show(driving);
             pause.Show(!paused && !finished);
@@ -137,12 +137,18 @@ namespace HoverRacer
 
             // ---- Throttle / brake ----
             Brake = brake.held ? 1f : 0f;
-            if (FlatSettings.AutoThrottle) Throttle = brake.held || paused ? 0f : 1f;
+            if (AutoThrottleActive) Throttle = brake.held || paused ? 0f : 1f;
             else Throttle = gas.held ? 1f : 0f;
 
             foreach (Pad p in pads) p.background.color = p.held ? PadHeld : PadColor;
             UpdateStatus(mode);
         }
+
+        /// <summary>
+        /// Automatic gas only when the player wants it AND no cadence sensor is switched on: with the sensor,
+        /// pedalling is the gas (BikeInput takes the stronger of sensor and GAS button), so auto gas would make it pointless.
+        /// </summary>
+        static bool AutoThrottleActive => FlatSettings.AutoThrottle && !CadenceSensor.Enabled;
 
         /// <summary>Head steering falls back to the touch buttons when this device can't track faces.</summary>
         FlatSteering EffectiveSteering
@@ -200,7 +206,7 @@ namespace HoverRacer
                 else FlatSettings.TiltInvert = !FlatSettings.TiltInvert;
                 changed = true;
             }
-            if (autoThrottle.tapped) { FlatSettings.AutoThrottle = !FlatSettings.AutoThrottle; changed = true; }
+            if (autoThrottle.tapped && !CadenceSensor.Enabled) { FlatSettings.AutoThrottle = !FlatSettings.AutoThrottle; changed = true; }
             if (cameraView.tapped)
             {
                 FlatSettings.CameraView = FlatSettings.CameraView == FlatCameraView.Chase ? FlatCameraView.Cockpit : FlatCameraView.Chase;
@@ -255,7 +261,8 @@ namespace HoverRacer
             deadLabel.text = Localization.Format("flat.deadzone", FlatSettings.DeadzonePercent);
             bool inverted = mode == FlatSteering.Head ? FlatSettings.HeadInvert : FlatSettings.TiltInvert;
             invert.label.text = Localization.Get(inverted ? "flat.invert.on" : "flat.invert.off");
-            autoThrottle.label.text = Localization.Get(FlatSettings.AutoThrottle ? "flat.autothrottle.on" : "flat.autothrottle.off");
+            autoThrottle.label.text = Localization.Get(CadenceSensor.Enabled ? "flat.autothrottle.sensor"
+                                                       : FlatSettings.AutoThrottle ? "flat.autothrottle.on" : "flat.autothrottle.off");
             string view = Localization.Get(FlatSettings.CameraView == FlatCameraView.Chase ? "flat.camera.chase" : "flat.camera.cockpit");
             cameraView.label.text = Localization.Format("flat.camera", view) + (cameraChanged ? "\n<size=26>" + Localization.Get("flat.camera.next") + "</size>" : "");
         }
