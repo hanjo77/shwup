@@ -11,6 +11,8 @@
 /[Oo]bj/
 /[Bb]uild/
 /[Bb]uilds/
+# Exported Xcode project of the iOS flat build (in case it is built into the project root instead of Builds/)
+/[Ii][Oo][Ss]/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 *.log
