@@ -121,11 +121,13 @@ namespace HoverRacer.EditorTools
             Material sign = GetOrCreate("Gate_Sign", lit, Color.black, magenta * 3f, 0.8f, 0f);
             Material banner = GetOrCreate("Gate_Banner", lit, new Color(0.1f, 0f, 0.08f), magenta * 1.5f, 0.4f, 0f);
             Material line = GetOrCreateLineMaterial(lit);
+            Material roadGlow = GetOrCreateRoadGlowMaterial(magenta);
 
             var root = new GameObject("Cyberpunk Start Gate");
             var gate = root.AddComponent<StartFinishGate>();
             gate.referenceWidth = InnerWidth;
             gate.lineMaterial = line;
+            gate.roadGlowMaterial = roadGlow;
 
             // Everything visible sits under "Model": replace or edit it as you like
             Transform model = new GameObject("Model").transform;
@@ -195,6 +197,38 @@ namespace HoverRacer.EditorTools
                 mat.DisableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", Color.black);
             }
+            if (isNew) AssetDatabase.CreateAsset(mat, path);
+            else EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        /// <summary>
+        /// Additive URP Unlit material with a soft gradient: lays a magenta "light pool" on the road under the gate.
+        /// Additive = it only adds light, so it brightens the road like a real neon light would.
+        /// </summary>
+        static Material GetOrCreateRoadGlowMaterial(Color color)
+        {
+            string path = GateDir + "/Gate_RoadGlow.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null && !overwrite) return mat;
+
+            string texPath = GateDir + "/RoadGlow.asset";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (tex == null)
+            {
+                tex = StartFinishGate.CreateGlowTexture();
+                AssetDatabase.CreateAsset(tex, texPath);
+            }
+            bool isNew = mat == null;
+            if (isNew) mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            GhostRace.MakeTransparent(mat);
+            mat.SetFloat("_Blend", 2f); // Additive
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            mat.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+            mat.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", color * 0.8f); // brightness of the glow pool
             if (isNew) AssetDatabase.CreateAsset(mat, path);
             else EditorUtility.SetDirty(mat);
             return mat;

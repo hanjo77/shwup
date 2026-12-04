@@ -40,9 +40,19 @@ namespace HoverRacer
         [Tooltip("Height of the line above the road (m), so it doesn't flicker with the road surface")]
         [Range(0.005f, 0.2f)] public float lift = 0.03f;
 
+        [Header("Neon glow on the road")]
+        [Tooltip("A soft glow pool on the road under the gate, so the neon seems to light the track. " +
+                 "Real lights or baked lighting can't do this cheaply: the road mesh is built at runtime")]
+        public bool showRoadGlow = true;
+        [Tooltip("Additive material with a soft gradient (created by 'HoverRacer/Start Gate'). Empty = no glow")]
+        public Material roadGlowMaterial;
+        [Tooltip("Length of the glow pool along the track (m)")]
+        [Min(1f)] public float roadGlowLength = 26f;
+
         const string LineName = "Checkered Line (generated)";
-        GameObject lineObject;
-        Mesh lineMesh;
+        const string GlowName = "Road Glow (generated)";
+        GameObject lineObject, glowObject;
+        Mesh lineMesh, glowMesh;
         Material fallbackMaterial;
         bool dirty = true;
         float nextEditorCheck;
@@ -59,12 +69,14 @@ namespace HoverRacer
             Spline.Changed -= OnSplineChanged;
             // Only hidden here: destroying children while Unity disables the hierarchy (closing a scene) is not allowed
             if (lineObject != null) lineObject.SetActive(false);
+            if (glowObject != null) glowObject.SetActive(false);
         }
 
         void OnDestroy()
         {
             // The line object is a child and goes with this object; mesh and fallback material are freed here
             DestroySafe(lineMesh);
+            DestroySafe(glowMesh);
             DestroySafe(fallbackMaterial != null ? fallbackMaterial.mainTexture : null);
             DestroySafe(fallbackMaterial);
         }
@@ -119,68 +131,91 @@ namespace HoverRacer
 
             if (showLine) BuildLine(t);
             else if (lineObject != null) lineObject.SetActive(false);
+            if (showRoadGlow) BuildGlow(t);
+            else if (glowObject != null) glowObject.SetActive(false);
         }
 
         void BuildLine(float t)
         {
-            if (lineObject == null)
+            float width = track.GetWorldFrame(t).width;
+            int cols = Mathf.Max(squaresAcross * 2, track.crossSegments);
+            float squaresAlong = lineDepth / Mathf.Max(0.01f, width / squaresAcross);
+            // The checker texture holds 2 x 2 squares, so one texture repeat = 2 squares
+            BuildStrip(ref lineObject, ref lineMesh, LineName, t, lineDepth, 1, cols, lift,
+                new Vector2(squaresAcross * 0.5f, squaresAlong * 0.5f),
+                lineMaterial != null ? lineMaterial : FallbackMaterial());
+        }
+
+        void BuildGlow(float t)
+        {
+            if (roadGlowMaterial == null) { if (glowObject != null) glowObject.SetActive(false); return; }
+            // Several rows along the track, so the strip follows curves; the texture fades out towards all edges
+            BuildStrip(ref glowObject, ref glowMesh, GlowName, t, roadGlowLength, 12, track.crossSegments, lift * 0.5f,
+                Vector2.one, roadGlowMaterial);
+        }
+
+        /// <summary>
+        /// Builds a strip lying on the road around t: <paramref name="depth"/> metres long (centred on t), as wide as the road,
+        /// following its cross-section (banking, arc). UV: u across (0 .. uvScale.x), v along (0 .. uvScale.y).
+        /// </summary>
+        void BuildStrip(ref GameObject obj, ref Mesh mesh, string objName, float t, float depth, int rows, int cols,
+            float height, Vector2 uvScale, Material material)
+        {
+            if (obj == null)
             {
-                Transform existing = transform.Find(LineName);
-                lineObject = existing != null ? existing.gameObject : new GameObject(LineName);
+                Transform existing = transform.Find(objName);
+                obj = existing != null ? existing.gameObject : new GameObject(objName);
                 // Rebuilt from the track every time, so it is never saved in the scene or the prefab
-                lineObject.hideFlags = HideFlags.DontSave;
-                lineObject.transform.SetParent(transform, false);
-                if (!lineObject.TryGetComponent(out MeshFilter _)) lineObject.AddComponent<MeshFilter>();
-                if (!lineObject.TryGetComponent(out MeshRenderer _)) lineObject.AddComponent<MeshRenderer>();
+                obj.hideFlags = HideFlags.DontSave;
+                obj.transform.SetParent(transform, false);
+                if (!obj.TryGetComponent(out MeshFilter _)) obj.AddComponent<MeshFilter>();
+                if (!obj.TryGetComponent(out MeshRenderer _)) obj.AddComponent<MeshRenderer>();
             }
-            lineObject.SetActive(true);
-            Transform lt = lineObject.transform;
+            obj.SetActive(true);
+            Transform lt = obj.transform;
             lt.localPosition = Vector3.zero;
             lt.localRotation = Quaternion.identity;
             lt.localScale = Vector3.one;
 
-            if (lineMesh == null) lineMesh = new Mesh { name = "Checkered Line", hideFlags = HideFlags.DontSave };
+            if (mesh == null) mesh = new Mesh { name = objName, hideFlags = HideFlags.DontSave };
             float length = Mathf.Max(1f, track.Length);
-            float dt = lineDepth * 0.5f / length;
-            TrackFrame back = track.GetWorldFrame(Wrap(t - dt));
-            TrackFrame front = track.GetWorldFrame(Wrap(t + dt));
-            float width = track.GetWorldFrame(t).width;
-            int cols = Mathf.Max(squaresAcross * 2, track.crossSegments);
-            float rows = lineDepth / Mathf.Max(0.01f, width / squaresAcross); // squares along the track
-
-            var verts = new Vector3[(cols + 1) * 2];
+            int stride = cols + 1;
+            var verts = new Vector3[stride * (rows + 1)];
             var uvs = new Vector2[verts.Length];
-            var tris = new int[cols * 6];
-            for (int j = 0; j <= cols; j++)
+            var tris = new int[cols * rows * 6];
+            for (int i = 0; i <= rows; i++)
             {
-                float s = (float)j / cols - 0.5f;
-                TrackGenerator.CrossSectionPoint(back, s, out Vector3 pb, out Vector3 nb);
-                TrackGenerator.CrossSectionPoint(front, s, out Vector3 pf, out Vector3 nf);
-                verts[j * 2] = lt.InverseTransformPoint(pb + nb * lift);
-                verts[j * 2 + 1] = lt.InverseTransformPoint(pf + nf * lift);
-                // The checker texture holds 2 x 2 squares, so one texture repeat = 2 squares
-                float u = (float)j / cols * squaresAcross * 0.5f;
-                uvs[j * 2] = new Vector2(u, 0f);
-                uvs[j * 2 + 1] = new Vector2(u, rows * 0.5f);
+                float along = (float)i / rows;                       // 0 = back edge, 1 = front edge
+                TrackFrame f = track.GetWorldFrame(Wrap(t + (along - 0.5f) * depth / length));
+                for (int j = 0; j <= cols; j++)
+                {
+                    float across = (float)j / cols;
+                    TrackGenerator.CrossSectionPoint(f, across - 0.5f, out Vector3 p, out Vector3 n);
+                    verts[i * stride + j] = lt.InverseTransformPoint(p + n * height);
+                    uvs[i * stride + j] = new Vector2(across * uvScale.x, along * uvScale.y);
+                }
             }
+            int k = 0;
+            for (int i = 0; i < rows; i++)
             for (int j = 0; j < cols; j++)
             {
-                int b0 = j * 2, f0 = b0 + 1, b1 = b0 + 2, f1 = b0 + 3;
+                int b0 = i * stride + j, b1 = b0 + 1, f0 = b0 + stride, f1 = f0 + 1;
                 // Front face points up (same winding as the road)
-                tris[j * 6] = b0; tris[j * 6 + 1] = f0; tris[j * 6 + 2] = b1;
-                tris[j * 6 + 3] = b1; tris[j * 6 + 4] = f0; tris[j * 6 + 5] = f1;
+                tris[k++] = b0; tris[k++] = f0; tris[k++] = b1;
+                tris[k++] = b1; tris[k++] = f0; tris[k++] = f1;
             }
-            lineMesh.Clear();
-            lineMesh.vertices = verts;
-            lineMesh.uv = uvs;
-            lineMesh.triangles = tris;
-            lineMesh.RecalculateNormals();
-            lineMesh.RecalculateBounds();
+            mesh.Clear();
+            mesh.vertices = verts;
+            mesh.uv = uvs;
+            mesh.triangles = tris;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
 
-            lineObject.GetComponent<MeshFilter>().sharedMesh = lineMesh;
-            var mr = lineObject.GetComponent<MeshRenderer>();
-            mr.sharedMaterial = lineMaterial != null ? lineMaterial : FallbackMaterial();
+            obj.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = obj.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = material;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
         }
 
         float Wrap(float t) => track.IsClosed ? Mathf.Repeat(t, 1f) : Mathf.Clamp01(t);
@@ -195,6 +230,34 @@ namespace HoverRacer
             tex.hideFlags = HideFlags.DontSave;
             fallbackMaterial.mainTexture = tex;
             return fallbackMaterial;
+        }
+
+        /// <summary>
+        /// Soft glow texture: white in the middle, fading to black towards all four edges (smooth falloff).
+        /// Used with additive blending, so black adds nothing and the road shows through.
+        /// </summary>
+        public static Texture2D CreateGlowTexture(int size = 64)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true)
+            {
+                name = "Road Glow",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                // 0 at the edges, 1 in the middle; across the road it stays bright longer (lights the whole width)
+                float u = 1f - Mathf.Abs((x + 0.5f) / size * 2f - 1f);
+                float v = 1f - Mathf.Abs((y + 0.5f) / size * 2f - 1f);
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 2.5f)) * v * v;
+                byte b = (byte)Mathf.RoundToInt(k * 255f);
+                pixels[y * size + x] = new Color32(b, b, b, 255);
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(true);
+            return tex;
         }
 
         /// <summary>A 2 x 2 black/white checker, repeated across the line (point filter = sharp edges).</summary>
