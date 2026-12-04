@@ -16,7 +16,7 @@ namespace HoverRacer.EditorTools
     /// <summary>
     /// Builds the "flat" phone versions from the same project, without touching the Quest set-up:
     /// - HoverRacer > Flat Mode > Build Android Flat APK: swaps OpenXR for ARCore (selfie-camera head steering),
-    ///   sets the HOVER_FLAT define, its own package name, landscape and OpenGL ES 3, builds, then puts every
+    ///   sets the HOVER_FLAT define, its own package name, auto-rotation (portrait + landscape) and OpenGL ES 3, builds, then puts every
     ///   setting back exactly as it was. A normal Build (Quest) stays untouched.
     /// - HoverRacer > Flat Mode > Build iOS Xcode Project: assigns ARKit for iOS (iOS has no VR, so this stays),
     ///   camera permission text, bundle id, then exports the Xcode project. Open it on the Mac in Xcode.
@@ -90,7 +90,7 @@ namespace HoverRacer.EditorTools
                 PlayerSettings.SetApplicationIdentifier(target, config.androidPackageName);
                 PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
                 PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 }); // what ARCore needs
-                OrientationState.SetLandscape();
+                OrientationState.SetFlat();
                 AssetDatabase.SaveAssets();
 
                 string path = Path.Combine(config.outputFolder, "Android-Flat", config.androidApkName);
@@ -165,7 +165,7 @@ namespace HoverRacer.EditorTools
             var orientation = OrientationState.Capture();
             try
             {
-                OrientationState.SetLandscape();
+                OrientationState.SetFlat();
                 string path = Path.Combine(config.outputFolder, "iOS");
                 Directory.CreateDirectory(path);
                 Build(BuildTarget.iOS, path, config.developmentBuild);
@@ -245,7 +245,10 @@ namespace HoverRacer.EditorTools
             EditorUtility.SetDirty(settings);
         }
 
-        /// <summary>Screen orientation is shared by Android and iOS in the Player settings - flat builds want landscape only.</summary>
+        /// <summary>
+        /// Screen orientation is shared by Android and iOS in the Player settings - flat builds auto-rotate between
+        /// portrait and landscape (no upside-down portrait). Restored after the build, so the Quest build keeps its own.
+        /// </summary>
         struct OrientationState
         {
             UIOrientation defaultOrientation;
@@ -260,10 +263,10 @@ namespace HoverRacer.EditorTools
                 right = PlayerSettings.allowedAutorotateToLandscapeRight
             };
 
-            public static void SetLandscape()
+            public static void SetFlat()
             {
                 PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
-                PlayerSettings.allowedAutorotateToPortrait = false;
+                PlayerSettings.allowedAutorotateToPortrait = true;
                 PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
                 PlayerSettings.allowedAutorotateToLandscapeLeft = true;
                 PlayerSettings.allowedAutorotateToLandscapeRight = true;

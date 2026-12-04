@@ -33,7 +33,7 @@ namespace HoverRacer
 
         static bool applied;
 
-        /// <summary>Once per app start: frame rate, screen orientation, no screen dimming while racing.</summary>
+        /// <summary>Once per app start: frame rate, screen orientation (auto-rotation), no screen dimming while racing.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void ApplyAppSettings()
         {
@@ -44,14 +44,34 @@ namespace HoverRacer
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             if (Application.isMobilePlatform)
             {
-                // Landscape only, either way round
-                Screen.autorotateToPortrait = false;
+                // Portrait and landscape (either way round): the picture follows the phone.
+                // Upside-down portrait stays off (iPhones with a notch don't allow it anyway).
+                Screen.autorotateToPortrait = true;
                 Screen.autorotateToPortraitUpsideDown = false;
                 Screen.autorotateToLandscapeLeft = true;
                 Screen.autorotateToLandscapeRight = true;
                 Screen.orientation = ScreenOrientation.AutoRotation;
             }
             profile.ApplyRenderScale();
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        /// <summary>
+        /// Menu scenes (everything without a race): the world-space menu must stay whole when the phone is upright,
+        /// so its camera keeps the landscape width (<see cref="FlatCameraFit"/>). Race scenes set up their cameras
+        /// in <see cref="FlatRaceRig"/>.
+        /// </summary>
+        static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            if (Object.FindAnyObjectByType<RaceManager>() != null) return;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (Camera cam in root.GetComponentsInChildren<Camera>(true))
+                {
+                    if (cam.targetTexture != null || cam.orthographic) continue;
+                    if (!cam.TryGetComponent(out FlatCameraFit _)) cam.gameObject.AddComponent<FlatCameraFit>().mode = FlatCameraFit.Mode.KeepWidth;
+                }
+            }
         }
     }
 }
