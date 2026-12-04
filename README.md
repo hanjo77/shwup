@@ -147,6 +147,44 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 3. In **Project Settings → XR Plug-in Management**, enable **OpenXR** on the Android tab with the Meta Quest feature group.
 4. Connect your Quest via USB, select it as the run device and click **Build And Run**.
 
+## 📱 Phone version (flat, iOS and Android)
+
+The same project also builds a normal-screen version for phones and tablets. Nothing changes for the Quest:
+the race scenes stay as they are, and the flat set-up is made in code when a race starts (`Scripts/Flat/`).
+
+- 🎥 **Chase camera** behind the bike (or the cockpit view, switchable in the pause menu).
+- 👆 **Controls**: big ◄ ► buttons, brake, extra and *+energy* buttons; gas is automatic (switchable).
+- 📲 **Tilt steering**: turn the phone like a steering wheel.
+- 🙂 **Head steering**: tilt your head in front of the selfie camera (AR Foundation face tracking: ARKit on
+  iPhone XS/XR and newer, ARCore Augmented Faces on Android). The camera only runs while head steering is chosen;
+  nothing is shown, recorded or sent. Devices without face tracking fall back to the buttons.
+- ⏸️ **Pause menu** (II, top right, or the Android back button): steering mode, *calibrate* (current angle =
+  straight ahead), full-lock angle, dead zone, left/right swap, automatic gas, camera view, reset bike, main menu.
+  Values are tuned in **Assets → Create → HoverRacer → Flat Profile** (put it in `Resources/`): camera distance,
+  field of view, response curve, frame rate, render scale.
+
+**Try it in the editor:** **HoverRacer → Flat Mode → Preview in Editor**, then press Play. The mouse acts as a finger
+(tilt and head steering need a real device). Switch the preview off again for VR testing.
+
+**Android (flat APK):** **HoverRacer → Flat Mode → Build Android Flat APK**. The script swaps OpenXR for ARCore,
+sets the `HOVER_FLAT` define, the package name `com.Hanjo.SHWUP.flat` (so it installs next to the Quest app),
+landscape and OpenGL ES 3, builds to `Builds/Android-Flat/`, and then restores every Quest setting.
+Install with `adb install -r Builds/Android-Flat/SHWUP-Flat.apk`. Package name, Apple team and output folder
+are in **HoverRacer → Flat Mode → Build Settings**.
+
+**iOS (needs a Mac with Xcode and an Apple developer account):**
+1. On the Mac, install Unity Hub with Unity **6000.0.49f1** and the **iOS Build Support** module, and Xcode from the App Store.
+   Sign in to Xcode with your Apple ID (**Xcode → Settings → Accounts**).
+2. Open the project, then **HoverRacer → Flat Mode → Build Settings**: enter your **bundle id** (it must be unique,
+   e.g. `ch.yourname.shwup`) and your **Team ID** (developer.apple.com → Membership).
+3. **HoverRacer → Flat Mode → Build iOS Xcode Project**. It ticks *Apple ARKit* and *Face Tracking* under
+   **Project Settings → XR Plug-in Management** (iOS tab), sets the camera permission text and exports to `Builds/iOS/`.
+   (You can also export on Windows with the iOS module and copy the folder to the Mac.)
+4. Open `Builds/iOS/Unity-iPhone.xcodeproj` in Xcode. Under **Signing & Capabilities** tick *Automatically manage signing*
+   and pick your team.
+5. Connect the iPhone, turn on **Settings → Privacy & Security → Developer Mode** on the phone, pick it as the run
+   target and press ▶ (Run). For TestFlight / the App Store: **Product → Archive**.
+
 ## 🔊 Sound files
 
 All sounds are set in one asset, **HoverRacer → Sound Profile** (`Assets/HoverRacer/Resources/SoundProfile.asset`):
@@ -275,7 +313,8 @@ Assets/HoverRacer/
   Scripts/Energy/        Bike energy, collision damage, system failure, hit feedback
   Scripts/Items/         Extras (Item Definitions, slot, Turbo, Shield) and pickup pads
   Scripts/Comfort/       Speed vignette, comfort settings (camera shake)
-  Editor/                Scene builders, Loop Tool, Pad Tool, AI opponent builder, Android manifest setup
+  Scripts/Flat/          Phone version: chase camera, on-screen controls, tilt and head (selfie camera) steering
+  Editor/                Scene builders, Loop Tool, Pad Tool, AI opponent builder, Android manifest setup, flat phone builds
   Tests/Editor/          EditMode tests
   Content/               Your Track and Bike Definitions (+ track preview pictures)
   Resources/             ContentCatalog: which tracks and bikes the menu offers
@@ -285,7 +324,7 @@ Assets/Plugins/Android/  CadenceBle.java, the BLE client for the CSC profile
 
 ## 🧪 Tests
 
-Pure logic (loop math, lap counting and positions, AI math, cadence parsing, localization completeness) is covered
+Pure logic (loop math, lap counting and positions, AI math, cadence parsing, flat steering math, localization completeness) is covered
 by EditMode tests. Run them via **Window → General → Test Runner → EditMode → Run All**.
 
 ## 🌍 Adding a language or text

@@ -18,7 +18,10 @@ EditorBuildSettings:
     path: Assets/HoverRacer/Scenes/AnotherTrack.unity
     guid: df08a22981e668542bc102f5a095a83c
   m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 20292c5a9e48e42a28890ab01584ae59, type: 2}
+    UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 454e50f3ee5ab4d32b0463c3b2c2a9fe, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 2e55ec02362ae4dbbad9094434767e6f, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: e334c1256ee6d0c44abe77c6b101e37f, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 8b08c4d7a688ef74e958fd3352eab1c0, type: 2}
   m_UseUCBPForAssetBundles: 0

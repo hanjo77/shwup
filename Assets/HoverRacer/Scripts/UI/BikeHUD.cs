@@ -74,9 +74,10 @@ namespace HoverRacer
             if (input != null) sb.Append(LeanBar(input.LeanRaw, input.Steer)).Append('\n');
             if (CadenceSensor.Enabled && CadenceSensor.Instance.IsDriving)
                 sb.AppendFormat(Localization.Get("hud.cadence"), Mathf.RoundToInt(CadenceSensor.Instance.Rpm)).Append('\n');
-            sb.Append("<size=20>")
-              .Append(Localization.Get(XRSettings.isDeviceActive ? "hud.hint.vr" : "hud.hint.desktop"))
-              .Append("</size>");
+            if (!FlatMode.IsActive) // phones have their own on-screen buttons, no key hints
+                sb.Append("<size=20>")
+                  .Append(Localization.Get(XRSettings.isDeviceActive ? "hud.hint.vr" : "hud.hint.desktop"))
+                  .Append("</size>");
             infoText.text = sb.ToString();
         }
 
@@ -120,7 +121,7 @@ namespace HoverRacer
                 else
                 {
                     string name = Colored(shown);
-                    string key = XRSettings.isDeviceActive ? "hud.item.vr" : "hud.item.desktop";
+                    string key = FlatMode.IsActive ? "hud.item.flat" : XRSettings.isDeviceActive ? "hud.item.vr" : "hud.item.desktop";
                     itemSb.Append(Localization.Format(key, name, Mathf.RoundToInt(shown.energyValue)));
                 }
             }

@@ -47,7 +47,8 @@ namespace HoverRacer
             comment.text = Localization.Get(RaceResult.CommentKey(position, racers, bravo));
             place.text = Localization.Format("result.place", position, racers);
             times.text = Localization.Format("result.times", FormatTime(raceTime), FormatTime(bestLap));
-            hint.text = Localization.Get(XRSettings.isDeviceActive ? "result.hint.vr" : "result.hint.desktop");
+            // Phones show "race again" / "main menu" buttons instead (FlatControls)
+            hint.text = FlatMode.IsActive ? "" : Localization.Get(XRSettings.isDeviceActive ? "result.hint.vr" : "result.hint.desktop");
 
             var frame = panel.GetComponent<Outline>();
             if (frame != null) frame.effectColor = main;
@@ -122,6 +123,14 @@ namespace HoverRacer
             screen.hint = MakeText(prt, "Hint", font, 26, FontStyle.Normal, new Vector2(0f, -215f), new Vector2(980f, 40f), new Color(0.5f, 0.55f, 0.7f));
 
             panelGO.SetActive(false);
+
+            // Phone build: on the screen instead of in front of the seat (the chase camera is behind the bike)
+            if (FlatMode.IsActive)
+            {
+                prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
+                prt.sizeDelta = rt.sizeDelta;
+                FlatControls.MoveCanvasToScreen(canvasGO.GetComponent<Canvas>(), new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), 1f, 15);
+            }
             return screen;
         }
 

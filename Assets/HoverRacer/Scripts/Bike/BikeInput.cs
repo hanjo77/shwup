@@ -208,6 +208,21 @@ namespace HoverRacer
             if (Input.GetKeyDown(KeyCode.Q)) convertItemRequested = true;
 #endif
 
+            // --- Flat mode (phone): on-screen buttons, phone tilt or head tilt in front of the selfie camera ---
+            FlatControls flat = FlatControls.Active;
+            if (flat != null)
+            {
+                steerStick = AbsMax(steerStick, flat.Steer);
+                throttle = Mathf.Max(throttle, flat.Throttle);
+                brake = Mathf.Max(brake, flat.Brake);
+                if (head == null || !head.IsTracking) LeanRaw = flat.SteerRaw; // HUD lean bar
+                if (flat.ConsumeUseItem()) useItemRequested = true;
+                if (flat.ConsumeConvertItem()) convertItemRequested = true;
+                if (flat.ConsumeReset()) resetRequested = true;
+                if (flat.ConsumeMenu()) menuRequested = true;
+                if (flat.ConsumeConfirm()) confirmRequested = true;
+            }
+
             // --- Cadence sensor: pedalling = throttle ---
             CadenceThrottle = 0f;
             if (CadenceSensor.Enabled)
