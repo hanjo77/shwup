@@ -97,9 +97,8 @@ namespace HoverRacer.EditorTools
             Material lacquer = GetOrCreate("Gate_Lacquer", lit, new Color(0.45f, 0.03f, 0.05f), Color.black, 0.75f, 0.2f);
             Material metal = GetOrCreate("Gate_DarkMetal", lit, new Color(0.08f, 0.08f, 0.1f), Color.black, 0.6f, 0.8f);
             Material neonMagenta = GetOrCreate("Gate_NeonMagenta", lit, Color.black, new Color(1f, 0.1f, 0.75f) * 4f, 0.5f, 0f);
-            Material neonCyan = GetOrCreate("Gate_NeonCyan", lit, Color.black, new Color(0.1f, 0.9f, 1f) * 4f, 0.5f, 0f);
             Material lantern = GetOrCreate("Gate_Lantern", lit, new Color(0.6f, 0.1f, 0.05f), new Color(1f, 0.35f, 0.1f) * 2.5f, 0.3f, 0f);
-            Material sign = GetOrCreate("Gate_Sign", lit, Color.black, new Color(0.1f, 0.9f, 1f) * 1.5f, 0.8f, 0f);
+            Material sign = GetOrCreate("Gate_Sign", lit, Color.black, new Color(1f, 0.1f, 0.75f) * 1.5f, 0.8f, 0f);
             Material banner = GetOrCreate("Gate_Banner", lit, new Color(0.1f, 0f, 0.08f), new Color(1f, 0.1f, 0.75f) * 0.8f, 0.4f, 0f);
             Material line = GetOrCreateLineMaterial(lit);
 
@@ -120,7 +119,7 @@ namespace HoverRacer.EditorTools
                 Part(PrimitiveType.Cylinder, model, $"Pillar {s}", new Vector3(side * pillarX, height * 0.5f, 0f), Vector3.zero, new Vector3(1.4f, height * 0.5f, 1.4f), lacquer);
                 Part(PrimitiveType.Cube, model, $"Pillar Base {s}", new Vector3(side * pillarX, 0.4f, 0f), Vector3.zero, new Vector3(2.2f, 0.8f, 2.2f), metal);
                 // Neon tube along the inner side of the pillar, facing the riders
-                Part(PrimitiveType.Cube, model, $"Neon Pillar {s}", new Vector3(side * (pillarX - 0.72f), height * 0.5f, -0.3f), Vector3.zero, new Vector3(0.08f, height - 1f, 0.08f), neonCyan);
+                Part(PrimitiveType.Cube, model, $"Neon Pillar {s}", new Vector3(side * (pillarX - 0.72f), height * 0.5f, -0.3f), Vector3.zero, new Vector3(0.08f, height - 1f, 0.08f), neonMagenta);
                 // Upturned end of the top beam
                 Part(PrimitiveType.Cube, model, $"Top Beam End {s}", new Vector3(side * 13.3f, 12.75f, 0f), new Vector3(0f, 0f, side * 10f), new Vector3(3f, 0.9f, 1.8f), lacquer);
                 // Hanging lantern with its cord
@@ -135,7 +134,7 @@ namespace HoverRacer.EditorTools
             Part(PrimitiveType.Cube, model, "Second Beam", new Vector3(0f, 11.65f, 0f), Vector3.zero, new Vector3(22.5f, 0.6f, 1.4f), metal);
             Part(PrimitiveType.Cube, model, "Tie Beam", new Vector3(0f, 9f, 0f), Vector3.zero, new Vector3(22f, 0.7f, 0.7f), lacquer);
             Part(PrimitiveType.Cube, model, "Neon Top", new Vector3(0f, 11.3f, -0.72f), Vector3.zero, new Vector3(22.5f, 0.08f, 0.08f), neonMagenta);
-            Part(PrimitiveType.Cube, model, "Neon Tie Beam", new Vector3(0f, 8.6f, -0.38f), Vector3.zero, new Vector3(22f, 0.08f, 0.08f), neonCyan);
+            Part(PrimitiveType.Cube, model, "Neon Tie Beam", new Vector3(0f, 8.6f, -0.38f), Vector3.zero, new Vector3(22f, 0.08f, 0.08f), neonMagenta);
 
             // Gakuzuka: the plaque between the beams. Give "Gate_Sign" a texture with your kanji (e.g. スタート)
             Part(PrimitiveType.Cube, model, "Sign Frame", new Vector3(0f, 10.35f, 0f), Vector3.zero, new Vector3(2.4f, 2.6f, 0.35f), metal);

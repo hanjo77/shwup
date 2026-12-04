@@ -11,7 +11,8 @@ namespace HoverRacer.EditorTools
     [InitializeOnLoad]
     static class EmissionKeywordGuard
     {
-        const string Folder = "Assets/HoverRacer/Generated";
+        // Generated neon materials and the start gate materials (Content/Gates)
+        static readonly string[] Folders = { "Assets/HoverRacer/Generated", "Assets/HoverRacer/Content/Gates" };
 
         static EmissionKeywordGuard() => EditorApplication.delayCall += Fix;
 
@@ -19,7 +20,7 @@ namespace HoverRacer.EditorTools
         static void Fix()
         {
             int fixedCount = 0;
-            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { Folder }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", Folders))
             {
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
                 if (mat == null || !mat.HasProperty("_EmissionColor")) continue;
@@ -31,7 +32,7 @@ namespace HoverRacer.EditorTools
             }
             if (fixedCount == 0) return;
             AssetDatabase.SaveAssets();
-            Debug.Log($"[HoverRacer] Emission switched back on for {fixedCount} neon material(s) in {Folder}.");
+            Debug.Log($"[HoverRacer] Emission switched back on for {fixedCount} neon material(s).");
         }
     }
 }
