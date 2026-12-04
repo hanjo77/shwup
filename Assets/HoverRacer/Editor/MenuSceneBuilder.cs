@@ -13,7 +13,7 @@ using static HoverRacer.EditorTools.StarterSceneBuilder;
 namespace HoverRacer.EditorTools
 {
     /// <summary>
-    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with a track selection page, an options page (language dropdown) and a cadence sensor page.
+    /// Menu "HoverRacer/Build Menu Scene": builds the title screen with a track selection page and an empty options panel (the tabbed options are built at runtime by OptionsMenu).
     /// Same neon look as the starter track: dark night, magenta grid floor, glowing pylons and cyan edges.
     /// The menu is a world-space canvas about 2 m in front of the player; it is clicked with a controller
     /// laser (trigger) in VR or with the mouse on the desktop. The camera never moves on its own (VR comfort).
@@ -263,69 +263,10 @@ namespace HoverRacer.EditorTools
             trackPanel.gameObject.SetActive(false);
 
             // ---------- Options panel ----------
+            // Empty: MainMenu builds the shared, tabbed options page (OptionsMenu) into it at runtime,
+            // the same page the phone version shows in its pause menu.
             RectTransform opts = Stretch(crt, "Options Panel");
-            Text optTitle = Localized(Label(opts, "Title", "", 96, new Vector2(0f, 310f), new Vector2(1000f, 140f), NeonCyan, FontStyle.Bold), "options.title");
-            ChromaShadow(optTitle);
-            Line(opts, new Vector2(0f, 245f), 560f);
-            Localized(Label(opts, "Language Label", "", 34, new Vector2(0f, 205f), new Vector2(600f, 50f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "options.language");
-
-            // Language dropdown: the button shows the current language; its list is built at the end (drawn on top)
-            MenuButton languageDropdown = Button(opts, "Language Dropdown", null, new Vector2(0f, 140f), new Vector2(480f, 70f));
-            languageDropdown.label.text = Localization.NativeName(Localization.Current).ToUpperInvariant() + "  ▼";
-
-            // Opens the cadence sensor page
-            MenuButton sensorOpen = Button(opts, "Cadence Sensor Button", "options.cadence", new Vector2(0f, 64f), new Vector2(600f, 66f));
-
-            // The player's own body on the bike on/off (label filled in by MainMenu)
-            MenuButton bodyToggle = Button(opts, "Player Body Button", null, new Vector2(0f, -10f), new Vector2(600f, 66f));
-            bodyToggle.label.text = Localization.Get(RiderSettings.ShowPlayerBody ? "options.body.on" : "options.body.off");
-
-            // Camera shake on hits on/off, off by default (label filled in by MainMenu)
-            MenuButton shakeToggle = Button(opts, "Camera Shake Button", null, new Vector2(0f, -84f), new Vector2(600f, 66f));
-            shakeToggle.label.text = Localization.Get(ComfortSettings.CameraShake ? "options.shake.on" : "options.shake.off");
-
-            // Laps per race: "LAPS: 3  [-] [+]" (text filled in by MainMenu)
-            // Music and effects volume: "MUSIC: 60 %  [-] [+]" (text filled in by MainMenu)
-            Text musicLabel = RpmRow(opts, "Music", -156f, out MenuButton musicMinus, out MenuButton musicPlus);
-            musicLabel.text = Localization.Format("options.music", Mathf.RoundToInt(SoundSettings.MusicVolume * 100f));
-            Text effectsLabel = RpmRow(opts, "Effects", -222f, out MenuButton effectsMinus, out MenuButton effectsPlus);
-            effectsLabel.text = Localization.Format("options.effects", Mathf.RoundToInt(SoundSettings.EffectsVolume * 100f));
-
-            Text lapsLabel = RpmRow(opts, "Laps", -288f, out MenuButton lapsMinus, out MenuButton lapsPlus);
-            lapsLabel.text = Localization.Format("options.laps", RaceSettings.Laps);
-
-            MenuButton back = Button(opts, "Back Button", "options.back", new Vector2(0f, -360f), new Vector2(480f, 60f));
-
-            // Built last so it is drawn over the other options while open
-            MenuButton[] languageItems = BuildLanguageList(opts, new Vector2(0f, 103f), out GameObject languageList);
             opts.gameObject.SetActive(false);
-
-            // ---------- Cadence sensor page ----------
-            // Labels of the toggle, device and rpm texts are filled in by MainMenu at runtime
-            Color soft = new Color(0.5f, 0.55f, 0.7f);
-            RectTransform sensor = Stretch(crt, "Sensor Panel");
-            Text sensorTitle = Localized(Label(sensor, "Title", "", 60, new Vector2(0f, 310f), new Vector2(1000f, 90f), NeonCyan, FontStyle.Bold), "options.cadence");
-            ChromaShadow(sensorTitle);
-            Line(sensor, new Vector2(0f, 255f), 560f);
-            MenuButton cadenceToggle = Button(sensor, "Cadence Toggle Button", null, new Vector2(-165f, 190f), new Vector2(310f, 72f));
-            cadenceToggle.label.text = Localization.Get("options.cadence.off");
-            MenuButton cadenceSearch = Button(sensor, "Cadence Search Button", "options.cadence.search", new Vector2(165f, 190f), new Vector2(310f, 72f));
-            Text cadenceStatus = Label(sensor, "Cadence Status", "", 24, new Vector2(0f, 125f), new Vector2(950f, 40f), soft, FontStyle.Normal);
-
-            Localized(Label(sensor, "Devices Label", "", 24, new Vector2(0f, 82f), new Vector2(800f, 36f), new Color(0.75f, 0.8f, 0.95f), FontStyle.Normal), "cadence.devices");
-            var deviceButtons = new MenuButton[3];
-            for (int i = 0; i < deviceButtons.Length; i++)
-            {
-                deviceButtons[i] = Button(sensor, $"Device Button {i + 1}", null, new Vector2(0f, 32f - i * 58f), new Vector2(720f, 50f));
-                deviceButtons[i].label.fontSize = 28;
-                deviceButtons[i].gameObject.SetActive(false);
-            }
-
-            Text zeroLabel = RpmRow(sensor, "Zero Thrust", -165f, out MenuButton zeroMinus, out MenuButton zeroPlus);
-            Text fullLabel = RpmRow(sensor, "Full Thrust", -235f, out MenuButton fullMinus, out MenuButton fullPlus);
-
-            MenuButton sensorBack = Button(sensor, "Back Button", "options.back", new Vector2(0f, -320f), new Vector2(480f, 72f));
-            sensor.gameObject.SetActive(false);
 
             // ---------- Wiring (visible in the Inspector under each button's "On Click") ----------
             menu.mainPanel = main.gameObject;
@@ -341,21 +282,6 @@ namespace HoverRacer.EditorTools
             menu.bikePrevButton = bikePrev;
             menu.bikeNextButton = bikeNext;
             menu.optionsPanel = opts.gameObject;
-            menu.languageDropdown = languageDropdown;
-            menu.languageList = languageList;
-            menu.languageItems = languageItems;
-            menu.sensorPanel = sensor.gameObject;
-            menu.cadenceToggleButton = cadenceToggle;
-            menu.cadenceSearchButton = cadenceSearch;
-            menu.cadenceStatus = cadenceStatus;
-            menu.cadenceDeviceButtons = deviceButtons;
-            menu.zeroThrustLabel = zeroLabel;
-            menu.fullThrustLabel = fullLabel;
-            menu.lapsLabel = lapsLabel;
-            menu.playerBodyButton = bodyToggle;
-            menu.cameraShakeButton = shakeToggle;
-            menu.musicLabel = musicLabel;
-            menu.effectsLabel = effectsLabel;
             UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.ShowTrackSelect));
             UnityEventTools.AddPersistentListener(go.onClick, new UnityAction(menu.StartRace));
             UnityEventTools.AddPersistentListener(trackBack.onClick, new UnityAction(menu.ShowMain));
@@ -365,64 +291,7 @@ namespace HoverRacer.EditorTools
             UnityEventTools.AddIntPersistentListener(bikeNext.onClick, menu.ChangeBike, 1);
             UnityEventTools.AddPersistentListener(options.onClick, new UnityAction(menu.ShowOptions));
             UnityEventTools.AddPersistentListener(quit.onClick, new UnityAction(menu.Quit));
-            UnityEventTools.AddPersistentListener(languageDropdown.onClick, new UnityAction(menu.ToggleLanguageList));
-            foreach (Language language in Localization.All)
-                UnityEventTools.AddIntPersistentListener(languageItems[(int)language].onClick, menu.SetLanguage, (int)language);
-            UnityEventTools.AddPersistentListener(cadenceToggle.onClick, new UnityAction(menu.ToggleCadenceSensor));
-            UnityEventTools.AddPersistentListener(cadenceSearch.onClick, new UnityAction(menu.SearchNewCadenceSensor));
-            UnityEventTools.AddPersistentListener(sensorOpen.onClick, new UnityAction(menu.ShowSensor));
-            UnityEventTools.AddPersistentListener(sensorBack.onClick, new UnityAction(menu.ShowOptions));
-            for (int i = 0; i < deviceButtons.Length; i++)
-                UnityEventTools.AddIntPersistentListener(deviceButtons[i].onClick, menu.SelectCadenceDevice, i);
-            UnityEventTools.AddIntPersistentListener(zeroMinus.onClick, menu.ChangeZeroThrust, -1);
-            UnityEventTools.AddIntPersistentListener(zeroPlus.onClick, menu.ChangeZeroThrust, 1);
-            UnityEventTools.AddIntPersistentListener(fullMinus.onClick, menu.ChangeFullThrust, -1);
-            UnityEventTools.AddIntPersistentListener(fullPlus.onClick, menu.ChangeFullThrust, 1);
-            UnityEventTools.AddIntPersistentListener(lapsMinus.onClick, menu.ChangeLaps, -1);
-            UnityEventTools.AddIntPersistentListener(lapsPlus.onClick, menu.ChangeLaps, 1);
-            UnityEventTools.AddPersistentListener(bodyToggle.onClick, new UnityAction(menu.TogglePlayerBody));
-            UnityEventTools.AddPersistentListener(shakeToggle.onClick, new UnityAction(menu.ToggleCameraShake));
-            UnityEventTools.AddIntPersistentListener(musicMinus.onClick, menu.ChangeMusicVolume, -1);
-            UnityEventTools.AddIntPersistentListener(musicPlus.onClick, menu.ChangeMusicVolume, 1);
-            UnityEventTools.AddIntPersistentListener(effectsMinus.onClick, menu.ChangeEffectsVolume, -1);
-            UnityEventTools.AddIntPersistentListener(effectsPlus.onClick, menu.ChangeEffectsVolume, 1);
-            UnityEventTools.AddPersistentListener(back.onClick, new UnityAction(menu.ShowMain));
             return menu;
-        }
-
-        /// <summary>
-        /// Pop-up list with one button per language, hanging below <paramref name="top"/> (the dropdown's lower edge).
-        /// It sits a few centimetres in front of the canvas, so the pointer rays hit the list
-        /// and not the option buttons it covers. Starts hidden.
-        /// </summary>
-        static MenuButton[] BuildLanguageList(RectTransform parent, Vector2 top, out GameObject listObject)
-        {
-            const float itemHeight = 42f, padding = 6f, width = 480f;
-            Language[] languages = Localization.All;
-            float height = languages.Length * itemHeight + 2f * padding;
-
-            RectTransform list = Centered(parent, "Language List", top - new Vector2(0f, height * 0.5f), new Vector2(width + 2f * padding, height));
-            list.localPosition += new Vector3(0f, 0f, -20f); // towards the player (-z faces the camera)
-            var plate = list.gameObject.AddComponent<Image>();
-            plate.color = new Color(0.02f, 0.02f, 0.06f, 1f);
-            plate.raycastTarget = false;
-            var outline = list.gameObject.AddComponent<Outline>();
-            outline.effectColor = NeonCyan;
-            outline.effectDistance = new Vector2(3f, -3f);
-
-            var items = new MenuButton[languages.Length];
-            for (int i = 0; i < languages.Length; i++)
-            {
-                float y = height * 0.5f - padding - itemHeight * (i + 0.5f);
-                MenuButton item = Button(list, languages[i] + " Item", null, new Vector2(0f, y), new Vector2(width, itemHeight - 2f));
-                item.label.fontSize = 28;
-                item.label.text = Localization.NativeName(languages[i]).ToUpperInvariant();
-                item.frame.effectDistance = new Vector2(1.5f, -1.5f);
-                items[i] = item;
-            }
-            listObject = list.gameObject;
-            listObject.SetActive(false);
-            return items;
         }
 
         /// <summary>Thin glowing bars around the canvas: cyan top and bottom, magenta sides.</summary>

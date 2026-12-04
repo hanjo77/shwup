@@ -44,7 +44,8 @@ Assets/HoverRacer/
   Scripts/Content/  TrackDefinition, BikeDefinition (ScriptableObjects), ContentCatalog (Resources/ContentCatalog.asset: Strecken, Spieler-Bikes, Gegner-Bikes), RaceSelection (gewählte Strecke/Bike, PlayerPrefs)
   Scripts/Rider/    RiderDefinition (ScriptableObject: Modell, Knochennamen, VR-Tuning), RiderRig (Pose: Gegner lehnen sich, Spieler: Oberkörper folgt dem Kopf, Hände am Lenker, Kopf versteckt; optional Arme an den Controllern),
                     TwoBoneIK (testbare IK-Mathematik), RiderSettings ("Mein Körper" an/aus, PlayerPrefs)
-  Scripts/Menu/     MainMenu (Titel + Streckenauswahl + Optionen), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
+  Scripts/Menu/     MainMenu (Titel + Streckenauswahl), OptionsMenu (die eine Optionsseite mit Tabs, zur Laufzeit gebaut: im VR-Menü auf dem World-Space-Canvas,
+                    auf dem Handy als Bildschirm-Overlay – gleich im Hauptmenü und im Pause-Menü), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
   Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
   Scripts/Energy/   EnergyState (testbare Energieregeln), BikeEnergy (Energie pro Bike, Kollisionsschaden, Systemausfall bei 0),
                     HitFeedback (Spieler: Vibration, rotes Aufblitzen, optional Kamera-Wackeln) – vom RaceManager zur Laufzeit angehängt
@@ -57,7 +58,7 @@ Assets/HoverRacer/
   Scripts/Comfort/  SpeedVignette (Komfort, Treffer-Aufblitzen), ComfortSettings (Kamera-Wackeln an/aus, PlayerPrefs)
   Scripts/Flat/     Handy-Version (iOS / Android "flat", kein VR): FlatMode (aktiv bei iOS, Define HOVER_FLAT oder Editor-Vorschau),
                     FlatRaceRig (baut beim Rennstart per Code um: Verfolgerkamera, HUD auf den Bildschirm), FlatChaseCamera,
-                    FlatControls (Bildschirmtasten + Pause-Menü mit den Flat-Optionen, BikeInput liest daraus), FlatSettings (PlayerPrefs),
+                    FlatControls (virtueller Analog-Stick + Gas/Bremse, spiegelbar; Pause-Menü öffnet die OptionsMenu-Seite; BikeInput liest daraus), FlatSettings (PlayerPrefs),
                     FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),

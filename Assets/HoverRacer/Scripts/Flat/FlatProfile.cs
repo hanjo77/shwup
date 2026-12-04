@@ -55,8 +55,15 @@ namespace HoverRacer
         [Header("Steering")]
         [Tooltip("Response curve for tilt and head steering: >1 = fine near the centre, strong at the edges")]
         [Range(1f, 3f)] public float responseExponent = 1.3f;
-        [Tooltip("Touch buttons: how fast the steering reaches full lock (1/s); the release is instant")]
-        public float touchSteerRate = 5f;
+
+        [Header("Virtual stick (touch steering)")]
+        [Tooltip("How far the thumb moves sideways for full lock (screen units; the short screen side is 1080)")]
+        [Range(60f, 300f)] public float stickRadius = 140f;
+        [Tooltip("Response curve of the stick: 1 = linear, >1 = fine near the centre, strong at the edges")]
+        [Range(1f, 3f)] public float stickExponent = 1.2f;
+        [Tooltip("The stick reacts to a thumb anywhere in this share of its screen half, from the bottom up (0..1). " +
+                 "The stick then appears where the thumb lands")]
+        [Range(0.3f, 1f)] public float stickZoneHeight = 0.7f;
 
         [Header("Performance")]
         [Tooltip("Frames per second on phones (60 is smooth; 30 saves battery)")]

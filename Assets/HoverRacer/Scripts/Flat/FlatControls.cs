@@ -7,14 +7,17 @@ namespace HoverRacer
     /// <summary>
     /// Flat mode: the on-screen controls of a race and where the steering comes from.
     /// - Works in portrait and landscape; the layout changes when the phone turns (<see cref="FlatScreenCanvas"/>).
-    /// - Touch: big ◄ ► buttons bottom left (portrait: in the two bottom corners). Tilt: turn the phone like a wheel. Head: tilt your head (selfie camera).
-    /// - Bottom right: brake (and gas when auto throttle is off), extra, extra into energy. Top right: pause.
-    /// - The pause menu holds the flat options: steering mode, calibrate, sensitivity, dead zone, invert, auto throttle, camera.
+    /// - Touch: an analog virtual stick on one side. It appears where the thumb lands in its screen half
+    ///   and steers by how far the thumb moves sideways. Tilt: turn the phone like a wheel. Head: tilt your head (selfie camera).
+    /// - On the other side: gas outermost, brake further in (the brake moves out when auto gas hides the gas button),
+    ///   the two extra buttons above them. <see cref="FlatSettings.StickRight"/> mirrors everything for the other hand.
+    /// - Top right: pause. The pause menu has resume, options (the shared <see cref="OptionsMenu"/>, the same as in the
+    ///   main menu), reset bike and main menu.
     /// <see cref="BikeInput"/> reads the values from <see cref="Active"/>, so the bike, the AI and the race code stay
     /// exactly the same as in VR.
     ///
     /// The UI is built in code (screen-space canvas) and the buttons are hit-tested by hand, without an EventSystem,
-    /// so several fingers work at once (steer + brake) and race scenes need no changes.
+    /// so several fingers work at once (stick + gas + brake) and race scenes need no changes.
     /// </summary>
     public class FlatControls : MonoBehaviour
     {
@@ -53,28 +56,48 @@ namespace HoverRacer
         static readonly Color PadHeld = new Color(0.1f, 0.9f, 1f, 0.55f);
         static readonly Color PanelColor = new Color(0.02f, 0.02f, 0.06f, 0.92f);
         static readonly Color Cyan = new Color(0.1f, 0.95f, 1f);
+        static readonly Color StickIdle = new Color(0.1f, 0.95f, 1f, 0.25f);
+        static readonly Color StickActive = new Color(0.1f, 0.95f, 1f, 0.6f);
+
+        const int NoFinger = int.MinValue;
+        const int MouseFinger = -1;
 
         readonly List<Pad> pads = new List<Pad>();
         Font font;
-        RectTransform root;
-        Pad left, right, brake, gas, item, convert, pause;
+        RectTransform safe;
+        Pad brake, gas, item, convert, pause;
         Pad again, toMenu;
         GameObject pausePanel;
-        Pad resume, steeringMode, calibrate, angleMinus, anglePlus, deadMinus, deadPlus, invert, autoThrottle, cameraView, resetBike, mainMenu;
-        Text angleLabel, deadLabel, statusText;
+        Pad resume, options, resetBike, mainMenu;
+        Text statusText;
         bool paused;
-        bool cameraChanged;
+        bool portrait;
+
+        // Virtual stick
+        RectTransform stickBase, stickKnob;
+        Image stickBaseImage, stickKnobImage;
+        int stickFinger = NoFinger;
+        Vector2 stickCenter; // in safe-area coordinates (origin = its centre)
+
+        // Shared options page on its own overlay
+        OptionsMenu optionsMenu;
+        GameObject optionsScreen;
+        bool OptionsOpen => optionsScreen != null && optionsScreen.activeSelf;
+        int ignoreTapsFrame = -1;
 
         void Awake()
         {
             Active = this;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             BuildUi();
+            Relabel();
+            Localization.Changed += Relabel; // the language can now be switched in the pause menu's options
             ApplySteeringMode();
         }
 
         void OnDestroy()
         {
+            Localization.Changed -= Relabel;
             if (Active == this) Active = null;
             if (paused) SetPaused(false); // never leave the game frozen when the scene changes
             FlatScreen.SetAutoRotate(true);
@@ -82,60 +105,52 @@ namespace HoverRacer
 
         void Update()
         {
-            ReadPointers();
             bool finished = race != null && race.Finished;
             FlatSteering mode = EffectiveSteering;
+            bool driving = !paused && !finished;
+            bool stickOn = driving && mode == FlatSteering.Touch;
+            bool gasOn = driving && !AutoThrottleActive;
 
             // ---- Visibility ----
-            bool driving = !paused && !finished;
-            left.Show(driving && mode == FlatSteering.Touch);
-            right.Show(driving && mode == FlatSteering.Touch);
             brake.Show(driving);
-            gas.Show(driving && !AutoThrottleActive);
+            gas.Show(gasOn);
             item.Show(driving);
             convert.Show(driving);
             pause.Show(!paused && !finished);
             again.Show(finished && !paused);
             toMenu.Show(finished && !paused);
-            if (pausePanel.activeSelf != paused) pausePanel.SetActive(paused);
+            bool panel = paused && !OptionsOpen;
+            if (pausePanel.activeSelf != panel) pausePanel.SetActive(panel);
+            stickBase.gameObject.SetActive(stickOn);
+            LayoutPedals(gasOn);
             // Tilt steering: turning the phone like a wheel must not flip the screen between portrait and landscape,
             // so the orientation is held while driving. Paused or finished, the screen follows the phone again.
             FlatScreen.SetAutoRotate(!(driving && mode == FlatSteering.Tilt));
 
+            ReadPointers(stickOn);
+
             // ---- Buttons ----
-            if (pause.tapped || BackPressed()) SetPaused(!paused);
+            if (BackPressed())
+            {
+                if (OptionsOpen) optionsMenu.Back();
+                else if (!finished) SetPaused(!paused);
+            }
+            if (pause.tapped) SetPaused(true);
             if (item.tapped) useItem = true;
             if (convert.tapped) convertItem = true;
             if (again.tapped) confirm = true;
             if (toMenu.tapped) GoToMenu();
-            if (paused) HandlePauseMenu();
+            if (paused && !OptionsOpen) HandlePauseMenu();
 
             // ---- Steering ----
             float raw = 0f, steer = 0f;
-            switch (mode)
+            if (mode == FlatSteering.Touch)
             {
-                case FlatSteering.Touch:
-                    int dir = (right.held ? 1 : 0) - (left.held ? 1 : 0);
-                    steer = FlatSteeringMath.TouchSteer(Steer, dir, FlatProfile.Active.touchSteerRate, Time.unscaledDeltaTime);
-                    raw = steer;
-                    break;
-                case FlatSteering.Tilt:
-                    float angle = CurrentTiltAngle();
-                    raw = float.IsNaN(angle) ? 0f : Mathf.Clamp(Mathf.DeltaAngle(FlatSettings.TiltZero, angle) / FlatSettings.TiltFullAngle, -1f, 1f);
-                    steer = FlatSteeringMath.Steer(angle, FlatSettings.TiltZero, FlatSettings.TiltFullAngle,
-                                                   FlatSettings.DeadzonePercent / 100f, FlatProfile.Active.responseExponent, FlatSettings.TiltInvert);
-                    if (FlatSettings.TiltInvert) raw = -raw;
-                    break;
-                case FlatSteering.Head:
-                    FaceTiltTracker face = FaceTiltTracker.Instance;
-                    if (face.IsTracking)
-                    {
-                        raw = Mathf.Clamp(Mathf.DeltaAngle(FlatSettings.HeadZero, face.RollDegrees) / FlatSettings.HeadFullAngle, -1f, 1f);
-                        steer = FlatSteeringMath.Steer(face.RollDegrees, FlatSettings.HeadZero, FlatSettings.HeadFullAngle,
-                                                       FlatSettings.DeadzonePercent / 100f, FlatProfile.Active.responseExponent, FlatSettings.HeadInvert);
-                        if (FlatSettings.HeadInvert) raw = -raw;
-                    }
-                    break;
+                steer = StickSteer(out raw);
+            }
+            else
+            {
+                steer = AnalogSteer(mode, out raw);
             }
             Steer = steer;
             SteerRaw = raw;
@@ -146,7 +161,7 @@ namespace HoverRacer
             else Throttle = gas.held ? 1f : 0f;
 
             foreach (Pad p in pads) p.background.color = p.held ? PadHeld : PadColor;
-            UpdateStatus(mode);
+            UpdateStatus();
         }
 
         /// <summary>
@@ -155,8 +170,8 @@ namespace HoverRacer
         /// </summary>
         static bool AutoThrottleActive => FlatSettings.AutoThrottle && !CadenceSensor.Enabled;
 
-        /// <summary>Head steering falls back to the touch buttons when this device can't track faces.</summary>
-        FlatSteering EffectiveSteering
+        /// <summary>Head steering falls back to the stick when this device can't track faces.</summary>
+        static FlatSteering EffectiveSteering
         {
             get
             {
@@ -167,6 +182,30 @@ namespace HoverRacer
         }
 
         static float CurrentTiltAngle() => FlatSteeringMath.TiltAngle(Input.acceleration, FlatScreen.CurrentOrientation);
+
+        /// <summary>Tilt or head steering (-1..1); <paramref name="raw"/> is the signal before dead zone and curve.</summary>
+        static float AnalogSteer(FlatSteering mode, out float raw)
+        {
+            raw = 0f;
+            if (mode == FlatSteering.Tilt)
+            {
+                float angle = CurrentTiltAngle();
+                raw = float.IsNaN(angle) ? 0f : Mathf.Clamp(Mathf.DeltaAngle(FlatSettings.TiltZero, angle) / FlatSettings.TiltFullAngle, -1f, 1f);
+                if (FlatSettings.TiltInvert) raw = -raw;
+                return FlatSteeringMath.Steer(angle, FlatSettings.TiltZero, FlatSettings.TiltFullAngle,
+                                              FlatSettings.DeadzonePercent / 100f, FlatProfile.Active.responseExponent, FlatSettings.TiltInvert);
+            }
+            if (mode == FlatSteering.Head)
+            {
+                FaceTiltTracker face = FaceTiltTracker.Instance;
+                if (!face.IsTracking) return 0f;
+                raw = Mathf.Clamp(Mathf.DeltaAngle(FlatSettings.HeadZero, face.RollDegrees) / FlatSettings.HeadFullAngle, -1f, 1f);
+                if (FlatSettings.HeadInvert) raw = -raw;
+                return FlatSteeringMath.Steer(face.RollDegrees, FlatSettings.HeadZero, FlatSettings.HeadFullAngle,
+                                              FlatSettings.DeadzonePercent / 100f, FlatProfile.Active.responseExponent, FlatSettings.HeadInvert);
+            }
+            return 0f;
+        }
 
         static bool BackPressed()
         {
@@ -179,7 +218,8 @@ namespace HoverRacer
             paused = on;
             Time.timeScale = on ? 0f : 1f;
             AudioListener.pause = on;
-            if (on) RefreshPauseMenu();
+            if (!on && OptionsOpen) optionsScreen.SetActive(false);
+            stickFinger = NoFinger;
         }
 
         void GoToMenu()
@@ -188,50 +228,33 @@ namespace HoverRacer
             menu = true;
         }
 
+        void ShowOptions(bool on)
+        {
+            optionsScreen.SetActive(on);
+            ignoreTapsFrame = Time.frameCount; // the tap that switched pages must not also press what is under it now
+        }
+
         // ======================================================================== Pause menu
 
         void HandlePauseMenu()
         {
-            bool changed = false;
-            if (resume.tapped) { SetPaused(false); return; }
-            if (steeringMode.tapped)
-            {
-                FlatSettings.Steering = (FlatSteering)(((int)FlatSettings.Steering + 1) % 3);
-                ApplySteeringMode();
-                changed = true;
-            }
-            if (calibrate.tapped) { Calibrate(); changed = true; }
-            if (angleMinus.tapped) { FlatSettings.FullAngle -= FlatSettings.AngleStep; changed = true; }
-            if (anglePlus.tapped) { FlatSettings.FullAngle += FlatSettings.AngleStep; changed = true; }
-            if (deadMinus.tapped) { FlatSettings.DeadzonePercent -= FlatSettings.DeadzoneStep; changed = true; }
-            if (deadPlus.tapped) { FlatSettings.DeadzonePercent += FlatSettings.DeadzoneStep; changed = true; }
-            if (invert.tapped)
-            {
-                if (FlatSettings.Steering == FlatSteering.Head) FlatSettings.HeadInvert = !FlatSettings.HeadInvert;
-                else FlatSettings.TiltInvert = !FlatSettings.TiltInvert;
-                changed = true;
-            }
-            if (autoThrottle.tapped && !CadenceSensor.Enabled) { FlatSettings.AutoThrottle = !FlatSettings.AutoThrottle; changed = true; }
-            if (cameraView.tapped)
-            {
-                FlatSettings.CameraView = FlatSettings.CameraView == FlatCameraView.Chase ? FlatCameraView.Cockpit : FlatCameraView.Chase;
-                cameraChanged = true;
-                changed = true;
-            }
-            if (resetBike.tapped) { reset = true; SetPaused(false); return; }
-            if (mainMenu.tapped) { GoToMenu(); return; }
-            if (changed) RefreshPauseMenu();
+            if (resume.tapped) SetPaused(false);
+            else if (options.tapped) ShowOptions(true);
+            else if (resetBike.tapped) { reset = true; SetPaused(false); }
+            else if (mainMenu.tapped) GoToMenu();
         }
 
+        // ======================================================================== Shared with the options page
+
         /// <summary>Starts the selfie camera only when head steering is chosen, and releases it otherwise.</summary>
-        static void ApplySteeringMode()
+        public static void ApplySteeringMode()
         {
             if (FlatSettings.Steering == FlatSteering.Head) _ = FaceTiltTracker.Instance;
             else FaceTiltTracker.Shutdown();
         }
 
         /// <summary>The current phone / head angle becomes "straight ahead".</summary>
-        static void Calibrate()
+        public static void Calibrate()
         {
             if (FlatSettings.Steering == FlatSteering.Tilt)
             {
@@ -244,38 +267,39 @@ namespace HoverRacer
             }
         }
 
-        void RefreshPauseMenu()
+        /// <summary>
+        /// Live line for the options: head tracking state, or "tilt X° → steering Y %" so the player can check
+        /// calibration, full lock and dead zone right there (also in the main menu, before the race).
+        /// </summary>
+        public static string SteeringReadout()
         {
             FlatSteering mode = FlatSettings.Steering;
-            bool analog = mode != FlatSteering.Touch;
-            steeringMode.label.text = Localization.Format("flat.steering", Localization.Get(mode switch
+            if (mode == FlatSteering.Head)
             {
-                FlatSteering.Tilt => "flat.steering.tilt",
-                FlatSteering.Head => "flat.steering.head",
-                _ => "flat.steering.touch"
-            }));
-            calibrate.Show(analog);
-            angleMinus.Show(analog);
-            anglePlus.Show(analog);
-            angleLabel.gameObject.SetActive(analog);
-            deadMinus.Show(analog);
-            deadPlus.Show(analog);
-            deadLabel.gameObject.SetActive(analog);
-            invert.Show(analog);
-            angleLabel.text = Localization.Format("flat.fullangle", FlatSettings.FullAngle);
-            deadLabel.text = Localization.Format("flat.deadzone", FlatSettings.DeadzonePercent);
-            bool inverted = mode == FlatSteering.Head ? FlatSettings.HeadInvert : FlatSettings.TiltInvert;
-            invert.label.text = Localization.Get(inverted ? "flat.invert.on" : "flat.invert.off");
-            autoThrottle.label.text = Localization.Get(CadenceSensor.Enabled ? "flat.autothrottle.sensor"
-                                                       : FlatSettings.AutoThrottle ? "flat.autothrottle.on" : "flat.autothrottle.off");
-            string view = Localization.Get(FlatSettings.CameraView == FlatCameraView.Chase ? "flat.camera.chase" : "flat.camera.cockpit");
-            cameraView.label.text = Localization.Format("flat.camera", view) + (cameraChanged ? "\n<size=26>" + Localization.Get("flat.camera.next") + "</size>" : "");
+                FaceTiltTracker face = FaceTiltTracker.Instance;
+                switch (face.State)
+                {
+                    case FaceTrackingState.Unsupported: return Localization.Get("flat.head.unsupported") + "  #" + face.FailCode;
+                    case FaceTrackingState.Starting: return Localization.Get("flat.head.starting");
+                    case FaceTrackingState.NoFace: return Localization.Get("flat.head.noface");
+                }
+                float steerHead = AnalogSteer(mode, out _);
+                return Localization.Format("flat.live", Mathf.RoundToInt(Mathf.DeltaAngle(FlatSettings.HeadZero, face.RollDegrees)), Mathf.RoundToInt(steerHead * 100f));
+            }
+            if (mode == FlatSteering.Tilt)
+            {
+                float angle = CurrentTiltAngle();
+                int shown = float.IsNaN(angle) ? 0 : Mathf.RoundToInt(Mathf.DeltaAngle(FlatSettings.TiltZero, angle));
+                return Localization.Format("flat.live", shown, Mathf.RoundToInt(AnalogSteer(mode, out _) * 100f));
+            }
+            return "";
         }
 
-        void UpdateStatus(FlatSteering mode)
+        /// <summary>While driving: tells the player when head steering can't see them.</summary>
+        void UpdateStatus()
         {
             string text = "";
-            if (FlatSettings.Steering == FlatSteering.Head)
+            if (!paused && FlatSettings.Steering == FlatSteering.Head)
             {
                 FaceTiltTracker face = FaceTiltTracker.Instance;
                 text = face.State switch
@@ -283,34 +307,31 @@ namespace HoverRacer
                     FaceTrackingState.Unsupported => Localization.Get("flat.head.unsupported") + "  #" + face.FailCode,
                     FaceTrackingState.Starting => Localization.Get("flat.head.starting"),
                     FaceTrackingState.NoFace => Localization.Get("flat.head.noface"),
-                    _ => paused ? Localization.Format("flat.live", Mathf.RoundToInt(face.RollDegrees - FlatSettings.HeadZero), Mathf.RoundToInt(Steer * 100f)) : ""
+                    _ => ""
                 };
-            }
-            else if (paused && mode == FlatSteering.Tilt)
-            {
-                float angle = CurrentTiltAngle();
-                int shown = float.IsNaN(angle) ? 0 : Mathf.RoundToInt(Mathf.DeltaAngle(FlatSettings.TiltZero, angle));
-                text = Localization.Format("flat.live", shown, Mathf.RoundToInt(Steer * 100f));
             }
             if (statusText.text != text) statusText.text = text;
         }
 
-        // ======================================================================== Pointers
+        // ======================================================================== Pointers + stick
 
-        readonly List<(Vector2 position, bool began)> pointers = new List<(Vector2, bool)>(10);
+        readonly List<(Vector2 position, bool began, int finger)> pointers = new List<(Vector2, bool, int)>(10);
 
-        void ReadPointers()
+        void ReadPointers(bool stickOn)
         {
             pointers.Clear();
+            bool ignoreTaps = Time.frameCount == ignoreTapsFrame;
             for (int i = 0; i < Input.touchCount; i++)
             {
                 Touch t = Input.GetTouch(i);
                 if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) continue;
-                pointers.Add((t.position, t.phase == TouchPhase.Began));
+                pointers.Add((t.position, t.phase == TouchPhase.Began && !ignoreTaps, t.fingerId));
             }
             // Mouse for trying flat mode in the editor (on phones touches also arrive as a simulated mouse - skip that)
             if (Input.touchCount == 0 && !Application.isMobilePlatform && Input.GetMouseButton(0))
-                pointers.Add((Input.mousePosition, Input.GetMouseButtonDown(0)));
+                pointers.Add((Input.mousePosition, Input.GetMouseButtonDown(0) && !ignoreTaps, MouseFinger));
+
+            UpdateStickFinger(stickOn);
 
             foreach (Pad pad in pads)
             {
@@ -318,11 +339,97 @@ namespace HoverRacer
                 if (!pad.Visible) continue;
                 foreach (var p in pointers)
                 {
+                    if (p.finger == stickFinger) continue; // the stick thumb sliding over a button doesn't press it
                     if (!RectTransformUtility.RectangleContainsScreenPoint(pad.rect, p.position, null)) continue;
                     pad.held = true;
                     if (p.began) pad.tapped = true;
                 }
             }
+        }
+
+        /// <summary>
+        /// Floating stick: a new touch in the stick's screen half (lower part) grabs it, and the stick centre jumps
+        /// under that thumb. It follows the same finger until it is lifted, wherever it slides.
+        /// </summary>
+        void UpdateStickFinger(bool stickOn)
+        {
+            if (!stickOn) { stickFinger = NoFinger; return; }
+
+            if (stickFinger != NoFinger)
+            {
+                bool stillDown = false;
+                foreach (var p in pointers) if (p.finger == stickFinger) stillDown = true;
+                if (!stillDown) stickFinger = NoFinger;
+            }
+            if (stickFinger != NoFinger) return;
+
+            foreach (var p in pointers)
+            {
+                if (!p.began || !ToSafe(p.position, out Vector2 local) || !InStickZone(local) || OnPad(p.position)) continue;
+                stickFinger = p.finger;
+                stickCenter = ClampToSafe(local, FlatProfile.Active.stickRadius);
+                break;
+            }
+        }
+
+        bool OnPad(Vector2 screen)
+        {
+            foreach (Pad pad in pads)
+                if (pad.Visible && RectTransformUtility.RectangleContainsScreenPoint(pad.rect, screen, null)) return true;
+            return false;
+        }
+
+        bool ToSafe(Vector2 screen, out Vector2 local) =>
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(safe, screen, null, out local);
+
+        /// <summary>The stick's half of the screen, from the bottom up to <see cref="FlatProfile.stickZoneHeight"/>.</summary>
+        bool InStickZone(Vector2 local)
+        {
+            Rect r = safe.rect;
+            bool side = FlatSettings.StickRight ? local.x > r.center.x : local.x < r.center.x;
+            return side && local.y < r.yMin + r.height * FlatProfile.Active.stickZoneHeight;
+        }
+
+        Vector2 ClampToSafe(Vector2 local, float margin)
+        {
+            Rect r = safe.rect;
+            return new Vector2(Mathf.Clamp(local.x, r.xMin + margin, r.xMax - margin), Mathf.Clamp(local.y, r.yMin + margin, r.yMax - margin));
+        }
+
+        /// <summary>Where the stick waits when no thumb is on it: in the lower corner of its side.</summary>
+        Vector2 StickRest()
+        {
+            Rect r = safe.rect;
+            float radius = FlatProfile.Active.stickRadius;
+            float x = (portrait ? 40f : 70f) + radius;
+            float y = (portrait ? 60f : 70f) + radius;
+            return new Vector2(FlatSettings.StickRight ? r.xMax - x : r.xMin + x, r.yMin + y);
+        }
+
+        /// <summary>Stick steering from the thumb's sideways offset; also moves the stick graphics.</summary>
+        float StickSteer(out float raw)
+        {
+            float radius = FlatProfile.Active.stickRadius;
+            Vector2 center = StickRest(), thumb = center;
+            if (stickFinger != NoFinger)
+            {
+                center = stickCenter;
+                foreach (var p in pointers)
+                    if (p.finger == stickFinger && ToSafe(p.position, out Vector2 local)) thumb = local;
+            }
+            Vector2 offset = Vector2.ClampMagnitude(thumb - center, radius);
+
+            float size = radius * 2f;
+            stickBase.sizeDelta = new Vector2(size, size);
+            stickBase.anchoredPosition = center;
+            stickKnob.sizeDelta = new Vector2(size * 0.45f, size * 0.45f);
+            stickKnob.anchoredPosition = offset;
+            Color c = stickFinger != NoFinger ? StickActive : StickIdle;
+            stickBaseImage.color = c;
+            stickKnobImage.color = c;
+
+            raw = Mathf.Clamp(offset.x / radius, -1f, 1f);
+            return FlatSteeringMath.StickSteer(offset.x, radius, FlatSettings.DeadzonePercent / 100f, FlatProfile.Active.stickExponent);
         }
 
         // ======================================================================== Building
@@ -331,62 +438,89 @@ namespace HoverRacer
         {
             // Overlay canvas that follows the phone's orientation; everything sits inside its safe area
             FlatScreenCanvas screen = FlatScreenCanvas.Create("Flat Controls", 20, transform);
-            root = (RectTransform)screen.transform;
-            RectTransform safe = screen.SafeArea;
+            safe = screen.SafeArea;
 
-            left = MakePad(safe, "Steer Left", "◄", 90);
-            right = MakePad(safe, "Steer Right", "►", 90);
-            brake = MakePad(safe, "Brake", Localization.Get("flat.brake"), 38);
-            gas = MakePad(safe, "Gas", Localization.Get("flat.gas"), 38);
-            item = MakePad(safe, "Use Extra", Localization.Get("flat.item"), 32);
-            convert = MakePad(safe, "Extra To Energy", Localization.Get("flat.convert"), 28);
+            // Stick: ring + knob, centred on the safe area so positions are simple local coordinates
+            stickBase = new GameObject("Stick", typeof(RectTransform)).GetComponent<RectTransform>();
+            stickBase.SetParent(safe, false);
+            stickBase.anchorMin = stickBase.anchorMax = stickBase.pivot = new Vector2(0.5f, 0.5f);
+            stickBaseImage = stickBase.gameObject.AddComponent<Image>();
+            stickBaseImage.sprite = CircleSprite(true);
+            stickBaseImage.raycastTarget = false;
+            stickKnob = new GameObject("Knob", typeof(RectTransform)).GetComponent<RectTransform>();
+            stickKnob.SetParent(stickBase, false);
+            stickKnob.anchorMin = stickKnob.anchorMax = stickKnob.pivot = new Vector2(0.5f, 0.5f);
+            stickKnobImage = stickKnob.gameObject.AddComponent<Image>();
+            stickKnobImage.sprite = CircleSprite(false);
+            stickKnobImage.raycastTarget = false;
+
+            brake = MakePad(safe, "Brake", "", 38);
+            gas = MakePad(safe, "Gas", "", 38);
+            item = MakePad(safe, "Use Extra", "", 32);
+            convert = MakePad(safe, "Extra To Energy", "", 28);
             pause = MakePad(safe, "Pause", "II", 54);
-            again = MakePad(safe, "Race Again", Localization.Get("flat.again"), 40);
-            toMenu = MakePad(safe, "Main Menu", Localization.Get("flat.menu"), 40);
+            again = MakePad(safe, "Race Again", "", 40);
+            toMenu = MakePad(safe, "Main Menu", "", 40);
 
             statusText = MakeText(safe, "Status", 34, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(1200f, 60f));
             statusText.color = Cyan;
 
             BuildPauseMenu(safe);
+            optionsMenu = OptionsMenu.CreateOnScreen(transform, 21, () => ShowOptions(false), out optionsScreen);
             screen.Subscribe(Layout);
         }
 
         /// <summary>
         /// Places the race buttons for the current screen shape (called again whenever the phone turns).
-        /// Landscape: steering bottom left, brake/gas/extras bottom right.
-        /// Portrait (1080 units wide): ◄ and ► in the two bottom corners under the thumbs, brake between them,
-        /// gas above the brake, the two extra buttons above the steering buttons.
+        /// Everything is described for "stick left" and mirrored when the player wants the stick on the right.
         /// </summary>
-        void Layout(bool portrait)
+        void Layout(bool isPortrait)
         {
-            Vector2 bl = new Vector2(0f, 0f), br = new Vector2(1f, 0f), tr = new Vector2(1f, 1f), bc = new Vector2(0.5f, 0f), tc = new Vector2(0.5f, 1f);
-            if (portrait)
+            portrait = isPortrait;
+            Vector2 tr = new Vector2(1f, 1f), bc = new Vector2(0.5f, 0f), tc = new Vector2(0.5f, 1f);
+            Place(pause, tr, new Vector2(-30f, -30f), new Vector2(130f, 130f));
+            Place(again, bc, new Vector2(-230f, 60f), new Vector2(420f, 130f));
+            Place(toMenu, bc, new Vector2(230f, 60f), new Vector2(420f, 130f));
+            // Portrait: below the HUD in the top left corner
+            if (portrait) Place(statusText.rectTransform, tc, new Vector2(0f, -470f), new Vector2(1000f, 60f));
+            else Place(statusText.rectTransform, tc, new Vector2(0f, -40f), new Vector2(1200f, 60f));
+            pedalsLaidOutFor = -1;
+        }
+
+        int pedalsLaidOutFor = -1;
+
+        /// <summary>
+        /// Gas outermost, brake further in, extras above them, on the side opposite the stick.
+        /// Without the gas button (auto gas) the brake takes the outer place.
+        /// </summary>
+        void LayoutPedals(bool gasOn)
+        {
+            int key = (gasOn ? 1 : 0) + (FlatSettings.StickRight ? 2 : 0) + (portrait ? 4 : 0);
+            if (key == pedalsLaidOutFor) return;
+            pedalsLaidOutFor = key;
+
+            bool mirror = FlatSettings.StickRight;
+            Vector2 corner = new Vector2(1f, 0f); // bottom right for "stick left"
+            float edge = portrait ? 30f : 40f;
+            float w = portrait ? 220f : 240f, gap = portrait ? 20f : 30f;
+            float pedalH = portrait ? 280f : 260f;
+            float outerX = -edge, innerX = -edge - w - gap;
+            float extrasY = 40f + pedalH + 30f;
+
+            PlaceMirrored(gas, corner, new Vector2(outerX, 40f), new Vector2(w, pedalH), mirror);
+            PlaceMirrored(brake, corner, new Vector2(gasOn ? innerX : outerX, 40f), new Vector2(w, pedalH), mirror);
+            PlaceMirrored(item, corner, new Vector2(outerX, extrasY), new Vector2(w, 140f), mirror);
+            PlaceMirrored(convert, corner, new Vector2(innerX, extrasY), new Vector2(w, 140f), mirror);
+        }
+
+        static void PlaceMirrored(Pad pad, Vector2 anchor, Vector2 position, Vector2 size, bool mirror)
+        {
+            if (mirror)
             {
-                Place(left, bl, new Vector2(30f, 40f), new Vector2(300f, 260f));
-                Place(right, br, new Vector2(-30f, 40f), new Vector2(300f, 260f));
-                Place(brake, bc, new Vector2(0f, 40f), new Vector2(300f, 260f));
-                Place(gas, bc, new Vector2(0f, 330f), new Vector2(300f, 200f));
-                Place(convert, bl, new Vector2(30f, 330f), new Vector2(300f, 140f));
-                Place(item, br, new Vector2(-30f, 330f), new Vector2(300f, 140f));
-                Place(pause, tr, new Vector2(-30f, -30f), new Vector2(130f, 130f));
-                Place(again, bc, new Vector2(-230f, 60f), new Vector2(420f, 130f));
-                Place(toMenu, bc, new Vector2(230f, 60f), new Vector2(420f, 130f));
-                // Below the HUD in the top left corner
-                Place(statusText.rectTransform, tc, new Vector2(0f, -470f), new Vector2(1000f, 60f));
+                anchor.x = 1f - anchor.x;
+                position.x = -position.x;
             }
-            else
-            {
-                Place(left, bl, new Vector2(40f, 40f), new Vector2(260f, 260f));
-                Place(right, bl, new Vector2(330f, 40f), new Vector2(260f, 260f));
-                Place(brake, br, new Vector2(-40f, 40f), new Vector2(240f, 240f));
-                Place(gas, br, new Vector2(-310f, 40f), new Vector2(240f, 240f));
-                Place(item, br, new Vector2(-40f, 310f), new Vector2(240f, 140f));
-                Place(convert, br, new Vector2(-310f, 310f), new Vector2(240f, 140f));
-                Place(pause, tr, new Vector2(-30f, -30f), new Vector2(130f, 130f));
-                Place(again, bc, new Vector2(-230f, 60f), new Vector2(420f, 130f));
-                Place(toMenu, bc, new Vector2(230f, 60f), new Vector2(420f, 130f));
-                Place(statusText.rectTransform, tc, new Vector2(0f, -40f), new Vector2(1200f, 60f));
-            }
+            Place(pad, anchor, position, size);
         }
 
         static void Place(Pad pad, Vector2 anchor, Vector2 position, Vector2 size)
@@ -405,49 +539,45 @@ namespace HoverRacer
 
         void BuildPauseMenu(RectTransform parent)
         {
+            const float rowH = 120f, gap = 16f, w = 680f;
             pausePanel = new GameObject("Pause Menu", typeof(RectTransform));
             var panel = (RectTransform)pausePanel.transform;
             panel.SetParent(parent, false);
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
-            panel.sizeDelta = new Vector2(900f, 980f);
+            panel.sizeDelta = new Vector2(w + 80f, 4f * rowH + 3f * gap + 80f);
             var plate = pausePanel.AddComponent<Image>();
             plate.color = PanelColor;
             plate.raycastTarget = false;
 
             Vector2 top = new Vector2(0.5f, 1f);
-            const float rowH = 84f, gap = 10f, w = 760f;
-            float y = -30f;
-            Pad Row(string name, int size = 34)
+            float y = -40f;
+            Pad Row(string name)
             {
-                Pad p = MakePad(panel, name, "", top, new Vector2(0f, y), new Vector2(w, rowH), size);
+                Pad p = MakePad(panel, name, "", top, new Vector2(0f, y), new Vector2(w, rowH), 44);
                 y -= rowH + gap;
                 return p;
             }
-            (Pad minus, Text label, Pad plus) Stepper(string name)
-            {
-                Pad minus = MakePad(panel, name + " -", "–", top, new Vector2(-w * 0.5f + 60f, y), new Vector2(120f, rowH), 48);
-                Pad plus = MakePad(panel, name + " +", "+", top, new Vector2(w * 0.5f - 60f, y), new Vector2(120f, rowH), 48);
-                Text label = MakeText(panel, name, 34, top, new Vector2(0f, y), new Vector2(w - 260f, rowH));
-                y -= rowH + gap;
-                return (minus, label, plus);
-            }
-
-            resume = Row("Resume", 40);
-            resume.label.text = Localization.Get("flat.resume");
-            steeringMode = Row("Steering Mode");
-            calibrate = Row("Calibrate");
-            calibrate.label.text = Localization.Get("flat.calibrate");
-            (angleMinus, angleLabel, anglePlus) = Stepper("Full Lock");
-            (deadMinus, deadLabel, deadPlus) = Stepper("Dead Zone");
-            invert = Row("Invert");
-            autoThrottle = Row("Auto Throttle");
-            cameraView = Row("Camera");
+            resume = Row("Resume");
+            options = Row("Options");
             resetBike = Row("Reset Bike");
-            resetBike.label.text = Localization.Get("flat.reset");
             mainMenu = Row("Main Menu");
-            mainMenu.label.text = Localization.Get("flat.menu");
 
             pausePanel.SetActive(false);
+        }
+
+        /// <summary>Button texts in the current language.</summary>
+        void Relabel()
+        {
+            brake.label.text = Localization.Get("flat.brake");
+            gas.label.text = Localization.Get("flat.gas");
+            item.label.text = Localization.Get("flat.item");
+            convert.label.text = Localization.Get("flat.convert");
+            again.label.text = Localization.Get("flat.again");
+            toMenu.label.text = Localization.Get("flat.menu");
+            resume.label.text = Localization.Get("flat.resume");
+            options.label.text = Localization.Get("menu.options");
+            resetBike.label.text = Localization.Get("flat.reset");
+            mainMenu.label.text = Localization.Get("flat.menu");
         }
 
         /// <summary>A race button whose place is set later by <see cref="Layout"/>.</summary>
@@ -496,6 +626,34 @@ namespace HoverRacer
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             return text;
+        }
+
+        static Sprite ringSprite, discSprite;
+
+        /// <summary>Round sprite drawn in code (no texture asset needed): a ring with a faint fill, or a solid disc.</summary>
+        static Sprite CircleSprite(bool ring)
+        {
+            Sprite cached = ring ? ringSprite : discSprite;
+            if (cached != null) return cached;
+            const int size = 128;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = ring ? "Stick Ring" : "Stick Knob" };
+            var pixels = new Color32[size * size];
+            float r = size * 0.5f - 1f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(size * 0.5f, size * 0.5f));
+                    float edge = Mathf.Clamp01(r - d);                // soft outer edge
+                    float a = ring ? Mathf.Max(Mathf.Clamp01(d - (r - 6f)) * edge, 0.25f * edge) : edge;
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            Sprite sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            if (ring) ringSprite = sprite; else discSprite = sprite;
+            return sprite;
         }
 
         /// <summary>
