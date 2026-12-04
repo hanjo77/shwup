@@ -31,7 +31,8 @@ Assets/HoverRacer/
   Scripts/XR/       HeadPoseTracker (Kopf → Kamera, Zentrieren)
   Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten), LoopShape (Looping-Mathematik),
                     TrackJson (Strecke als JSON: Knoten, Sections, Pads, Start; Hash = Fingerabdruck der Fahrbahn),
-                    StartFinishGate (setzt ein Tor-Modell auf die Rundenlinie t = 0 und legt eine Karolinie über die Fahrbahn)
+                    StartFinishGate (setzt ein Tor-Modell auf die Rundenlinie t = 0 und legt eine Karolinie über die Fahrbahn),
+                    ToriiRow (Reihe einfacher Neon-Torii über der Strecke, Fushimi-Inari-Stil, ersetzt die Pylonen)
   Scripts/Race/     RaceManager (Startaufstellung vor der Rundenlinie, Runden, Zeiten, Platzierung, Respawn, Events LapStarted/LapCompleted), LapTracker (Rundenzählung + Platzierung, testbar),
                     GhostRace (nimmt jede Runde auf, zeigt die beste Runde als durchsichtiges Bike), GhostData (Aufnahme + Binärformat, testbar),
                     GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts)
@@ -62,7 +63,7 @@ Assets/HoverRacer/
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog"),
                     AudioImportRules (Importeinstellungen der Sound-Files), SoundProfileMenu (HoverRacer > Sound Profile),
-                    TrackJsonTools ("HoverRacer/Track JSON": Export/Import), StartGateBuilder ("HoverRacer/Start Gate", "HoverRacer/Ghost")
+                    TrackJsonTools ("HoverRacer/Track JSON": Export/Import), StartGateBuilder ("HoverRacer/Start Gate", "HoverRacer/Torii Gates", "HoverRacer/Ghost")
                     MobileFlatBuild ("HoverRacer/Flat Mode/...": Editor-Vorschau, Android-Flat-APK, iOS-Xcode-Projekt; stellt Quest-Einstellungen danach wieder her)
   Content/Gates/    Start-Tor-Prefab (Cyberpunk-Torii) + Materialien – vom Builder nur angelegt, wenn sie fehlen ("Rebuild Gate Prefab" überschreibt)
   Content/Tracks/   auch <id>.track.json (Export der Strecken)

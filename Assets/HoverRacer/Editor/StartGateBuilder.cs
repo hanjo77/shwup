@@ -78,6 +78,55 @@ namespace HoverRacer.EditorTools
             Debug.Log($"Start gate added to {added} track scene(s).");
         }
 
+        // ======================================================================== Torii row (Fushimi Inari)
+
+        [MenuItem("HoverRacer/Torii Gates/Add or Rebuild Torii Row (hides pylons)", priority = 45)]
+        static void AddToriiRow()
+        {
+            var track = Object.FindFirstObjectByType<TrackGenerator>();
+            if (track == null)
+            {
+                EditorUtility.DisplayDialog("Torii Gates", "The open scene has no track (TrackGenerator).", "OK");
+                return;
+            }
+            var row = Object.FindFirstObjectByType<ToriiRow>();
+            if (row == null)
+            {
+                var go = new GameObject("Torii Row");
+                Undo.RegisterCreatedObjectUndo(go, "Add Torii Row");
+                row = go.AddComponent<ToriiRow>();
+                row.track = track;
+            }
+            if (row.bodyMaterial == null) row.bodyMaterial = LacquerMaterial();
+            if (row.neonMaterial == null) row.neonMaterial = NeonMaterial();
+            row.Rebuild();
+            SetPylonsActive(false);
+            Selection.activeGameObject = row.gameObject;
+            EditorSceneManager.MarkSceneDirty(row.gameObject.scene);
+            Debug.Log($"Torii row: {row.transform.childCount} gates. Change spacing and size on 'Torii Row', then use this menu again.");
+        }
+
+        [MenuItem("HoverRacer/Torii Gates/Remove Torii Row (shows pylons)", priority = 46)]
+        static void RemoveToriiRow()
+        {
+            var row = Object.FindFirstObjectByType<ToriiRow>();
+            if (row != null) Undo.DestroyObjectImmediate(row.gameObject);
+            SetPylonsActive(true);
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
+
+        /// <summary>Shows or hides the neon pylons of "HoverRacer/Rebuild Decoration" (they are only hidden, never deleted).</summary>
+        static void SetPylonsActive(bool active)
+        {
+            foreach (Transform tr in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!tr.name.StartsWith("Pylon ") || tr.parent == null || tr.parent.name != "Decoration") continue;
+                if (tr.gameObject.activeSelf == active) continue;
+                Undo.RecordObject(tr.gameObject, "Toggle Pylons");
+                tr.gameObject.SetActive(active);
+            }
+        }
+
         static StartFinishGate AddToScene()
         {
             var existing = Object.FindFirstObjectByType<StartFinishGate>();
@@ -114,12 +163,12 @@ namespace HoverRacer.EditorTools
 
             Shader lit = Shader.Find("Universal Render Pipeline/Lit");
             // The lacquer glows a little magenta itself, so the whole gate reads as neon, not only the tubes
-            Material lacquer = GetOrCreate("Gate_Lacquer", lit, new Color(0.35f, 0.02f, 0.12f), magenta * 0.35f, 0.75f, 0.2f);
+            Material lacquer = LacquerMaterial();
             Material metal = GetOrCreate("Gate_DarkMetal", lit, new Color(0.08f, 0.08f, 0.1f), Color.black, 0.6f, 0.8f);
-            Material neonMagenta = GetOrCreate("Gate_NeonMagenta", lit, Color.black, magenta * 4f, 0.5f, 0f);
-            Material lantern = GetOrCreate("Gate_Lantern", lit, new Color(0.6f, 0.1f, 0.05f), new Color(1f, 0.35f, 0.1f) * 2.5f, 0.3f, 0f);
-            Material sign = GetOrCreate("Gate_Sign", lit, Color.black, magenta * 3f, 0.8f, 0f);
-            Material banner = GetOrCreate("Gate_Banner", lit, new Color(0.1f, 0f, 0.08f), magenta * 1.5f, 0.4f, 0f);
+            // All glowing parts use the same material as the neon pylons of the track (Generated/Pylon), which glows
+            // reliably on every platform. Change its colour there, or give single parts your own material in the prefab.
+            Material neonMagenta = NeonMaterial();
+            Material lantern = neonMagenta, sign = neonMagenta, banner = neonMagenta;
             Material line = GetOrCreateLineMaterial(lit);
             Material roadGlow = GetOrCreateRoadGlowMaterial(magenta);
 
@@ -174,6 +223,21 @@ namespace HoverRacer.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log($"Built {PrefabPath}. Edit it freely - only 'Rebuild Gate Prefab' overwrites it.");
             return prefab;
+        }
+
+        /// <summary>The glowing neon material shared with the track's pylons (Generated/Pylon.mat).</summary>
+        internal static Material NeonMaterial()
+        {
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            return GetOrCreateMaterial("Pylon", lit, NeonMagenta * 0.3f, NeonMagenta * 3f, null, Vector2.one, 0.5f, 0f, false);
+        }
+
+        /// <summary>The lacquer of the gates (Content/Gates/Gate_Lacquer.mat), created when missing.</summary>
+        internal static Material LacquerMaterial()
+        {
+            EnsureFolder(GateDir);
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            return GetOrCreate("Gate_Lacquer", lit, new Color(0.35f, 0.02f, 0.12f), new Color(1f, 0.1f, 0.75f) * 0.35f, 0.75f, 0.2f);
         }
 
         static Material GetOrCreate(string name, Shader shader, Color baseColor, Color emission, float smoothness, float metallic)

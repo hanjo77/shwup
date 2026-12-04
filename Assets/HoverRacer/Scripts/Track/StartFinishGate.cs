@@ -150,7 +150,7 @@ namespace HoverRacer
         {
             if (roadGlowMaterial == null) { if (glowObject != null) glowObject.SetActive(false); return; }
             // Several rows along the track, so the strip follows curves; the texture fades out towards all edges
-            BuildStrip(ref glowObject, ref glowMesh, GlowName, t, roadGlowLength, 12, track.crossSegments, lift * 0.5f,
+            BuildStrip(ref glowObject, ref glowMesh, GlowName, t, roadGlowLength, 12, track.crossSegments, lift + 0.03f,
                 Vector2.one, roadGlowMaterial);
         }
 
