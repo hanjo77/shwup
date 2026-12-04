@@ -65,8 +65,10 @@ Assets/HoverRacer/
                     AudioImportRules (Importeinstellungen der Sound-Files), SoundProfileMenu (HoverRacer > Sound Profile),
                     TrackJsonTools ("HoverRacer/Track JSON": Export/Import), StartGateBuilder ("HoverRacer/Start Gate", "HoverRacer/Torii Gates", "HoverRacer/Ghost")
                     AppIconSetup ("HoverRacer/App Icons/Apply To Player Settings": setzt die Icons aus Icons/ für Standard, iOS und Android inkl. adaptiv)
+                    IconShotRenderer + AppIconComposer ("HoverRacer/App Icons/Render Shots", "Build Icons From Render"): rendert Bike + Fahrer scharf in einer Vorschau-Szene
+                    (Werte in Icons/IconShotSettings.asset: Pose, Kamera, Licht, Grössen; transparent per Schwarz/Weiss-Doppelrendering) nach StoreArt/Renders und baut daraus alle App-Icons
                     MobileFlatBuild ("HoverRacer/Flat Mode/...": Editor-Vorschau, Android-Flat-APK, iOS-Xcode-Projekt; stellt Quest-Einstellungen danach wieder her)
-  Icons/            App-Icons (1024er Master, Android adaptiv Vorder-/Hintergrund, rund) – erzeugt mit Tools/Icons/make_icons.py, Quest-Store-Bilder liegen in StoreArt/Quest (ausserhalb von Assets)
+  Icons/            App-Icons (1024er Master, Android adaptiv Vorder-/Hintergrund, rund) – erzeugt per "Build Icons From Render" (erste Version aus einem Screenshot mit Tools/Icons/make_icons.py), Quest-Store-Bilder liegen in StoreArt/Quest (ausserhalb von Assets)
   Content/Gates/    Start-Tor-Prefab (Cyberpunk-Torii) + Materialien – vom Builder nur angelegt, wenn sie fehlen ("Rebuild Gate Prefab" überschreibt)
   Content/Tracks/   auch <id>.track.json (Export der Strecken)
   Content/Riders/<Name>/ Fahrer-Modell (FBX, Ruhepose = Sitzpose, _Body/_Head mit _LOD0.._LOD2), Palettentextur + Lackmaske, Rider Definition

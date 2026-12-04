@@ -114,7 +114,23 @@ namespace HoverRacer
 
             float steer = controls != null ? controls.Steer : 0f;
             lean = Mathf.Lerp(lean, steer, 1f - Mathf.Exp(-def.leanSpeed * Time.deltaTime));
+            ApplyPose();
+        }
 
+        /// <summary>
+        /// Poses the rider once, outside of play mode (LateUpdate does not run there), e.g. for icon renders.
+        /// <paramref name="leanAmount"/> is like steering: -1 full left, +1 full right.
+        /// </summary>
+        public void PoseStill(float leanAmount)
+        {
+            if (def == null) return;
+            for (int i = 0; i < posed.Count; i++) posed[i].localRotation = restRotations[i];
+            lean = leanAmount;
+            ApplyPose();
+        }
+
+        void ApplyPose()
+        {
             // Player: the neck follows the real head's movement away from its neutral (recentered) pose.
             // The rig does not lean with the bike, so the body also stays upright under the head when the bike tilts.
             if (IsPlayer && rig != null) BendSpineTowards(rig.TransformPoint(neckInRig + head.transform.localPosition));
