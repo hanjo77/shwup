@@ -254,7 +254,7 @@ namespace HoverRacer.EditorTools
             {
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", emission);
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // "None" leaves the material dark in Unity 6.3
             }
             else
             {
@@ -319,7 +319,7 @@ namespace HoverRacer.EditorTools
             mat.EnableKeyword("_EMISSION");
             mat.SetTexture("_EmissionMap", tex);
             mat.SetColor("_EmissionColor", Color.white * 0.35f);
-            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // "None" leaves the material dark in Unity 6.3
             AssetDatabase.CreateAsset(mat, path);
             return mat;
         }

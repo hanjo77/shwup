@@ -402,7 +402,7 @@ namespace HoverRacer.EditorTools
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", emission);
                 if (map != null) mat.SetTexture("_EmissionMap", map); // only the grid lines glow
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // "None" leaves the material dark in Unity 6.3
             }
             if (doubleSided) mat.SetFloat("_Cull", 0f); // visible from both sides (tubes from outside)
             EditorUtility.SetDirty(mat);
