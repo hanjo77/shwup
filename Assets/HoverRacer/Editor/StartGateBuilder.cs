@@ -25,6 +25,20 @@ namespace HoverRacer.EditorTools
             EditorGUIUtility.PingObject(prefab);
         }
 
+        [MenuItem("HoverRacer/Start Gate/Rebuild Gate Prefab (overwrites your changes)", priority = 43)]
+        static void RebuildPrefab()
+        {
+            if (!EditorUtility.DisplayDialog("Start Gate",
+                    "Builds the gate prefab and its Gate_ materials again with the current builder settings (neon magenta).\n" +
+                    "Your changes to the prefab and those materials are lost. Gates in the scenes update automatically.",
+                    "Rebuild", "Cancel")) return;
+            overwrite = true;
+            try { Selection.activeObject = BuildPrefab(); }
+            finally { overwrite = false; }
+        }
+
+        static bool overwrite; // set while "Rebuild" runs: existing prefab and materials get the builder's values again
+
         [MenuItem("HoverRacer/Start Gate/Add to Open Scene", priority = 41)]
         static void AddToOpenScene()
         {
@@ -90,16 +104,22 @@ namespace HoverRacer.EditorTools
         internal static GameObject GetOrCreatePrefab()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            if (prefab != null) return prefab;
+            return prefab != null ? prefab : BuildPrefab();
+        }
+
+        static GameObject BuildPrefab()
+        {
             EnsureFolder(GateDir);
+            var magenta = new Color(1f, 0.1f, 0.75f);
 
             Shader lit = Shader.Find("Universal Render Pipeline/Lit");
-            Material lacquer = GetOrCreate("Gate_Lacquer", lit, new Color(0.45f, 0.03f, 0.05f), Color.black, 0.75f, 0.2f);
+            // The lacquer glows a little magenta itself, so the whole gate reads as neon, not only the tubes
+            Material lacquer = GetOrCreate("Gate_Lacquer", lit, new Color(0.35f, 0.02f, 0.12f), magenta * 0.35f, 0.75f, 0.2f);
             Material metal = GetOrCreate("Gate_DarkMetal", lit, new Color(0.08f, 0.08f, 0.1f), Color.black, 0.6f, 0.8f);
-            Material neonMagenta = GetOrCreate("Gate_NeonMagenta", lit, Color.black, new Color(1f, 0.1f, 0.75f) * 4f, 0.5f, 0f);
+            Material neonMagenta = GetOrCreate("Gate_NeonMagenta", lit, Color.black, magenta * 4f, 0.5f, 0f);
             Material lantern = GetOrCreate("Gate_Lantern", lit, new Color(0.6f, 0.1f, 0.05f), new Color(1f, 0.35f, 0.1f) * 2.5f, 0.3f, 0f);
-            Material sign = GetOrCreate("Gate_Sign", lit, Color.black, new Color(1f, 0.1f, 0.75f) * 1.5f, 0.8f, 0f);
-            Material banner = GetOrCreate("Gate_Banner", lit, new Color(0.1f, 0f, 0.08f), new Color(1f, 0.1f, 0.75f) * 0.8f, 0.4f, 0f);
+            Material sign = GetOrCreate("Gate_Sign", lit, Color.black, magenta * 3f, 0.8f, 0f);
+            Material banner = GetOrCreate("Gate_Banner", lit, new Color(0.1f, 0f, 0.08f), magenta * 1.5f, 0.4f, 0f);
             Material line = GetOrCreateLineMaterial(lit);
 
             var root = new GameObject("Cyberpunk Start Gate");
@@ -118,8 +138,9 @@ namespace HoverRacer.EditorTools
                 string s = side < 0 ? "Left" : "Right";
                 Part(PrimitiveType.Cylinder, model, $"Pillar {s}", new Vector3(side * pillarX, height * 0.5f, 0f), Vector3.zero, new Vector3(1.4f, height * 0.5f, 1.4f), lacquer);
                 Part(PrimitiveType.Cube, model, $"Pillar Base {s}", new Vector3(side * pillarX, 0.4f, 0f), Vector3.zero, new Vector3(2.2f, 0.8f, 2.2f), metal);
-                // Neon tube along the inner side of the pillar, facing the riders
-                Part(PrimitiveType.Cube, model, $"Neon Pillar {s}", new Vector3(side * (pillarX - 0.72f), height * 0.5f, -0.3f), Vector3.zero, new Vector3(0.08f, height - 1f, 0.08f), neonMagenta);
+                // Neon tubes on the inner and outer side of the pillar, facing the riders (thick enough to read from afar)
+                Part(PrimitiveType.Cube, model, $"Neon Pillar Inner {s}", new Vector3(side * (pillarX - 0.62f), height * 0.5f, -0.45f), Vector3.zero, new Vector3(0.2f, height - 1f, 0.2f), neonMagenta);
+                Part(PrimitiveType.Cube, model, $"Neon Pillar Outer {s}", new Vector3(side * (pillarX + 0.62f), height * 0.5f, -0.45f), Vector3.zero, new Vector3(0.2f, height - 1f, 0.2f), neonMagenta);
                 // Upturned end of the top beam
                 Part(PrimitiveType.Cube, model, $"Top Beam End {s}", new Vector3(side * 13.3f, 12.75f, 0f), new Vector3(0f, 0f, side * 10f), new Vector3(3f, 0.9f, 1.8f), lacquer);
                 // Hanging lantern with its cord
@@ -133,8 +154,9 @@ namespace HoverRacer.EditorTools
             Part(PrimitiveType.Cube, model, "Top Beam", new Vector3(0f, 12.4f, 0f), Vector3.zero, new Vector3(24f, 0.9f, 1.8f), lacquer);
             Part(PrimitiveType.Cube, model, "Second Beam", new Vector3(0f, 11.65f, 0f), Vector3.zero, new Vector3(22.5f, 0.6f, 1.4f), metal);
             Part(PrimitiveType.Cube, model, "Tie Beam", new Vector3(0f, 9f, 0f), Vector3.zero, new Vector3(22f, 0.7f, 0.7f), lacquer);
-            Part(PrimitiveType.Cube, model, "Neon Top", new Vector3(0f, 11.3f, -0.72f), Vector3.zero, new Vector3(22.5f, 0.08f, 0.08f), neonMagenta);
-            Part(PrimitiveType.Cube, model, "Neon Tie Beam", new Vector3(0f, 8.6f, -0.38f), Vector3.zero, new Vector3(22f, 0.08f, 0.08f), neonMagenta);
+            Part(PrimitiveType.Cube, model, "Neon Top Edge", new Vector3(0f, 12.85f, -0.95f), Vector3.zero, new Vector3(24f, 0.2f, 0.2f), neonMagenta);
+            Part(PrimitiveType.Cube, model, "Neon Top", new Vector3(0f, 11.3f, -0.75f), Vector3.zero, new Vector3(22.5f, 0.2f, 0.2f), neonMagenta);
+            Part(PrimitiveType.Cube, model, "Neon Tie Beam", new Vector3(0f, 8.55f, -0.42f), Vector3.zero, new Vector3(22f, 0.2f, 0.2f), neonMagenta);
 
             // Gakuzuka: the plaque between the beams. Give "Gate_Sign" a texture with your kanji (e.g. スタート)
             Part(PrimitiveType.Cube, model, "Sign Frame", new Vector3(0f, 10.35f, 0f), Vector3.zero, new Vector3(2.4f, 2.6f, 0.35f), metal);
@@ -145,10 +167,10 @@ namespace HoverRacer.EditorTools
             foreach (Transform child in model.GetComponentsInChildren<Transform>())
                 GameObjectUtility.SetStaticEditorFlags(child.gameObject, StaticEditorFlags.BatchingStatic);
 
-            prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
-            Debug.Log($"Created {PrefabPath}. Edit it freely - the builder won't overwrite it.");
+            Debug.Log($"Built {PrefabPath}. Edit it freely - only 'Rebuild Gate Prefab' overwrites it.");
             return prefab;
         }
 
@@ -156,8 +178,9 @@ namespace HoverRacer.EditorTools
         {
             string path = $"{GateDir}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat != null) return mat;
-            mat = new Material(shader);
+            if (mat != null && !overwrite) return mat;
+            bool isNew = mat == null;
+            if (isNew) mat = new Material(shader);
             mat.SetColor("_BaseColor", baseColor);
             mat.SetFloat("_Smoothness", smoothness);
             mat.SetFloat("_Metallic", metallic);
@@ -167,7 +190,13 @@ namespace HoverRacer.EditorTools
                 mat.SetColor("_EmissionColor", emission);
                 mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
-            AssetDatabase.CreateAsset(mat, path);
+            else
+            {
+                mat.DisableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", Color.black);
+            }
+            if (isNew) AssetDatabase.CreateAsset(mat, path);
+            else EditorUtility.SetDirty(mat);
             return mat;
         }
 
