@@ -268,7 +268,7 @@ namespace HoverRacer
                 FaceTiltTracker face = FaceTiltTracker.Instance;
                 text = face.State switch
                 {
-                    FaceTrackingState.Unsupported => Localization.Get("flat.head.unsupported"),
+                    FaceTrackingState.Unsupported => Localization.Get("flat.head.unsupported") + "  #" + face.FailCode,
                     FaceTrackingState.Starting => Localization.Get("flat.head.starting"),
                     FaceTrackingState.NoFace => Localization.Get("flat.head.noface"),
                     _ => paused ? Localization.Format("flat.live", Mathf.RoundToInt(face.RollDegrees - FlatSettings.HeadZero), Mathf.RoundToInt(Steer * 100f)) : ""

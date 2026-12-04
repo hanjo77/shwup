@@ -35,6 +35,20 @@ namespace HoverRacer
 
         public bool IsTracking => State == FaceTrackingState.Tracking;
 
+        /// <summary>
+        /// Why face tracking is unsupported (shown as "#n" next to the message, details in the device log):
+        /// 1 = no XR settings, 2 = no AR loader (ARKit/ARCore not ticked in XR Plug-in Management),
+        /// 3 = AR not available on this device, 4 = no face tracking subsystem (iOS: 'Face Tracking' not ticked under Apple ARKit).
+        /// </summary>
+        public int FailCode { get; private set; }
+
+        void Fail(int code, string details)
+        {
+            FailCode = code;
+            State = FaceTrackingState.Unsupported;
+            Debug.LogWarning($"[HoverRacer] Head steering unavailable (#{code}): {details}");
+        }
+
         static FaceTiltTracker instance;
 
         /// <summary>The running tracker, started on first use (it then lives across scenes, so the camera starts only once).</summary>
@@ -66,18 +80,23 @@ namespace HoverRacer
             // 1. The AR plug-in (ARKit / ARCore loader) must be running. The flat builds start it with the app;
             //    if not (e.g. "Initialize XR on Startup" is off), start it here.
             XRManagerSettings manager = XRGeneralSettings.Instance != null ? XRGeneralSettings.Instance.Manager : null;
-            if (manager == null) { State = FaceTrackingState.Unsupported; yield break; }
+            if (manager == null) { Fail(1, "no XRGeneralSettings in this build."); yield break; }
             if (manager.activeLoader == null)
             {
                 yield return manager.InitializeLoader();
-                if (manager.activeLoader == null) { State = FaceTrackingState.Unsupported; yield break; }
+                if (manager.activeLoader == null)
+                {
+                    Fail(2, "no AR loader could start. Build with 'HoverRacer > Flat Mode > Build iOS Xcode Project' " +
+                            "or tick Apple ARKit (iOS) / Google ARCore (Android) under Project Settings > XR Plug-in Management.");
+                    yield break;
+                }
                 manager.StartSubsystems();
             }
 
             // 2. Is AR available on this device at all (ARCore may need to be installed from the Play Store)?
             if (ARSession.state == ARSessionState.None || ARSession.state == ARSessionState.CheckingAvailability)
                 yield return ARSession.CheckAvailability();
-            if (ARSession.state == ARSessionState.Unsupported) { State = FaceTrackingState.Unsupported; yield break; }
+            if (ARSession.state == ARSessionState.Unsupported) { Fail(3, "ARSession reports this device as unsupported."); yield break; }
 
             // 3. Build the hidden AR rig: session + origin with a (never rendering) camera that asks for the selfie camera
             var sessionGO = new GameObject("AR Session");
@@ -109,9 +128,8 @@ namespace HoverRacer
             yield return null;
             if (faces.subsystem == null)
             {
-                Debug.LogWarning("[HoverRacer] Face tracking is not available on this device " +
-                                 "(iOS: needs an iPhone XS/XR or newer and 'Face Tracking' ticked in XR Plug-in Management > Apple ARKit).");
-                State = FaceTrackingState.Unsupported;
+                Fail(4, "no face tracking subsystem (loader: " + manager.activeLoader.name + "). " +
+                        "iOS: tick 'Face Tracking' under Project Settings > XR Plug-in Management > Apple ARKit, then rebuild.");
                 yield break;
             }
             State = FaceTrackingState.NoFace;
