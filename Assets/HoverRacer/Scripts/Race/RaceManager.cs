@@ -33,6 +33,9 @@ namespace HoverRacer
         public float gridRowSpacing = 12f;
         [Tooltip("Sideways distance of a grid slot from the track centre (m)")]
         public float gridLaneOffset = 3.5f;
+        [Tooltip("The front row starts this many metres before the lap line (the start gate), so everyone sees the gate " +
+                 "at the start and lap 1 is a whole lap; its time starts when you cross the line. 0 = grid from Start T forward")]
+        [Min(0f)] public float gridDistanceBeforeLine = 8f;
         [Tooltip("Off = opponents drive through you like ghosts (no bumps, calmer in VR)")]
         public bool bikeCollisions = true;
 
@@ -85,6 +88,8 @@ namespace HoverRacer
         public float Progress => laps.T;
         /// <summary>Player progress in laps (see <see cref="LapTracker.Total"/>), used for positions and AI catch-up.</summary>
         public float TotalProgress => laps.Total;
+        /// <summary>The player started behind the line and hasn't crossed it yet (lap 1 not started).</summary>
+        public bool WaitingForStart => laps.WaitingForStart;
         /// <summary>Player's race position (1 = leading).</summary>
         public int Position { get; private set; } = 1;
         /// <summary>Number of bikes in the race including the player.</summary>
@@ -136,7 +141,7 @@ namespace HoverRacer
         {
             opponents.RemoveAll(ai => ai == null);
             lastSafeT = startT;
-            laps.Reset(startT);
+            laps.Reset(startT); // PlaceStartGrid resets it again with the player's grid position
             PlaceStartGrid();
             if (!bikeCollisions) DisableBikeCollisions();
             if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
@@ -297,13 +302,20 @@ namespace HoverRacer
             if (track == null) return;
             int count = 1 + opponents.Count;
             float length = Mathf.Max(1f, track.Length);
+            float lane = count > 1 ? gridLaneOffset : 0f;
+            RaceStandings.GridSlot(0, count, gridRowSpacing, lane, out float frontAhead, out _);
             // Opponents take the front slots, the player starts from the back of the grid
             for (int slot = 0; slot < count; slot++)
             {
-                RaceStandings.GridSlot(slot, count, gridRowSpacing, count > 1 ? gridLaneOffset : 0f, out float ahead, out float lateral);
-                float t = track.IsClosed ? Mathf.Repeat(startT + ahead / length, 1f) : Mathf.Clamp01(startT + ahead / length);
+                RaceStandings.GridSlot(slot, count, gridRowSpacing, lane, out float ahead, out float lateral);
+                float t = RaceStandings.GridT(startT, ahead, frontAhead, gridDistanceBeforeLine, length, track.IsClosed);
                 if (slot < opponents.Count) opponents[slot].PlaceOnGrid(t, lateral);
-                else PlaceBike(bike, t, lateral);
+                else
+                {
+                    PlaceBike(bike, t, lateral);
+                    laps.Reset(t);
+                    lastSafeT = t;
+                }
             }
         }
 
@@ -348,6 +360,12 @@ namespace HoverRacer
             float t = track.GetNearestT(bike.transform.position, out float distance);
             if (bike.IsGrounded) lastSafeT = t;
             if (laps.Sample(t, track.IsClosed)) CompleteLap();
+            if (laps.JustStarted)
+            {
+                // Crossed the line coming from the grid: lap 1 (and its time) begins now
+                CurrentLapTime = 0f;
+                LapStarted?.Invoke();
+            }
 
             if (!Finished) UpdatePosition();
 

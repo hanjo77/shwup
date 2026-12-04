@@ -7,6 +7,36 @@ namespace HoverRacer.Tests
     public class RaceAITests
     {
         [Test]
+        public void LapTracker_StartBehindLine_FirstCrossingStartsLap1()
+        {
+            var laps = new LapTracker(0.98f);
+            Assert.That(laps.WaitingForStart, Is.True);
+            Assert.That(laps.Total, Is.EqualTo(-0.02f).Within(1e-4f), "slightly before the line");
+
+            Assert.That(laps.Sample(0.01f), Is.False, "crossing the line from the grid completes no lap");
+            Assert.That(laps.JustStarted, Is.True);
+            Assert.That(laps.Lap, Is.EqualTo(1));
+            Assert.That(laps.Total, Is.EqualTo(0.01f).Within(1e-4f));
+
+            laps.Sample(0.5f);
+            Assert.That(laps.JustStarted, Is.False);
+            laps.Sample(0.95f);
+            Assert.That(laps.Sample(0.02f), Is.True, "a whole lap later");
+            Assert.That(laps.Lap, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void GridT_MovesTheGridBehindTheLine()
+        {
+            // 4 bikes, rows 12 m apart: front row 12 m ahead of the back row
+            float front = RaceStandings.GridT(0f, 12f, 12f, 8f, 1000f, true);
+            float back = RaceStandings.GridT(0f, 0f, 12f, 8f, 1000f, true);
+            Assert.That(front, Is.EqualTo(0.992f).Within(1e-4f), "front row 8 m before the line");
+            Assert.That(back, Is.EqualTo(0.980f).Within(1e-4f));
+            Assert.That(RaceStandings.GridT(0f, 12f, 12f, 0f, 1000f, true), Is.EqualTo(0.012f).Within(1e-4f), "0 = old grid");
+        }
+
+        [Test]
         public void LapTracker_CountsLapOnlyAfterHalfway()
         {
             var laps = new LapTracker(0f);

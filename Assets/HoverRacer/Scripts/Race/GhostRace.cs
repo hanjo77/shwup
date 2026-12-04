@@ -55,7 +55,8 @@ namespace HoverRacer
 
             race.LapStarted += OnLapStarted;
             race.LapCompleted += OnLapCompleted;
-            OnLapStarted(); // the first lap is already running
+            // Starting from the grid behind the line: recording begins when the line is crossed (LapStarted)
+            if (!race.WaitingForStart) OnLapStarted();
         }
 
         void OnDestroy()
@@ -111,7 +112,7 @@ namespace HoverRacer
 
         void UpdateGhost(float lapTime)
         {
-            bool show = best != null && GhostStore.ShowGhost && !race.Finished && lapTime <= best.Duration;
+            bool show = best != null && GhostStore.ShowGhost && !race.Finished && !race.WaitingForStart && lapTime <= best.Duration;
             if (!show)
             {
                 if (ghostObject != null) ghostObject.SetActive(false);
