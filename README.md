@@ -6,7 +6,7 @@
 
 Lean into the curves, tuck for speed, and pedal your way to the podium.
 
-![Unity](https://img.shields.io/badge/Unity-6000.0.49f1-000000?logo=unity&logoColor=white)
+![Unity](https://img.shields.io/badge/Unity-6000.3.29f1-000000?logo=unity&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Meta%20Quest-1c1e20?logo=meta&logoColor=white)
 ![XR](https://img.shields.io/badge/XR-OpenXR-ff00ff)
 ![Render pipeline](https://img.shields.io/badge/Render-URP-00e5ff)
@@ -103,14 +103,16 @@ over Bluetooth Low Energy and uses it as throttle. The trigger keeps working as 
   cadence sensors.
 - Thrust starts at **10 rpm** and reaches full power at **75 rpm** by default. Both thresholds can be adjusted
   in the options menu.
-- Runs on Quest (Android) only. Bluetooth permissions are added to the Android manifest automatically.
+- Runs on Quest/Android and on iPhone/iPad (the flat phone version). The Bluetooth permissions are added to the
+  Android manifest and the iOS Info.plist automatically; the phone asks once whether SHWUP may use Bluetooth.
 - Most sensors accept only one connection at a time, so close other fitness apps first.
 - ⚠️ The **VZfit VZ-S sensor kit is not supported**. It only streams data after a licensed handshake through the
   VZfit app, and SHWUP does not work around that licence check.
 
 ## 🧰 Requirements
 
-- **Unity 6000.0.49f1** (Unity 6 LTS) with the **Android Build Support** module (incl. OpenJDK and Android SDK/NDK)
+- **Unity 6000.3.29f1** (Unity 6.3 LTS) with the **Android Build Support** module (incl. OpenJDK and Android SDK/NDK);
+  for iPhone builds on a Mac also **iOS Build Support** (see [Docs/UnityVersion.md](Docs/UnityVersion.md))
 - A **Meta Quest** headset (Quest 2, Quest 3 or Quest Pro) with developer mode enabled
 - Packages (installed automatically from `Packages/manifest.json`):
   Universal Render Pipeline, OpenXR, XR Plugin Management, Input System, Splines, Test Framework
@@ -120,7 +122,7 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 
 ## 🚀 Getting started
 
-1. **Clone** the repository and open the folder with Unity Hub using Unity **6000.0.49f1**.
+1. **Clone** the repository and open the folder with Unity Hub using Unity **6000.3.29f1**.
 2. Let Unity import the project and resolve the packages.
 3. Use the **HoverRacer** menu in the Unity menu bar to generate the scenes:
 
@@ -145,6 +147,44 @@ Performance targets: a stable 72 fps on Quest 2 and 90 fps on Quest 3.
 2. Make sure the menu scene is first in the scene list (`Build Menu Scene` does this for you), followed by the race scene.
 3. In **Project Settings → XR Plug-in Management**, enable **OpenXR** on the Android tab with the Meta Quest feature group.
 4. Connect your Quest via USB, select it as the run device and click **Build And Run**.
+
+## 📱 Phone version (flat, iOS and Android)
+
+The same project also builds a normal-screen version for phones and tablets. Nothing changes for the Quest:
+the race scenes stay as they are, and the flat set-up is made in code when a race starts (`Scripts/Flat/`).
+
+- 🎥 **Chase camera** behind the bike (or the cockpit view, switchable in the pause menu).
+- 👆 **Controls**: big ◄ ► buttons, brake, extra and *+energy* buttons; gas is automatic (switchable).
+- 📲 **Tilt steering**: turn the phone like a steering wheel.
+- 🙂 **Head steering**: tilt your head in front of the selfie camera (AR Foundation face tracking: ARKit on
+  iPhone XS/XR and newer, ARCore Augmented Faces on Android). The camera only runs while head steering is chosen;
+  nothing is shown, recorded or sent. Devices without face tracking fall back to the buttons.
+- ⏸️ **Pause menu** (II, top right, or the Android back button): steering mode, *calibrate* (current angle =
+  straight ahead), full-lock angle, dead zone, left/right swap, automatic gas, camera view, reset bike, main menu.
+  Values are tuned in **Assets → Create → HoverRacer → Flat Profile** (put it in `Resources/`): camera distance,
+  field of view, response curve, frame rate, render scale.
+
+**Try it in the editor:** **HoverRacer → Flat Mode → Preview in Editor**, then press Play. The mouse acts as a finger
+(tilt and head steering need a real device). Switch the preview off again for VR testing.
+
+**Android (flat APK):** **HoverRacer → Flat Mode → Build Android Flat APK**. The script swaps OpenXR for ARCore,
+sets the `HOVER_FLAT` define, the package name `com.Hanjo.SHWUP.flat` (so it installs next to the Quest app),
+landscape and OpenGL ES 3, builds to `Builds/Android-Flat/`, and then restores every Quest setting.
+Install with `adb install -r Builds/Android-Flat/SHWUP-Flat.apk`. Package name, Apple team and output folder
+are in **HoverRacer → Flat Mode → Build Settings**.
+
+**iOS (needs a Mac with Xcode and an Apple developer account):**
+1. On the Mac, install Unity Hub with Unity **6000.0.49f1** and the **iOS Build Support** module, and Xcode from the App Store.
+   Sign in to Xcode with your Apple ID (**Xcode → Settings → Accounts**).
+2. Open the project, then **HoverRacer → Flat Mode → Build Settings**: enter your **bundle id** (it must be unique,
+   e.g. `ch.yourname.shwup`) and your **Team ID** (developer.apple.com → Membership).
+3. **HoverRacer → Flat Mode → Build iOS Xcode Project**. It ticks *Apple ARKit* and *Face Tracking* under
+   **Project Settings → XR Plug-in Management** (iOS tab), sets the camera permission text and exports to `Builds/iOS/`.
+   (You can also export on Windows with the iOS module and copy the folder to the Mac.)
+4. Open `Builds/iOS/Unity-iPhone.xcodeproj` in Xcode. Under **Signing & Capabilities** tick *Automatically manage signing*
+   and pick your team.
+5. Connect the iPhone, turn on **Settings → Privacy & Security → Developer Mode** on the phone, pick it as the run
+   target and press ▶ (Run). For TestFlight / the App Store: **Product → Archive**.
 
 ## 🔊 Sound files
 
@@ -274,7 +314,8 @@ Assets/HoverRacer/
   Scripts/Energy/        Bike energy, collision damage, system failure, hit feedback
   Scripts/Items/         Extras (Item Definitions, slot, Turbo, Shield) and pickup pads
   Scripts/Comfort/       Speed vignette, comfort settings (camera shake)
-  Editor/                Scene builders, Loop Tool, Pad Tool, AI opponent builder, Android manifest setup
+  Scripts/Flat/          Phone version: chase camera, on-screen controls, tilt and head (selfie camera) steering
+  Editor/                Scene builders, Loop Tool, Pad Tool, AI opponent builder, Android manifest setup, flat phone builds
   Tests/Editor/          EditMode tests
   Content/               Your Track and Bike Definitions (+ track preview pictures)
   Resources/             ContentCatalog: which tracks and bikes the menu offers
@@ -284,7 +325,7 @@ Assets/Plugins/Android/  CadenceBle.java, the BLE client for the CSC profile
 
 ## 🧪 Tests
 
-Pure logic (loop math, lap counting and positions, AI math, cadence parsing, localization completeness) is covered
+Pure logic (loop math, lap counting and positions, AI math, cadence parsing, flat steering math, localization completeness) is covered
 by EditMode tests. Run them via **Window → General → Test Runner → EditMode → Run All**.
 
 ## 🌍 Adding a language or text

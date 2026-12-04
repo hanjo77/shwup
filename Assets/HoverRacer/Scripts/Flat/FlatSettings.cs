@@ -1,0 +1,117 @@
+using UnityEngine;
+
+namespace HoverRacer
+{
+    /// <summary>How the player steers in flat (phone) mode.</summary>
+    public enum FlatSteering
+    {
+        /// <summary>Left/right buttons on the screen.</summary>
+        Touch,
+        /// <summary>Turn the phone like a steering wheel (accelerometer).</summary>
+        Tilt,
+        /// <summary>Tilt your head in front of the selfie camera (face tracking).</summary>
+        Head
+    }
+
+    /// <summary>Where the camera sits in flat mode.</summary>
+    public enum FlatCameraView
+    {
+        /// <summary>Behind and above the bike.</summary>
+        Chase,
+        /// <summary>In the rider's eyes, like in VR.</summary>
+        Cockpit
+    }
+
+    /// <summary>
+    /// Player choices for flat mode, changed in the pause menu during a race and stored in PlayerPrefs
+    /// (like <see cref="CadenceSettings"/>): steering mode, sensitivity, dead zone, calibration, camera view.
+    /// </summary>
+    public static class FlatSettings
+    {
+        const string Prefix = "HoverRacer.Flat.";
+
+        public const int MinFullAngle = 10, MaxFullAngle = 60, AngleStep = 5;
+        public const int MaxDeadzonePercent = 40, DeadzoneStep = 2;
+
+        public static FlatSteering Steering
+        {
+            get => (FlatSteering)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Steering", (int)FlatSteering.Touch), 0, 2);
+            set => SetInt("Steering", (int)value);
+        }
+
+        public static FlatCameraView CameraView
+        {
+            get => (FlatCameraView)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Camera", (int)FlatCameraView.Chase), 0, 1);
+            set => SetInt("Camera", (int)value);
+        }
+
+        /// <summary>The bike accelerates by itself; the brake button slows it down. On by default (one thumb less).</summary>
+        public static bool AutoThrottle
+        {
+            get => PlayerPrefs.GetInt(Prefix + "AutoThrottle", 1) != 0;
+            set => SetInt("AutoThrottle", value ? 1 : 0);
+        }
+
+        /// <summary>Phone rotation (degrees) for full steering lock.</summary>
+        public static int TiltFullAngle
+        {
+            get => PlayerPrefs.GetInt(Prefix + "TiltFullAngle", 30);
+            set => SetInt("TiltFullAngle", Mathf.Clamp(value, MinFullAngle, MaxFullAngle));
+        }
+
+        /// <summary>Head tilt (degrees) for full steering lock.</summary>
+        public static int HeadFullAngle
+        {
+            get => PlayerPrefs.GetInt(Prefix + "HeadFullAngle", 20);
+            set => SetInt("HeadFullAngle", Mathf.Clamp(value, MinFullAngle, MaxFullAngle));
+        }
+
+        /// <summary>Dead zone in percent of full lock, shared by tilt and head steering.</summary>
+        public static int DeadzonePercent
+        {
+            get => PlayerPrefs.GetInt(Prefix + "Deadzone", 8);
+            set => SetInt("Deadzone", Mathf.Clamp(value, 0, MaxDeadzonePercent));
+        }
+
+        /// <summary>Swaps left and right for head steering (in case a device reports the face mirrored).</summary>
+        public static bool HeadInvert
+        {
+            get => PlayerPrefs.GetInt(Prefix + "HeadInvert", 0) != 0;
+            set => SetInt("HeadInvert", value ? 1 : 0);
+        }
+
+        /// <summary>Swaps left and right for tilt steering.</summary>
+        public static bool TiltInvert
+        {
+            get => PlayerPrefs.GetInt(Prefix + "TiltInvert", 0) != 0;
+            set => SetInt("TiltInvert", value ? 1 : 0);
+        }
+
+        /// <summary>Phone angle (degrees) that counts as "straight ahead", stored by "calibrate".</summary>
+        public static float TiltZero
+        {
+            get => PlayerPrefs.GetFloat(Prefix + "TiltZero", 0f);
+            set { PlayerPrefs.SetFloat(Prefix + "TiltZero", value); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Head roll (degrees) that counts as "straight ahead", stored by "calibrate".</summary>
+        public static float HeadZero
+        {
+            get => PlayerPrefs.GetFloat(Prefix + "HeadZero", 0f);
+            set { PlayerPrefs.SetFloat(Prefix + "HeadZero", value); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Full lock angle of the current steering mode (tilt or head).</summary>
+        public static int FullAngle
+        {
+            get => Steering == FlatSteering.Head ? HeadFullAngle : TiltFullAngle;
+            set { if (Steering == FlatSteering.Head) HeadFullAngle = value; else TiltFullAngle = value; }
+        }
+
+        static void SetInt(string key, int value)
+        {
+            PlayerPrefs.SetInt(Prefix + key, value);
+            PlayerPrefs.Save();
+        }
+    }
+}

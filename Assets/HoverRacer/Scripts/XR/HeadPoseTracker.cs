@@ -62,6 +62,14 @@ namespace HoverRacer
 
         void Poll()
         {
+            // Phone builds: an AR plug-in (for the selfie-camera head steering) can show up as an XR "head" device.
+            // Its pose must never move the camera.
+            if (FlatMode.IsActive)
+            {
+                IsTracking = false;
+                return;
+            }
+
             InputDevice device = InputDevices.GetDeviceAtXRNode(XRNode.CenterEye);
             if (!device.isValid) device = InputDevices.GetDeviceAtXRNode(XRNode.Head);
 

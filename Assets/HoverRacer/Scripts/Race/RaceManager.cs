@@ -110,6 +110,8 @@ namespace HoverRacer
 
         void Awake()
         {
+            // Phone/tablet build: chase camera, touch controls (before the chosen bike and rider are put on)
+            if (FlatMode.IsActive) FlatRaceRig.Setup(this);
             Time.fixedDeltaTime = 1f / physicsRate;
             if (energyEnabled) SetUpEnergy();
             if (itemsEnabled) SetUpItems();
