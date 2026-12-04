@@ -33,8 +33,9 @@ Assets/HoverRacer/
   Scripts/Race/     RaceManager (Startaufstellung, Runden, Zeiten, Platzierung, Respawn), LapTracker (Rundenzählung + Platzierung, testbar)
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
   Scripts/UI/       BikeHUD (Cockpit-Anzeige, World Space)
-  Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, nur Quest/Android), CadenceMath (CSC-Paket → U/min)
+  Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, Quest/Android + iOS), CadenceBle (Plattform-Plugin dahinter), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
+  Plugins/iOS/      (unter Assets/) CadenceBle.mm – dasselbe für iOS (CoreBluetooth); Editor/IosBluetoothPlist setzt Bluetooth-Text + Framework im Xcode-Projekt
   Scripts/Content/  TrackDefinition, BikeDefinition (ScriptableObjects), ContentCatalog (Resources/ContentCatalog.asset: Strecken, Spieler-Bikes, Gegner-Bikes), RaceSelection (gewählte Strecke/Bike, PlayerPrefs)
   Scripts/Rider/    RiderDefinition (ScriptableObject: Modell, Knochennamen, VR-Tuning), RiderRig (Pose: Gegner lehnen sich, Spieler: Oberkörper folgt dem Kopf, Hände am Lenker, Kopf versteckt; optional Arme an den Controllern),
                     TwoBoneIK (testbare IK-Mathematik), RiderSettings ("Mein Körper" an/aus, PlayerPrefs)

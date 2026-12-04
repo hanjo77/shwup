@@ -39,8 +39,9 @@ namespace HoverRacer
 
     /// <summary>
     /// Bluetooth cadence sensor (e.g. Wahoo RPM, Magene S3+, the VZfit sensor) as an optional throttle.
-    /// Talks to any sensor with the standard "Cycling Speed and Cadence" profile through the small
-    /// Android plugin Assets/Plugins/Android/CadenceBle.java (Meta Quest = Android).
+    /// Talks to any sensor with the standard "Cycling Speed and Cadence" profile through a small native plugin
+    /// (see <see cref="ICadenceBle"/>): Assets/Plugins/Android/CadenceBle.java on Quest/Android,
+    /// Assets/Plugins/iOS/CadenceBle.mm on iPhone/iPad.
     ///
     /// Lives for the whole game (DontDestroyOnLoad): it is paired in the options menu and keeps the
     /// connection while the race scene loads. The chosen sensor is remembered in PlayerPrefs and
@@ -169,11 +170,11 @@ namespace HoverRacer
             wheel.Reset();
 #if UNITY_EDITOR
             State = CadenceSensorState.Connected; // simulated sensor
-#elif UNITY_ANDROID
+#elif UNITY_ANDROID || UNITY_IOS
             if (plugin == null) { Begin(); return; }
             LogFoundDevices(device);
             loggedServices = false;
-            plugin.Call("connect", device.Address);
+            plugin.Connect(device.Address);
             State = CadenceSensorState.Connecting;
 #else
             State = CadenceSensorState.Unsupported;
@@ -191,8 +192,8 @@ namespace HoverRacer
             float target = editorSimulatedRpm;
 #else
             float now = Time.unscaledTime;
-#if UNITY_ANDROID
-            PollAndroid(now);
+#if UNITY_ANDROID || UNITY_IOS
+            PollPlugin(now);
 #endif
             crank.StopTimeout = wheel.StopTimeout = stopTimeout;
             crank.Tick(now);
@@ -211,8 +212,8 @@ namespace HoverRacer
 #if UNITY_EDITOR
             DeviceName = "Editor simulator";
             State = CadenceSensorState.Connected;
-#elif UNITY_ANDROID
-            BeginAndroid();
+#elif UNITY_ANDROID || UNITY_IOS
+            BeginPlugin();
 #else
             State = CadenceSensorState.Unsupported;
 #endif
@@ -220,8 +221,8 @@ namespace HoverRacer
 
         void End()
         {
-#if UNITY_ANDROID && !UNITY_EDITOR
-            plugin?.Call("disconnect");
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            plugin?.Disconnect();
 #endif
             State = CadenceSensorState.Off;
             DeviceName = "";
@@ -233,8 +234,8 @@ namespace HoverRacer
         void OnApplicationQuit()
         {
             // Free the sensor, so other apps (e.g. VZfit) can connect to it again
-#if UNITY_ANDROID && !UNITY_EDITOR
-            plugin?.Call("disconnect");
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            plugin?.Disconnect();
 #endif
         }
 
@@ -254,16 +255,16 @@ namespace HoverRacer
             }
         }
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-        // ------------------------------------------------------------------ Android / Quest
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+        // ------------------------------------------------------------------ Android / Quest and iOS
 
-        // Keep in sync with CadenceBle.java
+        // Keep in sync with CadenceBle.java / CadenceBle.mm
         const int JavaIdle = 0, JavaScanning = 1, JavaConnecting = 2, JavaConnected = 3, JavaConnectedUnknown = 4;
         const string PermScan = "android.permission.BLUETOOTH_SCAN";
         const string PermConnect = "android.permission.BLUETOOTH_CONNECT";
         const string PermLocation = "android.permission.ACCESS_FINE_LOCATION";
 
-        AndroidJavaObject plugin;
+        ICadenceBle plugin;
         bool permissionPending;
         int unansweredPermissions; // the callbacks may come from another thread, so they only count down
         float nextRetry;
@@ -271,15 +272,17 @@ namespace HoverRacer
         bool loggedServices;
         readonly System.Text.StringBuilder rawBuffer = new System.Text.StringBuilder();
 
-        void BeginAndroid()
+        void BeginPlugin()
         {
             if (plugin == null)
             {
                 try
                 {
-                    using var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
-                    var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
-                    plugin = new AndroidJavaObject("com.shwup.cadence.CadenceBle", activity);
+#if UNITY_ANDROID
+                    plugin = new AndroidCadenceBle();
+#else
+                    plugin = new IosCadenceBle();
+#endif
                 }
                 catch (Exception e)
                 {
@@ -288,7 +291,11 @@ namespace HoverRacer
                     return;
                 }
             }
-            if (!plugin.Call<bool>("isBluetoothSupported")) { State = CadenceSensorState.Unsupported; return; }
+            if (!plugin.IsBluetoothSupported()) { State = CadenceSensorState.Unsupported; return; }
+#if UNITY_IOS
+            // iOS asks for the Bluetooth permission by itself when the plugin starts; a "no" arrives as lastError
+            StartScanning();
+#else
 
             string[] needed = RequiredPermissions();
             bool granted = true;
@@ -306,8 +313,10 @@ namespace HoverRacer
                 return;
             }
             StartScanning();
+#endif
         }
 
+#if UNITY_ANDROID
         // Fallback: the system dialog takes the focus, so focus coming back means it was answered
         void OnApplicationFocus(bool focus)
         {
@@ -333,27 +342,30 @@ namespace HoverRacer
             // Android 12+ has dedicated Bluetooth permissions, older versions need location for scanning
             return sdk >= 31 ? new[] { PermScan, PermConnect } : new[] { PermLocation };
         }
+#endif
 
         void StartScanning()
         {
-            if (!plugin.Call<bool>("isBluetoothEnabled"))
+            if (!plugin.IsBluetoothEnabled())
             {
                 State = CadenceSensorState.BluetoothOff;
                 nextRetry = Time.unscaledTime + 2f;
                 return;
             }
-            plugin.Call("startScan");
+            plugin.StartScan();
             State = CadenceSensorState.Searching;
         }
 
-        void PollAndroid(float now)
+        void PollPlugin(float now)
         {
             if (plugin == null) return;
+#if UNITY_ANDROID
             if (permissionPending)
             {
                 if (System.Threading.Volatile.Read(ref unansweredPermissions) <= 0) OnPermissionAnswer();
                 return;
             }
+#endif
 
             switch (State)
             {
@@ -374,7 +386,7 @@ namespace HoverRacer
                     break;
             }
 
-            int javaState = plugin.Call<int>("getState");
+            int javaState = plugin.GetState();
             if (State is CadenceSensorState.Connecting or CadenceSensorState.Connected or CadenceSensorState.ConnectedUnknown)
             {
                 State = javaState switch
@@ -383,24 +395,25 @@ namespace HoverRacer
                     JavaConnectedUnknown => CadenceSensorState.ConnectedUnknown,
                     _ => CadenceSensorState.Connecting,
                 };
-                string name = plugin.Call<string>("getConnectedName");
+                string name = plugin.GetConnectedName();
                 if (!string.IsNullOrEmpty(name)) DeviceName = name;
             }
             if (State == CadenceSensorState.ConnectedUnknown && !loggedServices)
             {
                 loggedServices = true;
                 AppendLog($"--- connected to {DeviceName}: no standard cadence service, recording all notifications\n" +
-                          plugin.Call<string>("getServiceDump"));
+                          plugin.GetServiceDump());
             }
 
-            string error = plugin.Call<string>("getLastError");
+            string error = plugin.GetLastError();
             if (error == "permission") State = CadenceSensorState.NoPermission;
+            else if (error == "unsupported") State = CadenceSensorState.Unsupported;
             else if (error == "bluetooth_off") { State = CadenceSensorState.BluetoothOff; nextRetry = now + 2f; }
 
             // Read all packets that arrived since the last frame
             for (int i = 0; i < 32; i++)
             {
-                string hex = plugin.Call<string>("pollMeasurement");
+                string hex = plugin.PollMeasurement();
                 if (hex == null) break;
                 if (CscParser.TryParseHex(hex, out CscMeasurement m)) Feed(m, now);
             }
@@ -408,7 +421,7 @@ namespace HoverRacer
             rawBuffer.Clear();
             for (int i = 0; i < 128; i++)
             {
-                string raw = plugin.Call<string>("pollRawPacket");
+                string raw = plugin.PollRawPacket();
                 if (raw == null) break;
                 rawBuffer.Append(now.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)).Append(' ').Append(raw).Append('\n');
             }
@@ -418,9 +431,9 @@ namespace HoverRacer
         /// <summary>Reads the device list from the plugin and sorts it for the menu.</summary>
         void UpdateFoundDevices()
         {
-            SeenDeviceCount = plugin.Call<int>("getSeenDeviceCount");
+            SeenDeviceCount = plugin.GetSeenDeviceCount();
             foundDevices.Clear();
-            string list = plugin.Call<string>("getFoundDevices");
+            string list = plugin.GetFoundDevices();
             if (string.IsNullOrEmpty(list)) return;
             foreach (string line in list.Split('\n'))
             {
