@@ -47,7 +47,7 @@ namespace HoverRacer
         Transform shieldBubble;
         AutopilotDriver autopilot;
 
-        bool IsPowerless => (bike.input != null && bike.input.Coasting) || (bike.Energy != null && bike.Energy.IsFailed);
+        bool IsPowerless => (bike.input != null && (bike.input.Coasting || bike.input.RaceOver)) || (bike.Energy != null && bike.Energy.IsFailed);
 
         void Awake()
         {

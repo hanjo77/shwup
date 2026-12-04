@@ -33,7 +33,7 @@ Assets/HoverRacer/
                     TrackJson (Strecke als JSON: Knoten, Sections, Pads, Start; Hash = Fingerabdruck der Fahrbahn),
                     StartFinishGate (setzt ein Tor-Modell auf die Rundenlinie t = 0 und legt eine Karolinie über die Fahrbahn),
                     ToriiRow (Reihe einfacher Neon-Torii über der Strecke, Fushimi-Inari-Stil, ersetzt die Pylonen)
-  Scripts/Race/     RaceManager (Startaufstellung vor der Rundenlinie, Runden, Zeiten, Platzierung, Respawn, Events LapStarted/LapCompleted), LapTracker (Rundenzählung + Platzierung, testbar),
+  Scripts/Race/     RaceManager (Startaufstellung vor der Rundenlinie, Runden, Zeiten, Platzierung, Respawn, Events LapStarted/LapCompleted; nach der letzten Runde: Ehrenrunde des Siegers, dann sanft anhalten), LapTracker (Rundenzählung + Platzierung, testbar),
                     GhostRace (nimmt jede Runde auf, zeigt die beste Runde als durchsichtiges Bike), GhostData (Aufnahme + Binärformat, testbar),
                     GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts)
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)

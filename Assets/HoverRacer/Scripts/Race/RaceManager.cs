@@ -39,6 +39,18 @@ namespace HoverRacer
         [Tooltip("Off = opponents drive through you like ghosts (no bumps, calmer in VR)")]
         public bool bikeCollisions = true;
 
+        [Header("After the finish")]
+        [Tooltip("Every bike slows down by this much (m/s², on top of its drag) after its last lap until it stands still. " +
+                 "Gentle values (2-4) are easiest on the stomach in VR. 0 = bikes only roll out")]
+        [Min(0f)] public float stopDeceleration = 3f;
+        [Tooltip("The winner drives one more calm lap (no timing, no extras) before it stops. " +
+                 "If you won, you drive it yourself - the game never steers your bike")]
+        public bool winnerHonourLap = true;
+        [Tooltip("Top speed on the honour lap, as a share of the bike's top speed")]
+        [Range(0.2f, 1f)] public float honourLapSpeed = 0.55f;
+        [Tooltip("Bikes that finished drive through all others like ghosts, so nobody crashes into a bike standing after the line")]
+        public bool finishedBikesPassThrough = true;
+
         [Header("Energy")]
         [Tooltip("Collisions cost energy (values per bike in the Hoverbike Profile). Off = no energy rules at all")]
         public bool energyEnabled = true;
@@ -80,6 +92,8 @@ namespace HoverRacer
         /// <summary>Laps needed to finish.</summary>
         public int TotalLaps => lapsOverride > 0 ? lapsOverride : trackDefinition != null ? trackDefinition.Laps : RaceSettings.Laps;
         public bool Finished { get; private set; }
+        /// <summary>The player won and is on the honour lap (stops when crossing the line again).</summary>
+        public bool OnHonourLap { get; private set; }
         /// <summary>Total race time; stops at the finish.</summary>
         public float RaceTime { get; private set; }
         public float CurrentLapTime { get; private set; }
@@ -218,15 +232,18 @@ namespace HoverRacer
             return index >= 0 ? items[index] : null;
         }
 
-        /// <summary>Fills two parallel lists: every bike in the race (player first) and its progress in laps.</summary>
+        /// <summary>
+        /// Fills two parallel lists: every bike still racing (player first) and its progress in laps.
+        /// Bikes that already finished are left out, so extras don't aim at them.
+        /// </summary>
         public void GetRacers(List<HoverbikeController> bikes, List<float> totals)
         {
             bikes.Clear();
             totals.Clear();
-            if (bike != null) { bikes.Add(bike); totals.Add(laps.Total); }
+            if (bike != null && !IsRaceOver(bike)) { bikes.Add(bike); totals.Add(laps.Total); }
             foreach (AIDriver ai in opponents)
             {
-                if (ai == null || !ai.isActiveAndEnabled) continue;
+                if (ai == null || !ai.isActiveAndEnabled || ai.RaceOver) continue;
                 if (!ai.TryGetComponent(out HoverbikeController c)) continue;
                 bikes.Add(c);
                 totals.Add(ai.TotalProgress);
@@ -382,7 +399,16 @@ namespace HoverRacer
 
         void CompleteLap()
         {
-            if (Finished) return; // a cool-down lap after the finish does not count
+            if (Finished)
+            {
+                // Laps after the finish do not count; crossing the line after the honour lap ends it
+                if (OnHonourLap)
+                {
+                    OnHonourLap = false;
+                    if (input != null) StopBike(input);
+                }
+                return;
+            }
             LastLapTime = CurrentLapTime;
             if (BestLapTime < 0f || LastLapTime < BestLapTime) BestLapTime = LastLapTime;
             CurrentLapTime = 0f;
@@ -396,13 +422,56 @@ namespace HoverRacer
             Finished = true;
             finishedAt = Time.time;
             Position = RegisterFinish();
-            // The bike rolls out gently instead of stopping (no forced deceleration of the camera)
-            if (input != null) input.Coasting = true;
+            if (input != null)
+            {
+                // The player's bike is never steered by the game: on the honour lap you drive yourself (speed capped),
+                // otherwise the bike rolls out and gently comes to a stop (steering and brake still work)
+                OnHonourLap = winnerHonourLap && Position == 1;
+                BikeFinished(bike, input, OnHonourLap);
+            }
             if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime);
         }
 
         /// <summary>A bike crossed the line after its last lap. Returns its final position (finish order).</summary>
         public int RegisterFinish() => ++finishedCount;
+
+        /// <summary>True when the bike crossed the line after its last lap (it no longer races).</summary>
+        public static bool IsRaceOver(HoverbikeController target) => target != null && target.input != null && target.input.RaceOver;
+
+        /// <summary>
+        /// Takes a bike that just finished out of the race (player and AI): no more extras (<see cref="BikeControls.RaceOver"/>), optionally no more collisions,
+        /// and either a calm honour lap (<paramref name="honourLap"/>) or a gentle stop.
+        /// </summary>
+        public void BikeFinished(HoverbikeController target, BikeControls controls, bool honourLap)
+        {
+            controls.RaceOver = true;
+            if (finishedBikesPassThrough && bikeCollisions) PassThroughOthers(target);
+            if (honourLap && target != null && target.Profile != null)
+                controls.SpeedLimit = target.Profile.maxSpeed * honourLapSpeed;
+            else StopBike(controls);
+        }
+
+        /// <summary>No more throttle; the bike slows down by <see cref="stopDeceleration"/> until it stands still.</summary>
+        public void StopBike(BikeControls controls)
+        {
+            controls.Coasting = true;
+            controls.SpeedLimit = 0f;
+            controls.StopDeceleration = stopDeceleration;
+        }
+
+        /// <summary>The colliders of <paramref name="target"/> no longer touch those of any other bike in the race.</summary>
+        void PassThroughOthers(HoverbikeController target)
+        {
+            if (target == null) return;
+            Collider[] own = target.GetComponentsInChildren<Collider>();
+            var others = new List<Collider>();
+            if (bike != null && bike != target) others.AddRange(bike.GetComponentsInChildren<Collider>());
+            foreach (AIDriver ai in opponents)
+                if (ai != null && ai.gameObject != target.gameObject) others.AddRange(ai.GetComponentsInChildren<Collider>());
+            foreach (Collider a in own)
+            foreach (Collider b in others)
+                Physics.IgnoreCollision(a, b);
+        }
 
         /// <summary>Place the bike at t on the road centre, facing the driving direction.</summary>
         public void Respawn(float t)
