@@ -141,6 +141,17 @@ namespace HoverRacer.EditorTools
             }
             SetARKitFaceTracking();
 
+            // Without the ARKit loader the phone can't start face tracking (the game then shows "#2") - stop here instead
+            if (!XRPackageMetadataStore.IsLoaderAssigned(ARKitLoader, BuildTargetGroup.iOS))
+            {
+                EditorUtility.DisplayDialog("iOS build",
+                    "Apple ARKit is not active for iOS, so head steering would not work.\n\n" +
+                    "Tick 'Apple ARKit' under Edit > Project Settings > XR Plug-in Management (iOS tab), " +
+                    "and 'Face Tracking' on its Apple ARKit page, then run this menu item again.", "OK");
+                SettingsService.OpenProjectSettings("Project/XR Plug-in Management");
+                return;
+            }
+
             var target = NamedBuildTarget.iOS;
             if (!string.IsNullOrEmpty(config.iosBundleId)) PlayerSettings.SetApplicationIdentifier(target, config.iosBundleId);
             PlayerSettings.iOS.cameraUsageDescription = config.cameraUsageDescription;
