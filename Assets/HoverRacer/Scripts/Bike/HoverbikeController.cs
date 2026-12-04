@@ -45,6 +45,7 @@ namespace HoverRacer
         float visualLean;
         readonly RaycastHit[] hitBuffer = new RaycastHit[8];
         static readonly float[] ProbeSides = { 1f, -1f };
+        const float SpeedLimitFade = 5f; // m/s below the honour-lap speed limit where the throttle starts to fade
 
         void Awake()
         {
@@ -67,6 +68,9 @@ namespace HoverRacer
             if (ThrustCutTimeLeft > 0f) ThrustCutTimeLeft = Mathf.Max(0f, ThrustCutTimeLeft - dt);
             bool powerless = (input != null && input.Coasting) || (Energy != null && Energy.IsFailed) || ThrustCutTimeLeft > 0f;
             float throttle = input != null && !powerless ? input.Throttle : 0f;
+            // Honour lap after the finish: the throttle fades out over the last few m/s below the limit (no hard cut)
+            if (input != null && input.SpeedLimit > 0f)
+                throttle *= Mathf.Clamp01((input.SpeedLimit - rb.linearVelocity.magnitude) / SpeedLimitFade);
             float brake = input != null ? input.Brake : 0f;
             float tuck = input != null ? input.Tuck : 0f;
 
@@ -132,6 +136,12 @@ namespace HoverRacer
             rb.AddForce(-planar * (speed * dragCoef), ForceMode.Acceleration);
             rb.AddForce(-planar * (profile.coastDrag * (1f - throttle)), ForceMode.Acceleration);
             rb.AddForce(-planar * (profile.brakeStrength * brake), ForceMode.Acceleration);
+            // After the race: a steady extra deceleration until the bike stands still (never more than it takes to stop)
+            if (input != null && input.Coasting && input.StopDeceleration > 0f && speed > 0.01f)
+            {
+                float decel = Mathf.Min(input.StopDeceleration, speed / dt);
+                rb.AddForce(-planar / speed * decel, ForceMode.Acceleration);
+            }
 
             // --- 4. Lateral grip: reduce sideways motion ---
             float lateral = Vector3.Dot(v, right);

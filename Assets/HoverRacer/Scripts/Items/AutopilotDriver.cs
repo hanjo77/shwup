@@ -91,7 +91,7 @@ namespace HoverRacer
                 Throttle = Mathf.Lerp(Throttle, player.Throttle, toPlayer);
                 Brake = Mathf.Lerp(Brake, player.Brake, toPlayer);
                 Tuck = Mathf.Lerp(driveTuck, player.Tuck, toPlayer);
-                Coasting = player.Coasting; // the finish still makes the bike roll out
+                CopyRaceState(player); // the finish still makes the bike roll out and stop
             }
             else { Steer = aiSteer; Tuck = driveTuck; }
 

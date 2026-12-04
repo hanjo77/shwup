@@ -16,5 +16,29 @@ namespace HoverRacer
 
         /// <summary>Set by the RaceManager after the finish: the bike ignores the throttle and rolls out (steering and brake still work).</summary>
         public bool Coasting { get; set; }
+
+        /// <summary>
+        /// Set by the RaceManager when this bike crossed the line after its last lap: it no longer races
+        /// (no extras, not a target for weapons). It may still drive an honour lap before it stops.
+        /// </summary>
+        public bool RaceOver { get; set; }
+
+        /// <summary>
+        /// Extra deceleration (m/s²) while <see cref="Coasting"/>, on top of the normal drag, until the bike stands still.
+        /// 0 = the bike only rolls out by its drag.
+        /// </summary>
+        public float StopDeceleration { get; set; }
+
+        /// <summary>Top speed (m/s) for a calm honour lap: the throttle fades out near this speed. 0 = no limit.</summary>
+        public float SpeedLimit { get; set; }
+
+        /// <summary>Copies the race-state flags above from another controller (used when the autopilot takes over).</summary>
+        public void CopyRaceState(BikeControls from)
+        {
+            Coasting = from.Coasting;
+            RaceOver = from.RaceOver;
+            StopDeceleration = from.StopDeceleration;
+            SpeedLimit = from.SpeedLimit;
+        }
     }
 }

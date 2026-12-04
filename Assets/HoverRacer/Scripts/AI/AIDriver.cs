@@ -78,8 +78,10 @@ namespace HoverRacer
         /// <summary>Progress in laps (same scale as <see cref="RaceManager.TotalProgress"/>).</summary>
         public float TotalProgress => laps.Total;
         public int Lap => laps.Lap;
-        /// <summary>Crossed the line after the last lap (keeps driving afterwards).</summary>
+        /// <summary>Crossed the line after the last lap (then stops, or drives an honour lap first when it won).</summary>
         public bool Finished { get; private set; }
+        /// <summary>Won the race and is on the calm honour lap.</summary>
+        public bool OnHonourLap { get; private set; }
         public int FinishPosition { get; private set; }
 
         HoverbikeController bike;
@@ -129,6 +131,11 @@ namespace HoverRacer
             lane = laneNow;
             laps.Reset(t);
             Finished = false;
+            OnHonourLap = false;
+            Coasting = false;
+            RaceOver = false;
+            StopDeceleration = 0f;
+            SpeedLimit = 0f;
             launchTime = Time.time + launchDelay;
             stuckTimer = 0f;
             cornerTimer = 0f;
@@ -147,11 +154,19 @@ namespace HoverRacer
             TrackFrame here = FollowTrack(pos, length, out float distanceFromCentre);
             lateral = Vector3.Dot(pos - here.position, here.right);
             if (bike.IsGrounded) lastSafeT = trackT;
-            laps.Sample(trackT, track.IsClosed);
+            bool lapDone = laps.Sample(trackT, track.IsClosed);
             if (!Finished && race != null && laps.Lap > race.TotalLaps)
             {
                 Finished = true;
                 FinishPosition = race.RegisterFinish();
+                OnHonourLap = race.winnerHonourLap && FinishPosition == 1;
+                race.BikeFinished(bike, this, OnHonourLap);
+            }
+            else if (OnHonourLap && lapDone)
+            {
+                // Back at the line after the honour lap: now stop like everybody else
+                OnHonourLap = false;
+                race.StopBike(this);
             }
 
             if (NeedsRespawn(distanceFromCentre, speed, dt))
@@ -164,6 +179,8 @@ namespace HoverRacer
             float halfRoom = Mathf.Max(0f, here.width * 0.5f - 2f);
             float wander = (Mathf.PerlinNoise(noiseSeed, Time.time * wanderSpeed) * 2f - 1f) * laneWander;
             float laneTarget = Mathf.Clamp(preferredLane + wander + AvoidOtherBikes(pos, here), -halfRoom, halfRoom);
+            // Stopping after the race: pull over to the edge of the track (the side it is on already), out of the way
+            if (Coasting && RaceOver) laneTarget = (lane < 0f ? -1f : 1f) * halfRoom;
             lane = Mathf.MoveTowards(lane, laneTarget, laneChangeSpeed * dt);
 
             // --- 3. Steering: aim at a point ahead on the chosen lane ---
@@ -185,7 +202,8 @@ namespace HoverRacer
                 cornerSpeedLimit = ScanCorners(here, speed, length, p);
             }
             float straightSpeed = p.maxSpeed * speedFactor * CatchUpFactor(length);
-            UseItems(straightSpeed);
+            if (SpeedLimit > 0f) straightSpeed = Mathf.Min(straightSpeed, SpeedLimit); // honour lap
+            if (!RaceOver) UseItems(straightSpeed);
             float targetSpeed = Mathf.Min(straightSpeed * (1f + bike.BoostFactor), cornerSpeedLimit);
 
             if (Time.time < launchTime)
@@ -283,7 +301,8 @@ namespace HoverRacer
         {
             float maxAir = race != null ? race.respawnAirTime : 2.5f;
             float maxDist = race != null ? race.maxDistanceFromTrack : 40f;
-            if (Time.time > launchTime + 1f && speed < 3f) stuckTimer += dt;
+            // Standing still after the race is the plan, not being stuck
+            if (Time.time > launchTime + 1f && speed < 3f && !Coasting) stuckTimer += dt;
             else stuckTimer = 0f;
             return bike.TimeAirborne > maxAir || distanceFromCentre > maxDist || stuckTimer > stuckTime;
         }
