@@ -5,7 +5,7 @@ namespace HoverRacer
     /// <summary>How the player steers in flat (phone) mode.</summary>
     public enum FlatSteering
     {
-        /// <summary>Left/right buttons on the screen.</summary>
+        /// <summary>Virtual analog stick on the screen.</summary>
         Touch,
         /// <summary>Turn the phone like a steering wheel (accelerometer).</summary>
         Tilt,
@@ -23,7 +23,7 @@ namespace HoverRacer
     }
 
     /// <summary>
-    /// Player choices for flat mode, changed in the pause menu during a race and stored in PlayerPrefs
+    /// Player choices for flat mode, changed in the options (main menu or pause menu, see <see cref="OptionsMenu"/>) and stored in PlayerPrefs
     /// (like <see cref="CadenceSettings"/>): steering mode, sensitivity, dead zone, calibration, camera view.
     /// </summary>
     public static class FlatSettings
@@ -50,6 +50,15 @@ namespace HoverRacer
         {
             get => PlayerPrefs.GetInt(Prefix + "AutoThrottle", 1) != 0;
             set => SetInt("AutoThrottle", value ? 1 : 0);
+        }
+
+        /// <summary>
+        /// Touch layout: false = stick on the left, gas and brake on the right (default); true = mirrored for the other hand.
+        /// </summary>
+        public static bool StickRight
+        {
+            get => PlayerPrefs.GetInt(Prefix + "StickRight", 0) != 0;
+            set => SetInt("StickRight", value ? 1 : 0);
         }
 
         /// <summary>Phone rotation (degrees) for full steering lock.</summary>

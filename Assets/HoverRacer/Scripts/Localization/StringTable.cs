@@ -75,6 +75,19 @@ namespace HoverRacer
             ["options.effects"] = new[] {
                 "EFFEKTE: {0} %", "EFFECTS: {0} %", "EFFETS : {0} %", "EFFETTI: {0} %", "EFECTOS: {0} %",
                 "効果音: {0}%", "音效：{0}%", "효과음: {0}%", "ЭФФЕКТЫ: {0} %" },
+            // Tabs of the options page
+            ["options.tab.general"] = new[] {
+                "ALLGEMEIN", "GENERAL", "GÉNÉRAL", "GENERALE", "GENERAL",
+                "一般", "通用", "일반", "ОБЩИЕ" },
+            ["options.tab.controls"] = new[] {
+                "STEUERUNG", "CONTROLS", "COMMANDES", "COMANDI", "CONTROLES",
+                "操作", "操控", "조작", "УПРАВЛЕНИЕ" },
+            ["options.tab.sound"] = new[] {
+                "TON", "SOUND", "SON", "AUDIO", "SONIDO",
+                "サウンド", "声音", "사운드", "ЗВУК" },
+            ["options.tab.sensor"] = new[] {
+                "SENSOR", "SENSOR", "CAPTEUR", "SENSORE", "SENSOR",
+                "センサー", "传感器", "센서", "ДАТЧИК" },
             ["options.cadence.search"] = new[] {
                 "NEU SUCHEN", "SEARCH AGAIN", "RECHERCHER", "CERCA DI NUOVO", "BUSCAR DE NUEVO",
                 "再検索", "重新搜索", "다시 검색", "ИСКАТЬ СНОВА" },
@@ -393,14 +406,21 @@ namespace HoverRacer
                 "LENKEN: {0}", "STEERING: {0}", "DIRECTION : {0}", "STERZO: {0}", "DIRECCIÓN: {0}",
                 "操作: {0}", "转向：{0}", "조향: {0}", "РУЛЕНИЕ: {0}" },
             ["flat.steering.touch"] = new[] {
-                "TASTEN", "BUTTONS", "BOUTONS", "PULSANTI", "BOTONES",
-                "ボタン", "按钮", "버튼", "КНОПКИ" },
+                "STICK", "STICK", "STICK", "STICK", "STICK",
+                "スティック", "摇杆", "스틱", "СТИК" },
             ["flat.steering.tilt"] = new[] {
                 "HANDY NEIGEN", "TILT PHONE", "INCLINER LE TÉLÉPHONE", "INCLINA TELEFONO", "INCLINAR MÓVIL",
                 "端末を傾ける", "倾斜手机", "폰 기울이기", "НАКЛОН ТЕЛЕФОНА" },
             ["flat.steering.head"] = new[] {
                 "KOPF NEIGEN", "TILT HEAD", "INCLINER LA TÊTE", "INCLINA LA TESTA", "INCLINAR CABEZA",
                 "頭を傾ける", "歪头", "머리 기울이기", "НАКЛОН ГОЛОВЫ" },
+            // Touch layout: which side the virtual stick is on (gas and brake are on the other side)
+            ["flat.layout.left"] = new[] {
+                "STICK LINKS · GAS RECHTS", "STICK LEFT · GAS RIGHT", "STICK À GAUCHE · GAZ À DROITE", "STICK A SINISTRA · GAS A DESTRA", "STICK IZQUIERDA · GAS DERECHA",
+                "スティック左 · アクセル右", "摇杆在左 · 油门在右", "스틱 왼쪽 · 가속 오른쪽", "СТИК СЛЕВА · ГАЗ СПРАВА" },
+            ["flat.layout.right"] = new[] {
+                "STICK RECHTS · GAS LINKS", "STICK RIGHT · GAS LEFT", "STICK À DROITE · GAZ À GAUCHE", "STICK A DESTRA · GAS A SINISTRA", "STICK DERECHA · GAS IZQUIERDA",
+                "スティック右 · アクセル左", "摇杆在右 · 油门在左", "스틱 오른쪽 · 가속 왼쪽", "СТИК СПРАВА · ГАЗ СЛЕВА" },
             ["flat.calibrate"] = new[] {
                 "JETZT GERADEAUS = MITTE", "CALIBRATE: THIS IS STRAIGHT", "CALIBRER : TOUT DROIT", "CALIBRA: DRITTO COSÌ", "CALIBRAR: ESTO ES RECTO",
                 "キャリブレーション: 今を直進に", "校准：当前为直行", "보정: 지금이 직진", "КАЛИБРОВКА: ЭТО ПРЯМО" },

@@ -87,13 +87,12 @@ namespace HoverRacer.Tests
         }
 
         [Test]
-        public void TouchSteer_RampsUpAndReleasesInstantly()
+        public void StickSteer_DeadZoneFullLockAndSign()
         {
-            float s = FlatSteeringMath.TouchSteer(0f, 1, 5f, 0.1f);
-            Assert.AreEqual(0.5f, s, 1e-4f);
-            Assert.AreEqual(1f, FlatSteeringMath.TouchSteer(s, 1, 5f, 0.2f), 1e-4f);
-            Assert.AreEqual(0f, FlatSteeringMath.TouchSteer(1f, 0, 5f, 0.1f));
-            Assert.AreEqual(-0.5f, FlatSteeringMath.TouchSteer(1f, -1, 5f, 0.1f), 1e-4f);
+            Assert.AreEqual(0f, FlatSteeringMath.StickSteer(10f, 100f, 0.1f, 1f));
+            Assert.AreEqual(1f, FlatSteeringMath.StickSteer(100f, 100f, 0.1f, 1f), 1e-4f);
+            Assert.AreEqual(1f, FlatSteeringMath.StickSteer(250f, 100f, 0.1f, 1f), 1e-4f); // beyond the rim stays full lock
+            Assert.AreEqual(-0.5f, FlatSteeringMath.StickSteer(-55f, 100f, 0.1f, 1f), 1e-4f);
         }
     }
 }

@@ -58,12 +58,17 @@ namespace HoverRacer
             return invert ? -s : s;
         }
 
-        /// <summary>Moves the touch steering towards -1/0/+1: ramps up at <paramref name="rate"/> per second, releases instantly.</summary>
-        public static float TouchSteer(float current, int direction, float rate, float deltaTime)
+        /// <summary>
+        /// Virtual stick: sideways finger offset from the stick centre (canvas units) to steering -1..1.
+        /// Full lock at <paramref name="radius"/>, nothing inside the dead zone (fraction of the radius), then the response curve.
+        /// </summary>
+        public static float StickSteer(float offsetX, float radius, float deadzone, float exponent)
         {
-            if (direction == 0) return 0f;
-            if (Mathf.Sign(current) != direction) current = 0f;
-            return Mathf.MoveTowards(current, direction, rate * deltaTime);
+            float n = Mathf.Clamp(offsetX / Mathf.Max(1f, radius), -1f, 1f);
+            float a = Mathf.Abs(n);
+            if (a <= deadzone) return 0f;
+            float shaped = Mathf.Pow(Mathf.Clamp01((a - deadzone) / Mathf.Max(1e-3f, 1f - deadzone)), Mathf.Max(0.1f, exponent));
+            return Mathf.Sign(n) * shaped;
         }
     }
 }
