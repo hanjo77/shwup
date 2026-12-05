@@ -2016,7 +2016,7 @@ Transform:
   m_GameObject: {fileID: 848496695}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0.2}
+  m_LocalPosition: {x: 0, y: 0.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3187,6 +3187,20 @@ MonoBehaviour:
   input: {fileID: 1002233992}
   speedText: {fileID: 1166294100}
   infoText: {fileID: 650184050}
+  screenLayout: 1
+  vrDistance: 1.6
+  vrWidth: 1.5
+  vrDrop: 0.05
+  hintSeconds: 12
+  barLength: 410
+  barHeight: 64
+  barGap: 18
+  phoneValueRowPortrait: 680
+  phoneValueRowLandscape: 150
+  phoneBarLengthLandscape: 400
+  barOpacity: 0.6
+  barStart: {r: 1, g: 0.1, b: 0.1, a: 1}
+  barEnd: {r: 0.1, g: 0.95, b: 0.2, a: 1}
   energySegments: []
   energyLabel: {fileID: 0}
   energyHigh: {r: 0.1, g: 0.95, b: 0.6, a: 1}
@@ -3195,6 +3209,12 @@ MonoBehaviour:
   energyEmpty: {r: 1, g: 1, b: 1, a: 0.12}
   segmentCount: 10
   itemText: {fileID: 0}
+  showItemNames: 0
+  slotPosition: {x: -205, y: 222}
+  slotSize: 72
+  effectPosition: {x: 215, y: 222}
+  effectSize: 54
+  rouletteRate: 12
 --- !u!223 &1033097080
 Canvas:
   m_ObjectHideFlags: 0
@@ -5583,6 +5603,10 @@ MonoBehaviour:
   refillTime: 3
   triggerHeight: 3
   hoverDiamonds: 1
+  iconHeight: 1.9
+  iconSize: 1.3
+  padDecals: 1
+  decalColor: {r: 1, g: 1, b: 1, a: 0.9}
   padMaterial: {fileID: 2100000, guid: 7df01cadc8514c343b9ea796b666196f, type: 2}
   shieldMaterial: {fileID: 2100000, guid: 9edb40b52fc5a6749a9c73f32ddc4eb7, type: 2}
   pulseSpeed: 1.5
@@ -5810,7 +5834,12 @@ MonoBehaviour:
   startT: 0
   gridRowSpacing: 12
   gridLaneOffset: 3.5
+  gridDistanceBeforeLine: 8
   bikeCollisions: 1
+  stopDeceleration: 3
+  winnerHonourLap: 1
+  honourLapSpeed: 0.55
+  finishedBikesPassThrough: 1
   energyEnabled: 1
   failureDuration: 3
   restartEnergy: 0.3
