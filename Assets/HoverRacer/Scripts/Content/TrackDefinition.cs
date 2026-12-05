@@ -2,6 +2,9 @@ using UnityEngine;
 
 namespace HoverRacer
 {
+    /// <summary>How demanding a track is. Shown as a label in the track menu.</summary>
+    public enum TrackDifficulty { None, Easy, Medium, Hard }
+
     /// <summary>
     /// One selectable track: which scene to load and how it is shown in the track menu.
     /// Create one with "HoverRacer/Register Open Scene as Track" (or Assets > Create > HoverRacer > Track Definition)
@@ -22,6 +25,8 @@ namespace HoverRacer
         [TextArea(1, 3)] public string description;
         [Tooltip("Optional StringTable key for a translated description")]
         public string descriptionKey;
+        [Tooltip("Shown in front of the description in the track menu (None = no label)")]
+        public TrackDifficulty difficulty = TrackDifficulty.None;
         [Tooltip("Preview picture (16:9 works best). 'Register Open Scene as Track' captures one from the Scene view")]
         public Texture2D preview;
 
@@ -35,6 +40,18 @@ namespace HoverRacer
 
         public string DisplayName => Localized(nameKey, displayName);
         public string Description => Localized(descriptionKey, description);
+
+        /// <summary>Translated difficulty label ("EASY", "LEICHT", ...), or "" when none is set.</summary>
+        public string DifficultyLabel => DifficultyKey(difficulty) is string key ? Localization.Get(key) : "";
+
+        /// <summary>StringTable key of a difficulty, or null for <see cref="TrackDifficulty.None"/>.</summary>
+        public static string DifficultyKey(TrackDifficulty difficulty) => difficulty switch
+        {
+            TrackDifficulty.Easy => "track.difficulty.easy",
+            TrackDifficulty.Medium => "track.difficulty.medium",
+            TrackDifficulty.Hard => "track.difficulty.hard",
+            _ => null
+        };
 
         /// <summary>Laps actually driven on this track (own value or the options setting).</summary>
         public int Laps => laps > 0 ? laps : RaceSettings.Laps;

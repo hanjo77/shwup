@@ -183,7 +183,10 @@ namespace HoverRacer.EditorTools
         // ------------------------------------------------------------------ Geometry helpers
 
         /// <summary>Entry position, direction and (unbanked) up of the chosen knot, in spline space.</summary>
-        void GetEntryFrame(Spline spline, out Vector3 position, out Vector3 forward, out Vector3 up)
+        void GetEntryFrame(Spline spline, out Vector3 position, out Vector3 forward, out Vector3 up) =>
+            GetEntryFrame(spline, entryKnot, out position, out forward, out up);
+
+        static void GetEntryFrame(Spline spline, int entryKnot, out Vector3 position, out Vector3 forward, out Vector3 up)
         {
             float t = spline.ConvertIndexUnit(entryKnot, PathIndexUnit.Knot, PathIndexUnit.Normalized);
             position = (Vector3)spline[entryKnot].Position;
@@ -195,14 +198,27 @@ namespace HoverRacer.EditorTools
 
         void InsertLoop()
         {
+            Undo.RecordObjects(new Object[] { track.Container, track }, "Insert loop");
+            int added = InsertLoop(track, entryKnot, settings, loopWidth, loopArc, wallHeight);
+            EditorSceneManager.MarkSceneDirty(track.gameObject.scene);
+            SceneView.RepaintAll();
+
+            Debug.Log($"[HoverRacer] Loop inserted after knot {entryKnot}: {added} new knots " +
+                      $"({entryKnot + 1}..{entryKnot + added}).", track);
+        }
+
+        /// <summary>
+        /// Inserts a loop after <paramref name="entryKnot"/> (spline knots + one section per new knot) and rebuilds the track.
+        /// Returns the number of new knots. No undo is recorded here - callers do that if they want it.
+        /// Also used by the track preset builder, so generated tracks get exactly the same loops as hand-made ones.
+        /// </summary>
+        internal static int InsertLoop(TrackGenerator track, int entryKnot, LoopSettings settings, float loopWidth, float loopArc, float wallHeight)
+        {
             Spline spline = track.Spline;
-            SplineContainer container = track.Container;
-            GetEntryFrame(spline, out Vector3 p, out Vector3 f, out Vector3 u);
+            GetEntryFrame(spline, entryKnot, out Vector3 p, out Vector3 f, out Vector3 u);
 
             List<BezierKnot> knots = LoopShape.BuildKnots(settings, p, f, u);
             BezierKnot entry = LoopShape.BuildEntryKnot(settings, spline[entryKnot], f, u);
-
-            Undo.RecordObjects(new Object[] { container, track }, "Insert loop");
 
             // Sections first, so there is always one section per knot
             track.SyncSections();
@@ -224,14 +240,10 @@ namespace HoverRacer.EditorTools
             for (int i = 0; i < knots.Count; i++)
                 spline.Insert(entryKnot + 1 + i, knots[i], TangentMode.Mirrored);
 
-            EditorUtility.SetDirty(container);
+            EditorUtility.SetDirty(track.Container);
             EditorUtility.SetDirty(track);
-            EditorSceneManager.MarkSceneDirty(track.gameObject.scene);
             track.Rebuild();
-            SceneView.RepaintAll();
-
-            Debug.Log($"[HoverRacer] Loop inserted after knot {entryKnot}: {knots.Count} new knots " +
-                      $"({entryKnot + 1}..{entryKnot + knots.Count}).", track);
+            return knots.Count;
         }
 
         // ------------------------------------------------------------------ Scene preview
