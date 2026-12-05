@@ -239,7 +239,7 @@ namespace HoverRacer
             // Start countdown: each language's usual start call, not a word-for-word translation
             ["countdown.ready"] = new[] {
                 "ACHTUNG!", "READY!", "À VOS MARQUES !", "PRONTI!", "¡PREPARADOS!",
-                "位置について！", "各就各位！", "제자리에!", "НА СТАРТ!" },
+                "いくぞ！", "各就各位！", "제자리에!", "НА СТАРТ!" },
             ["countdown.set"] = new[] {
                 "FERTIG!", "SET!", "PRÊTS !", "PARTENZA!", "¡LISTOS!",
                 "よーい！", "预备！", "준비!", "ВНИМАНИЕ!" },

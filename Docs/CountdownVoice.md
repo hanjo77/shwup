@@ -32,7 +32,7 @@ The same texts appear big on the HUD (`StringTable`, keys `countdown.ready / set
   "fr": { "ready": "À vos marques !", "set": "Prêts !",    "go": "Partez !" },
   "it": { "ready": "Pronti!",         "set": "Partenza!",  "go": "Via!" },
   "es": { "ready": "¡Preparados!",    "set": "¡Listos!",   "go": "¡Ya!" },
-  "ja": { "ready": "位置について！",    "set": "よーい！",     "go": "ドン！" },
+  "ja": { "ready": "いくぞ！",          "set": "よーい！",     "go": "ドン！" },
   "zh": { "ready": "各就各位！",        "set": "预备！",       "go": "出发！" },
   "ko": { "ready": "제자리에!",        "set": "준비!",       "go": "출발!" },
   "ru": { "ready": "На старт!",       "set": "Внимание!",  "go": "Марш!" }
