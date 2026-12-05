@@ -14,6 +14,14 @@ namespace HoverRacer
     {
         public static MusicPlayer Instance { get; private set; }
 
+        /// <summary>
+        /// Share of the music volume to fade to (1 = normal). The race sets it lower during the start countdown,
+        /// so the calls stand out; the music follows smoothly over <see cref="DuckFadeSeconds"/>.
+        /// </summary>
+        public static float DuckTarget { get; set; } = 1f;
+        const float DuckFadeSeconds = 0.4f;
+        float duck = 1f;
+
         AudioSource source;
         float fade = 1f;
         float trackVolume = 1f;
@@ -50,6 +58,14 @@ namespace HoverRacer
             SoundSettings.Changed -= ApplyVolume;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             if (Instance == this) Instance = null;
+        }
+
+        void Update()
+        {
+            float target = Mathf.Clamp01(DuckTarget);
+            if (Mathf.Approximately(duck, target)) return;
+            duck = Mathf.MoveTowards(duck, target, Time.unscaledDeltaTime / DuckFadeSeconds);
+            ApplyVolume();
         }
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -100,7 +116,7 @@ namespace HoverRacer
 
         void ApplyVolume()
         {
-            if (source != null) source.volume = SoundSettings.MusicVolume * trackVolume * Mathf.Clamp01(fade);
+            if (source != null) source.volume = SoundSettings.MusicVolume * trackVolume * Mathf.Clamp01(fade) * duck;
         }
     }
 }

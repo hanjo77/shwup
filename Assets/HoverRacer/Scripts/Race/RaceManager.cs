@@ -190,11 +190,18 @@ namespace HoverRacer
             }
         }
 
+        void OnDestroy()
+        {
+            // Left the race during the countdown (menu, restart): the music must not stay quiet
+            if (countdown != null) MusicPlayer.DuckTarget = 1f;
+        }
+
         void BeginCountdown()
         {
             countdown = new RaceCountdown(countdownLeadIn, countdownStep, countdownGoShown);
             CountdownVoice.Preload();
             HoldBikes(true);
+            MusicPlayer.DuckTarget = SoundProfile.Active.effects.countdownMusicVolume; // music steps back for the calls
         }
 
         /// <summary>Holds every bike on its grid slot (or lets them go).</summary>
@@ -216,7 +223,11 @@ namespace HoverRacer
                 CountdownVoice.Play(began);
                 CountdownStepStarted?.Invoke(began);
             }
-            if (!countdown.Running) countdown = null;
+            if (!countdown.Running)
+            {
+                countdown = null;
+                MusicPlayer.DuckTarget = 1f;
+            }
         }
 
         /// <summary>
