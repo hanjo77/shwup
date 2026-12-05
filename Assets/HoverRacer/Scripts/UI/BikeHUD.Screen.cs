@@ -310,6 +310,10 @@ namespace HoverRacer
             rt.localPosition = parent.InverseTransformPoint(seat.position) + new Vector3(0f, -vrDrop, vrDistance);
         }
 
+        /// <summary>"3/4" with a big current number and a normal "/4" - the icon next to it says whether it is the lap or the place.</summary>
+        string BigCount(Text text, int current, int total) =>
+            $"<size={Mathf.RoundToInt(text.fontSize * currentNumberScale)}>{current}</size>/{total}";
+
         /// <summary>Text whose pivot follows the alignment: x is the left edge, right edge or centre, y the middle.</summary>
         static Text ScreenText(string name, Transform parent, int size, TextAnchor alignment)
         {
@@ -346,7 +350,7 @@ namespace HoverRacer
                 {
                     shownLap = lap;
                     shownLaps = laps;
-                    lapText.text = string.Format(Localization.Get("hud.lap"), lap, laps);
+                    lapText.text = BigCount(lapText, lap, laps);
                 }
                 int pos = race.Position, racers = race.RacerCount;
                 if (pos != shownPos || racers != shownRacers)
@@ -354,7 +358,7 @@ namespace HoverRacer
                     shownPos = pos;
                     shownRacers = racers;
                     bool show = racers > 1;
-                    posText.text = show ? string.Format(Localization.Get("hud.position"), pos, racers) : "";
+                    posText.text = show ? BigCount(posText, pos, racers) : "";
                     posIcon.enabled = show;
                 }
                 SetTime(lapTimeValue, race.CurrentLapTime, ref shownLapMs);

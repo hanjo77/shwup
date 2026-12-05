@@ -41,6 +41,8 @@ namespace HoverRacer
         [Range(100f, 800f)] public float phoneBarLengthLandscape = 400f;
         [Tooltip("Opacity of a full block (the value text stays readable on top)")]
         [Range(0.1f, 1f)] public float barOpacity = 0.6f;
+        [Tooltip("Screen layout: size of the current lap / position number compared with the \"/ total\" after it (no \"Lap:\" label)")]
+        [Range(1f, 2.5f)] public float currentNumberScale = 1.6f;
         [Tooltip("Colour of the first block (empty end)")]
         public Color barStart = new Color(1f, 0.1f, 0.1f);
         [Tooltip("Colour of the last block (full end); the blocks between run through the hues from start to end")]
