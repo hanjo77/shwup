@@ -267,7 +267,7 @@ namespace HoverRacer.EditorTools
             rt.localRotation = Quaternion.Euler(25f, 0f, 0f); // tilted slightly towards the rider
             rt.localScale = Vector3.one * 0.0009f;
 
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = GameFont.Default;
             Text speed = MakeText(canvasGO.transform, "Speed", font, 64, TextAnchor.UpperCenter, new Vector2(0f, 0.62f), new Vector2(1f, 1f), NeonCyan);
             Text info = MakeText(canvasGO.transform, "Info", font, 26, TextAnchor.UpperCenter, new Vector2(0f, 0f), new Vector2(1f, 0.62f), Color.white);
 

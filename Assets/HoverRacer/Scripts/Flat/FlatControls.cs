@@ -89,7 +89,7 @@ namespace HoverRacer
         void Awake()
         {
             Active = this;
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = GameFont.Default;
             BuildUi();
             Relabel();
             Localization.Changed += Relabel; // the language can now be switched in the pause menu's options
