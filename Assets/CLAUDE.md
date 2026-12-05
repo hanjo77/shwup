@@ -71,9 +71,12 @@ Assets/HoverRacer/
                     IconShotRenderer + AppIconComposer ("HoverRacer/App Icons/Render Shots", "Build Icons From Render"): rendert Bike + Fahrer scharf in einer Vorschau-Szene
                     (Werte in Icons/IconShotSettings.asset: Pose, Kamera, Licht, Grössen; transparent per Schwarz/Weiss-Doppelrendering) nach StoreArt/Renders und baut daraus alle App-Icons
                     MobileFlatBuild ("HoverRacer/Flat Mode/...": Editor-Vorschau, Android-Flat-APK, iOS-Xcode-Projekt; stellt Quest-Einstellungen danach wieder her)
+                    TrackPresetBuilder ("HoverRacer/New Tracks": baut die Strecken aus TrackPresets – Sunset Lagoon leicht, Aurora Canyon mittel, Magma Core schwer –
+                    als Kopie der Starter-Szene mit eigenem Spline, Sections, Pads, Looping, Himmel (TrackSky malt Sky.png), Deko aus Grundformen (TrackScenery),
+                    Katalogeintrag, Vorschaubild und JSON; "Rebuild Scenery of Open Track" setzt die Deko nach Spline-Änderungen neu)
   Icons/            App-Icons (1024er Master, Android adaptiv Vorder-/Hintergrund, rund) – erzeugt per "Build Icons From Render" (erste Version aus einem Screenshot mit Tools/Icons/make_icons.py), Quest-Store-Bilder liegen in StoreArt/Quest (ausserhalb von Assets)
   Content/Gates/    Start-Tor-Prefab (Cyberpunk-Torii) + Materialien – vom Builder nur angelegt, wenn sie fehlen ("Rebuild Gate Prefab" überschreibt)
-  Content/Tracks/   auch <id>.track.json (Export der Strecken)
+  Content/Tracks/   auch <id>.track.json (Export der Strecken); <Szene>/ = Materialien + Sky.png/Sky.mat einer Preset-Strecke (nur angelegt, wenn sie fehlen)
   Content/Riders/<Name>/ Fahrer-Modell (FBX, Ruhepose = Sitzpose, _Body/_Head mit _LOD0.._LOD2), Palettentextur + Lackmaske, Rider Definition
   Content/Bikes/<Name>/  Bike-Modell (FBX mit _LOD0.._LOD2), Texturen (Android: ASTC), Materialien, Bike Definitions (eine pro Lackfarbe)
   Shaders/          BikePaint (URP-Lit-Variante: Lackflächen per Maske in ZX-Spectrum-Farbe, Farbe aus der Bike Definition)

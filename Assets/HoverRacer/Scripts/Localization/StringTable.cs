@@ -129,6 +129,55 @@ namespace HoverRacer
                 "带倾斜弯道、半管和管道的霓虹赛道",
                 "뱅크 코너, 하프파이프, 튜브가 있는 네온 서킷",
                 "Неоновая трасса с виражами, хафпайпом и трубой" },
+            // ---------- Track presets (HoverRacer/New Tracks) ----------
+            ["track.difficulty.easy"] = new[] {
+                "LEICHT", "EASY", "FACILE", "FACILE", "FÁCIL",
+                "かんたん", "简单", "쉬움", "ЛЁГКАЯ" },
+            ["track.difficulty.medium"] = new[] {
+                "MITTEL", "MEDIUM", "MOYEN", "MEDIO", "MEDIO",
+                "ふつう", "中等", "보통", "СРЕДНЯЯ" },
+            ["track.difficulty.hard"] = new[] {
+                "SCHWER", "HARD", "DIFFICILE", "DIFFICILE", "DIFÍCIL",
+                "むずかしい", "困难", "어려움", "СЛОЖНАЯ" },
+            ["track.sunset.name"] = new[] {
+                "SUNSET-LAGUNE", "SUNSET LAGOON", "LAGON DU COUCHANT", "LAGUNA DEL TRAMONTO", "LAGUNA DEL OCASO",
+                "サンセット・ラグーン", "日落泻湖", "선셋 라군", "ЗАКАТНАЯ ЛАГУНА" },
+            ["track.sunset.desc"] = new[] {
+                "Breite, flache Küstenrunde mit sanften Kurven – ideal zum Einfahren",
+                "Wide, flat coastal loop with gentle curves – ideal to warm up",
+                "Boucle côtière large et plate aux virages doux – idéale pour s'échauffer",
+                "Anello costiero largo e piatto con curve dolci – ideale per scaldarsi",
+                "Circuito costero ancho y llano con curvas suaves: ideal para calentar",
+                "広くて平らな海辺のコース。ゆるやかなカーブでウォームアップに最適",
+                "宽阔平坦的海岸环线，弯道平缓——适合热身",
+                "넓고 평평한 해안 코스, 완만한 커브 – 워밍업에 딱",
+                "Широкий ровный прибрежный круг с плавными поворотами – для разминки" },
+            ["track.aurora.name"] = new[] {
+                "POLARLICHT-CANYON", "AURORA CANYON", "CANYON AURORE", "CANYON DELL'AURORA", "CAÑÓN AURORA",
+                "オーロラ・キャニオン", "极光峡谷", "오로라 캐니언", "КАНЬОН АВРОРЫ" },
+            ["track.aurora.desc"] = new[] {
+                "Achterschleife mit Brücke, Steilkurven und Halfpipe",
+                "Figure eight with a bridge, banked turns and a half-pipe",
+                "Huit avec pont, virages relevés et half-pipe",
+                "Otto con ponte, curve sopraelevate e half-pipe",
+                "Ocho con puente, curvas peraltadas y half-pipe",
+                "橋、バンク、ハーフパイプのある8の字コース",
+                "带桥梁、倾斜弯道和半管的8字赛道",
+                "다리, 뱅크 코너, 하프파이프가 있는 8자 코스",
+                "Восьмёрка с мостом, виражами и хафпайпом" },
+            ["track.magma.name"] = new[] {
+                "MAGMAKERN", "MAGMA CORE", "CŒUR DE MAGMA", "NUCLEO DI MAGMA", "NÚCLEO DE MAGMA",
+                "マグマ・コア", "熔岩核心", "마그마 코어", "МАГМАТИЧЕСКОЕ ЯДРО" },
+            ["track.magma.desc"] = new[] {
+                "Schmal und steil: Looping, Röhre und Haarnadelkurven",
+                "Narrow and steep: a loop, a tube and hairpins",
+                "Étroit et raide : looping, tube et épingles",
+                "Stretto e ripido: giro della morte, tubo e tornanti",
+                "Estrecho y empinado: rizo, tubo y horquillas",
+                "狭くて急勾配：ループ、チューブ、ヘアピン",
+                "狭窄陡峭：环形翻转、管道和发夹弯",
+                "좁고 가파름: 루프, 튜브, 헤어핀",
+                "Узко и круто: мёртвая петля, труба и шпильки" },
             ["bike.default.name"] = new[] {
                 "PROTOTYP", "PROTOTYPE", "PROTOTYPE", "PROTOTIPO", "PROTOTIPO",
                 "プロトタイプ", "原型机", "프로토타입", "ПРОТОТИП" },
