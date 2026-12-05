@@ -54,6 +54,9 @@ It is a hobby and learning project, built step by step in Unity 6.
   A blinking warning in the cockpit tells you when a missile is coming for you. Use it with
   **A**, or press **B** to turn it into energy instead. The AI collects and uses extras too.
   Place pads and choose their extras with the **Pad Tool**.
+- 🚦 **Start countdown**: "Ready - Set - Go!" in the game language (German "Achtung - Fertig - Los!",
+  French "À vos marques - Prêts - Partez !" ...), big on the HUD and spoken; every bike waits on the grid until "Go"
+  and the race clock starts then. Without voice files for a language it beeps instead.
 - 🔊 **Sound**: a soundtrack that runs on from the title screen into the race, an engine hum per bike whose pitch
   follows speed and throttle (opponents in 3D, so you hear them coming), and effects for pickups, extras, crashes and
   system failures. Music and effects volume are in the options.
@@ -204,6 +207,12 @@ back to the file of that name in a `Resources` folder:
 | `scratch` | Wall collision, louder for harder hits (falls back to `jingle`) |
 | `jingle` | Pick up, convert, bike-on-bike crash, shield block and system failure, told apart by pitch |
 
+**Countdown voice:** `Countdown/<language>/ready`, `set` and `go` in a `Resources` folder, e.g.
+`Assets/Resources/Countdown/de/go.wav` (language codes `de en fr it es ja zh ko ru`). The lines per language are in
+[`Docs/CountdownVoice.md`](Docs/CountdownVoice.md). A language without files beeps (two beeps, a high one for "Go").
+Timing (lead-in, seconds between calls) is on the `RaceManager` under *Start countdown*, volumes and beep pitches in
+the Sound Profile.
+
 Import settings are set automatically (`Editor/AudioImportRules.cs`): the soundtrack is streamed, the engine and
 effects are mono and decompressed for cheap playback on Quest. If the files were imported before, right-click → Reimport.
 Any format Unity imports works (`.wav`, `.mp3`, `.ogg`). Missing files only log a warning.
@@ -350,7 +359,7 @@ Made with 💜 and a lot of neon.
   released under [CC0 1.0 (public domain)](https://creativecommons.org/publicdomain/zero/1.0/). Changes: riding pose,
   meshes merged, palette texture with a paint mask, LODs added, weapon and animations removed.
 - **Music and sounds** (all files in `Assets/Resources`): created by **Hanjo** with
-  [ACE-Step 1.5](https://github.com/ace-step/ACE-Step) in ComfyUI.
+  [ACE-Step 1.5](https://github.com/ace-step/ACE-Step) in ComfyUI. Countdown voice: **Hanjo**'s own voice.
 - **Font** "Anton" by **Vernon Adams** and the Anton Project Authors, licensed under the
   [SIL Open Font License 1.1](https://openfontlicense.org) (licence text in `Assets/HoverRacer/Resources/Fonts/Anton-OFL.txt`).
 - **HUD symbols** (speedometer, bolt, clock, crown): drawn by **Hanjo**.

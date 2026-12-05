@@ -76,6 +76,21 @@ namespace HoverRacer
             _ => language.ToString()
         };
 
+        /// <summary>Two-letter ISO 639-1 code of the language, e.g. "de" (used for per-language files such as the countdown voice).</summary>
+        public static string Code(Language language) => language switch
+        {
+            Language.German => "de",
+            Language.English => "en",
+            Language.French => "fr",
+            Language.Italian => "it",
+            Language.Spanish => "es",
+            Language.Japanese => "ja",
+            Language.Chinese => "zh",
+            Language.Korean => "ko",
+            Language.Russian => "ru",
+            _ => "en"
+        };
+
         static Language LoadSavedLanguage()
         {
             if (PlayerPrefs.HasKey(PrefKey))

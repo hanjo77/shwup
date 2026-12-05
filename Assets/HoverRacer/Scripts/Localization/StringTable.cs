@@ -236,6 +236,16 @@ namespace HoverRacer
             ["hud.failure"] = new[] {
                 "SYSTEMAUSFALL", "SYSTEM FAILURE", "PANNE SYSTÈME", "GUASTO DI SISTEMA", "FALLO DEL SISTEMA",
                 "システムダウン", "系统故障", "시스템 고장", "СБОЙ СИСТЕМЫ" },
+            // Start countdown: each language's usual start call, not a word-for-word translation
+            ["countdown.ready"] = new[] {
+                "ACHTUNG!", "READY!", "À VOS MARQUES !", "PRONTI!", "¡PREPARADOS!",
+                "位置について！", "各就各位！", "제자리에!", "НА СТАРТ!" },
+            ["countdown.set"] = new[] {
+                "FERTIG!", "SET!", "PRÊTS !", "PARTENZA!", "¡LISTOS!",
+                "よーい！", "预备！", "준비!", "ВНИМАНИЕ!" },
+            ["countdown.go"] = new[] {
+                "LOS!", "GO!", "PARTEZ !", "VIA!", "¡YA!",
+                "ドン！", "出发！", "출발!", "МАРШ!" },
             ["hud.best"] = new[] {
                 "Beste", "Best", "Meilleur", "Migliore", "Mejor",
                 "ベスト", "最佳", "최고", "Лучший" },

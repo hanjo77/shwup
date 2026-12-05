@@ -12,6 +12,10 @@ namespace HoverRacer.EditorTools
     /// </summary>
     public class AudioImportRules : AssetPostprocessor
     {
+        /// <summary>Calls of the start countdown: any file in a Resources/Countdown/&lt;language&gt;/ folder (see CountdownVoice).</summary>
+        static bool IsCountdownVoice(string path) =>
+            path.Replace('\\', '/').Contains("/Resources/" + CountdownVoice.Folder + "/");
+
         void OnPreprocessAudio()
         {
             string name = Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant();
@@ -26,7 +30,7 @@ namespace HoverRacer.EditorTools
                 importer.forceToMono = false;
                 importer.loadInBackground = true;
             }
-            else if (System.Array.IndexOf(GameAudio.Effects, name) >= 0)
+            else if (System.Array.IndexOf(GameAudio.Effects, name) >= 0 || IsCountdownVoice(assetPath))
             {
                 // 3D sounds are mono anyway; half the memory and correct positioning
                 s.loadType = AudioClipLoadType.DecompressOnLoad;

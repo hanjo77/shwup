@@ -106,6 +106,7 @@ namespace HoverRacer
 
             warningText = ScreenText("Warning", screenRoot, phone ? 52 : 56, TextAnchor.MiddleCenter);
             warningText.color = Warning;
+            BuildCountdown(phone);
 
             if (!phone)
             {
@@ -336,6 +337,7 @@ namespace HoverRacer
         void UpdateScreenLayout()
         {
             UpdateItem();
+            UpdateCountdown();
 
             if (race != null)
             {
