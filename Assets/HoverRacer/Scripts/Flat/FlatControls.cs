@@ -62,7 +62,7 @@ namespace HoverRacer
         const float HexSize = 190f;
 
         static readonly Color PadColor = new Color(0.05f, 0.05f, 0.12f, 0.45f);
-        // Pressed: the pad stays dark (neon style like the HUD), only its frame and symbol light up in cyan
+        // Pressed: the pad stays dark (neon style like the menus), only lit a little
         static readonly Color PadHeld = new Color(0.05f, 0.25f, 0.32f, 0.65f);
         static readonly Color PanelColor = new Color(0.02f, 0.02f, 0.06f, 0.92f);
         static readonly Color Cyan = new Color(0.1f, 0.95f, 1f);
@@ -174,7 +174,8 @@ namespace HoverRacer
             {
                 p.background.color = p.held ? PadHeld : PadColor;
                 if (p.outline != null) p.outline.effectColor = new Color(Cyan.r, Cyan.g, Cyan.b, p.held ? 1f : 0.6f);
-                Color ink = p.held ? Cyan : Color.white;
+                // Usual neon style: cyan frame, dark background, cyan content; pressed = a bit brighter
+                Color ink = p.held ? Color.Lerp(Cyan, Color.white, 0.5f) : Cyan;
                 p.label.color = ink;
                 if (p.icon != null && p != item && p != convert) p.icon.color = ink; // extras keep their own colours
             }
