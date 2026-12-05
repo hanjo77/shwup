@@ -5,16 +5,29 @@ using UnityEngine.XR;
 namespace HoverRacer
 {
     /// <summary>
-    /// Cockpit display on a world-space canvas at the handlebar.
-    /// In VR, displays belong IN the world (cockpit), not at the screen edge.
+    /// Race display. Desktop and Quest use the screen layout (BikeHUD.Screen.cs): info in the four corners and
+    /// the extra slot at the top, on a screen overlay (desktop) or on a panel fixed in front of the bike (VR).
+    /// Phones keep the compact cockpit layout below until their own layout is done.
     /// </summary>
-    public class BikeHUD : MonoBehaviour
+    public partial class BikeHUD : MonoBehaviour
     {
         public HoverbikeController bike;
         public RaceManager race;
         public BikeInput input;
         public Text speedText;
         public Text infoText;
+
+        [Header("Screen layout (desktop and Quest)")]
+        [Tooltip("Info in the corners of a 16:9 panel (design hud.png). Off = old compact cockpit display. Phones always use the cockpit display for now.")]
+        public bool screenLayout = true;
+        [Tooltip("VR: distance of the HUD panel in front of the eyes (m)")]
+        [Range(0.8f, 4f)] public float vrDistance = 1.6f;
+        [Tooltip("VR: width of the HUD panel (m). Width / distance sets how far out the corners are (1.5 / 1.6 = about 50 degrees)")]
+        [Range(0.5f, 4f)] public float vrWidth = 1.5f;
+        [Tooltip("VR: how far the panel centre sits below eye height (m)")]
+        [Range(-0.5f, 0.5f)] public float vrDrop = 0.05f;
+        [Tooltip("Seconds the control hints stay at the bottom after the start (0 = never shown)")]
+        [Min(0f)] public float hintSeconds = 12f;
 
         [Header("Energy bar (built automatically when empty)")]
         [Tooltip("Segments from left to right")]
@@ -60,14 +73,25 @@ namespace HoverRacer
 
         void Start()
         {
+            if (screenLayout && !FlatMode.IsActive && bike != null)
+            {
+                BuildScreenLayout();
+                return;
+            }
             if (bike != null && bike.Energy != null && (energySegments == null || energySegments.Length == 0))
                 BuildEnergyBar();
-            if (bike != null && bike.Items != null) BuildItemSlot();
+            if (bike != null && bike.Items != null)
+                BuildItemSlot(transform, slotPosition, slotSize, effectPosition, effectSize, -1f);
         }
 
         void Update()
         {
             if (bike == null) return;
+            if (screenRoot != null)
+            {
+                UpdateScreenLayout();
+                return;
+            }
             UpdateEnergyBar();
             UpdateItem();
 
@@ -193,10 +217,11 @@ namespace HoverRacer
             "<color=#" + ColorUtility.ToHtmlStringRGB(item.color) + "><b>" + Localization.Get(item.NameKey) + "</b></color>";
 
         /// <summary>Hexagon slot with the icon of the held extra, button hints to its right, effect timers on the right side.</summary>
-        void BuildItemSlot()
+        /// <param name="effectStep">-1: further timers line up to the left of the first one, +1: to the right</param>
+        void BuildItemSlot(Transform parent, Vector2 slotPosition, float slotSize, Vector2 effectPosition, float effectSize, float effectStep)
         {
             if (slotFrame != null) return;
-            slotFrame = MakeImage("Extra Slot", transform, slotPosition, slotSize, ItemIcons.Slot);
+            slotFrame = MakeImage("Extra Slot", parent, slotPosition, slotSize, ItemIcons.Slot);
             slotFrame.color = SlotIdle;
             // The hexagon art leaves room for the glow; the glyph fills about 70 % of the frame
             slotIcon = MakeImage("Extra Icon", slotFrame.transform, Vector2.zero, slotSize * 0.72f, null);
@@ -213,9 +238,9 @@ namespace HoverRacer
 
             for (int i = 0; i < badges.Length; i++)
             {
-                Vector2 pos = effectPosition - new Vector2(i * (effectSize + 8f), 0f);
+                Vector2 pos = effectPosition + new Vector2(effectStep * i * (effectSize + 8f), 0f);
                 var b = new EffectBadge();
-                b.back = MakeImage("Effect " + i, transform, pos, effectSize, ItemIcons.Ring);
+                b.back = MakeImage("Effect " + i, parent, pos, effectSize, ItemIcons.Ring);
                 b.rect = b.back.rectTransform;
                 b.ring = MakeImage("Timer", b.rect, Vector2.zero, effectSize, ItemIcons.Ring);
                 b.ring.type = Image.Type.Filled;
@@ -250,7 +275,7 @@ namespace HoverRacer
             rt.sizeDelta = new Vector2(480f, 34f);
             rt.anchoredPosition = position;
             var text = go.AddComponent<Text>();
-            text.font = speedText != null ? speedText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = GameFont.Default;
             text.fontSize = size;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = color;
@@ -285,7 +310,7 @@ namespace HoverRacer
             lrt.sizeDelta = new Vector2(width, 30f);
             lrt.anchoredPosition = new Vector2(0f, y + 28f);
             energyLabel = labelGO.AddComponent<Text>();
-            energyLabel.font = speedText != null ? speedText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            energyLabel.font = GameFont.Default;
             energyLabel.fontSize = 20;
             energyLabel.alignment = TextAnchor.MiddleCenter;
             energyLabel.color = new Color(0.75f, 0.8f, 0.95f);
