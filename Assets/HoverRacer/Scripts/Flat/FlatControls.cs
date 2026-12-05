@@ -47,6 +47,7 @@ namespace HoverRacer
             public RectTransform rect;
             public Image background;
             public Text label;
+            public Image icon; // optional picture instead of the label (extra buttons)
             public bool held, tapped;
             public bool Visible => rect.gameObject.activeInHierarchy;
             public void Show(bool on) { if (rect.gameObject.activeSelf != on) rect.gameObject.SetActive(on); }
@@ -161,6 +162,7 @@ namespace HoverRacer
             else Throttle = gas.held ? 1f : 0f;
 
             foreach (Pad p in pads) p.background.color = p.held ? PadHeld : PadColor;
+            UpdateItemPads();
             UpdateStatus();
         }
 
@@ -457,7 +459,10 @@ namespace HoverRacer
             brake = MakePad(safe, "Brake", "", 38);
             gas = MakePad(safe, "Gas", "", 38);
             item = MakePad(safe, "Use Extra", "", 32);
-            convert = MakePad(safe, "Extra To Energy", "", 28);
+            convert = MakePad(safe, "Extra To Energy", "", 40);
+            item.icon = AddIcon(item, Vector2.zero, 110f);
+            convert.icon = AddIcon(convert, new Vector2(-45f, 0f), 96f);
+            convert.icon.sprite = ItemIcons.Energy;
             pause = MakePad(safe, "Pause", "II", 54);
             again = MakePad(safe, "Race Again", "", 40);
             toMenu = MakePad(safe, "Main Menu", "", 40);
@@ -578,6 +583,67 @@ namespace HoverRacer
             options.label.text = Localization.Get("menu.options");
             resetBike.label.text = Localization.Get("flat.reset");
             mainMenu.label.text = Localization.Get("flat.menu");
+        }
+
+        static readonly Color IconIdle = new Color(0.72f, 0.66f, 1f, 0.3f);
+        static readonly Color EnergyIcon = new Color(0.72f, 0.66f, 1f);
+
+        /// <summary>
+        /// Extra buttons show pictures: the held extra (tinted in its colour, flicking through the extras while
+        /// the pad's roulette runs) and a battery with the energy it would give. Without an extra they show their label.
+        /// </summary>
+        void UpdateItemPads()
+        {
+            ItemHolder items = race != null && race.bike != null ? race.bike.Items : null;
+            ItemDefinition held = items != null ? items.Held : null;
+            bool hasItem = held != null;
+
+            if (hasItem)
+            {
+                if (items.RouletteTimeLeft > 0f)
+                {
+                    ItemType[] types = ItemDefinition.ImplementedTypes;
+                    ItemType t = types[(int)(Time.time * 12f) % types.Length];
+                    item.icon.sprite = ItemIcons.For(t);
+                    item.icon.color = ItemDefinition.DefaultColor(t);
+                }
+                else
+                {
+                    item.icon.sprite = ItemIcons.For(held);
+                    item.icon.color = held.color;
+                }
+            }
+            bool itemPicture = hasItem && item.icon.sprite != null;
+            if (item.icon.enabled != itemPicture) item.icon.enabled = itemPicture;
+            if (item.label.enabled == itemPicture) item.label.enabled = !itemPicture;
+
+            // Battery + "+20": the amount only once the roulette has stopped
+            bool energyPicture = convert.icon.sprite != null;
+            if (convert.icon.enabled != energyPicture) convert.icon.enabled = energyPicture;
+            bool ready = hasItem && items.RouletteTimeLeft <= 0f;
+            convert.icon.color = ready ? EnergyIcon : IconIdle;
+            if (energyPicture)
+            {
+                string amount = ready ? "+" + Mathf.RoundToInt(held.energyValue) : "+";
+                if (convert.label.text != amount) convert.label.text = amount;
+                convert.label.rectTransform.anchoredPosition = new Vector2(55f, 0f);
+                convert.label.color = ready ? EnergyIcon : IconIdle;
+            }
+        }
+
+        static Image AddIcon(Pad pad, Vector2 position, float size)
+        {
+            var go = new GameObject("Icon", typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(pad.rect, false);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = position;
+            rt.sizeDelta = new Vector2(size, size);
+            var image = go.AddComponent<Image>();
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            image.enabled = false;
+            return image;
         }
 
         /// <summary>A race button whose place is set later by <see cref="Layout"/>.</summary>

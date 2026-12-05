@@ -15,8 +15,11 @@ namespace HoverRacer
     public class ItemDefinition : ScriptableObject
     {
         public ItemType type;
-        [Tooltip("Colour of the pads that hold this extra and of its name in the cockpit HUD")]
+        [Tooltip("Colour of the pads that hold this extra and of its icon in the cockpit HUD")]
         public Color color = Color.cyan;
+        [Tooltip("Icon in the cockpit HUD and on the phone button, drawn white (tinted with the colour above). " +
+                 "Empty = built-in icon from Resources/ItemIcons")]
+        public Sprite icon;
         [Tooltip("How long the effect lasts (s). Weapons: how long a hit bike has no thrust")]
         [Min(0f)] public float duration = 3f;
         [Tooltip("Turbo: extra top speed and thrust (0.35 = +35 %). Weapons: energy a hit costs")]
