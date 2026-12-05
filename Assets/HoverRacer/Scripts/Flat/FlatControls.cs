@@ -52,6 +52,7 @@ namespace HoverRacer
             public Image background;
             public Text label;
             public Image icon; // optional picture instead of the label (extra buttons)
+            public Outline outline;
             public bool held, tapped;
             public bool Visible => rect.gameObject.activeInHierarchy;
             public void Show(bool on) { if (rect.gameObject.activeSelf != on) rect.gameObject.SetActive(on); }
@@ -61,7 +62,8 @@ namespace HoverRacer
         const float HexSize = 190f;
 
         static readonly Color PadColor = new Color(0.05f, 0.05f, 0.12f, 0.45f);
-        static readonly Color PadHeld = new Color(0.1f, 0.9f, 1f, 0.55f);
+        // Pressed: the pad stays dark (neon style like the HUD), only its frame and symbol light up in cyan
+        static readonly Color PadHeld = new Color(0.05f, 0.25f, 0.32f, 0.65f);
         static readonly Color PanelColor = new Color(0.02f, 0.02f, 0.06f, 0.92f);
         static readonly Color Cyan = new Color(0.1f, 0.95f, 1f);
         static readonly Color StickIdle = new Color(0.1f, 0.95f, 1f, 0.25f);
@@ -168,7 +170,14 @@ namespace HoverRacer
             if (AutoThrottleActive) Throttle = brake.held || paused ? 0f : 1f;
             else Throttle = gas.held ? 1f : 0f;
 
-            foreach (Pad p in pads) p.background.color = p.held ? PadHeld : PadColor;
+            foreach (Pad p in pads)
+            {
+                p.background.color = p.held ? PadHeld : PadColor;
+                if (p.outline != null) p.outline.effectColor = new Color(Cyan.r, Cyan.g, Cyan.b, p.held ? 1f : 0.6f);
+                Color ink = p.held ? Cyan : Color.white;
+                p.label.color = ink;
+                if (p.icon != null && p != item && p != convert) p.icon.color = ink; // extras keep their own colours
+            }
             UpdateItemPads();
             UpdateStatus();
         }
@@ -470,7 +479,8 @@ namespace HoverRacer
             // The extra button is the hexagon slot itself (like the HUD on desktop and Quest)
             item.background.sprite = ItemIcons.Slot;
             item.background.preserveAspect = true;
-            if (item.background.TryGetComponent(out Outline hexOutline)) Destroy(hexOutline);
+            if (item.outline != null) Destroy(item.outline);
+            item.outline = null;
             item.icon = AddIcon(item, Vector2.zero, HexSize * 0.72f);
             gas.icon = AddIcon(gas, Vector2.zero, 130f);
             gas.icon.sprite = ItemIcons.Gas;
@@ -704,7 +714,7 @@ namespace HoverRacer
 
             Text label = MakeText(rt, "Label", fontSize, new Vector2(0.5f, 0.5f), Vector2.zero, size);
             label.text = text;
-            var pad = new Pad { rect = rt, background = image, label = label };
+            var pad = new Pad { rect = rt, background = image, label = label, outline = outline };
             pads.Add(pad);
             return pad;
         }
