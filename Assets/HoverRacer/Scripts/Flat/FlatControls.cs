@@ -52,7 +52,7 @@ namespace HoverRacer
             public Image background;
             public Text label;
             public Image icon; // optional picture instead of the label (extra buttons)
-            public Outline outline;
+            public Image[] frame; // four thin edges (not an Outline effect: that would tint the whole pad cyan)
             public bool held, tapped;
             public bool Visible => rect.gameObject.activeInHierarchy;
             public void Show(bool on) { if (rect.gameObject.activeSelf != on) rect.gameObject.SetActive(on); }
@@ -61,9 +61,12 @@ namespace HoverRacer
         /// <summary>Size of the hexagon extra button (the sprite leaves room for its glow).</summary>
         const float HexSize = 190f;
 
-        static readonly Color PadColor = new Color(0.05f, 0.05f, 0.12f, 0.45f);
-        // Pressed: the pad stays dark (neon style like the menus), only lit a little
-        static readonly Color PadHeld = new Color(0.05f, 0.25f, 0.32f, 0.65f);
+        // Same look as the main menu buttons (MenuButton): dark background, thin cyan frame, cyan label.
+        // A little see-through, because the race goes on behind them.
+        static readonly Color PadColor = new Color(0.03f, 0.04f, 0.09f, 0.75f);
+        const float FrameWidth = 3f;
+        // Pressed: a faint cyan glow (like a hovered menu button, only weaker)
+        static readonly Color PadHeld = new Color(0.04f, 0.22f, 0.27f, 0.8f);
         static readonly Color PanelColor = new Color(0.02f, 0.02f, 0.06f, 0.92f);
         static readonly Color Cyan = new Color(0.1f, 0.95f, 1f);
         static readonly Color StickIdle = new Color(0.1f, 0.95f, 1f, 0.25f);
@@ -173,7 +176,8 @@ namespace HoverRacer
             foreach (Pad p in pads)
             {
                 p.background.color = p.held ? PadHeld : PadColor;
-                if (p.outline != null) p.outline.effectColor = new Color(Cyan.r, Cyan.g, Cyan.b, p.held ? 1f : 0.6f);
+                if (p.frame != null)
+                    foreach (Image edge in p.frame) edge.color = Cyan;
                 // Usual neon style: cyan frame, dark background, cyan content; pressed = a bit brighter
                 Color ink = p.held ? Color.Lerp(Cyan, Color.white, 0.5f) : Cyan;
                 p.label.color = ink;
@@ -480,8 +484,8 @@ namespace HoverRacer
             // The extra button is the hexagon slot itself (like the HUD on desktop and Quest)
             item.background.sprite = ItemIcons.Slot;
             item.background.preserveAspect = true;
-            if (item.outline != null) Destroy(item.outline);
-            item.outline = null;
+            if (item.frame != null) foreach (Image edge in item.frame) Destroy(edge.gameObject);
+            item.frame = null;
             item.icon = AddIcon(item, Vector2.zero, HexSize * 0.72f);
             gas.icon = AddIcon(gas, Vector2.zero, 130f);
             gas.icon.sprite = ItemIcons.Gas;
@@ -678,6 +682,35 @@ namespace HoverRacer
             }
         }
 
+        /// <summary>Thin cyan frame inside the edges of <paramref name="rt"/> (it grows and shrinks with the pad).</summary>
+        static Image[] AddFrame(RectTransform rt)
+        {
+            var edges = new Image[4];
+            // anchorMin, anchorMax and the size across the edge, for top, bottom, left, right
+            Vector2[,] a =
+            {
+                { new Vector2(0f, 1f), new Vector2(1f, 1f) }, { new Vector2(0f, 0f), new Vector2(1f, 0f) },
+                { new Vector2(0f, 0f), new Vector2(0f, 1f) }, { new Vector2(1f, 0f), new Vector2(1f, 1f) },
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                var go = new GameObject("Frame", typeof(RectTransform));
+                var e = (RectTransform)go.transform;
+                e.SetParent(rt, false);
+                e.anchorMin = a[i, 0];
+                e.anchorMax = a[i, 1];
+                e.pivot = new Vector2(a[i, 0].x == a[i, 1].x ? a[i, 0].x : 0.5f, a[i, 0].y == a[i, 1].y ? a[i, 0].y : 0.5f);
+                bool horizontal = i < 2;
+                e.sizeDelta = horizontal ? new Vector2(0f, FrameWidth) : new Vector2(FrameWidth, 0f);
+                e.anchoredPosition = Vector2.zero;
+                var image = go.AddComponent<Image>();
+                image.color = Cyan;
+                image.raycastTarget = false;
+                edges[i] = image;
+            }
+            return edges;
+        }
+
         static Image AddIcon(Pad pad, Vector2 position, float size)
         {
             var go = new GameObject("Icon", typeof(RectTransform));
@@ -709,13 +742,11 @@ namespace HoverRacer
             var image = go.AddComponent<Image>();
             image.color = PadColor;
             image.raycastTarget = false;
-            var outline = go.AddComponent<Outline>();
-            outline.effectColor = new Color(Cyan.r, Cyan.g, Cyan.b, 0.6f);
-            outline.effectDistance = new Vector2(3f, -3f);
+            Image[] frame = AddFrame(rt);
 
             Text label = MakeText(rt, "Label", fontSize, new Vector2(0.5f, 0.5f), Vector2.zero, size);
             label.text = text;
-            var pad = new Pad { rect = rt, background = image, label = label, outline = outline };
+            var pad = new Pad { rect = rt, background = image, label = label, frame = frame };
             pads.Add(pad);
             return pad;
         }
