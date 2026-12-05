@@ -39,4 +39,29 @@ The same texts appear big on the HUD (`StringTable`, keys `countdown.ready / set
 }
 ```
 
+## Recording all three in one go
+
+Say or generate the whole countdown as one file per language, with clear pauses between the calls,
+then let `Tools/Audio/split_countdown.py` cut it into the three clips (it cuts at the two longest pauses,
+trims the silence, normalises and writes 48 kHz mono 16-bit WAV):
+
+```
+python Tools/Audio/split_countdown.py recordings/      # recordings/de.wav, ja.wav ... -> Assets/Resources/Countdown/<lang>/
+python Tools/Audio/split_countdown.py take3.wav --lang fr
+```
+
+Prompts (the "..." make the pauses):
+
+| Lang | Prompt |
+| --- | --- |
+| de | Achtung... Fertig... Los! |
+| en | Ready... Set... Go! |
+| fr | À vos marques... Prêts... Partez ! |
+| it | Pronti... Partenza... Via! |
+| es | ¡Preparados... Listos... Ya! |
+| ja | いくぞ…… よーい…… ドン！ |
+| zh | 各就各位…… 预备…… 出发！ |
+| ko | 제자리에... 준비... 출발! |
+| ru | На старт... Внимание... Марш! |
+
 Source and licence: recorded / voice-cloned by Hanjo from his own voice (see README credits).
