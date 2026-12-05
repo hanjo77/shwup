@@ -143,6 +143,9 @@ namespace HoverRacer
         [Header("Start countdown")]
         [Tooltip("Volume of the recorded calls (Resources/Countdown/<language>/ready, set, go)")]
         [Range(0f, 1f)] public float countdownVoiceVolume = 1f;
+        [Tooltip("Music volume during the countdown, as a share of the normal volume (0.35 = 35 %), so the calls stand out. " +
+                 "The music comes back up when \"Go\" has faded. 1 = no change")]
+        [Range(0f, 1f)] public float countdownMusicVolume = 0.35f;
         [Tooltip("Without a recording for the chosen language the countdown beeps instead")]
         [Range(0f, 1f)] public float countdownBeepVolume = 0.8f;
         [Tooltip("Beep pitch for 'Ready' and 'Set'")]
