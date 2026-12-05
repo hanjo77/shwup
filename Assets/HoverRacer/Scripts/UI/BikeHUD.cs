@@ -28,6 +28,15 @@ namespace HoverRacer
         [Range(-0.5f, 0.5f)] public float vrDrop = 0.05f;
         [Tooltip("Seconds the control hints stay at the bottom after the start (0 = never shown)")]
         [Min(0f)] public float hintSeconds = 12f;
+        [Tooltip("Bars behind speed and energy: length from the icon (design pixels)")]
+        [Range(100f, 800f)] public float barLength = 410f;
+        [Range(10f, 100f)] public float barHeight = 64f;
+        [Tooltip("Opacity of a full block (the value text stays readable on top)")]
+        [Range(0.1f, 1f)] public float barOpacity = 0.6f;
+        [Tooltip("Colour of the first block (empty end)")]
+        public Color barStart = new Color(1f, 0.1f, 0.1f);
+        [Tooltip("Colour of the last block (full end); the blocks between run through the hues from start to end")]
+        public Color barEnd = new Color(0.1f, 0.95f, 0.2f);
 
         [Header("Energy bar (built automatically when empty)")]
         [Tooltip("Segments from left to right")]

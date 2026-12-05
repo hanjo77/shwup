@@ -20,6 +20,7 @@ namespace HoverRacer
         RectTransform screenRoot;
         Text lapText, posText, speedValue, energyValue, lapTimeValue, bestValue, warningText, hintText;
         Image powerIcon;
+        Image[] speedBar, energyBar;
         CanvasGroup hintGroup;
         float startTime;
 
@@ -71,6 +72,9 @@ namespace HoverRacer
             lapText = ScreenText("Lap", topLeft, new Vector2(55f, -83f), TopSize, TextAnchor.MiddleLeft);
             posText = ScreenText("Position", topRight, new Vector2(-52f, -83f), TopSize, TextAnchor.MiddleRight);
 
+            // Bars first, so they sit behind icons and values; they start at the icon
+            speedBar = BuildBar("Speed Bar", bottomLeft, new Vector2(150f, 187f));
+            energyBar = BuildBar("Energy Bar", bottomLeft, new Vector2(150f, 70f));
             MakeImage("Speed Icon", bottomLeft, new Vector2(88f, 187f), 130f, ItemIcons.Speed);
             speedValue = ScreenText("Speed", bottomLeft, new Vector2(175f, 187f), ValueSize, TextAnchor.MiddleLeft);
             powerIcon = MakeImage("Energy Icon", bottomLeft, new Vector2(88f, 72f), 110f, ItemIcons.Power);
@@ -99,6 +103,50 @@ namespace HoverRacer
                 itemText = ScreenText("Extra Hints", top, new Vector2(0f, -262f), 28, TextAnchor.MiddleCenter);
                 // The hexagon sprite leaves room for its glow, so it is drawn larger than the outline in the design
                 BuildItemSlot(top, new Vector2(0f, -140f), 180f, new Vector2(150f, -140f), 84f, 1f);
+            }
+        }
+
+        /// <summary>Row of <see cref="segmentCount"/> blocks from <paramref name="start"/> to the right (start = left edge, middle).</summary>
+        Image[] BuildBar(string name, Transform parent, Vector2 start)
+        {
+            int n = segmentCount;
+            const float gap = 6f;
+            float w = (barLength - gap * (n - 1)) / n;
+            var blocks = new Image[n];
+            for (int i = 0; i < n; i++)
+            {
+                var go = new GameObject(name + " " + i, typeof(RectTransform));
+                go.transform.SetParent(parent, false);
+                var rt = (RectTransform)go.transform;
+                rt.sizeDelta = new Vector2(w, barHeight);
+                rt.anchoredPosition = start + new Vector2(w * 0.5f + i * (w + gap), 0f);
+                var image = go.AddComponent<Image>();
+                image.raycastTarget = false;
+                image.color = energyEmpty;
+                blocks[i] = image;
+            }
+            return blocks;
+        }
+
+        /// <summary>Lights the blocks up to <paramref name="fraction"/>; block i keeps its own colour on the red-to-green scale.</summary>
+        void FillBar(Image[] blocks, float fraction, bool dark)
+        {
+            int n = blocks.Length;
+            Color.RGBToHSV(barStart, out float h0, out float s0, out float v0);
+            Color.RGBToHSV(barEnd, out float h1, out float s1, out float v1);
+            for (int i = 0; i < n; i++)
+            {
+                // Partly filled last block: fainter instead of cut, like the old energy bar
+                float fill = Mathf.Clamp01(fraction * n - i);
+                if (fill <= 0f || dark)
+                {
+                    blocks[i].color = energyEmpty;
+                    continue;
+                }
+                float t = n > 1 ? (float)i / (n - 1) : 1f;
+                Color c = Color.HSVToRGB(Mathf.Lerp(h0, h1, t), Mathf.Lerp(s0, s1, t), Mathf.Lerp(v0, v1, t));
+                c.a = barOpacity * (0.4f + 0.6f * fill);
+                blocks[i].color = c;
             }
         }
 
@@ -191,6 +239,9 @@ namespace HoverRacer
                     : speed + " km/h<size=44>   " + string.Format(Localization.Get("hud.cadence"), rpm) + "</size>";
             }
 
+            float topSpeed = bike.profile != null && bike.profile.maxSpeed > 0f ? bike.profile.maxSpeed : 75f;
+            FillBar(speedBar, bike.Speed / topSpeed, false);
+
             BikeEnergy energy = bike.Energy;
             if (energy != null)
             {
@@ -206,11 +257,13 @@ namespace HoverRacer
                 if ((fraction <= 0.25f || energy.IsFailed) && !Blink(3f)) c.a = 0.25f;
                 energyValue.color = c;
                 powerIcon.color = c;
+                FillBar(energyBar, fraction, c.a < 1f);
             }
             else if (energyValue.text.Length > 0)
             {
                 energyValue.text = "";
                 powerIcon.enabled = false;
+                foreach (Image block in energyBar) block.enabled = false;
             }
 
             sb.Clear();
