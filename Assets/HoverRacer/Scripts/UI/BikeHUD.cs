@@ -30,9 +30,29 @@ namespace HoverRacer
         [Tooltip("Number of segments when the bar is built automatically")]
         [Range(5, 20)] public int segmentCount = 10;
 
-        [Header("Extra slot (built automatically when empty)")]
-        [Tooltip("Shows the held extra and its buttons, or the running effect")]
+        [Header("Extra slot (built automatically)")]
+        [Tooltip("Button hints next to the icon of the held extra")]
         public Text itemText;
+        [Tooltip("Also write the name of the held extra next to its icon (e.g. while learning the icons)")]
+        public bool showItemNames;
+        [Tooltip("Centre of the hexagon slot of the held extra (canvas units)")]
+        public Vector2 slotPosition = new Vector2(-205f, 222f);
+        [Min(16f)] public float slotSize = 72f;
+        [Tooltip("Centre of the rightmost timer of a running effect; more timers line up to the left")]
+        public Vector2 effectPosition = new Vector2(215f, 222f);
+        [Min(16f)] public float effectSize = 54f;
+        [Tooltip("How fast the icon flicks through the extras while the pad's roulette runs (icons per second)")]
+        [Min(1f)] public float rouletteRate = 12f;
+
+        /// <summary>Icon with a timer ring for a running Turbo / Shield / Autopilot.</summary>
+        class EffectBadge
+        {
+            public RectTransform rect;
+            public Image back, ring, icon;
+        }
+
+        Image slotFrame, slotIcon;
+        readonly EffectBadge[] badges = new EffectBadge[3];
 
         readonly System.Text.StringBuilder sb = new System.Text.StringBuilder(256);
         readonly System.Text.StringBuilder itemSb = new System.Text.StringBuilder(128);
@@ -42,8 +62,7 @@ namespace HoverRacer
         {
             if (bike != null && bike.Energy != null && (energySegments == null || energySegments.Length == 0))
                 BuildEnergyBar();
-            if (bike != null && bike.Items != null && itemText == null)
-                itemText = MakeLabel("Item", new Vector2(0f, 212f), 26, Color.white);
+            if (bike != null && bike.Items != null) BuildItemSlot();
         }
 
         void Update()
@@ -111,38 +130,117 @@ namespace HoverRacer
         void UpdateItem()
         {
             ItemHolder items = bike.Items;
-            if (items == null || itemText == null) return;
-            itemSb.Clear();
+            if (items == null || slotFrame == null) return;
 
-            if (items.Held != null)
+            ItemDefinition held = items.Held;
+            bool hasItem = held != null;
+            if (slotIcon.gameObject.activeSelf != hasItem) slotIcon.gameObject.SetActive(hasItem);
+            itemSb.Clear();
+            if (hasItem)
             {
-                ItemDefinition shown = items.Held;
-                if (items.RouletteTimeLeft > 0f) AppendName(shown);
+                if (items.RouletteTimeLeft > 0f)
+                {
+                    // Slot machine: flick through the extras until the pad's roulette stops
+                    ItemType[] types = ItemDefinition.ImplementedTypes;
+                    ItemType t = types[(int)(Time.time * rouletteRate) % types.Length];
+                    SetIcon(slotIcon, t == held.type ? ItemIcons.For(held) : ItemIcons.For(t), ItemDefinition.DefaultColor(t));
+                    slotFrame.color = Color.Lerp(SlotIdle, Color.white, 0.5f);
+                }
                 else
                 {
-                    string name = Colored(shown);
+                    SetIcon(slotIcon, ItemIcons.For(held), held.color);
+                    slotFrame.color = held.color;
+                    string name = showItemNames ? Colored(held) : "";
                     string key = FlatMode.IsActive ? "hud.item.flat" : XRSettings.isDeviceActive ? "hud.item.vr" : "hud.item.desktop";
-                    itemSb.Append(Localization.Format(key, name, Mathf.RoundToInt(shown.energyValue)));
+                    itemSb.Append(Localization.Format(key, name, Mathf.RoundToInt(held.energyValue)).TrimStart());
                 }
             }
+            else slotFrame.color = SlotIdle;
+            if (itemText != null) itemText.text = itemSb.ToString();
 
-            AppendActive(items.ActiveTurbo, items.TurboTimeLeft);
-            AppendActive(items.ActiveShield, items.ShieldTimeLeft);
-            AppendActive(items.ActiveAutopilot, items.AutopilotTimeLeft);
-            itemText.text = itemSb.ToString();
+            int n = 0;
+            n = ShowEffect(n, items.ActiveTurbo, items.TurboTimeLeft);
+            n = ShowEffect(n, items.ActiveShield, items.ShieldTimeLeft);
+            n = ShowEffect(n, items.ActiveAutopilot, items.AutopilotTimeLeft);
+            for (int i = n; i < badges.Length; i++)
+                if (badges[i] != null && badges[i].rect.gameObject.activeSelf) badges[i].rect.gameObject.SetActive(false);
         }
 
-        void AppendName(ItemDefinition item) => itemSb.Append("<b>").Append(Colored(item)).Append("</b>");
+        static readonly Color SlotIdle = new Color(0.55f, 0.5f, 0.85f, 0.35f);
 
-        void AppendActive(ItemDefinition item, float timeLeft)
+        /// <summary>Fills the next free timer badge (from the right) and returns the next index.</summary>
+        int ShowEffect(int index, ItemDefinition item, float timeLeft)
         {
-            if (item == null || timeLeft <= 0f) return;
-            if (itemSb.Length > 0) itemSb.Append("   ");
-            itemSb.Append(Localization.Format("hud.item.active", Colored(item), timeLeft.ToString("0.0")));
+            if (item == null || timeLeft <= 0f || index >= badges.Length || badges[index] == null) return index;
+            EffectBadge b = badges[index];
+            if (!b.rect.gameObject.activeSelf) b.rect.gameObject.SetActive(true);
+            Color c = item.color;
+            b.back.color = new Color(c.r, c.g, c.b, 0.25f);
+            b.ring.color = c;
+            b.ring.fillAmount = item.duration > 0f ? Mathf.Clamp01(timeLeft / item.duration) : 1f;
+            // The last second blinks, like the shield bubble
+            SetIcon(b.icon, ItemIcons.For(item), timeLeft < 1f && !Blink(6f) ? new Color(c.r, c.g, c.b, 0.25f) : c);
+            return index + 1;
+        }
+
+        static void SetIcon(Image image, Sprite sprite, Color color)
+        {
+            if (image.sprite != sprite) image.sprite = sprite;
+            image.color = color;
         }
 
         static string Colored(ItemDefinition item) =>
-            "<color=#" + ColorUtility.ToHtmlStringRGB(item.color) + ">" + Localization.Get(item.NameKey) + "</color>";
+            "<color=#" + ColorUtility.ToHtmlStringRGB(item.color) + "><b>" + Localization.Get(item.NameKey) + "</b></color>";
+
+        /// <summary>Hexagon slot with the icon of the held extra, button hints to its right, effect timers on the right side.</summary>
+        void BuildItemSlot()
+        {
+            if (slotFrame != null) return;
+            slotFrame = MakeImage("Extra Slot", transform, slotPosition, slotSize, ItemIcons.Slot);
+            slotFrame.color = SlotIdle;
+            // The hexagon art leaves room for the glow; the glyph fills about 70 % of the frame
+            slotIcon = MakeImage("Extra Icon", slotFrame.transform, Vector2.zero, slotSize * 0.72f, null);
+            slotIcon.gameObject.SetActive(false);
+
+            if (itemText == null)
+            {
+                itemText = MakeLabel("Extra Hints", new Vector2(slotPosition.x + slotSize * 0.6f, slotPosition.y), 21, Color.white);
+                var rt = itemText.rectTransform;
+                rt.pivot = new Vector2(0f, 0.5f);
+                rt.sizeDelta = new Vector2(300f, 34f);
+                itemText.alignment = TextAnchor.MiddleLeft;
+            }
+
+            for (int i = 0; i < badges.Length; i++)
+            {
+                Vector2 pos = effectPosition - new Vector2(i * (effectSize + 8f), 0f);
+                var b = new EffectBadge();
+                b.back = MakeImage("Effect " + i, transform, pos, effectSize, ItemIcons.Ring);
+                b.rect = b.back.rectTransform;
+                b.ring = MakeImage("Timer", b.rect, Vector2.zero, effectSize, ItemIcons.Ring);
+                b.ring.type = Image.Type.Filled;
+                b.ring.fillMethod = Image.FillMethod.Radial360;
+                b.ring.fillOrigin = (int)Image.Origin360.Top;
+                b.ring.fillClockwise = true; // the arc that is left shrinks back towards 12 o'clock
+                b.icon = MakeImage("Icon", b.rect, Vector2.zero, effectSize * 0.62f, null);
+                b.rect.gameObject.SetActive(false);
+                badges[i] = b;
+            }
+        }
+
+        static Image MakeImage(string name, Transform parent, Vector2 position, float size, Sprite sprite)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.sizeDelta = new Vector2(size, size);
+            rt.anchoredPosition = position;
+            var image = go.AddComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return image;
+        }
 
         Text MakeLabel(string name, Vector2 position, int size, Color color)
         {

@@ -45,8 +45,17 @@ namespace HoverRacer
         public float refillTime = 3f;
         [Tooltip("Height of the trigger zone above the road (m) - must reach the hovering bike")]
         public float triggerHeight = 3f;
-        [Tooltip("Show a turning diamond above each pad (one extra draw call per pad)")]
+        [Tooltip("Show the extra's icon floating above each pad, turned towards the camera (one extra draw call per pad). " +
+                 "Falls back to a turning diamond if the extra has no icon")]
         public bool hoverDiamonds = true;
+        [Tooltip("Height of the floating icon above the road (m)")]
+        public float iconHeight = 1.9f;
+        [Tooltip("Size of the floating icon (m)")]
+        public float iconSize = 1.3f;
+        [Tooltip("Also paint the icon onto the pad itself, pointing in the driving direction")]
+        public bool padDecals = true;
+        [Tooltip("Colour of the painted icon on the glowing pad (white reads best on the coloured plate)")]
+        public Color decalColor = new Color(1f, 1f, 1f, 0.9f);
 
         [Header("Look (created by the Pad Tool; fallbacks are made at runtime)")]
         public Material padMaterial;

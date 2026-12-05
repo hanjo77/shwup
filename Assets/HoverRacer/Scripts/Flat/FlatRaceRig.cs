@@ -50,12 +50,12 @@ namespace HoverRacer
 
             // The cockpit HUD can't be read from behind the bike: show it in the top left corner of the screen
             // (portrait too: the pause button is top right, the controls at the bottom).
-            // The HUD canvas content reaches about 100 units above its own top edge (energy bar, extra), hence the offset.
+            // The HUD canvas content reaches about 130 units above its own top edge (energy bar, extra slot), hence the offset.
             foreach (BikeHUD hud in bike.GetComponentsInChildren<BikeHUD>(true))
             {
                 if (!hud.TryGetComponent(out Canvas canvas)) continue;
-                FlatControls.MoveCanvasToScreen(canvas, new Vector2(0f, 1f), new Vector2(30f, -110f), 0.85f, 10,
-                                                new Vector2(20f, -110f), 0.8f);
+                FlatControls.MoveCanvasToScreen(canvas, new Vector2(0f, 1f), new Vector2(30f, -135f), 0.85f, 10,
+                                                new Vector2(20f, -135f), 0.8f);
             }
         }
     }
