@@ -33,11 +33,11 @@ Assets/HoverRacer/
                     TrackJson (Strecke als JSON: Knoten, Sections, Pads, Start; Hash = Fingerabdruck der Fahrbahn),
                     StartFinishGate (setzt ein Tor-Modell auf die Rundenlinie t = 0 und legt eine Karolinie über die Fahrbahn),
                     ToriiRow (Reihe einfacher Neon-Torii über der Strecke, Fushimi-Inari-Stil, ersetzt die Pylonen)
-  Scripts/Race/     RaceManager (Startaufstellung vor der Rundenlinie, Runden, Zeiten, Platzierung, Respawn, Events LapStarted/LapCompleted; nach der letzten Runde: Ehrenrunde des Siegers, dann sanft anhalten), LapTracker (Rundenzählung + Platzierung, testbar),
+  Scripts/Race/     RaceManager (Startaufstellung vor der Rundenlinie, Start-Countdown "Achtung – Fertig – Los" (RaceCountdown, testbar; Bikes warten per BikeControls.HeldAtStart bis "Los", Rennuhr startet dann), Runden, Zeiten, Platzierung, Respawn, Events LapStarted/LapCompleted; nach der letzten Runde: Ehrenrunde des Siegers, dann sanft anhalten), LapTracker (Rundenzählung + Platzierung, testbar),
                     GhostRace (nimmt jede Runde auf, zeigt die beste Runde als durchsichtiges Bike), GhostData (Aufnahme + Binärformat, testbar),
                     GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts)
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
-  Scripts/UI/       BikeHUD (Renn-HUD in BikeHUD.Screen.cs: Desktop/Quest nach hud.png – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy eigenes Layout um die Knöpfe, hoch und quer; Balken rot→grün hinter Tempo/Energie; HUD-Symbole in Resources/ItemIcons, Zeichen-Skript Tools/Icons/HudSymbols),
+  Scripts/UI/       BikeHUD (Renn-HUD in BikeHUD.Screen.cs, Countdown-Anzeige in BikeHUD.Countdown.cs: Desktop/Quest nach hud.png – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy eigenes Layout um die Knöpfe, hoch und quer; Balken rot→grün hinter Tempo/Energie; HUD-Symbole in Resources/ItemIcons, Zeichen-Skript Tools/Icons/HudSymbols),
                     GameFont (die eine Schrift des Spiels: Resources/Fonts/Anton-Regular, ersetzt beim Laden die Unity-Standardschrift in allen Szenen)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, Quest/Android + iOS), CadenceBle (Plattform-Plugin dahinter), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
@@ -55,7 +55,8 @@ Assets/HoverRacer/
                     SeekerMissile (folgt dem Spline zum nächsten Bike vor dir, zuletzt direkt), ShockwaveFx (Treffer im Radius + Ring), PickupPadTrack (Pad-Reihen als Spline-t mit festem Extra pro Pad, baut Pads zur Laufzeit in der Farbe des Extras), PickupPad
   Scripts/Audio/    GameAudio (Clips per Dateiname aus Resources, Effekt-Pool 2D/3D), MusicPlayer (Soundtrack, szenenübergreifend, blendet über), SceneMusic (Musik pro Szene),
                     SoundProfile (zentrales Asset Resources/SoundProfile: Clips + alle Sound-Werte), BeepPulse (periodische Beeps),
-                    EngineAudio (Motor-Loop pro Bike, Pitch nach Tempo), BikeSfx (Effekte aus Energie-/Extra-Events), SoundSettings (Lautstärken, PlayerPrefs)
+                    EngineAudio (Motor-Loop pro Bike, Pitch nach Tempo), BikeSfx (Effekte aus Energie-/Extra-Events), SoundSettings (Lautstärken, PlayerPrefs),
+                    CountdownVoice (Countdown-Rufe pro Sprache aus Resources/Countdown/<de|en|…>/ready|set|go, sonst Piepen; Texte in Docs/CountdownVoice.md)
   Scripts/Comfort/  SpeedVignette (Komfort, Treffer-Aufblitzen), ComfortSettings (Kamera-Wackeln an/aus, PlayerPrefs)
   Scripts/Flat/     Handy-Version (iOS / Android "flat", kein VR): FlatMode (aktiv bei iOS, Define HOVER_FLAT oder Editor-Vorschau),
                     FlatRaceRig (baut beim Rennstart per Code um: Verfolgerkamera, HUD auf den Bildschirm), FlatChaseCamera,
