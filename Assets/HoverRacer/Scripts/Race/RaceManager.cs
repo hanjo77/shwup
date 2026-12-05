@@ -39,6 +39,17 @@ namespace HoverRacer
         [Tooltip("Off = opponents drive through you like ghosts (no bumps, calmer in VR)")]
         public bool bikeCollisions = true;
 
+        [Header("Start countdown")]
+        [Tooltip("\"Ready - Set - Go\" before the race (voice per language, see CountdownVoice). " +
+                 "All bikes wait on the grid until \"Go\". Off = the race starts at once")]
+        public bool startCountdown = true;
+        [Tooltip("Seconds of calm before \"Ready\" (the scene settles, you can look around)")]
+        [Min(0f)] public float countdownLeadIn = 1.5f;
+        [Tooltip("Seconds between \"Ready\", \"Set\" and \"Go\"")]
+        [Range(0.5f, 2f)] public float countdownStep = 1f;
+        [Tooltip("Seconds \"Go\" stays on the HUD after the release")]
+        [Range(0f, 3f)] public float countdownGoShown = 1f;
+
         [Header("After the finish")]
         [Tooltip("Every bike slows down by this much (m/s², on top of its drag) after its last lap until it stands still. " +
                  "Gentle values (2-4) are easiest on the stomach in VR. 0 = bikes only roll out")]
@@ -85,6 +96,16 @@ namespace HoverRacer
         /// <summary>Raised when the player completes a lap, with its lap time in seconds (also the last lap of the race).</summary>
         public event System.Action<float> LapCompleted;
 
+        /// <summary>Raised when a countdown call begins (Ready, Set, Go). The bikes are released with Go.</summary>
+        public event System.Action<CountdownStep> CountdownStepStarted;
+
+        /// <summary>The countdown call to show right now (None before, between races and once "Go" has faded).</summary>
+        public CountdownStep CountdownShown => countdown != null ? countdown.Shown : CountdownStep.None;
+        /// <summary>Seconds since <see cref="CountdownShown"/> began (for the HUD's pop-in).</summary>
+        public float CountdownAge => countdown != null ? countdown.ShownAge : 0f;
+        /// <summary>True while the bikes wait on the grid for "Go".</summary>
+        public bool HeldAtStart => countdown != null && countdown.Holding;
+
         /// <summary>Id of this track: the Track Definition's id, or the scene name when it is not in the catalog.</summary>
         public string TrackId => trackDefinition != null ? trackDefinition.Id : gameObject.scene.name;
 
@@ -110,6 +131,7 @@ namespace HoverRacer
         public int RacerCount => 1 + ActiveOpponentCount;
 
         readonly LapTracker laps = new LapTracker();
+        RaceCountdown countdown; // null = no countdown (switched off, or already over)
         TrackDefinition trackDefinition; // catalog entry of this scene, null when it is not in the track menu
         readonly List<float> opponentTotals = new List<float>();
         float lastSafeT;
@@ -158,6 +180,7 @@ namespace HoverRacer
             laps.Reset(startT); // PlaceStartGrid resets it again with the player's grid position
             PlaceStartGrid();
             if (!bikeCollisions) DisableBikeCollisions();
+            if (startCountdown) BeginCountdown();
             if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
             if (bestLapGhost && bike != null && track != null && !TryGetComponent(out GhostRace _))
             {
@@ -165,6 +188,35 @@ namespace HoverRacer
                 ghost.race = this;
                 ghost.bike = bike;
             }
+        }
+
+        void BeginCountdown()
+        {
+            countdown = new RaceCountdown(countdownLeadIn, countdownStep, countdownGoShown);
+            CountdownVoice.Preload();
+            HoldBikes(true);
+        }
+
+        /// <summary>Holds every bike on its grid slot (or lets them go).</summary>
+        void HoldBikes(bool hold)
+        {
+            if (bike != null && bike.input != null) bike.input.HeldAtStart = hold;
+            if (input != null) input.HeldAtStart = hold;
+            foreach (AIDriver ai in opponents)
+                if (ai != null) ai.HeldAtStart = hold;
+        }
+
+        void UpdateCountdown()
+        {
+            // Clamp the frame time: a loading hitch must not swallow "Ready" or "Set"
+            CountdownStep began = countdown.Tick(Mathf.Min(Time.deltaTime, 0.1f));
+            if (began != CountdownStep.None)
+            {
+                if (began == CountdownStep.Go) HoldBikes(false);
+                CountdownVoice.Play(began);
+                CountdownStepStarted?.Invoke(began);
+            }
+            if (!countdown.Running) countdown = null;
         }
 
         /// <summary>
@@ -350,8 +402,10 @@ namespace HoverRacer
         {
             if (track == null || bike == null) return;
 
-            CurrentLapTime += Time.deltaTime;
-            if (!Finished) RaceTime += Time.deltaTime;
+            if (countdown != null) UpdateCountdown();
+            bool waiting = HeldAtStart; // the clock starts at "Go"
+            if (!waiting) CurrentLapTime += Time.deltaTime;
+            if (!Finished && !waiting) RaceTime += Time.deltaTime;
 
             // Always read "confirm", so an old press from the race can't restart instantly after the finish
             bool confirm = input != null && input.ConsumeConfirmRequest();
@@ -361,7 +415,8 @@ namespace HoverRacer
                 return;
             }
 
-            if (input != null && input.ConsumeResetRequest()) Respawn(lastSafeT);
+            // No reset on the grid (it would put you onto the centre line, into another bike)
+            if (input != null && input.ConsumeResetRequest() && !waiting) Respawn(lastSafeT);
             if (input != null && input.ConsumeMenuRequest() && Application.CanStreamedLevelBeLoaded(menuScene))
             {
                 SceneManager.LoadScene(menuScene);

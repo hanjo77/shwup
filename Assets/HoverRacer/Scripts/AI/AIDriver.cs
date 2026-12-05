@@ -144,6 +144,8 @@ namespace HoverRacer
         void FixedUpdate()
         {
             if (track == null || bike == null || bike.Profile == null) return;
+            // Start countdown: the launch delay only begins at "Go" (also keeps the stuck check quiet on the grid)
+            if (HeldAtStart) launchTime = Time.time + launchDelay;
             float dt = Time.fixedDeltaTime;
             HoverbikeProfile p = bike.Profile;
             float length = Mathf.Max(1f, track.Length);

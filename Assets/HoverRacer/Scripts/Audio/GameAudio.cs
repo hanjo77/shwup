@@ -38,7 +38,10 @@ namespace HoverRacer
         {
             if (Clips.TryGetValue(name, out AudioClip clip)) return clip;
             clip = Resources.Load<AudioClip>(name);
-            if (clip == null && warnIfMissing) Debug.LogWarning($"[HoverRacer] Sound '{name}' not found - put {name}.wav into a Resources folder.");
+            if (clip == null)
+            {
+                if (warnIfMissing) Debug.LogWarning($"[HoverRacer] Sound '{name}' not found - put {name}.wav into a Resources folder.");
+            }
             else if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
             Clips[name] = clip;
             return clip;

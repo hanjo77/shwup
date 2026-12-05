@@ -63,11 +63,13 @@ namespace HoverRacer
             if (profile == null) return;
             float dt = Time.fixedDeltaTime;
 
-            float steer = input != null ? input.Steer : 0f;
+            // Start countdown: the bike hovers on its grid slot and waits for "Go"
+            bool held = input != null && input.HeldAtStart;
+            float steer = input != null && !held ? input.Steer : 0f;
             // No thrust after the finish (Coasting) or during a system failure (energy at 0): the bike rolls out
             if (ThrustCutTimeLeft > 0f) ThrustCutTimeLeft = Mathf.Max(0f, ThrustCutTimeLeft - dt);
             bool powerless = (input != null && input.Coasting) || (Energy != null && Energy.IsFailed) || ThrustCutTimeLeft > 0f;
-            float throttle = input != null && !powerless ? input.Throttle : 0f;
+            float throttle = input != null && !powerless && !held ? input.Throttle : 0f;
             // Honour lap after the finish: the throttle fades out over the last few m/s below the limit (no hard cut)
             if (input != null && input.SpeedLimit > 0f)
                 throttle *= Mathf.Clamp01((input.SpeedLimit - rb.linearVelocity.magnitude) / SpeedLimitFade);
@@ -142,6 +144,9 @@ namespace HoverRacer
                 float decel = Mathf.Min(input.StopDeceleration, speed / dt);
                 rb.AddForce(-planar / speed * decel, ForceMode.Acceleration);
             }
+
+            // Held at the start: cancel any sliding along the track (bumps, slopes), so the grid stays tidy
+            if (held) rb.AddForce(-planar / dt, ForceMode.Acceleration);
 
             // --- 4. Lateral grip: reduce sideways motion ---
             float lateral = Vector3.Dot(v, right);

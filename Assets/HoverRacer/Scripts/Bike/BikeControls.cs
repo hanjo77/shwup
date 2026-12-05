@@ -32,6 +32,12 @@ namespace HoverRacer
         /// <summary>Top speed (m/s) for a calm honour lap: the throttle fades out near this speed. 0 = no limit.</summary>
         public float SpeedLimit { get; set; }
 
+        /// <summary>
+        /// Set by the RaceManager during the start countdown: the bike stays on its grid slot
+        /// (no thrust, no steering, no rolling) until "Go".
+        /// </summary>
+        public bool HeldAtStart { get; set; }
+
         /// <summary>Copies the race-state flags above from another controller (used when the autopilot takes over).</summary>
         public void CopyRaceState(BikeControls from)
         {
@@ -39,6 +45,7 @@ namespace HoverRacer
             RaceOver = from.RaceOver;
             StopDeceleration = from.StopDeceleration;
             SpeedLimit = from.SpeedLimit;
+            HeldAtStart = from.HeldAtStart;
         }
     }
 }

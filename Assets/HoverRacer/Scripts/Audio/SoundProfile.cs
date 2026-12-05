@@ -140,6 +140,16 @@ namespace HoverRacer
         [Tooltip("Muffles the boom: highs above this frequency are cut (Hz)")]
         public float shockwaveLowPass = 1200f;
 
+        [Header("Start countdown")]
+        [Tooltip("Volume of the recorded calls (Resources/Countdown/<language>/ready, set, go)")]
+        [Range(0f, 1f)] public float countdownVoiceVolume = 1f;
+        [Tooltip("Without a recording for the chosen language the countdown beeps instead")]
+        [Range(0f, 1f)] public float countdownBeepVolume = 0.8f;
+        [Tooltip("Beep pitch for 'Ready' and 'Set'")]
+        public float countdownBeepPitch = 1f;
+        [Tooltip("Beep pitch for 'Go' (higher = the classic start signal)")]
+        public float countdownGoPitch = 2f;
+
         [Header("Low energy: periodic beep")]
         [Tooltip("Beeps below this share of the energy (0.25 = 25 %, where the HUD bar turns red)")]
         [Range(0f, 1f)] public float lowEnergyThreshold = 0.25f;
