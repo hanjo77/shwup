@@ -10,8 +10,9 @@ namespace HoverRacer
     /// - Touch: an analog virtual stick on one side. It appears where the thumb lands in its screen half
     ///   and steers by how far the thumb moves sideways. Tilt: turn the phone like a wheel. Head: tilt your head (selfie camera).
     /// - On the other side: gas outermost, brake further in (the brake moves out when auto gas hides the gas button),
-    ///   the two extra buttons above them. <see cref="FlatSettings.StickRight"/> mirrors everything for the other hand.
-    /// - Top right: pause. The pause menu has resume, options (the shared <see cref="OptionsMenu"/>, the same as in the
+    ///   above them the hexagon of the held extra (tap = use it) and the battery button (convert it to energy).
+    ///   <see cref="FlatSettings.StickRight"/> mirrors everything for the other hand.
+    /// - Top centre: pause. The pause menu has resume, options (the shared <see cref="OptionsMenu"/>, the same as in the
     ///   main menu), reset bike and main menu.
     /// <see cref="BikeInput"/> reads the values from <see cref="Active"/>, so the bike, the AI and the race code stay
     /// exactly the same as in VR.
@@ -31,6 +32,9 @@ namespace HoverRacer
         public float Brake { get; private set; }
         /// <summary>Raw steering signal before the dead zone (-1..1), for the HUD lean bar.</summary>
         public float SteerRaw { get; private set; }
+
+        /// <summary>Above the extra buttons: <see cref="BikeHUD"/> puts the timers of running effects here.</summary>
+        public RectTransform EffectAnchor { get; private set; }
 
         public bool ConsumeUseItem() => Consume(ref useItem);
         public bool ConsumeConvertItem() => Consume(ref convertItem);
@@ -52,6 +56,9 @@ namespace HoverRacer
             public bool Visible => rect.gameObject.activeInHierarchy;
             public void Show(bool on) { if (rect.gameObject.activeSelf != on) rect.gameObject.SetActive(on); }
         }
+
+        /// <summary>Size of the hexagon extra button (the sprite leaves room for its glow).</summary>
+        const float HexSize = 190f;
 
         static readonly Color PadColor = new Color(0.05f, 0.05f, 0.12f, 0.45f);
         static readonly Color PadHeld = new Color(0.1f, 0.9f, 1f, 0.55f);
@@ -460,7 +467,23 @@ namespace HoverRacer
             gas = MakePad(safe, "Gas", "", 38);
             item = MakePad(safe, "Use Extra", "", 32);
             convert = MakePad(safe, "Extra To Energy", "", 40);
-            item.icon = AddIcon(item, Vector2.zero, 110f);
+            // The extra button is the hexagon slot itself (like the HUD on desktop and Quest)
+            item.background.sprite = ItemIcons.Slot;
+            item.background.preserveAspect = true;
+            if (item.background.TryGetComponent(out Outline hexOutline)) Destroy(hexOutline);
+            item.icon = AddIcon(item, Vector2.zero, HexSize * 0.72f);
+            gas.icon = AddIcon(gas, Vector2.zero, 130f);
+            gas.icon.sprite = ItemIcons.Gas;
+            brake.icon = AddIcon(brake, Vector2.zero, 130f);
+            brake.icon.sprite = ItemIcons.Brake;
+            foreach (Pad p in new[] { gas, brake }) p.icon.enabled = p.icon.sprite != null;
+
+            // Timers of running effects sit just above the battery button
+            EffectAnchor = new GameObject("Effect Timers", typeof(RectTransform)).GetComponent<RectTransform>();
+            EffectAnchor.SetParent(convert.rect, false);
+            EffectAnchor.anchorMin = EffectAnchor.anchorMax = new Vector2(0.5f, 1f);
+            EffectAnchor.sizeDelta = Vector2.zero;
+            EffectAnchor.anchoredPosition = new Vector2(0f, 60f);
             convert.icon = AddIcon(convert, new Vector2(-45f, 0f), 96f);
             convert.icon.sprite = ItemIcons.Energy;
             pause = MakePad(safe, "Pause", "II", 54);
@@ -483,12 +506,11 @@ namespace HoverRacer
         {
             portrait = isPortrait;
             Vector2 tr = new Vector2(1f, 1f), bc = new Vector2(0.5f, 0f), tc = new Vector2(0.5f, 1f);
-            Place(pause, tr, new Vector2(-30f, -30f), new Vector2(130f, 130f));
+            Place(pause, tc, new Vector2(0f, -30f), new Vector2(130f, 130f));
             Place(again, bc, new Vector2(-230f, 60f), new Vector2(420f, 130f));
             Place(toMenu, bc, new Vector2(230f, 60f), new Vector2(420f, 130f));
-            // Portrait: below the HUD in the top left corner
-            if (portrait) Place(statusText.rectTransform, tc, new Vector2(0f, -470f), new Vector2(1000f, 60f));
-            else Place(statusText.rectTransform, tc, new Vector2(0f, -40f), new Vector2(1200f, 60f));
+            // Below the pause button and the HUD's lap and time rows
+            Place(statusText.rectTransform, tc, new Vector2(0f, portrait ? -260f : -200f), new Vector2(portrait ? 1000f : 1200f, 60f));
             pedalsLaidOutFor = -1;
         }
 
@@ -514,8 +536,9 @@ namespace HoverRacer
 
             PlaceMirrored(gas, corner, new Vector2(outerX, 40f), new Vector2(w, pedalH), mirror);
             PlaceMirrored(brake, corner, new Vector2(gasOn ? innerX : outerX, 40f), new Vector2(w, pedalH), mirror);
-            PlaceMirrored(item, corner, new Vector2(outerX, extrasY), new Vector2(w, 140f), mirror);
-            PlaceMirrored(convert, corner, new Vector2(innerX, extrasY), new Vector2(w, 140f), mirror);
+            // Hexagon centred over the outer pedal, battery button centred beside it
+            PlaceMirrored(item, corner, new Vector2(outerX - (w - HexSize) * 0.5f, extrasY), new Vector2(HexSize, HexSize), mirror);
+            PlaceMirrored(convert, corner, new Vector2(innerX, extrasY + (HexSize - 140f) * 0.5f), new Vector2(w, 140f), mirror);
         }
 
         static void PlaceMirrored(Pad pad, Vector2 anchor, Vector2 position, Vector2 size, bool mirror)
@@ -573,8 +596,9 @@ namespace HoverRacer
         /// <summary>Button texts in the current language.</summary>
         void Relabel()
         {
-            brake.label.text = Localization.Get("flat.brake");
-            gas.label.text = Localization.Get("flat.gas");
+            // Gas and brake show a picture when there is one
+            brake.label.text = brake.icon != null && brake.icon.enabled ? "" : Localization.Get("flat.brake");
+            gas.label.text = gas.icon != null && gas.icon.enabled ? "" : Localization.Get("flat.gas");
             item.label.text = Localization.Get("flat.item");
             convert.label.text = Localization.Get("flat.convert");
             again.label.text = Localization.Get("flat.again");
@@ -585,6 +609,7 @@ namespace HoverRacer
             mainMenu.label.text = Localization.Get("flat.menu");
         }
 
+        static readonly Color HexIdle = new Color(0.55f, 0.5f, 0.85f, 0.35f);
         static readonly Color IconIdle = new Color(0.72f, 0.66f, 1f, 0.3f);
         static readonly Color EnergyIcon = new Color(0.72f, 0.66f, 1f);
 
@@ -615,7 +640,18 @@ namespace HoverRacer
             }
             bool itemPicture = hasItem && item.icon.sprite != null;
             if (item.icon.enabled != itemPicture) item.icon.enabled = itemPicture;
-            if (item.label.enabled == itemPicture) item.label.enabled = !itemPicture;
+            // The hexagon frame glows in the colour of the extra (idle and dim when empty); the label is only
+            // a fallback if the hexagon sprite is missing
+            bool hexagon = item.background.sprite != null;
+            bool label = !itemPicture && !hexagon;
+            if (item.label.enabled != label) item.label.enabled = label;
+            if (hexagon)
+            {
+                Color frame = !hasItem ? HexIdle
+                    : items.RouletteTimeLeft > 0f ? Color.Lerp(HexIdle, Color.white, 0.5f)
+                    : held.color;
+                item.background.color = item.held ? Color.Lerp(frame, Color.white, 0.5f) : frame;
+            }
 
             // Battery + "+20": the amount only once the roulette has stopped
             bool energyPicture = convert.icon.sprite != null;

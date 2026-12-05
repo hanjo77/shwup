@@ -7,7 +7,7 @@ namespace HoverRacer
     /// <summary>
     /// Race display. Desktop and Quest use the screen layout (BikeHUD.Screen.cs): info in the four corners and
     /// the extra slot at the top, on a screen overlay (desktop) or on a panel fixed in front of the bike (VR).
-    /// Phones keep the compact cockpit layout below until their own layout is done.
+    /// Phones get their own screen layout around the on-screen buttons. With screenLayout off, the old compact cockpit display is used.
     /// </summary>
     public partial class BikeHUD : MonoBehaviour
     {
@@ -18,7 +18,7 @@ namespace HoverRacer
         public Text infoText;
 
         [Header("Screen layout (desktop and Quest)")]
-        [Tooltip("Info in the corners of a 16:9 panel (design hud.png). Off = old compact cockpit display. Phones always use the cockpit display for now.")]
+        [Tooltip("Info in the screen corners (design hud.png; phones: their own layout around the buttons). Off = old compact cockpit display.")]
         public bool screenLayout = true;
         [Tooltip("VR: distance of the HUD panel in front of the eyes (m)")]
         [Range(0.8f, 4f)] public float vrDistance = 1.6f;
@@ -31,6 +31,14 @@ namespace HoverRacer
         [Tooltip("Bars behind speed and energy: length from the icon (design pixels)")]
         [Range(100f, 800f)] public float barLength = 410f;
         [Range(10f, 100f)] public float barHeight = 64f;
+        [Tooltip("Space between an icon and the start of its bar")]
+        [Range(0f, 60f)] public float barGap = 18f;
+        [Tooltip("Phone portrait: height of the speed / energy row above the bottom edge (above the buttons)")]
+        public float phoneValueRowPortrait = 680f;
+        [Tooltip("Phone landscape: height of the speed / energy row above the bottom edge")]
+        public float phoneValueRowLandscape = 150f;
+        [Tooltip("Phone landscape: length of each bar")]
+        [Range(100f, 800f)] public float phoneBarLengthLandscape = 400f;
         [Tooltip("Opacity of a full block (the value text stays readable on top)")]
         [Range(0.1f, 1f)] public float barOpacity = 0.6f;
         [Tooltip("Colour of the first block (empty end)")]
@@ -82,7 +90,7 @@ namespace HoverRacer
 
         void Start()
         {
-            if (screenLayout && !FlatMode.IsActive && bike != null)
+            if (UseScreenLayout)
             {
                 BuildScreenLayout();
                 return;
@@ -163,32 +171,36 @@ namespace HoverRacer
         void UpdateItem()
         {
             ItemHolder items = bike.Items;
-            if (items == null || slotFrame == null) return;
+            if (items == null) return;
 
             ItemDefinition held = items.Held;
             bool hasItem = held != null;
-            if (slotIcon.gameObject.activeSelf != hasItem) slotIcon.gameObject.SetActive(hasItem);
             itemSb.Clear();
-            if (hasItem)
+            // Phone: no slot here, the hexagon button of FlatControls shows the extra
+            if (slotFrame != null)
             {
-                if (items.RouletteTimeLeft > 0f)
+                if (hasItem)
                 {
-                    // Slot machine: flick through the extras until the pad's roulette stops
-                    ItemType[] types = ItemDefinition.ImplementedTypes;
-                    ItemType t = types[(int)(Time.time * rouletteRate) % types.Length];
-                    SetIcon(slotIcon, t == held.type ? ItemIcons.For(held) : ItemIcons.For(t), ItemDefinition.DefaultColor(t));
-                    slotFrame.color = Color.Lerp(SlotIdle, Color.white, 0.5f);
+                    if (items.RouletteTimeLeft > 0f)
+                    {
+                        // Slot machine: flick through the extras until the pad's roulette stops
+                        ItemType[] types = ItemDefinition.ImplementedTypes;
+                        ItemType t = types[(int)(Time.time * rouletteRate) % types.Length];
+                        SetIcon(slotIcon, t == held.type ? ItemIcons.For(held) : ItemIcons.For(t), ItemDefinition.DefaultColor(t));
+                        slotFrame.color = Color.Lerp(SlotIdle, Color.white, 0.5f);
+                    }
+                    else
+                    {
+                        SetIcon(slotIcon, ItemIcons.For(held), held.color);
+                        slotFrame.color = held.color;
+                        string name = showItemNames ? Colored(held) : "";
+                        string key = FlatMode.IsActive ? "hud.item.flat" : XRSettings.isDeviceActive ? "hud.item.vr" : "hud.item.desktop";
+                        itemSb.Append(Localization.Format(key, name, Mathf.RoundToInt(held.energyValue)).TrimStart());
+                    }
                 }
-                else
-                {
-                    SetIcon(slotIcon, ItemIcons.For(held), held.color);
-                    slotFrame.color = held.color;
-                    string name = showItemNames ? Colored(held) : "";
-                    string key = FlatMode.IsActive ? "hud.item.flat" : XRSettings.isDeviceActive ? "hud.item.vr" : "hud.item.desktop";
-                    itemSb.Append(Localization.Format(key, name, Mathf.RoundToInt(held.energyValue)).TrimStart());
-                }
+                else slotFrame.color = SlotIdle;
             }
-            else slotFrame.color = SlotIdle;
+            if (slotIcon != null && slotIcon.gameObject.activeSelf != hasItem) slotIcon.gameObject.SetActive(hasItem);
             if (itemText != null) itemText.text = itemSb.ToString();
 
             int n = 0;
@@ -245,6 +257,12 @@ namespace HoverRacer
                 itemText.alignment = TextAnchor.MiddleLeft;
             }
 
+            BuildEffectBadges(parent, effectPosition, effectSize, effectStep);
+        }
+
+        /// <summary>Timer badges of running effects: the first at <paramref name="effectPosition"/>, more in <paramref name="effectStep"/> direction.</summary>
+        void BuildEffectBadges(Transform parent, Vector2 effectPosition, float effectSize, float effectStep)
+        {
             for (int i = 0; i < badges.Length; i++)
             {
                 Vector2 pos = effectPosition + new Vector2(effectStep * i * (effectSize + 8f), 0f);

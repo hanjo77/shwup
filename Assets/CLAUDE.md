@@ -37,7 +37,7 @@ Assets/HoverRacer/
                     GhostRace (nimmt jede Runde auf, zeigt die beste Runde als durchsichtiges Bike), GhostData (Aufnahme + Binärformat, testbar),
                     GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts)
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
-  Scripts/UI/       BikeHUD (Renn-HUD: Desktop/Quest im Bildschirm-Layout nach hud.png in BikeHUD.Screen.cs – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy noch kompakte Cockpit-Anzeige),
+  Scripts/UI/       BikeHUD (Renn-HUD in BikeHUD.Screen.cs: Desktop/Quest nach hud.png – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy eigenes Layout um die Knöpfe, hoch und quer; Balken rot→grün hinter Tempo/Energie; HUD-Symbole in Resources/ItemIcons, Zeichen-Skript Tools/Icons/HudSymbols),
                     GameFont (die eine Schrift des Spiels: Resources/Fonts/Anton-Regular, ersetzt beim Laden die Unity-Standardschrift in allen Szenen)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, Quest/Android + iOS), CadenceBle (Plattform-Plugin dahinter), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
