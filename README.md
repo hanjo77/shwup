@@ -351,3 +351,6 @@ Made with 💜 and a lot of neon.
   meshes merged, palette texture with a paint mask, LODs added, weapon and animations removed.
 - **Music and sounds** (all files in `Assets/Resources`): created by **Hanjo** with
   [ACE-Step 1.5](https://github.com/ace-step/ACE-Step) in ComfyUI.
+- **Font** "Anton" by **Vernon Adams** and the Anton Project Authors, licensed under the
+  [SIL Open Font License 1.1](https://openfontlicense.org) (licence text in `Assets/HoverRacer/Resources/Fonts/Anton-OFL.txt`).
+- **HUD symbols** (speedometer, bolt, clock, crown): drawn by **Hanjo**.

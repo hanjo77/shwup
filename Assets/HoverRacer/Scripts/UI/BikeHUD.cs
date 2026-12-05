@@ -5,16 +5,46 @@ using UnityEngine.XR;
 namespace HoverRacer
 {
     /// <summary>
-    /// Cockpit display on a world-space canvas at the handlebar.
-    /// In VR, displays belong IN the world (cockpit), not at the screen edge.
+    /// Race display. Desktop and Quest use the screen layout (BikeHUD.Screen.cs): info in the four corners and
+    /// the extra slot at the top, on a screen overlay (desktop) or on a panel fixed in front of the bike (VR).
+    /// Phones get their own screen layout around the on-screen buttons. With screenLayout off, the old compact cockpit display is used.
     /// </summary>
-    public class BikeHUD : MonoBehaviour
+    public partial class BikeHUD : MonoBehaviour
     {
         public HoverbikeController bike;
         public RaceManager race;
         public BikeInput input;
         public Text speedText;
         public Text infoText;
+
+        [Header("Screen layout (desktop and Quest)")]
+        [Tooltip("Info in the screen corners (design hud.png; phones: their own layout around the buttons). Off = old compact cockpit display.")]
+        public bool screenLayout = true;
+        [Tooltip("VR: distance of the HUD panel in front of the eyes (m)")]
+        [Range(0.8f, 4f)] public float vrDistance = 1.6f;
+        [Tooltip("VR: width of the HUD panel (m). Width / distance sets how far out the corners are (1.5 / 1.6 = about 50 degrees)")]
+        [Range(0.5f, 4f)] public float vrWidth = 1.5f;
+        [Tooltip("VR: how far the panel centre sits below eye height (m)")]
+        [Range(-0.5f, 0.5f)] public float vrDrop = 0.05f;
+        [Tooltip("Seconds the control hints stay at the bottom after the start (0 = never shown)")]
+        [Min(0f)] public float hintSeconds = 12f;
+        [Tooltip("Bars behind speed and energy: length from the icon (design pixels)")]
+        [Range(100f, 800f)] public float barLength = 410f;
+        [Range(10f, 100f)] public float barHeight = 64f;
+        [Tooltip("Space between an icon and the start of its bar")]
+        [Range(0f, 60f)] public float barGap = 18f;
+        [Tooltip("Phone portrait: height of the speed / energy row above the bottom edge (above the buttons)")]
+        public float phoneValueRowPortrait = 680f;
+        [Tooltip("Phone landscape: height of the speed / energy row above the bottom edge")]
+        public float phoneValueRowLandscape = 150f;
+        [Tooltip("Phone landscape: length of each bar")]
+        [Range(100f, 800f)] public float phoneBarLengthLandscape = 400f;
+        [Tooltip("Opacity of a full block (the value text stays readable on top)")]
+        [Range(0.1f, 1f)] public float barOpacity = 0.6f;
+        [Tooltip("Colour of the first block (empty end)")]
+        public Color barStart = new Color(1f, 0.1f, 0.1f);
+        [Tooltip("Colour of the last block (full end); the blocks between run through the hues from start to end")]
+        public Color barEnd = new Color(0.1f, 0.95f, 0.2f);
 
         [Header("Energy bar (built automatically when empty)")]
         [Tooltip("Segments from left to right")]
@@ -60,14 +90,25 @@ namespace HoverRacer
 
         void Start()
         {
+            if (UseScreenLayout)
+            {
+                BuildScreenLayout();
+                return;
+            }
             if (bike != null && bike.Energy != null && (energySegments == null || energySegments.Length == 0))
                 BuildEnergyBar();
-            if (bike != null && bike.Items != null) BuildItemSlot();
+            if (bike != null && bike.Items != null)
+                BuildItemSlot(transform, slotPosition, slotSize, effectPosition, effectSize, -1f);
         }
 
         void Update()
         {
             if (bike == null) return;
+            if (screenRoot != null)
+            {
+                UpdateScreenLayout();
+                return;
+            }
             UpdateEnergyBar();
             UpdateItem();
 
@@ -130,32 +171,36 @@ namespace HoverRacer
         void UpdateItem()
         {
             ItemHolder items = bike.Items;
-            if (items == null || slotFrame == null) return;
+            if (items == null) return;
 
             ItemDefinition held = items.Held;
             bool hasItem = held != null;
-            if (slotIcon.gameObject.activeSelf != hasItem) slotIcon.gameObject.SetActive(hasItem);
             itemSb.Clear();
-            if (hasItem)
+            // Phone: no slot here, the hexagon button of FlatControls shows the extra
+            if (slotFrame != null)
             {
-                if (items.RouletteTimeLeft > 0f)
+                if (hasItem)
                 {
-                    // Slot machine: flick through the extras until the pad's roulette stops
-                    ItemType[] types = ItemDefinition.ImplementedTypes;
-                    ItemType t = types[(int)(Time.time * rouletteRate) % types.Length];
-                    SetIcon(slotIcon, t == held.type ? ItemIcons.For(held) : ItemIcons.For(t), ItemDefinition.DefaultColor(t));
-                    slotFrame.color = Color.Lerp(SlotIdle, Color.white, 0.5f);
+                    if (items.RouletteTimeLeft > 0f)
+                    {
+                        // Slot machine: flick through the extras until the pad's roulette stops
+                        ItemType[] types = ItemDefinition.ImplementedTypes;
+                        ItemType t = types[(int)(Time.time * rouletteRate) % types.Length];
+                        SetIcon(slotIcon, t == held.type ? ItemIcons.For(held) : ItemIcons.For(t), ItemDefinition.DefaultColor(t));
+                        slotFrame.color = Color.Lerp(SlotIdle, Color.white, 0.5f);
+                    }
+                    else
+                    {
+                        SetIcon(slotIcon, ItemIcons.For(held), held.color);
+                        slotFrame.color = held.color;
+                        string name = showItemNames ? Colored(held) : "";
+                        string key = FlatMode.IsActive ? "hud.item.flat" : XRSettings.isDeviceActive ? "hud.item.vr" : "hud.item.desktop";
+                        itemSb.Append(Localization.Format(key, name, Mathf.RoundToInt(held.energyValue)).TrimStart());
+                    }
                 }
-                else
-                {
-                    SetIcon(slotIcon, ItemIcons.For(held), held.color);
-                    slotFrame.color = held.color;
-                    string name = showItemNames ? Colored(held) : "";
-                    string key = FlatMode.IsActive ? "hud.item.flat" : XRSettings.isDeviceActive ? "hud.item.vr" : "hud.item.desktop";
-                    itemSb.Append(Localization.Format(key, name, Mathf.RoundToInt(held.energyValue)).TrimStart());
-                }
+                else slotFrame.color = SlotIdle;
             }
-            else slotFrame.color = SlotIdle;
+            if (slotIcon != null && slotIcon.gameObject.activeSelf != hasItem) slotIcon.gameObject.SetActive(hasItem);
             if (itemText != null) itemText.text = itemSb.ToString();
 
             int n = 0;
@@ -193,10 +238,11 @@ namespace HoverRacer
             "<color=#" + ColorUtility.ToHtmlStringRGB(item.color) + "><b>" + Localization.Get(item.NameKey) + "</b></color>";
 
         /// <summary>Hexagon slot with the icon of the held extra, button hints to its right, effect timers on the right side.</summary>
-        void BuildItemSlot()
+        /// <param name="effectStep">-1: further timers line up to the left of the first one, +1: to the right</param>
+        void BuildItemSlot(Transform parent, Vector2 slotPosition, float slotSize, Vector2 effectPosition, float effectSize, float effectStep)
         {
             if (slotFrame != null) return;
-            slotFrame = MakeImage("Extra Slot", transform, slotPosition, slotSize, ItemIcons.Slot);
+            slotFrame = MakeImage("Extra Slot", parent, slotPosition, slotSize, ItemIcons.Slot);
             slotFrame.color = SlotIdle;
             // The hexagon art leaves room for the glow; the glyph fills about 70 % of the frame
             slotIcon = MakeImage("Extra Icon", slotFrame.transform, Vector2.zero, slotSize * 0.72f, null);
@@ -211,11 +257,17 @@ namespace HoverRacer
                 itemText.alignment = TextAnchor.MiddleLeft;
             }
 
+            BuildEffectBadges(parent, effectPosition, effectSize, effectStep);
+        }
+
+        /// <summary>Timer badges of running effects: the first at <paramref name="effectPosition"/>, more in <paramref name="effectStep"/> direction.</summary>
+        void BuildEffectBadges(Transform parent, Vector2 effectPosition, float effectSize, float effectStep)
+        {
             for (int i = 0; i < badges.Length; i++)
             {
-                Vector2 pos = effectPosition - new Vector2(i * (effectSize + 8f), 0f);
+                Vector2 pos = effectPosition + new Vector2(effectStep * i * (effectSize + 8f), 0f);
                 var b = new EffectBadge();
-                b.back = MakeImage("Effect " + i, transform, pos, effectSize, ItemIcons.Ring);
+                b.back = MakeImage("Effect " + i, parent, pos, effectSize, ItemIcons.Ring);
                 b.rect = b.back.rectTransform;
                 b.ring = MakeImage("Timer", b.rect, Vector2.zero, effectSize, ItemIcons.Ring);
                 b.ring.type = Image.Type.Filled;
@@ -250,7 +302,7 @@ namespace HoverRacer
             rt.sizeDelta = new Vector2(480f, 34f);
             rt.anchoredPosition = position;
             var text = go.AddComponent<Text>();
-            text.font = speedText != null ? speedText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = GameFont.Default;
             text.fontSize = size;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = color;
@@ -285,7 +337,7 @@ namespace HoverRacer
             lrt.sizeDelta = new Vector2(width, 30f);
             lrt.anchoredPosition = new Vector2(0f, y + 28f);
             energyLabel = labelGO.AddComponent<Text>();
-            energyLabel.font = speedText != null ? speedText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            energyLabel.font = GameFont.Default;
             energyLabel.fontSize = 20;
             energyLabel.alignment = TextAnchor.MiddleCenter;
             energyLabel.color = new Color(0.75f, 0.8f, 0.95f);

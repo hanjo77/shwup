@@ -111,7 +111,7 @@ namespace HoverRacer
             root = rt;
             screenSpace = screen;
             onBack = back;
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = GameFont.Default;
             Build();
             if (isActiveAndEnabled) Refresh();
         }

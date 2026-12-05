@@ -43,7 +43,7 @@ namespace HoverRacer.EditorTools
 
             EnsureFolder(GenDir);
             EnsureFolder(SceneDir);
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = GameFont.Default;
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 

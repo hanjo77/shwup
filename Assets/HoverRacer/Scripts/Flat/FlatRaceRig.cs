@@ -9,7 +9,7 @@ namespace HoverRacer
     ///
     /// Chase view: the camera leaves the seat and follows the bike from behind (<see cref="FlatChaseCamera"/>);
     ///             the player's rider is shown like an opponent (whole body, leans into turns);
-    ///             the cockpit HUD moves to the top left corner of the screen.
+    ///             with BikeHUD.screenLayout off, the old cockpit HUD moves to the top left corner of the screen.
     /// Cockpit view: the camera stays in the rider's eyes, looking slightly down at the cockpit HUD (like the desktop view).
     /// Both: on-screen controls and the pause menu (<see cref="FlatControls"/>).
     /// </summary>
@@ -53,6 +53,7 @@ namespace HoverRacer
             // The HUD canvas content reaches about 130 units above its own top edge (energy bar, extra slot), hence the offset.
             foreach (BikeHUD hud in bike.GetComponentsInChildren<BikeHUD>(true))
             {
+                if (hud.screenLayout) continue; // builds its own phone layout on the screen
                 if (!hud.TryGetComponent(out Canvas canvas)) continue;
                 FlatControls.MoveCanvasToScreen(canvas, new Vector2(0f, 1f), new Vector2(30f, -135f), 0.85f, 10,
                                                 new Vector2(20f, -135f), 0.8f);

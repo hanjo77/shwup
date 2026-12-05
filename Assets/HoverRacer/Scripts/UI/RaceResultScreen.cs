@@ -98,7 +98,7 @@ namespace HoverRacer
             rt.localRotation = Quaternion.identity;
             rt.localScale = Vector3.one * 0.0013f;     // 1000 units = 1.3 m
 
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = GameFont.Default;
             var screen = canvasGO.AddComponent<RaceResultScreen>();
 
             var panelGO = new GameObject("Panel", typeof(RectTransform));
