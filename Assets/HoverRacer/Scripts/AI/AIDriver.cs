@@ -56,6 +56,10 @@ namespace HoverRacer
         public float avoidDistance = 20f;
         [Tooltip("Sideways gap the AI keeps to bikes in front (m)")]
         public float avoidWidth = 2.5f;
+        [Tooltip("Blocking: when the player is close behind, move into the player's line (0 = never, 1 = hard). Set by the league")]
+        [Range(0f, 1f)] public float blocking = 0f;
+        [Tooltip("The player counts as 'close behind' up to this distance (m)")]
+        public float blockDistance = 25f;
 
         [Header("Catch-up (rubber banding)")]
         [Tooltip("Max. speed change depending on the gap to the player. 0.06 = up to 6% faster when behind, 6% slower when ahead. 0 = off")]
@@ -70,6 +74,10 @@ namespace HoverRacer
         [Range(0f, 1f)] public float convertBelowEnergy = 0.3f;
         [Tooltip("Below this energy share the AI raises a shield at once")]
         [Range(0f, 1f)] public float shieldBelowEnergy = 0.6f;
+        [Tooltip("Chance that a missile or shockwave gets fired at all (otherwise it becomes energy). Set by the league")]
+        [Range(0f, 1f)] public float weaponUse = 1f;
+        [Tooltip("0 = Turbo only on straights, 1 = also into gentle turns. Set by the league")]
+        [Range(0f, 1f)] public float turboDaring = 0f;
 
         [Header("Respawn")]
         [Tooltip("Respawn after being nearly stopped for this long (s)")]
@@ -97,6 +105,7 @@ namespace HoverRacer
         float noiseSeed;
         float itemReadyAt;
         ItemDefinition seenItem;
+        bool fireThisWeapon;   // rolled once per picked-up weapon (weaponUse)
         bool placed;
 
         const int CornerSamples = 6;
@@ -233,17 +242,27 @@ namespace HoverRacer
             {
                 seenItem = items.Held;
                 itemReadyAt = Time.time + itemReactionTime * Random.Range(0.5f, 1.5f);
+                fireThisWeapon = Random.value < weaponUse;
             }
             if (!items.CanUse || Time.time < launchTime) return;
 
             float energy = bike.Energy != null ? bike.Energy.Fraction : 1f;
             if (energy < convertBelowEnergy && items.Convert()) return;
 
+            bool weapon = items.Held.type == ItemType.Missile || items.Held.type == ItemType.Shockwave;
+            if (weapon && !fireThisWeapon)
+            {
+                // Calm leagues: no shooting - turn it into energy (or keep it when the energy is full)
+                if (Time.time >= itemReadyAt) items.Convert();
+                return;
+            }
+
             switch (items.Held.type)
             {
                 case ItemType.Turbo:
                     // Corner limit at (or above) the straight-line speed = nothing to brake for in the next seconds
-                    if (Time.time >= itemReadyAt && cornerSpeedLimit >= straightSpeed * 0.98f) items.Use();
+                    // turboDaring lowers that bar: 1 = also when a gentle turn (down to 80% of the straight speed) comes
+                    if (Time.time >= itemReadyAt && cornerSpeedLimit >= straightSpeed * (0.98f - 0.18f * turboDaring)) items.Use();
                     break;
                 case ItemType.Shield:
                     if (energy < shieldBelowEnergy || Time.time >= itemReadyAt + 2f) items.Use();
@@ -337,7 +356,23 @@ namespace HoverRacer
             shift += AvoidOne(race.bike, pos, here);
             foreach (AIDriver other in race.opponents)
                 if (other != null && other != this) shift += AvoidOne(other.bike, pos, here);
-            return shift;
+            return shift + BlockPlayer(pos, here);
+        }
+
+        /// <summary>
+        /// Aggressive leagues: when the player is close behind, drift into the player's line so they
+        /// have to go around. Only the AI steers - nothing pushes the player's bike.
+        /// </summary>
+        float BlockPlayer(Vector3 pos, in TrackFrame here)
+        {
+            if (blocking <= 0f || race == null || race.bike == null || race.bike == bike || RaceOver) return 0f;
+            Vector3 rel = race.bike.transform.position - pos;
+            float behind = -Vector3.Dot(rel, here.forward);
+            if (behind <= 0f || behind > blockDistance) return 0f;
+            float playerLane = lateral + Vector3.Dot(rel, here.right);
+            float closeness = 1f - behind / blockDistance;
+            // Move towards the player's lane (lane changes stay limited by laneChangeSpeed)
+            return (playerLane - lane) * blocking * closeness;
         }
 
         float AvoidOne(HoverbikeController other, Vector3 pos, in TrackFrame here)

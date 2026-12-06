@@ -308,8 +308,12 @@ namespace HoverRacer.EditorTools
         {
             var race = Object.FindFirstObjectByType<RaceManager>();
             string id = race != null ? race.TrackId : EditorSceneManager.GetActiveScene().name;
+            // Old ghost without league plus one per league
             GhostStore.Delete(id);
-            Debug.Log($"Deleted the saved ghost of '{id}' ({GhostStore.PathFor(id)})");
+            if (RaceSelection.Catalog != null)
+                foreach (LeagueDefinition league in RaceSelection.Catalog.Leagues)
+                    if (league != null) GhostStore.Delete(GhostStore.IdFor(id, league.Id));
+            Debug.Log($"Deleted the saved ghosts of '{id}' (all leagues) in {GhostStore.Folder}");
         }
 
         static Material EnsureGhostMaterial()
