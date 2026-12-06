@@ -249,8 +249,8 @@ namespace HoverRacer
             screen.times = MakeText(prt, "Times", font, 32, FontStyle.Normal, new Vector2(0f, -55f), new Vector2(980f, 50f), Soft);
             screen.unlock = MakeText(prt, "Unlock", font, 30, FontStyle.Bold, new Vector2(0f, -108f), new Vector2(980f, 44f), Soft);
             screen.hint = MakeText(prt, "Hint", font, 26, FontStyle.Normal, new Vector2(0f, -285f), new Vector2(980f, 40f), new Color(0.5f, 0.55f, 0.7f));
-            screen.againButton = MakeButton(prt, "Again Button", font, new Vector2(-200f, -195f), false);
-            screen.tracksButton = MakeButton(prt, "Track Select Button", font, new Vector2(200f, -195f), true);
+            screen.againButton = MakeButton(prt, "Again Button", font, new Vector2(-200f, ButtonRowY), false);
+            screen.tracksButton = MakeButton(prt, "Track Select Button", font, new Vector2(200f, ButtonRowY), true);
 
             panelGO.SetActive(false);
 
@@ -259,11 +259,18 @@ namespace HoverRacer
             {
                 prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
                 prt.sizeDelta = rt.sizeDelta;
-                FlatControls.MoveCanvasToScreen(canvasGO.GetComponent<Canvas>(), new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), 1f, 15,
-                                                new Vector2(0f, 120f), 0.95f); // portrait: 1000 units wide on a 1080 wide screen
+                FlatControls.MoveCanvasToScreen(canvasGO.GetComponent<Canvas>(), new Vector2(0.5f, 0.5f), FlatPosition(false), FlatScale(false), 15,
+                                                FlatPosition(true), FlatScale(true));
             }
             return screen;
         }
+
+        // Phone/flat placement on the screen canvas. Low enough that the 3D trophy (TrophyProfile.flatOffsetFromCamera)
+        // shows above the panel; the FlatControls buttons fill the panel's bottom row, where the VR/desktop buttons are.
+        public static Vector2 FlatPosition(bool portrait) => portrait ? new Vector2(0f, -150f) : new Vector2(0f, -110f);
+        public static float FlatScale(bool portrait) => portrait ? 0.95f : 0.85f;
+        public static float FlatButtonY(bool portrait) => FlatPosition(portrait).y + ButtonRowY * FlatScale(portrait);
+        const float ButtonRowY = -195f;
 
         /// <summary>A <see cref="MenuButton"/> like in the main menu (the mouse pointer clicks it on desktop).</summary>
         static MenuButton MakeButton(RectTransform parent, string name, Font font, Vector2 position, bool highlighted)
