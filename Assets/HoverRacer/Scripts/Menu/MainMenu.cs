@@ -95,6 +95,7 @@ namespace HoverRacer
         void Start()
         {
             EnsureTrackModel();
+            EnsureLeagueRow();
             // Phone: bike or track on a "stage" above (portrait) or beside (landscape) the panel
             if (FlatMode.IsActive && mainPanel != null)
                 stage = FlatMenuStage.Create(this, mainPanel.transform.parent as RectTransform, bikeDisplay, trackModel);
@@ -193,6 +194,64 @@ namespace HoverRacer
                 g.canvasRenderer.SetAlpha(0f);
                 g.CrossFadeAlpha(1f, cardFadeTime, true);
             }
+        }
+
+        /// <summary>
+        /// Menu scenes built before the leagues have no league row (and no wired Go button): the league could not be
+        /// changed there. Builds the row at runtime in the place of the old "Title" text of the track page,
+        /// with arrow buttons cloned from the track arrows. "HoverRacer/Build Menu Scene" builds the proper one.
+        /// </summary>
+        void EnsureLeagueRow()
+        {
+            if (trackPanel == null) return;
+            if (goButton == null)
+            {
+                Transform go = trackPanel.transform.Find("Go Button");
+                if (go != null) goButton = go.GetComponent<MenuButton>();
+            }
+            if (leagueName != null) return;
+
+            Transform title = trackPanel.transform.Find("Title");
+            if (title == null || !title.TryGetComponent(out leagueName)) return;
+            if (title.TryGetComponent(out LocalizedText localized)) localized.enabled = false; // the text is the league name now
+            var nameRect = leagueName.rectTransform;
+            nameRect.anchoredPosition = new Vector2(0f, 340f);
+            nameRect.sizeDelta = new Vector2(560f, 80f);
+
+            var iconGO = new GameObject("League Icon", typeof(RectTransform));
+            var iconRect = (RectTransform)iconGO.transform;
+            iconRect.SetParent(trackPanel.transform, false);
+            iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = new Vector2(0.5f, 0.5f);
+            iconRect.sizeDelta = new Vector2(72f, 72f);
+            iconRect.anchoredPosition = new Vector2(-200f, 340f);
+            leagueIcon = iconGO.AddComponent<UnityEngine.UI.Image>();
+            leagueIcon.raycastTarget = false;
+            leagueIcon.preserveAspect = true;
+
+            leaguePrevButton = CloneArrow(trackPrevButton, "League Prev", new Vector2(-400f, 340f), "<", -1);
+            leagueNextButton = CloneArrow(trackNextButton, "League Next", new Vector2(400f, 340f), ">", 1);
+        }
+
+        MenuButton CloneArrow(MenuButton template, string name, Vector2 position, string text, int direction)
+        {
+            if (template == null) return null;
+            MenuButton button = Instantiate(template, template.transform.parent);
+            button.name = name;
+            var rt = (RectTransform)button.transform;
+            rt.anchoredPosition = position;
+            rt.sizeDelta = new Vector2(84f, 72f);
+            if (button.label != null)
+            {
+                button.label.text = text;
+                button.label.fontSize = 40;
+                button.label.rectTransform.sizeDelta = rt.sizeDelta;
+            }
+            // The clone carries the track arrow's Inspector wiring: switch it off, then add our own
+            for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+                button.onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
+            button.onClick.AddListener(() => ChangeLeague(direction));
+            button.FitColliderToRect();
+            return button;
         }
 
         /// <summary>Menu scenes built before the track model: put one opposite the bike turntable.</summary>
