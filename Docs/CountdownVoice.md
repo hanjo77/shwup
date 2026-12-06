@@ -43,11 +43,12 @@ The same texts appear big on the HUD (`StringTable`, keys `countdown.ready / set
 
 Say or generate the whole countdown as one file per language, with clear pauses between the calls,
 then let `Tools/Audio/split_countdown.py` cut it into the three clips (it cuts at the two longest pauses,
-trims the silence, normalises and writes 48 kHz mono 16-bit WAV):
+trims the silence, makes the calls loud with a compressor + limiter (`--loudness-db`, default -9) and writes 48 kHz mono 16-bit WAV):
 
 ```
 python Tools/Audio/split_countdown.py recordings/      # recordings/de.wav, ja.wav ... -> Assets/Resources/Countdown/<lang>/
 python Tools/Audio/split_countdown.py take3.wav --lang fr
+python Tools/Audio/split_countdown.py --boost Assets/Resources/Countdown   # existing clips too quiet: louder in place
 ```
 
 Prompts (the "..." make the pauses):
