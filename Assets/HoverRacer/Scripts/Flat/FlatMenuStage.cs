@@ -19,13 +19,15 @@ namespace HoverRacer
 
         [Header("Layout")]
         [Tooltip("Gap between the screen edge / panel and the stage, as a share of the visible height")]
-        [Range(0f, 0.2f)] public float margin = 0.04f;
+        [Range(0f, 0.4f)] public float margin = 0.2f;
         [Tooltip("Portrait: height of the panel's top edge above the screen centre, as a share of half the screen height")]
-        [Range(-0.5f, 0.8f)] public float panelTop = 0.08f;
-        [Tooltip("How far behind the panel the stage stands (m), so nothing cuts through the panel")]
-        public float stageDepth = 0.6f;
+        [Range(-0.5f, 0.8f)] public float panelTop = -0.2f;
+        [Tooltip("Portrait: how far behind the panel the stage stands (m); negative = in front of it, nearer to the camera")]
+        public float stageDepth = -1f;
+        [Tooltip("Landscape: the same as Stage Depth")]
+        public float landscapeStageDepth = -2f;
         [Tooltip("Share of the free area the bike or track may fill")]
-        [Range(0.3f, 1f)] public float fill = 0.85f;
+        [Range(0.3f, 1f)] public float fill = 0.87f;
         [Tooltip("Moves the bike inside the stage, as a share of the stage size (x right, y up)")]
         public Vector2 bikeOffset = new Vector2(0f, -0.12f);
         [Tooltip("Moves the track model inside the stage, as a share of the stage size (x right, y up)")]
@@ -146,7 +148,7 @@ namespace HoverRacer
 
             // Too little room (very wide or very tall screen): keep the stage objects where the scene put them
             bool roomy = stageSize.x > 0.2f && stageSize.y > 0.2f;
-            float stageDistance = distance + stageDepth;
+            float stageDistance = Mathf.Max(0.3f, distance + (Portrait ? stageDepth : landscapeStageDepth));
             stageSize *= stageDistance / distance * fill;
             Vector3 stagePoint = c.position + (c.right * stageCentre.x + c.up * stageCentre.y) * (stageDistance / distance) + c.forward * stageDistance;
 
