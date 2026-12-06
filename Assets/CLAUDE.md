@@ -70,7 +70,7 @@ Assets/HoverRacer/
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog"),
-                    ProgressMenu ("HoverRacer/Progress/...": Liga-Fortschritt zurücksetzen / alles freischalten),
+                    ProgressMenu ("HoverRacer/Progress/...": Liga-Fortschritt zurücksetzen / alles freischalten), LeagueAssetsMenu (Funke/Blitz/Nova als bearbeitbare Assets in Content/Leagues + Katalog),
                     TrophyProfileMenu ("HoverRacer/Trophy Profile": legt die Pokal-Werte als Asset an bzw. öffnet sie),
                     TrackModelBaker ("HoverRacer/Bake Track Models for Menu": liest den Spline jeder Katalog-Strecke in TrackDefinition.layout; nach Spline-Änderungen neu ausführen),
                     AudioImportRules (Importeinstellungen der Sound-Files), SoundProfileMenu (HoverRacer > Sound Profile),

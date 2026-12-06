@@ -42,7 +42,12 @@ namespace HoverRacer
             get
             {
                 if (leagues.Exists(l => l != null)) return leagues;
-                return builtInLeagues ??= LeagueDefinition.CreateDefaults();
+                // The built-in leagues live only in memory. Unity can destroy them behind our back (e.g. when the
+                // editor leaves play mode without a domain reload); a destroyed one compares equal to null,
+                // which made the menu and the race see "no league" - so build them again when that happened.
+                if (builtInLeagues == null || builtInLeagues.Exists(l => l == null))
+                    builtInLeagues = LeagueDefinition.CreateDefaults();
+                return builtInLeagues;
             }
         }
 

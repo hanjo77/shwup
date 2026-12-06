@@ -31,3 +31,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dc2f1e8ffd8f4062bf1c75b346c9e038, type: 2}
   - {fileID: 11400000, guid: ff08ef9f5c4845af8162dbf40bf68b94, type: 2}
   items: []
+  leagues:
+  - {fileID: 11400000, guid: c09181d0f72a9444a8c8f466e4ac19d2, type: 2}
+  - {fileID: 11400000, guid: 22396db88fa61a445b4105323ba588d8, type: 2}
+  - {fileID: 11400000, guid: a0b7af161d384904585cbba98767a25e, type: 2}
+  unlockPlace: 3
+  unlockEverything: 0
