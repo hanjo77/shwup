@@ -18,6 +18,9 @@ namespace HoverRacer
         [Range(0f, 360f)] public float arc = 0f;
         [Tooltip("Height of the glowing side walls (automatically lower on strongly arched sections)")]
         [Min(0f)] public float wallHeight = 1.2f;
+        [Tooltip("Jump gap: no road from this knot to the next one. Shape the knots before it as a ramp and the ones after it " +
+                 "as a downhill landing; bikes that come up short are put back behind the gap")]
+        public bool gap = false;
 
         public TrackSection Clone() => (TrackSection)MemberwiseClone();
     }
@@ -164,6 +167,68 @@ namespace HoverRacer
             return t;
         }
 
+        /// <summary>True when t lies in a jump gap (between a knot with <see cref="TrackSection.gap"/> and the next knot).</summary>
+        public bool IsGap(float t)
+        {
+            Spline s = Spline;
+            if (s == null || sections.Count == 0) return false;
+            int count = sections.Count;
+            int i = Mathf.FloorToInt(s.ConvertIndexUnit(Mathf.Clamp01(t), PathIndexUnit.Normalized, PathIndexUnit.Knot));
+            i = s.Closed ? ((i % count) + count) % count : Mathf.Clamp(i, 0, count - 1);
+            return sections[i].gap;
+        }
+
+        /// <summary>Start and end t (x, y) of every jump gap, in driving order.</summary>
+        public List<Vector2> GetGapRanges()
+        {
+            var result = new List<Vector2>();
+            Spline s = Spline;
+            if (s == null) return result;
+            SyncSections();
+            int count = Mathf.Min(sections.Count, s.Count);
+            for (int i = 0; i < count; i++)
+            {
+                if (!sections[i].gap || (!s.Closed && i == count - 1)) continue;
+                float start = s.ConvertIndexUnit(i, PathIndexUnit.Knot, PathIndexUnit.Normalized);
+                float end = i + 1 >= count ? 1f : s.ConvertIndexUnit(i + 1, PathIndexUnit.Knot, PathIndexUnit.Normalized);
+                result.Add(new Vector2(start, end));
+            }
+            return result;
+        }
+
+        /// <summary>True when any section has a jump gap.</summary>
+        public bool HasGaps
+        {
+            get
+            {
+                foreach (TrackSection sec in sections) if (sec.gap) return true;
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Where to put a bike back after a fall: t itself, or - when a jump gap starts within <paramref name="lookAhead"/> metres
+        /// ahead (or t is inside one) - a little behind the far end of that gap, so nobody has to jump again from a standstill.
+        /// </summary>
+        public float SafeRespawnT(float t, float lookAhead = 120f, float afterGap = 15f)
+        {
+            if (!HasGaps) return t;
+            float length = Mathf.Max(1f, Length);
+            const float step = 2f;
+            bool inGap = false;
+            for (float d = 0f; d <= lookAhead + 400f; d += step)
+            {
+                float tt = Wrap(t + d / length);
+                bool gapHere = IsGap(tt);
+                if (gapHere) inGap = true;
+                else if (inGap) return Wrap(tt + afterGap / length);
+                else if (d > lookAhead) break; // no gap close enough ahead
+            }
+            return t;
+        }
+
+        float Wrap(float t) => IsClosed ? Mathf.Repeat(t, 1f) : Mathf.Clamp01(t);
+
         void SampleSection(float t, out float width, out float bank, out float arc, out float wall)
         {
             SyncSections();
@@ -261,9 +326,14 @@ namespace HoverRacer
                     uvs.Add(new Vector2((float)j / cols, v));
                 }
             }
+            // Rings that lie in a jump gap get no road and no walls
+            var skip = new bool[rings];
+            for (int i = 0; i < rings; i++) skip[i] = IsGap((i + 0.5f) / rings);
+
             int row = cols + 1;
             for (int i = 0; i < rings; i++)
             {
+                if (skip[i]) continue;
                 for (int j = 0; j < cols; j++)
                 {
                     int v00 = i * row + j, v01 = v00 + 1, v10 = v00 + row, v11 = v10 + 1;
@@ -289,6 +359,7 @@ namespace HoverRacer
             }
             for (int i = 0; i < rings; i++)
             {
+                if (skip[i]) continue;
                 int b = wallStart + i * 4, n = b + 4;
                 // left: front face points inwards (towards the road)
                 wallTris.Add(b); wallTris.Add(b + 1); wallTris.Add(n);

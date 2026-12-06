@@ -86,6 +86,9 @@ namespace HoverRacer
         [Header("Respawn")]
         [Tooltip("Reset after this many seconds in the air")]
         public float respawnAirTime = 2.5f;
+        [Tooltip("Air time allowed on tracks with jump gaps (a long jump at top speed can take more than 2.5 s). " +
+                 "Falling into a gap still resets quickly through the distance check below")]
+        public float jumpAirTime = 4f;
         [Tooltip("Maximum distance from the track centre before a reset (m)")]
         public float maxDistanceFromTrack = 40f;
         [Tooltip("Physics rate. 90 Hz matches VR and is more stable at high speed than Unity's default (50 Hz)")]
@@ -435,7 +438,7 @@ namespace HoverRacer
                 SceneManager.LoadScene(menuScene);
                 return;
             }
-            if (bike.TimeAirborne > respawnAirTime) Respawn(lastSafeT);
+            if (bike.TimeAirborne > MaxAirTime) Respawn(lastSafeT);
 
             // Check progress 10x per second (GetNearestT is not free)
             sampleTimer -= Time.deltaTime;
@@ -546,10 +549,13 @@ namespace HoverRacer
                 Physics.IgnoreCollision(a, b);
         }
 
+        /// <summary>Seconds in the air before a reset: longer on tracks with jump gaps.</summary>
+        public float MaxAirTime => track != null && track.HasGaps ? Mathf.Max(respawnAirTime, jumpAirTime) : respawnAirTime;
+
         /// <summary>Place the bike at t on the road centre, facing the driving direction.</summary>
         public void Respawn(float t)
         {
-            PlaceBike(bike, t, 0f);
+            PlaceBike(bike, track != null ? track.SafeRespawnT(t) : t, 0f); // never in front of a jump gap
             ChargeRespawn(bike);
         }
 

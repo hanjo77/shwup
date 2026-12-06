@@ -59,6 +59,7 @@ namespace HoverRacer
                 float t = (i + 0.5f) / count;
                 float distToLine = Mathf.Min(t * length, track.IsClosed ? (1f - t) * length : float.MaxValue);
                 if (distToLine < keepClearAroundLapLine) continue;
+                if (track.IsGap(t)) continue; // no gate standing on thin air
                 TrackFrame f = track.GetWorldFrame(t);
                 if (f.arc > maxArc) continue;
                 BuildGate(i, f);

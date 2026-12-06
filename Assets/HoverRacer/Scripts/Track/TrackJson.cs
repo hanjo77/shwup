@@ -58,6 +58,7 @@ namespace HoverRacer
         public float bank;
         public float arc;
         public float wallHeight = 1.2f;
+        public bool gap;
     }
 
     /// <summary>One row of pickup pads; extras by name (e.g. "Turbo") so the file stays readable.</summary>
@@ -112,7 +113,8 @@ namespace HoverRacer
                         width = s.width,
                         bank = s.bank,
                         arc = s.arc,
-                        wallHeight = s.wallHeight
+                        wallHeight = s.wallHeight,
+                        gap = s.gap
                     });
                 }
             }
@@ -156,7 +158,7 @@ namespace HoverRacer
 
             track.sections.Clear();
             foreach (TrackKnotData k in data.knots)
-                track.sections.Add(new TrackSection { width = k.width, bank = k.bank, arc = k.arc, wallHeight = k.wallHeight });
+                track.sections.Add(new TrackSection { width = k.width, bank = k.bank, arc = k.arc, wallHeight = k.wallHeight, gap = k.gap });
 
             if (pads != null)
             {
@@ -206,6 +208,7 @@ namespace HoverRacer
                 sb.Append("K|");
                 Append(sb, k.position); Append(sb, k.tangentIn); Append(sb, k.tangentOut); Append(sb, k.rotation);
                 Append(sb, k.width); Append(sb, k.bank); Append(sb, k.arc); Append(sb, k.wallHeight);
+                if (k.gap) sb.Append("G;"); // only when set, so tracks without gaps keep their old hash (and ghosts)
             }
             foreach (PadRowData r in data.pads)
             {

@@ -301,7 +301,7 @@ namespace HoverRacer
 
         bool NeedsRespawn(float distanceFromCentre, float speed, float dt)
         {
-            float maxAir = race != null ? race.respawnAirTime : 2.5f;
+            float maxAir = race != null ? race.MaxAirTime : 2.5f;
             float maxDist = race != null ? race.maxDistanceFromTrack : 40f;
             // Standing still after the race is the plan, not being stuck
             if (Time.time > launchTime + 1f && speed < 3f && !Coasting) stuckTimer += dt;
@@ -311,7 +311,7 @@ namespace HoverRacer
 
         void Respawn()
         {
-            float t = lastSafeT;
+            float t = track.SafeRespawnT(lastSafeT); // never in front of a jump gap
             if (race != null)
             {
                 race.PlaceBike(bike, t, 0f);
