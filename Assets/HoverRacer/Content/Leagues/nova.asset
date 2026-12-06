@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73bd37defc79434d8c702115d101321f, type: 3}
+  m_Name: nova
+  m_EditorClassIdentifier: Assembly-CSharp::HoverRacer.LeagueDefinition
+  id: nova
+  displayName: Nova League
+  nameKey: league.nova
+  color: {r: 1, g: 0.15, b: 0.75, a: 1}
+  icon: {fileID: 0}
+  unlockPlace: 0
+  speedClass: 1.15
+  steerFollowsSpeed: 0.5
+  speedScale: 1.05
+  cornerScale: 1.1
+  brakingScale: 1.15
+  launchDelayScale: 0.5
+  rubberBandScale: 0.5
+  passingGapScale: 0.65
+  blocking: 0.6
+  itemReactionScale: 0.5
+  weaponUse: 1
+  turboDaring: 0.6
