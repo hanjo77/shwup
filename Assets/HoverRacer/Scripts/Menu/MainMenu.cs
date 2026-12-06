@@ -31,8 +31,16 @@ namespace HoverRacer
         public MenuButton leaguePrevButton, leagueNextButton;
         [Tooltip("'Go!' - hidden while the chosen league or track is locked")]
         public MenuButton goButton;
-        [Tooltip("Colour of the 'locked' line")]
-        public Color lockedColor = new Color(1f, 0.15f, 0.75f);
+        [Tooltip("Colour of the 'locked' line and the lock icon")]
+        public Color lockedTextColor = new Color(1f, 0.2f, 0.2f);
+        [Tooltip("Opacity of the preview picture of a locked track (0 = invisible, 1 = normal)")]
+        [Range(0f, 1f)] public float lockedPreviewAlpha = 0.35f;
+
+        [Header("Track card: best result in the chosen league")]
+        [Tooltip("Icon in the top right corner of the preview: trophy (gold/silver/bronze) or red lock. Created at runtime when empty")]
+        public UnityEngine.UI.Image trackBadge;
+        [Tooltip("Shows 'best place · best time · best lap' in this league")]
+        public UnityEngine.UI.Text trackBest;
 
         [Header("Track selection (content comes from Resources/ContentCatalog)")]
         [Tooltip("Shows the preview picture of the track")]
@@ -52,6 +60,9 @@ namespace HoverRacer
 
         [Tooltip("Fallback scene for 'Go!' when the content catalog has no tracks (must be in File > Build Profiles)")]
         public string raceScene = "StarterTrack";
+
+        /// <summary>Set by the race before it loads the menu: open the league and track selection instead of the title page.</summary>
+        public static bool OpenTrackSelectOnLoad;
 
         OptionsMenu options;
         GameObject optionsScreen; // flat mode: the options are a screen overlay, like in the pause menu
@@ -73,7 +84,12 @@ namespace HoverRacer
 
         void Start()
         {
-            ShowMain();
+            if (OpenTrackSelectOnLoad)
+            {
+                OpenTrackSelectOnLoad = false;
+                ShowTrackSelect();
+            }
+            else ShowMain();
             ShowChosenBikeModel();
         }
 
@@ -188,9 +204,10 @@ namespace HoverRacer
                 trackPreview.texture = preview;
                 // Without a picture the RawImage would be a white box - dim it to a dark plate instead.
                 // Locked tracks are shown dark too, so the player sees what is waiting
-                trackPreview.color = preview == null ? new Color(0.06f, 0.06f, 0.12f)
-                    : trackOpen ? Color.white : new Color(0.25f, 0.25f, 0.3f);
+                trackPreview.color = preview == null ? new Color(0.06f, 0.06f, 0.12f, trackOpen ? 1f : lockedPreviewAlpha)
+                    : trackOpen ? Color.white : new Color(1f, 1f, 1f, lockedPreviewAlpha);
             }
+            RefreshRecord(track, trackOpen);
             if (trackPreviewMissing != null) trackPreviewMissing.gameObject.SetActive(preview == null);
             if (trackName != null) trackName.text = track != null ? track.DisplayName.ToUpperInvariant() : Localization.Get("track.empty");
             if (trackDescription != null)
@@ -201,7 +218,7 @@ namespace HoverRacer
                     : !trackOpen ? TrackLockedText()
                     : string.IsNullOrEmpty(label) ? description
                     : string.IsNullOrEmpty(description) ? label : label + "  ·  " + description;
-                trackDescription.color = trackOpen ? descriptionColor : lockedColor;
+                trackDescription.color = trackOpen ? descriptionColor : lockedTextColor;
             }
             if (trackInfo != null)
             {
@@ -218,6 +235,45 @@ namespace HoverRacer
             SetVisible(trackNextButton, trackCount > 1);
             SetVisible(bikePrevButton, RaceSelection.BikeCount > 1);
             SetVisible(bikeNextButton, RaceSelection.BikeCount > 1);
+        }
+
+        /// <summary>Badge on the preview (trophy in the podium colour, or a red lock) and the best-result line.</summary>
+        void RefreshRecord(TrackDefinition track, bool open)
+        {
+            TrackRecord record = open ? LeagueProgress.Record(RaceSelection.League, track) : TrackRecord.None;
+            TrophyProfile trophies = TrophyProfile.Current;
+            if (trackBadge == null) trackBadge = CreateBadge();
+            if (trackBadge != null)
+            {
+                bool trophy = record.Exists && record.place <= trophies.maxPlace;
+                trackBadge.sprite = !open ? ItemIcons.Get("Lock") : trophy ? ItemIcons.Get("Trophy") : null;
+                trackBadge.color = !open ? lockedTextColor : trophies.ColorFor(record.place);
+                trackBadge.enabled = trackBadge.sprite != null;
+            }
+            if (trackBest != null)
+            {
+                trackBest.text = record.Exists
+                    ? Localization.Format("track.best", record.place, RaceResultScreen.FormatTime(record.raceTime), RaceResultScreen.FormatTime(record.bestLap))
+                    : "";
+                trackBest.color = record.Exists && record.place <= trophies.maxPlace ? trophies.ColorFor(record.place) : descriptionColor;
+            }
+        }
+
+        /// <summary>Menu scenes built before the badge existed: put it in the top right corner of the preview.</summary>
+        UnityEngine.UI.Image CreateBadge()
+        {
+            if (trackPreview == null) return null;
+            var go = new GameObject("Track Badge", typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(trackPreview.rectTransform, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+            rt.sizeDelta = new Vector2(72f, 72f);
+            rt.anchoredPosition = new Vector2(-6f, -6f);
+            rt.pivot = new Vector2(1f, 1f);
+            var image = go.AddComponent<UnityEngine.UI.Image>();
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+            return image;
         }
 
         Color descriptionColor = new Color(0.75f, 0.8f, 0.95f);

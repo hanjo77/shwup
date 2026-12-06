@@ -39,6 +39,21 @@ namespace HoverRacer
             return any;
         }
 
+        /// <summary>Keeps the better of two records: lower place wins, times are kept separately (lower = better, negative = none).</summary>
+        public static TrackRecord Best(TrackRecord old, TrackRecord now)
+        {
+            if (!old.Exists) return now;
+            if (!now.Exists) return old;
+            return new TrackRecord
+            {
+                place = Mathf.Min(old.place, now.place),
+                raceTime = MinTime(old.raceTime, now.raceTime),
+                bestLap = MinTime(old.bestLap, now.bestLap),
+            };
+        }
+
+        static float MinTime(float a, float b) => a < 0f ? b : b < 0f ? a : Mathf.Min(a, b);
+
         /// <summary>Index of the next real track after <paramref name="index"/>, or -1 at the end of the list.</summary>
         public static int NextTrack(IList<string> trackIds, int index)
         {
@@ -50,6 +65,40 @@ namespace HoverRacer
         {
             for (int i = index - 1; i >= 0; i--) if (trackIds[i] != null) return i;
             return -1;
+        }
+    }
+
+    /// <summary>The player's best result on one track in one league (shown on the track card).</summary>
+    public struct TrackRecord
+    {
+        /// <summary>Best finish place (1 = won), 0 = never finished.</summary>
+        public int place;
+        /// <summary>Best total race time in seconds, negative = none.</summary>
+        public float raceTime;
+        /// <summary>Best single lap in seconds, negative = none.</summary>
+        public float bestLap;
+
+        public bool Exists => place > 0;
+
+        public static TrackRecord None => new TrackRecord { place = 0, raceTime = -1f, bestLap = -1f };
+
+        /// <summary>"place|raceTime|bestLap" with invariant numbers (stored in PlayerPrefs).</summary>
+        public string Serialize() => string.Join("|", place.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            raceTime.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+            bestLap.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+
+        public static TrackRecord Parse(string text)
+        {
+            TrackRecord r = None;
+            if (string.IsNullOrEmpty(text)) return r;
+            string[] parts = text.Split('|');
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            if (parts.Length != 3 ||
+                !int.TryParse(parts[0], System.Globalization.NumberStyles.Integer, inv, out r.place) ||
+                !float.TryParse(parts[1], System.Globalization.NumberStyles.Float, inv, out r.raceTime) ||
+                !float.TryParse(parts[2], System.Globalization.NumberStyles.Float, inv, out r.bestLap))
+                return None;
+            return r;
         }
     }
 
@@ -135,7 +184,8 @@ namespace HoverRacer
         /// Called by the <see cref="RaceManager"/> when the player crosses the finish line.
         /// Saves the result and tells what it unlocked.
         /// </summary>
-        public static UnlockResult RecordFinish(LeagueDefinition league, TrackDefinition track, int position)
+        public static UnlockResult RecordFinish(LeagueDefinition league, TrackDefinition track, int position,
+                                                float raceTime = -1f, float bestLap = -1f)
         {
             var result = new UnlockResult();
             // Track not in the catalog (e.g. a test scene) or no leagues: no progress, nothing shown
@@ -146,6 +196,11 @@ namespace HoverRacer
                 return result;
             }
             result.neededPlace = league.UnlockPlace(Catalog);
+
+            // Best place and times for the track card, whatever the place
+            var now = new TrackRecord { place = position, raceTime = raceTime, bestLap = bestLap };
+            PlayerPrefs.SetString(RecordKey(league, track), LeagueRules.Best(Record(league, track), now).Serialize());
+            PlayerPrefs.Save();
             result.qualified = LeagueRules.Qualifies(position, result.neededPlace);
             List<string> ids = TrackIds();
             HashSet<string> qualified = Qualified(league);
@@ -169,11 +224,20 @@ namespace HoverRacer
             return result;
         }
 
-        /// <summary>Forgets all progress (editor menu "HoverRacer/Progress/Reset").</summary>
+        /// <summary>The player's best result on this track in this league (<see cref="TrackRecord.None"/> when never finished).</summary>
+        public static TrackRecord Record(LeagueDefinition league, TrackDefinition track) =>
+            league != null && track != null ? TrackRecord.Parse(PlayerPrefs.GetString(RecordKey(league, track), "")) : TrackRecord.None;
+
+        /// <summary>Forgets all progress and best results (editor menu "HoverRacer/Progress/Reset").</summary>
         public static void ResetAll()
         {
             if (Catalog == null) return;
-            foreach (LeagueDefinition league in Catalog.Leagues) if (league != null) PlayerPrefs.DeleteKey(Key(league));
+            foreach (LeagueDefinition league in Catalog.Leagues)
+            {
+                if (league == null) continue;
+                PlayerPrefs.DeleteKey(Key(league));
+                foreach (TrackDefinition track in Catalog.tracks) if (track != null) PlayerPrefs.DeleteKey(RecordKey(league, track));
+            }
             PlayerPrefs.Save();
         }
 
@@ -195,5 +259,6 @@ namespace HoverRacer
         }
 
         static string Key(LeagueDefinition league) => PrefPrefix + league.Id + ".Qualified";
+        static string RecordKey(LeagueDefinition league, TrackDefinition track) => PrefPrefix + league.Id + ".Best." + track.Id;
     }
 }

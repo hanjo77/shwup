@@ -617,7 +617,7 @@ namespace HoverRacer
             item.label.text = Localization.Get("flat.item");
             convert.label.text = Localization.Get("flat.convert");
             again.label.text = Localization.Get("flat.again");
-            toMenu.label.text = Localization.Get("flat.menu");
+            toMenu.label.text = Localization.Get("result.tracks"); // after the finish: straight to the track selection
             resume.label.text = Localization.Get("flat.resume");
             options.label.text = Localization.Get("menu.options");
             resetBike.label.text = Localization.Get("flat.reset");

@@ -260,10 +260,18 @@ namespace HoverRacer.EditorTools
             Text trackName = Label(trackPanel, "Track Name", "", 48, new Vector2(0f, 10f), new Vector2(1000f, 60f), NeonCyan, FontStyle.Bold);
             ChromaShadow(trackName);
             Text trackDescription = Label(trackPanel, "Track Description", "", 24, new Vector2(0f, -38f), new Vector2(900f, 36f), softText, FontStyle.Normal);
-            Text trackInfo = Label(trackPanel, "Track Info", "", 22, new Vector2(0f, -76f), new Vector2(900f, 32f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal);
+            Text trackBest = Label(trackPanel, "Track Best", "", 22, new Vector2(0f, -72f), new Vector2(900f, 30f), new Color(1f, 0.74f, 0.18f), FontStyle.Normal);
+            Text trackInfo = Label(trackPanel, "Track Info", "", 20, new Vector2(0f, -103f), new Vector2(900f, 28f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal);
+
+            // Trophy (best place in this league) or red lock, top right on the preview
+            RectTransform badgeRect = Centered(previewRect, "Track Badge", new Vector2(160f, 72f), new Vector2(72f, 72f));
+            var trackBadge = badgeRect.gameObject.AddComponent<Image>();
+            trackBadge.raycastTarget = false;
+            trackBadge.preserveAspect = true;
+            trackBadge.enabled = false;
 
             // "BIKE: PROTOTYPE  [<] [>]"
-            Text bikeLabel = RpmRow(trackPanel, "Bike", -145f, out MenuButton bikePrev, out MenuButton bikeNext);
+            Text bikeLabel = RpmRow(trackPanel, "Bike", -152f, out MenuButton bikePrev, out MenuButton bikeNext);
             bikePrev.label.text = "<";
             bikeNext.label.text = ">";
 
@@ -290,6 +298,8 @@ namespace HoverRacer.EditorTools
             menu.trackName = trackName;
             menu.trackDescription = trackDescription;
             menu.trackInfo = trackInfo;
+            menu.trackBest = trackBest;
+            menu.trackBadge = trackBadge;
             menu.bikeLabel = bikeLabel;
             menu.trackPrevButton = trackPrev;
             menu.trackNextButton = trackNext;

@@ -39,6 +39,8 @@ Assets/HoverRacer/
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
   Scripts/UI/       BikeHUD (Renn-HUD in BikeHUD.Screen.cs, Countdown-Anzeige in BikeHUD.Countdown.cs: Desktop/Quest nach hud.png – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy eigenes Layout um die Knöpfe, hoch und quer; Balken rot→grün hinter Tempo/Energie; HUD-Symbole in Resources/ItemIcons, Zeichen-Skript Tools/Icons/HudSymbols),
                     GameFont (die eine Schrift des Spiels: Resources/Fonts/Anton-Regular, ersetzt beim Laden die Unity-Standardschrift in allen Szenen)
+                    RaceResultScreen (Bravo/Pfui-Tafel nach dem Ziel, zur Laufzeit gebaut: Freischalt-Zeile, Knöpfe NOCHMAL/STRECKENWAHL, A/B bzw. Enter/Esc),
+                    ResultTrophy + TrophyMesh (drehender 3D-Pokal Gold/Silber/Bronze, Mesh im Code gedrechselt; alle Werte in TrophyProfile = Resources/TrophyProfile, Menü "HoverRacer/Trophy Profile", wirken live)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, Quest/Android + iOS), CadenceBle (Plattform-Plugin dahinter), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
   Plugins/iOS/      (unter Assets/) CadenceBle.mm – dasselbe für iOS (CoreBluetooth); Editor/IosBluetoothPlist setzt Bluetooth-Text + Framework im Xcode-Projekt
@@ -68,6 +70,7 @@ Assets/HoverRacer/
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog"),
                     ProgressMenu ("HoverRacer/Progress/...": Liga-Fortschritt zurücksetzen / alles freischalten),
+                    TrophyProfileMenu ("HoverRacer/Trophy Profile": legt die Pokal-Werte als Asset an bzw. öffnet sie),
                     AudioImportRules (Importeinstellungen der Sound-Files), SoundProfileMenu (HoverRacer > Sound Profile),
                     TrackJsonTools ("HoverRacer/Track JSON": Export/Import), StartGateBuilder ("HoverRacer/Start Gate", "HoverRacer/Torii Gates", "HoverRacer/Ghost")
                     AppIconSetup ("HoverRacer/App Icons/Apply To Player Settings": setzt die Icons aus Icons/ für Standard, iOS und Android inkl. adaptiv)

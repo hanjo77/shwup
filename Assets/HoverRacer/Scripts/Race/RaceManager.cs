@@ -200,6 +200,11 @@ namespace HoverRacer
             if (!bikeCollisions) DisableBikeCollisions();
             if (startCountdown) BeginCountdown();
             if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
+            if (resultScreen != null)
+            {
+                resultScreen.onAgain = RestartRace;
+                resultScreen.onTrackSelect = GoToTrackSelect;
+            }
             if (bestLapGhost && bike != null && track != null && !TryGetComponent(out GhostRace _))
             {
                 var ghost = gameObject.AddComponent<GhostRace>();
@@ -438,10 +443,12 @@ namespace HoverRacer
 
             // Always read "confirm", so an old press from the race can't restart instantly after the finish
             bool confirm = input != null && input.ConsumeConfirmRequest();
-            if (Finished && confirm && Time.time > finishedAt + restartLockTime)
+            bool back = input != null && input.ConsumeBackRequest(); // read during the race too, so old presses don't count
+            if (Finished && Time.time > finishedAt + restartLockTime)
             {
-                SceneManager.LoadScene(gameObject.scene.name);
-                return;
+                if (confirm) { RestartRace(); return; }
+                // After the finish, B / Esc / the menu button lead to the track selection instead of the title screen
+                if (back || (input != null && input.ConsumeMenuRequest())) { GoToTrackSelect(); return; }
             }
 
             // No reset on the grid (it would put you onto the centre line, into another bike)
@@ -518,8 +525,23 @@ namespace HoverRacer
                     pilot.EngageUntilStopped(); // keeps steering along the track while the bike stops after the lap
                 }
             }
-            UnlockResult unlock = LeagueProgress.RecordFinish(League, trackDefinition, Position);
+            UnlockResult unlock = LeagueProgress.RecordFinish(League, trackDefinition, Position, RaceTime, BestLapTime);
             if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime, unlock);
+            // Desktop: the mouse can click the result buttons (VR uses A / B, phones their own buttons)
+            Camera cam = Camera.main;
+            if (cam != null && !FlatMode.IsActive && !UnityEngine.XR.XRSettings.isDeviceActive && !cam.TryGetComponent(out MenuPointerBase _))
+                cam.gameObject.AddComponent<DesktopMenuPointer>();
+        }
+
+        /// <summary>Same track again (result screen "Race again", A / Enter).</summary>
+        public void RestartRace() => SceneManager.LoadScene(gameObject.scene.name);
+
+        /// <summary>Back to the menu, straight onto the league and track selection (result screen "Track selection", B / Esc).</summary>
+        public void GoToTrackSelect()
+        {
+            if (!Application.CanStreamedLevelBeLoaded(menuScene)) return;
+            MainMenu.OpenTrackSelectOnLoad = true;
+            SceneManager.LoadScene(menuScene);
         }
 
         /// <summary>A bike crossed the line after its last lap. Returns its final position (finish order).</summary>

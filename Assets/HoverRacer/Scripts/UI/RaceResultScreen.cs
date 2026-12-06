@@ -20,6 +20,11 @@ namespace HoverRacer
         public Text hint;
         [Tooltip("'New track unlocked: ...' line (created at runtime when empty)")]
         public Text unlock;
+        [Tooltip("'Race again' / 'Track selection' buttons (clickable with the mouse; VR and gamepad use A / B, phones their own buttons)")]
+        public MenuButton againButton, tracksButton;
+
+        /// <summary>Called by the buttons; set by the <see cref="RaceManager"/>.</summary>
+        public System.Action onAgain, onTrackSelect;
 
         [Tooltip("Worst position that still gets a 'Bravo'. 0 = better half of the field")]
         [Min(0)] public int bravoMaxPosition = 0;
@@ -35,12 +40,25 @@ namespace HoverRacer
 
         bool bravo;
         float shownAt = -1f;
+        ResultTrophy trophy;
 
         static readonly Color Soft = new Color(0.75f, 0.8f, 0.95f);
 
         void Awake()
         {
             if (panel != null) panel.SetActive(false);
+        }
+
+        void Start()
+        {
+            // In Start, not Awake: Create() fills in the buttons only after AddComponent has run Awake
+            if (againButton != null) againButton.onClick.AddListener(() => onAgain?.Invoke());
+            if (tracksButton != null) tracksButton.onClick.AddListener(() => onTrackSelect?.Invoke());
+        }
+
+        void OnDestroy()
+        {
+            if (trophy != null) Destroy(trophy.gameObject);
         }
 
         public void Show(int position, int racers, float raceTime, float bestLap) =>
@@ -63,6 +81,16 @@ namespace HoverRacer
             times.text = Localization.Format("result.times", FormatTime(raceTime), FormatTime(bestLap));
             // Phones show "race again" / "main menu" buttons instead (FlatControls)
             hint.text = FlatMode.IsActive ? "" : Localization.Get(XRSettings.isDeviceActive ? "result.hint.vr" : "result.hint.desktop");
+            if (againButton != null)
+            {
+                againButton.gameObject.SetActive(!FlatMode.IsActive);
+                againButton.label.text = Localization.Get("flat.again");
+            }
+            if (tracksButton != null)
+            {
+                tracksButton.gameObject.SetActive(!FlatMode.IsActive);
+                tracksButton.label.text = Localization.Get("result.tracks");
+            }
 
             var frame = panel.GetComponent<Outline>();
             if (frame != null) frame.effectColor = main;
@@ -70,6 +98,10 @@ namespace HoverRacer
             if (!FlatMode.IsActive && !XRSettings.isDeviceActive) PlaceInDesktopView();
             panel.SetActive(true);
             shownAt = Time.time;
+
+            // The spinning 3D trophy (places 1-3 by default, see TrophyProfile). Phones: in front of the camera
+            if (trophy != null) Destroy(trophy.gameObject);
+            trophy = ResultTrophy.Show(FlatMode.IsActive ? null : transform, position);
         }
 
         void ShowUnlock(UnlockResult u)
@@ -125,7 +157,8 @@ namespace HoverRacer
             }
         }
 
-        static string FormatTime(float seconds)
+        /// <summary>"m:ss.cc", or "--:--.--" for a negative time (also used by the track card).</summary>
+        public static string FormatTime(float seconds)
         {
             if (seconds < 0f) return "--:--.--";
             int m = (int)(seconds / 60f);
@@ -143,7 +176,7 @@ namespace HoverRacer
             canvasGO.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             canvasGO.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 2f; // sharper text in world space
             var rt = (RectTransform)canvasGO.transform;
-            rt.sizeDelta = new Vector2(1000f, 560f);
+            rt.sizeDelta = new Vector2(1000f, 660f);
             rt.localPosition = new Vector3(0f, 1.1f, 1.9f); // above the cockpit HUD, about 2 m in front of the eyes
             rt.localRotation = Quaternion.identity;
             rt.localScale = Vector3.one * 0.0013f;     // 1000 units = 1.3 m
@@ -164,14 +197,16 @@ namespace HoverRacer
             frame.effectDistance = new Vector2(6f, -6f);
 
             screen.panel = panelGO;
-            screen.title = MakeText(prt, "Title", font, 150, FontStyle.Bold, new Vector2(0f, 165f), new Vector2(1000f, 190f), Color.white);
+            screen.title = MakeText(prt, "Title", font, 150, FontStyle.Bold, new Vector2(0f, 210f), new Vector2(1000f, 190f), Color.white);
             var chroma = screen.title.gameObject.AddComponent<Shadow>();
             chroma.effectDistance = new Vector2(6f, -6f);
-            screen.comment = MakeText(prt, "Comment", font, 40, FontStyle.Normal, new Vector2(0f, 50f), new Vector2(980f, 60f), Color.white);
-            screen.place = MakeText(prt, "Place", font, 60, FontStyle.Bold, new Vector2(0f, -40f), new Vector2(980f, 80f), Color.white);
-            screen.times = MakeText(prt, "Times", font, 32, FontStyle.Normal, new Vector2(0f, -120f), new Vector2(980f, 50f), Soft);
-            screen.unlock = MakeText(prt, "Unlock", font, 30, FontStyle.Bold, new Vector2(0f, -175f), new Vector2(980f, 44f), Soft);
-            screen.hint = MakeText(prt, "Hint", font, 26, FontStyle.Normal, new Vector2(0f, -232f), new Vector2(980f, 40f), new Color(0.5f, 0.55f, 0.7f));
+            screen.comment = MakeText(prt, "Comment", font, 40, FontStyle.Normal, new Vector2(0f, 100f), new Vector2(980f, 60f), Color.white);
+            screen.place = MakeText(prt, "Place", font, 60, FontStyle.Bold, new Vector2(0f, 20f), new Vector2(980f, 80f), Color.white);
+            screen.times = MakeText(prt, "Times", font, 32, FontStyle.Normal, new Vector2(0f, -55f), new Vector2(980f, 50f), Soft);
+            screen.unlock = MakeText(prt, "Unlock", font, 30, FontStyle.Bold, new Vector2(0f, -108f), new Vector2(980f, 44f), Soft);
+            screen.hint = MakeText(prt, "Hint", font, 26, FontStyle.Normal, new Vector2(0f, -285f), new Vector2(980f, 40f), new Color(0.5f, 0.55f, 0.7f));
+            screen.againButton = MakeButton(prt, "Again Button", font, new Vector2(-200f, -195f), false);
+            screen.tracksButton = MakeButton(prt, "Track Select Button", font, new Vector2(200f, -195f), true);
 
             panelGO.SetActive(false);
 
@@ -184,6 +219,30 @@ namespace HoverRacer
                                                 new Vector2(0f, 120f), 0.95f); // portrait: 1000 units wide on a 1080 wide screen
             }
             return screen;
+        }
+
+        /// <summary>A <see cref="MenuButton"/> like in the main menu (the mouse pointer clicks it on desktop).</summary>
+        static MenuButton MakeButton(RectTransform parent, string name, Font font, Vector2 position, bool highlighted)
+        {
+            var size = new Vector2(360f, 84f);
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size;
+            rt.anchoredPosition = position;
+            var bg = go.AddComponent<Image>();
+            bg.raycastTarget = false;
+            var outline = go.AddComponent<Outline>();
+            outline.effectDistance = new Vector2(3f, -3f);
+            Text label = MakeText(rt, "Label", font, 40, FontStyle.Bold, Vector2.zero, size, Color.white);
+            var button = go.AddComponent<MenuButton>(); // also adds the BoxCollider
+            button.background = bg;
+            button.label = label;
+            button.frame = outline;
+            button.Selected = highlighted; // magenta frame: the suggested next step
+            button.FitColliderToRect();
+            return button;
         }
 
         static Text MakeText(RectTransform parent, string name, Font font, int size, FontStyle style, Vector2 position, Vector2 rectSize, Color color)

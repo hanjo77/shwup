@@ -57,6 +57,39 @@ namespace HoverRacer.Tests
         }
 
         [Test]
+        public void TrackRecord_RoundTrips_AndKeepsTheBest()
+        {
+            var a = new TrackRecord { place = 3, raceTime = 171.04f, bestLap = 41.5f };
+            TrackRecord parsed = TrackRecord.Parse(a.Serialize());
+            Assert.That(parsed.place, Is.EqualTo(3));
+            Assert.That(parsed.raceTime, Is.EqualTo(171.04f));
+            Assert.That(TrackRecord.Parse("garbage").Exists, Is.False);
+
+            var b = new TrackRecord { place = 1, raceTime = 175f, bestLap = 40.9f };
+            TrackRecord best = LeagueRules.Best(a, b);
+            Assert.That(best.place, Is.EqualTo(1));
+            Assert.That(best.raceTime, Is.EqualTo(171.04f), "each value keeps its own best");
+            Assert.That(best.bestLap, Is.EqualTo(40.9f));
+            Assert.That(LeagueRules.Best(TrackRecord.None, a).place, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void TrophyMesh_IsValid()
+        {
+            Mesh mesh = TrophyMesh.Build(24);
+            try
+            {
+                int[] tris = mesh.triangles;
+                Assert.That(tris.Length % 3, Is.EqualTo(0));
+                foreach (int i in tris) Assert.That(i, Is.InRange(0, mesh.vertexCount - 1));
+                Assert.That(mesh.bounds.min.y, Is.EqualTo(0f).Within(0.001f), "stands on y = 0");
+                Assert.That(mesh.bounds.max.y, Is.EqualTo(0.885f).Within(0.01f));
+                Assert.That(tris.Length / 3, Is.LessThan(3000), "cheap enough for Quest");
+            }
+            finally { Object.DestroyImmediate(mesh); }
+        }
+
+        [Test]
         public void SpeedClass_ScalesACopy_NeverTheProfileAsset()
         {
             List<LeagueDefinition> leagues = LeagueDefinition.CreateDefaults();
