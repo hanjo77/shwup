@@ -61,6 +61,25 @@ namespace HoverRacer.EditorTools
             Debug.Log($"[HoverRacer] Scenery of {preset.displayName} rebuilt along the current spline. Save the scene to keep it.");
         }
 
+        [MenuItem(Menu + "Retake Preview of Open Track", priority = 81)]
+        static void RetakePreviewMenu()
+        {
+            Scene scene = EditorSceneManager.GetActiveScene();
+            var track = Object.FindFirstObjectByType<TrackGenerator>();
+            TrackDefinition def = ContentTools.GetOrCreateCatalog().FindTrackByScene(scene.name);
+            if (track == null || def == null)
+            {
+                EditorUtility.DisplayDialog("New Tracks", "Open a track scene that is in the Content Catalog first.", "OK");
+                return;
+            }
+            Texture2D preview = RenderPreview(track, $"{ContentTools.TrackDir}/{scene.name}_Preview.png");
+            if (preview == null) return;
+            def.preview = preview;
+            EditorUtility.SetDirty(def);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[HoverRacer] New preview for {def.displayName} (from behind the start line).");
+        }
+
         static void BuildWithDialog(TrackPreset preset)
         {
             string path = ScenePathOf(preset);
@@ -303,24 +322,27 @@ namespace HoverRacer.EditorTools
             }
         }
 
-        /// <summary>Aerial picture of the whole track from a temporary camera (no Scene view needed).</summary>
+        /// <summary>
+        /// Preview picture from a temporary camera (no Scene view needed): high behind the start line, looking along the
+        /// track towards the horizon, so the picture shows the road, the scenery and the track's own sky.
+        /// </summary>
         static Texture2D RenderPreview(TrackGenerator track, string path)
         {
-            Bounds b = track.GetComponent<MeshRenderer>().bounds;
+            TrackFrame start = track.GetWorldFrame(0f);
+            TrackFrame ahead = track.GetWorldFrame(Mathf.Clamp01(160f / Mathf.Max(1f, track.Length)));
+            Vector3 back = new Vector3(start.forward.x, 0f, start.forward.z).normalized;
             var go = new GameObject("Preview Camera (temporary)");
             try
             {
                 var cam = go.AddComponent<Camera>();
                 cam.clearFlags = CameraClearFlags.Skybox;
-                cam.fieldOfView = 40f;
-                cam.nearClipPlane = 1f;
+                cam.fieldOfView = 55f;
+                cam.nearClipPlane = 0.5f;
                 cam.farClipPlane = 5000f;
                 cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-                // From the south-west, high up, looking at the middle of the track
-                Vector3 dir = Quaternion.Euler(38f, 35f, 0f) * Vector3.forward;
-                float distance = b.extents.magnitude / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 0.75f;
-                go.transform.position = b.center - dir * distance;
-                go.transform.rotation = Quaternion.LookRotation(dir);
+                Vector3 eye = start.position - back * 45f + Vector3.up * 22f;
+                go.transform.position = eye;
+                go.transform.rotation = Quaternion.LookRotation(ahead.position + Vector3.up * 12f - eye);
                 return ContentTools.CapturePreview(cam, path);
             }
             finally
