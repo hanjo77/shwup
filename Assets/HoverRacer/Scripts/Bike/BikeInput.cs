@@ -101,6 +101,14 @@ namespace HoverRacer
             return r;
         }
 
+        /// <summary>Was "back" pressed (B / gamepad B)? Used after the finish for the track selection. Cleared when read.</summary>
+        public bool ConsumeBackRequest()
+        {
+            bool r = backRequested;
+            backRequested = false;
+            return r;
+        }
+
         /// <summary>Was "extra into energy" pressed (B / Q / gamepad B)? Cleared when read.</summary>
         public bool ConsumeConvertItemRequest()
         {
@@ -111,6 +119,7 @@ namespace HoverRacer
 
         bool resetRequested;
         bool menuRequested;
+        bool backRequested;
         bool confirmRequested;
         bool useItemRequested;
         bool convertItemRequested;
@@ -147,7 +156,7 @@ namespace HoverRacer
                 if (a && !prevA) { useItemRequested = true; confirmRequested = true; }
                 prevA = a;
                 rightHand.TryGetFeatureValue(CommonUsages.secondaryButton, out bool b);
-                if (b && !prevB) convertItemRequested = true;
+                if (b && !prevB) { convertItemRequested = true; backRequested = true; }
                 prevB = b;
             }
             if (leftHand.isValid)
@@ -191,7 +200,7 @@ namespace HoverRacer
                 if (gp.buttonNorth.wasPressedThisFrame) resetRequested = true;
                 if (gp.startButton.wasPressedThisFrame) menuRequested = true;
                 if (gp.buttonSouth.wasPressedThisFrame) { confirmRequested = true; useItemRequested = true; }
-                if (gp.buttonEast.wasPressedThisFrame) convertItemRequested = true;
+                if (gp.buttonEast.wasPressedThisFrame) { convertItemRequested = true; backRequested = true; }
                 if (gp.buttonWest.wasPressedThisFrame) recenter = true;
             }
 #else

@@ -27,6 +27,10 @@ namespace HoverRacer
         public static string Folder => Path.Combine(Application.persistentDataPath, "Ghosts");
 
         /// <summary>File path for a track id. Characters that are not allowed in file names become "_".</summary>
+        /// <summary>Ghost id of a track in a league ("track@league"); just the track id without a league.</summary>
+        public static string IdFor(string trackId, string leagueId) =>
+            string.IsNullOrEmpty(leagueId) ? trackId : trackId + "@" + leagueId;
+
         public static string PathFor(string trackId) => Path.Combine(Folder, SafeFileName(trackId) + ".ghost");
 
         /// <summary>The saved ghost, or null when there is none or the file is broken.</summary>

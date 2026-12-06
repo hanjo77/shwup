@@ -139,6 +139,35 @@ namespace HoverRacer
             ["track.difficulty.hard"] = new[] {
                 "SCHWER", "HARD", "DIFFICILE", "DIFFICILE", "DIFÍCIL",
                 "むずかしい", "困难", "어려움", "СЛОЖНАЯ" },
+            // ---------- Leagues (AI difficulty, LeagueDefinition) ----------
+            ["league.spark"] = new[] {
+                "Funken-Liga", "Spark League", "Ligue Étincelle", "Lega Scintilla", "Liga Chispa",
+                "スパークリーグ", "火花联赛", "스파크 리그", "Лига «Искра»" },
+            ["league.bolt"] = new[] {
+                "Blitz-Liga", "Bolt League", "Ligue Éclair", "Lega Fulmine", "Liga Rayo",
+                "ライトニングリーグ", "闪电联赛", "라이트닝 리그", "Лига «Молния»" },
+            ["league.nova"] = new[] {
+                "Nova-Liga", "Nova League", "Ligue Nova", "Lega Nova", "Liga Nova",
+                "ノヴァリーグ", "新星联赛", "노바 리그", "Лига «Сверхновая»" },
+            ["league.locked"] = new[] {
+                "GESPERRT – schliesse zuerst die {0} ab", "LOCKED – complete the {0} first", "VERROUILLÉ – terminez d'abord la {0}", "BLOCCATO – completa prima la {0}", "BLOQUEADO – completa primero la {0}",
+                "ロック中 – 先に{0}をクリアしよう", "未解锁 – 请先完成{0}", "잠김 – {0} 완료 시 해제", "ЗАКРЫТО – сначала пройдите: {0}" },
+            ["track.best"] = new[] {
+                "BESTER PLATZ {0}.  ·  BESTZEIT {1}  ·  BESTE RUNDE {2}",
+                "BEST PLACE {0}  ·  BEST TIME {1}  ·  BEST LAP {2}",
+                "MEILLEURE PLACE {0}  ·  MEILLEUR TEMPS {1}  ·  MEILLEUR TOUR {2}",
+                "MIGLIOR POSIZIONE {0}  ·  MIGLIOR TEMPO {1}  ·  GIRO MIGLIORE {2}",
+                "MEJOR PUESTO {0}  ·  MEJOR TIEMPO {1}  ·  MEJOR VUELTA {2}",
+                "最高順位 {0}位  ·  ベストタイム {1}  ·  ベストラップ {2}",
+                "最佳名次 第{0}名  ·  最佳成绩 {1}  ·  最快圈 {2}",
+                "최고 순위 {0}위  ·  최고 기록 {1}  ·  최고 랩 {2}",
+                "ЛУЧШЕЕ МЕСТО {0}  ·  ЛУЧШЕЕ ВРЕМЯ {1}  ·  ЛУЧШИЙ КРУГ {2}" },
+            ["track.locked"] = new[] {
+                "GESPERRT – Platz {0} oder besser auf {1} schaltet sie frei", "LOCKED – place {0} or better on {1} unlocks it", "VERROUILLÉ – terminez dans les {0} premiers sur {1}", "BLOCCATO – arriva tra i primi {0} su {1}", "BLOQUEADO – termina entre los {0} primeros en {1}",
+                "ロック中 – {1}で{0}位以内に入ると解放", "未解锁 – 在{1}中获得前{0}名即可解锁", "잠김 – {1}에서 {0}위 이내로 들어오면 해제", "ЗАКРЫТО – займите место не ниже {0}-го на трассе {1}" },
+            ["track.locked.win"] = new[] {
+                "GESPERRT – gewinne auf {0}, um sie freizuschalten", "LOCKED – win on {0} to unlock it", "VERROUILLÉ – gagnez sur {0} pour le débloquer", "BLOCCATO – vinci su {0} per sbloccarla", "BLOQUEADO – gana en {0} para desbloquearlo",
+                "ロック中 – {0}で優勝すると解放", "未解锁 – 在{0}中获胜即可解锁", "잠김 – {0}에서 우승하면 해제", "ЗАКРЫТО – победите на трассе {0}, чтобы открыть" },
             ["track.sunset.name"] = new[] {
                 "SUNSET-LAGUNE", "SUNSET LAGOON", "LAGON DU COUCHANT", "LAGUNA DEL TRAMONTO", "LAGUNA DEL OCASO",
                 "サンセット・ラグーン", "日落泻湖", "선셋 라군", "ЗАКАТНАЯ ЛАГУНА" },
@@ -437,6 +466,21 @@ namespace HoverRacer
                 "ミサイル接近！", "导弹来袭！", "미사일 접근!", "РАКЕТА НА ПОДЛЁТЕ!" },
 
             // ---------- Result screen after the finish ----------
+            ["result.unlock.track"] = new[] {
+                "NEUE STRECKE FREI: {0}", "NEW TRACK UNLOCKED: {0}", "NOUVEAU CIRCUIT DÉBLOQUÉ : {0}", "NUOVA PISTA SBLOCCATA: {0}", "NUEVO CIRCUITO DESBLOQUEADO: {0}",
+                "新コース解放: {0}", "新赛道已解锁：{0}", "새 트랙 해제: {0}", "НОВАЯ ТРАССА ОТКРЫТА: {0}" },
+            ["result.unlock.league"] = new[] {
+                "NEUE LIGA FREI: {0}", "NEW LEAGUE UNLOCKED: {0}", "NOUVELLE LIGUE DÉBLOQUÉE : {0}", "NUOVA LEGA SBLOCCATA: {0}", "NUEVA LIGA DESBLOQUEADA: {0}",
+                "新リーグ解放: {0}", "新联赛已解锁：{0}", "새 리그 해제: {0}", "НОВАЯ ЛИГА ОТКРЫТА: {0}" },
+            ["result.unlock.cleared"] = new[] {
+                "LIGA ABGESCHLOSSEN!", "LEAGUE COMPLETE!", "LIGUE TERMINÉE !", "LEGA COMPLETATA!", "¡LIGA COMPLETADA!",
+                "リーグ制覇！", "联赛完成！", "리그 정복!", "ЛИГА ПРОЙДЕНА!" },
+            ["result.unlock.need"] = new[] {
+                "Platz {0} oder besser schaltet die nächste Strecke frei", "Place {0} or better unlocks the next track", "Finissez dans les {0} premiers pour débloquer le circuit suivant", "Arriva tra i primi {0} per sbloccare la pista successiva", "Termina entre los {0} primeros para desbloquear el siguiente circuito",
+                "{0}位以内で次のコースが解放", "获得前{0}名即可解锁下一条赛道", "{0}위 이내로 들어오면 다음 트랙 해제", "Займите место не ниже {0}-го, чтобы открыть следующую трассу" },
+            ["result.unlock.need.win"] = new[] {
+                "Ein Sieg schaltet die nächste Strecke frei", "A win unlocks the next track", "Une victoire débloque le circuit suivant", "Una vittoria sblocca la pista successiva", "Una victoria desbloquea el siguiente circuito",
+                "優勝で次のコースが解放", "获胜即可解锁下一条赛道", "우승하면 다음 트랙 해제", "Победа открывает следующую трассу" },
             ["result.bravo"] = new[] {
                 "BRAVO!", "BRAVO!", "BRAVO !", "BRAVO!", "¡BRAVO!",
                 "ブラボー！", "太棒了！", "브라보!", "БРАВО!" },
@@ -493,27 +537,35 @@ namespace HoverRacer
                 "Tempo {0}   Giro migliore {1}", "Tiempo {0}   Mejor vuelta {1}",
                 "タイム {0}   ベストラップ {1}", "用时 {0}   最佳圈速 {1}", "기록 {0}   베스트 랩 {1}", "Время {0}   Лучший круг {1}" },
             ["result.hint.vr"] = new[] {
-                "A: nochmal fahren   Menütaste: Hauptmenü",
-                "A: race again   Menu button: main menu",
-                "A : rejouer   Bouton menu : menu principal",
-                "A: corri di nuovo   Tasto menu: menu principale",
-                "A: correr otra vez   Botón menú: menú principal",
-                "A: もう一度   メニューボタン: メインメニュー",
-                "A：再来一局   菜单键：主菜单",
-                "A: 다시 달리기   메뉴 버튼: 메인 메뉴",
-                "A: ещё раз   Кнопка меню: главное меню" },
+                "A: nochmal fahren   B oder Menütaste: Streckenwahl",
+                "A: race again   B or menu button: track selection",
+                "A : rejouer   B ou bouton menu : choix du circuit",
+                "A: corri di nuovo   B o tasto menu: scelta pista",
+                "A: correr otra vez   B o botón menú: elegir circuito",
+                "A: もう一度   B またはメニューボタン: コース選択",
+                "A：再来一局   B 或菜单键：选择赛道",
+                "A: 다시 달리기   B 또는 메뉴 버튼: 트랙 선택",
+                "A: ещё раз   B или кнопка меню: выбор трассы" },
             ["result.hint.desktop"] = new[] {
-                "Enter: nochmal fahren   Esc: Hauptmenü",
-                "Enter: race again   Esc: main menu",
-                "Entrée : rejouer   Échap : menu principal",
-                "Invio: corri di nuovo   Esc: menu principale",
-                "Intro: correr otra vez   Esc: menú principal",
-                "Enter: もう一度   Esc: メインメニュー",
-                "Enter：再来一局   Esc：主菜单",
-                "Enter: 다시 달리기   Esc: 메인 메뉴",
-                "Enter: ещё раз   Esc: главное меню" },
-
-            // ---------- Flat mode (phones, tablets): on-screen buttons and pause menu ----------
+                "Enter: nochmal fahren   Esc: Streckenwahl   (oder klicken)",
+                "Enter: race again   Esc: track selection   (or click)",
+                "Entrée : rejouer   Échap : choix du circuit   (ou cliquez)",
+                "Invio: corri di nuovo   Esc: scelta pista   (o clicca)",
+                "Intro: correr otra vez   Esc: elegir circuito   (o haz clic)",
+                "Enter: もう一度   Esc: コース選択   (クリックも可)",
+                "Enter：再来一局   Esc：选择赛道   （或点击）",
+                "Enter: 다시 달리기   Esc: 트랙 선택   (또는 클릭)",
+                "Enter: ещё раз   Esc: выбор трассы   (или щелчок)" },
+            ["result.tracks"] = new[] {
+                "STRECKENWAHL",
+                "TRACK SELECTION",
+                "CHOIX DU CIRCUIT",
+                "SCELTA PISTA",
+                "ELEGIR CIRCUITO",
+                "コース選択",
+                "选择赛道",
+                "트랙 선택",
+                "ВЫБОР ТРАССЫ" },
             ["flat.brake"] = new[] {
                 "BREMSE", "BRAKE", "FREIN", "FRENO", "FRENO",
                 "ブレーキ", "刹车", "브레이크", "ТОРМОЗ" },

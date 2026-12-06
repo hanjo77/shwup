@@ -105,10 +105,15 @@ namespace HoverRacer.EditorTools
             CreateBikeVisual(bikeStand, bikeMat, bikeGlowMat);
             bikeStand.gameObject.AddComponent<Turntable>();
 
+            // Spinning model of the chosen track, opposite the bike (filled from the baked TrackLayout)
+            var trackModel = new GameObject("Track Model").AddComponent<TrackHologram>();
+            trackModel.transform.position = new Vector3(-2.4f, 1.35f, 3.6f);
+
             // ---------- Menu ----------
             ContentTools.GetOrCreateCatalog(); // tracks and bikes for the track selection
             MainMenu menu = BuildMenu(edgeMat, pylonMat);
             menu.bikeDisplay = bikeStand;
+            menu.trackModel = trackModel;
 
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, MenuScenePath);
@@ -227,8 +232,17 @@ namespace HoverRacer.EditorTools
             // Texts, picture and arrow visibility are filled in by MainMenu from the content catalog
             Color softText = new Color(0.75f, 0.8f, 0.95f);
             RectTransform trackPanel = Stretch(crt, "Track Panel");
-            Text trackTitle = Localized(Label(trackPanel, "Title", "", 60, new Vector2(0f, 340f), new Vector2(1000f, 80f), NeonCyan, FontStyle.Bold), "track.title");
-            ChromaShadow(trackTitle);
+            // League row on top: "[<]  (icon) FUNKEN-LIGA  [>]" - chosen first, it decides the opponents and the unlocked tracks
+            Text leagueName = Label(trackPanel, "League Name", "", 54, new Vector2(0f, 340f), new Vector2(560f, 80f), NeonCyan, FontStyle.Bold);
+            ChromaShadow(leagueName);
+            RectTransform leagueIconRect = Centered(trackPanel, "League Icon", new Vector2(-200f, 340f), new Vector2(72f, 72f));
+            var leagueIcon = leagueIconRect.gameObject.AddComponent<Image>();
+            leagueIcon.raycastTarget = false;
+            leagueIcon.preserveAspect = true;
+            MenuButton leaguePrev = Button(trackPanel, "League Prev", null, new Vector2(-400f, 340f), new Vector2(84f, 72f));
+            leaguePrev.label.text = "<";
+            MenuButton leagueNext = Button(trackPanel, "League Next", null, new Vector2(400f, 340f), new Vector2(84f, 72f));
+            leagueNext.label.text = ">";
             Line(trackPanel, new Vector2(0f, 292f), 560f);
 
             // Preview picture (16:9) with a cyan frame; the "no preview" text sits on top when there is no picture
@@ -251,10 +265,18 @@ namespace HoverRacer.EditorTools
             Text trackName = Label(trackPanel, "Track Name", "", 48, new Vector2(0f, 10f), new Vector2(1000f, 60f), NeonCyan, FontStyle.Bold);
             ChromaShadow(trackName);
             Text trackDescription = Label(trackPanel, "Track Description", "", 24, new Vector2(0f, -38f), new Vector2(900f, 36f), softText, FontStyle.Normal);
-            Text trackInfo = Label(trackPanel, "Track Info", "", 22, new Vector2(0f, -76f), new Vector2(900f, 32f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal);
+            Text trackBest = Label(trackPanel, "Track Best", "", 22, new Vector2(0f, -72f), new Vector2(900f, 30f), new Color(1f, 0.74f, 0.18f), FontStyle.Normal);
+            Text trackInfo = Label(trackPanel, "Track Info", "", 20, new Vector2(0f, -103f), new Vector2(900f, 28f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal);
+
+            // Round badge on the top right corner of the preview frame: trophy (best place in this league) or red lock
+            RectTransform badgeRect = Centered(previewRect, "Track Badge", new Vector2(190f, 102f), new Vector2(84f, 84f));
+            var trackBadge = badgeRect.gameObject.AddComponent<Image>();
+            trackBadge.raycastTarget = false;
+            trackBadge.preserveAspect = true;
+            trackBadge.enabled = false;
 
             // "BIKE: PROTOTYPE  [<] [>]"
-            Text bikeLabel = RpmRow(trackPanel, "Bike", -145f, out MenuButton bikePrev, out MenuButton bikeNext);
+            Text bikeLabel = RpmRow(trackPanel, "Bike", -152f, out MenuButton bikePrev, out MenuButton bikeNext);
             bikePrev.label.text = "<";
             bikeNext.label.text = ">";
 
@@ -271,11 +293,18 @@ namespace HoverRacer.EditorTools
             // ---------- Wiring (visible in the Inspector under each button's "On Click") ----------
             menu.mainPanel = main.gameObject;
             menu.trackPanel = trackPanel.gameObject;
+            menu.leagueName = leagueName;
+            menu.leagueIcon = leagueIcon;
+            menu.leaguePrevButton = leaguePrev;
+            menu.leagueNextButton = leagueNext;
+            menu.goButton = go;
             menu.trackPreview = preview;
             menu.trackPreviewMissing = previewMissing;
             menu.trackName = trackName;
             menu.trackDescription = trackDescription;
             menu.trackInfo = trackInfo;
+            menu.trackBest = trackBest;
+            menu.trackBadge = trackBadge;
             menu.bikeLabel = bikeLabel;
             menu.trackPrevButton = trackPrev;
             menu.trackNextButton = trackNext;
@@ -285,6 +314,8 @@ namespace HoverRacer.EditorTools
             UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.ShowTrackSelect));
             UnityEventTools.AddPersistentListener(go.onClick, new UnityAction(menu.StartRace));
             UnityEventTools.AddPersistentListener(trackBack.onClick, new UnityAction(menu.ShowMain));
+            UnityEventTools.AddIntPersistentListener(leaguePrev.onClick, menu.ChangeLeague, -1);
+            UnityEventTools.AddIntPersistentListener(leagueNext.onClick, menu.ChangeLeague, 1);
             UnityEventTools.AddIntPersistentListener(trackPrev.onClick, menu.ChangeTrack, -1);
             UnityEventTools.AddIntPersistentListener(trackNext.onClick, menu.ChangeTrack, 1);
             UnityEventTools.AddIntPersistentListener(bikePrev.onClick, menu.ChangeBike, -1);

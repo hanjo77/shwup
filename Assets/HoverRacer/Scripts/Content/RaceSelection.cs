@@ -3,13 +3,14 @@ using UnityEngine;
 namespace HoverRacer
 {
     /// <summary>
-    /// The player's current track and bike choice. Stored by id in PlayerPrefs, so it survives restarts
+    /// The player's current league, track and bike choice. Stored by id in PlayerPrefs, so it survives restarts
     /// and also works when a race scene is started directly in the editor.
     /// </summary>
     public static class RaceSelection
     {
         const string PrefTrack = "HoverRacer.Selection.Track";
         const string PrefBike = "HoverRacer.Selection.Bike";
+        const string PrefLeague = "HoverRacer.Selection.League";
 
         static ContentCatalog catalog;
 
@@ -25,6 +26,17 @@ namespace HoverRacer
 
         public static int TrackCount => Catalog != null ? Catalog.tracks.Count : 0;
         public static int BikeCount => Catalog != null ? Catalog.bikes.Count : 0;
+        public static int LeagueCount => Catalog != null ? Catalog.Leagues.Count : 0;
+
+        /// <summary>Chosen league (AI difficulty). Without a saved choice: the first league.</summary>
+        public static int LeagueIndex
+        {
+            get => Catalog != null ? Catalog.IndexOfLeague(PlayerPrefs.GetString(PrefLeague, "")) : 0;
+            set => Save(PrefLeague, LeagueCount > 0 ? Catalog.Leagues[ContentCatalog.Wrap(value, LeagueCount)]?.Id : null);
+        }
+
+        /// <summary>Chosen league, or null without a catalog.</summary>
+        public static LeagueDefinition League => LeagueCount > 0 ? Catalog.Leagues[LeagueIndex] : null;
 
         public static int TrackIndex
         {
