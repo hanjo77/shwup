@@ -4,7 +4,7 @@ using UnityEngine;
 namespace HoverRacer.EditorTools
 {
     /// <summary>Which kind of scenery the preset builder puts along a track.</summary>
-    public enum TrackPropStyle { Palms, Crystals, MagmaRings }
+    public enum TrackPropStyle { Palms, Crystals, MagmaRings, Desert, Skyline }
 
     /// <summary>Colours, sky, fog, light and scenery of one track. All values are only starting points.</summary>
     public class TrackTheme
@@ -27,7 +27,9 @@ namespace HoverRacer.EditorTools
         public bool sunStripes;             // horizontal cut-outs in the lower half (retro sunset look)
         public float stars;                 // 0..1 density of stars
         public bool aurora;                 // green/violet curtains
-        public bool ashClouds;              // glowing smoke over the horizon
+        public bool clouds;                 // noisy cloud band over the horizon (smoke, or white clouds by day)
+        public Color cloudDark = new Color(0.07f, 0.02f, 0.02f), cloudLit = new Color(1f, 0.35f, 0.08f);
+        public bool mountainPeaks;          // the ring of mesas around the track becomes pointed peaks
         // Atmosphere
         public Color fog; public float fogDensity = 0.0012f;
         public Color ambient;
@@ -80,7 +82,7 @@ namespace HoverRacer.EditorTools
     /// </summary>
     public static class TrackPresets
     {
-        public static readonly TrackPreset[] All = { SunsetLagoon(), AuroraCanyon(), MagmaCore() };
+        public static readonly TrackPreset[] All = { SunsetLagoon(), AuroraCanyon(), MagmaCore(), DesertMirage(), NeonSkyline(), GlacierKnot() };
 
         public static TrackPreset Find(string sceneName)
         {
@@ -259,10 +261,213 @@ namespace HoverRacer.EditorTools
                 propNeon = Hex("#FF6A10") * 3f, propNeon2 = Hex("#FFD040") * 2.5f, propBody = Hex("#0E0B0C"),
                 skyTop = Hex("#070203"), skyHorizon = Hex("#5A1404"), skyBottom = Hex("#1A0402"),
                 sunElevation = 22f, sunAzimuth = -60f, sunSize = 0f,
-                ashClouds = true, stars = 0.05f,
+                clouds = true, stars = 0.05f,
                 fog = Hex("#2A0904"), fogDensity = 0.0016f,
                 ambient = Hex("#4A2418"),
                 lightColor = Hex("#FF9A60"), lightIntensity = 0.7f,
+            };
+            return p;
+        }
+
+        // ------------------------------------------------------------------ Second set: tracks that cross themselves
+        // These layouts come from closed curves (limaçon, epicycloid, trefoil knot), sampled into evenly spaced knots.
+        // Their heights were solved so every crossing has 18-24 m between the two roads. All turns go left (negative bank).
+
+        /// <summary>
+        /// Easy: wide (18-20 m) desert loop with one flyover - the track curls into an inner loop and passes 18 m under itself.
+        /// Gentle climbs (at most 4 %), banks up to 12°, turn radius 60 m and more. Dusk with a low sun, obelisks and cacti. About 2.4 km.
+        /// </summary>
+        static TrackPreset DesertMirage()
+        {
+            var p = new TrackPreset
+            {
+                id = "desert-mirage", sceneName = "DesertMirage", displayName = "Desert Mirage",
+                nameKey = "track.desert.name", descriptionKey = "track.desert.desc",
+                difficulty = TrackDifficulty.Easy,
+            };
+            p.knots.AddRange(new[]
+            {
+                new PresetKnot(0, 9.1f, 0, 18, -4, 0, 1.5f),              // 0 start/finish, gentle climb
+                new PresetKnot(0, 10f, 100, 18, -4, 0, 1.5f),             // 1
+                new PresetKnot(-36, 11f, 193, 18, -4, 0, 1.5f),           // 2
+                new PresetKnot(-102, 12.2f, 266, 18, -4, 0, 1.5f),        // 3
+                new PresetKnot(-192, 13.7f, 309, 18, -4, 0, 1.5f),        // 4
+                new PresetKnot(-291, 15.4f, 315, 18, -4, 0, 1.5f),        // 5
+                new PresetKnot(-384, 16.9f, 279, 18, -4, 0, 1.5f),        // 6
+                new PresetKnot(-452, 18f, 207, 18, -4, 0, 1.5f),          // 7 top of the flyover
+                new PresetKnot(-479, 18.2f, 112, 18, -4, 0, 1.5f),        // 8 flyover (the inner loop passes 18 m below)
+                new PresetKnot(-452, 17.4f, 17, 18, -8, 0, 1.5f),         // 9
+                new PresetKnot(-375, 15.4f, -43, 18, -8, 0, 1.5f),        // 10
+                new PresetKnot(-278, 12.5f, -37, 20, -12, 20, 1.5f),      // 11
+                new PresetKnot(-220, 9.1f, 41, 20, -12, 20, 1.5f),        // 12 inner loop
+                new PresetKnot(-247, 5.7f, 134, 20, -12, 20, 1.5f),       // 13
+                new PresetKnot(-335, 2.8f, 175, 18, -8, 0, 1.5f),         // 14
+                new PresetKnot(-428, 0.9f, 145, 18, -8, 0, 1.5f),         // 15
+                new PresetKnot(-487, 0, 66, 18, -4, 0, 1.5f),             // 16 underpass
+                new PresetKnot(-496, 0.3f, -32, 18, -4, 0, 1.5f),         // 17
+                new PresetKnot(-458, 1.4f, -123, 18, -4, 0, 1.5f),        // 18
+                new PresetKnot(-384, 2.9f, -190, 18, -4, 0, 1.5f),        // 19
+                new PresetKnot(-289, 4.5f, -220, 18, -4, 0, 1.5f),        // 20
+                new PresetKnot(-190, 6f, -211, 18, -4, 0, 1.5f),          // 21
+                new PresetKnot(-102, 7.3f, -167, 18, -4, 0, 1.5f),        // 22
+                new PresetKnot(-35, 8.3f, -93, 18, -4, 0, 1.5f),          // 23
+            });
+            p.pads.AddRange(new[]
+            {
+                new PresetPads(1.5f, ItemType.Turbo, ItemType.Shield, ItemType.Autopilot),
+                new PresetPads(5.5f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
+                new PresetPads(9.5f, ItemType.Shield, ItemType.Autopilot, ItemType.Turbo),
+                new PresetPads(16.5f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
+                new PresetPads(20.5f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
+            });
+            p.theme = new TrackTheme
+            {
+                roadBase = Hex("#2A1A10"), roadGlow = Hex("#FFB040") * 0.45f, edgeGlow = Hex("#2EE6D6") * 3f,
+                groundBase = Hex("#5A3A1E"), groundGlow = Hex("#FF9A3A") * 0.25f, groundDepth = 10f, groundTiling = 100f, groundSmoothness = 0.1f,
+                props = TrackPropStyle.Desert,
+                propNeon = Hex("#FFB040") * 2.5f, propNeon2 = Hex("#2EE6D6") * 2.2f, propBody = Hex("#6A4024"),
+                skyTop = Hex("#1E1240"), skyHorizon = Hex("#FF9A4A"), skyBottom = Hex("#3A2014"),
+                sunElevation = 6f, sunAzimuth = 0f, sunSize = 9f,
+                sunTop = Hex("#FFF2B0"), sunBottom = Hex("#FF7A30"),
+                stars = 0.3f,
+                fog = Hex("#B86A3A"), fogDensity = 0.0007f,
+                ambient = Hex("#6A4A40"),
+                lightColor = Hex("#FFC08A"), lightIntensity = 1f,
+            };
+            return p;
+        }
+
+        /// <summary>
+        /// Medium: night city highway. Two tight spiral ramps (radius about 35 m, banked 38°, slightly dished) take you up
+        /// to an elevated ring road 27 m high and down again; the road crosses itself twice. Width 15-18 m. About 2.9 km.
+        /// </summary>
+        static TrackPreset NeonSkyline()
+        {
+            var p = new TrackPreset
+            {
+                id = "neon-skyline", sceneName = "NeonSkyline", displayName = "Neon Skyline",
+                nameKey = "track.skyline.name", descriptionKey = "track.skyline.desc",
+                difficulty = TrackDifficulty.Medium,
+            };
+            p.knots.AddRange(new[]
+            {
+                new PresetKnot(0, 0, 0, 15, -5),                          // 0 start/finish
+                new PresetKnot(0, 0, 97, 15, -5),                         // 1
+                new PresetKnot(-38, 0, 185, 15, -5),                      // 2
+                new PresetKnot(-108, 0.2f, 250, 15, -5),                  // 3
+                new PresetKnot(-200, 0.8f, 277, 15, -5),                  // 4 under the ring road
+                new PresetKnot(-293, 2.2f, 256, 15, -12),                 // 5
+                new PresetKnot(-354, 5.1f, 184, 16, -22),                 // 6 spiral ramp up
+                new PresetKnot(-340, 10.2f, 93, 18, -38, 40),             // 7 spiral ramp (curl)
+                new PresetKnot(-252, 16.9f, 75, 18, -38, 40),             // 8 curl
+                new PresetKnot(-203, 22f, 153, 16, -22),                  // 9
+                new PresetKnot(-232, 24.9f, 243, 15, -12),                // 10 over the lower road
+                new PresetKnot(-309, 26.3f, 299, 15, -5),                 // 11 elevated ring road (27 m)
+                new PresetKnot(-405, 26.9f, 309, 15, -5),                 // 12
+                new PresetKnot(-494, 27f, 277, 15, -5),                   // 13
+                new PresetKnot(-563, 27.1f, 210, 15, -5),                 // 14
+                new PresetKnot(-601, 27.1f, 121, 15, -5),                 // 15
+                new PresetKnot(-600, 27.1f, 25, 15, -5),                  // 16
+                new PresetKnot(-563, 27f, -63, 15, -5),                   // 17
+                new PresetKnot(-493, 26.9f, -128, 15, -5),                // 18
+                new PresetKnot(-401, 26.2f, -156, 15, -5),                // 19
+                new PresetKnot(-308, 24.8f, -134, 15, -12),               // 20 over the lower road
+                new PresetKnot(-246, 22f, -62, 16, -22),                  // 21
+                new PresetKnot(-261, 16.9f, 29, 18, -38, 40),             // 22 spiral ramp down
+                new PresetKnot(-349, 10.2f, 47, 18, -38, 40),             // 23 curl
+                new PresetKnot(-397, 5.1f, -32, 16, -22),                 // 24
+                new PresetKnot(-368, 2.2f, -122, 15, -12),                // 25 under the ring road
+                new PresetKnot(-291, 0.8f, -178, 15, -5),                 // 26
+                new PresetKnot(-196, 0.2f, -188, 15, -5),                 // 27
+                new PresetKnot(-106, 0, -155, 15, -5),                    // 28
+                new PresetKnot(-37, 0, -88, 15, -5),                      // 29
+            });
+            p.pads.AddRange(new[]
+            {
+                new PresetPads(1.5f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
+                new PresetPads(3.5f, ItemType.Shockwave, ItemType.Autopilot, ItemType.Turbo),
+                new PresetPads(12.5f, ItemType.Missile, ItemType.Shield, ItemType.Shockwave),
+                new PresetPads(16.5f, ItemType.Turbo, ItemType.Missile, ItemType.Autopilot),
+                new PresetPads(18.5f, ItemType.Shield, ItemType.Turbo, ItemType.Shockwave),
+                new PresetPads(27.5f, ItemType.Autopilot, ItemType.Missile, ItemType.Shield),
+            });
+            p.theme = new TrackTheme
+            {
+                roadBase = Hex("#0A0A18"), roadGlow = Hex("#FF2E88") * 0.45f, edgeGlow = Hex("#FFE040") * 2.5f,
+                groundBase = Hex("#05040C"), groundGlow = Hex("#2EC8FF") * 0.7f, groundDepth = 40f,
+                props = TrackPropStyle.Skyline,
+                propNeon = Hex("#FF2E88") * 2.5f, propNeon2 = Hex("#2EC8FF") * 2.5f, propBody = Hex("#101428"),
+                skyTop = Hex("#05030F"), skyHorizon = Hex("#4A1050"), skyBottom = Hex("#0A0612"),
+                sunElevation = 40f, sunAzimuth = 120f, sunSize = 0f,
+                stars = 0.35f, clouds = true, cloudDark = Hex("#120818"), cloudLit = Hex("#FF3AA0"),
+                fog = Hex("#1E0A2A"), fogDensity = 0.0012f,
+                ambient = Hex("#2A2448"),
+                lightColor = Hex("#B0A0FF"), lightIntensity = 0.6f,
+            };
+            return p;
+        }
+
+        /// <summary>
+        /// Hard: a trefoil knot - three lobes, the road crosses itself three times, always alternating over and under
+        /// (23 m apart). Three steep hills (up to 20 %), a closed tube on the first climb, a half-pipe lobe, banks up to 45°,
+        /// width 12 m. A bright day on a glacier: ice spires and snowy peaks. About 2.1 km.
+        /// </summary>
+        static TrackPreset GlacierKnot()
+        {
+            var p = new TrackPreset
+            {
+                id = "glacier-knot", sceneName = "GlacierKnot", displayName = "Glacier Knot",
+                nameKey = "track.glacier.name", descriptionKey = "track.glacier.desc",
+                difficulty = TrackDifficulty.Hard,
+            };
+            p.knots.AddRange(new[]
+            {
+                new PresetKnot(0, 0.9f, 0, 12, -10, 0, 1f),               // 0 start/finish
+                new PresetKnot(0, 1.9f, 94, 12, -8, 0, 1f),               // 1
+                new PresetKnot(-38, 10.4f, 181, 24, 0, 300),              // 2 tube, climbing
+                new PresetKnot(-103, 21.2f, 250, 24, 0, 300),             // 3 tube
+                new PresetKnot(-187, 29.8f, 294, 12, -8, 0, 1f),          // 4 first summit
+                new PresetKnot(-282, 30.9f, 300, 12, -30, 0, 1f),         // 5
+                new PresetKnot(-359, 19.1f, 248, 12, -45, 0, 1f),         // 6 lobe 1
+                new PresetKnot(-354, 3.4f, 157, 12, -35, 0, 1f),          // 7
+                new PresetKnot(-282, 0.4f, 96, 12, -8, 0, 1f),            // 8
+                new PresetKnot(-190, 7f, 75, 12, -8, 0, 1f),              // 9
+                new PresetKnot(-96, 17.6f, 86, 12, -8, 0, 1f),            // 10
+                new PresetKnot(-10, 27.5f, 128, 12, -8, 0, 1f),           // 11
+                new PresetKnot(54, 31.7f, 197, 12, -30, 0, 1f),           // 12 second summit
+                new PresetKnot(72, 24.5f, 290, 18, 0, 150),               // 13 half-pipe lobe
+                new PresetKnot(11, 7.5f, 356, 12, -30, 0, 1f),            // 14
+                new PresetKnot(-82, 0, 345, 12, -8, 0, 1f),               // 15
+                new PresetKnot(-155, 4.1f, 285, 12, -8, 0, 1f),           // 16
+                new PresetKnot(-202, 13.9f, 203, 12, -8, 0, 1f),          // 17
+                new PresetKnot(-219, 24.6f, 109, 12, -8, 0, 1f),          // 18
+                new PresetKnot(-204, 31.3f, 15, 12, -8, 0, 1f),           // 19 third summit
+                new PresetKnot(-148, 28.6f, -60, 12, -35, 0, 1f),         // 20
+                new PresetKnot(-58, 13f, -73, 12, -45, 0, 1f),            // 21 lobe 3
+            });
+            p.pads.AddRange(new[]
+            {
+                new PresetPads(0.5f, ItemType.Shield, ItemType.Turbo),
+                new PresetPads(4.5f, ItemType.Missile, ItemType.Shockwave),
+                new PresetPads(8.5f, ItemType.Turbo, ItemType.Autopilot),
+                new PresetPads(10.5f, ItemType.Shield, ItemType.Missile),
+                new PresetPads(16.5f, ItemType.Shockwave, ItemType.Turbo),
+                new PresetPads(18.5f, ItemType.Autopilot, ItemType.Shield),
+            });
+            p.theme = new TrackTheme
+            {
+                // Daylight: keep base colours below ~0.8 so the sun doesn't push the snow into the bloom
+                roadBase = Hex("#8FA8BC"), roadGlow = Hex("#40D8FF") * 0.35f, edgeGlow = Hex("#40D8FF") * 2.2f,
+                groundBase = Hex("#B8C8D6"), groundGlow = Hex("#80E0FF") * 0.15f, groundDepth = 30f, groundSmoothness = 0.6f,
+                props = TrackPropStyle.Crystals, mountainPeaks = true,
+                propNeon = Hex("#60E0FF") * 1.4f, propNeon2 = Hex("#C8F4FF") * 1.1f, propBody = Hex("#9AAABA"),
+                skyTop = Hex("#1F5FC8"), skyHorizon = Hex("#CFEAFF"), skyBottom = Hex("#DDEBF5"),
+                sunElevation = 35f, sunAzimuth = -40f, sunSize = 2.2f,
+                sunTop = Hex("#FFFFFF"), sunBottom = Hex("#FFF4C8"),
+                clouds = true, cloudDark = Hex("#AFC4D8"), cloudLit = Hex("#FFFFFF"),
+                fog = Hex("#C4DCEE"), fogDensity = 0.0009f,
+                ambient = Hex("#8AA4C0"),
+                lightColor = Hex("#FFF6E8"), lightIntensity = 1.1f,
             };
             return p;
         }

@@ -12,7 +12,7 @@ using static HoverRacer.EditorTools.StarterSceneBuilder;
 namespace HoverRacer.EditorTools
 {
     /// <summary>
-    /// Menu "HoverRacer/New Tracks": builds the preset tracks of <see cref="TrackPresets"/> (easy, medium, hard)
+    /// Menu "HoverRacer/New Tracks": builds the preset tracks of <see cref="TrackPresets"/> (two sets of easy, medium, hard)
     /// as complete, playable scenes. Each scene starts as a copy of the starter scene (bike, VR rig, HUD, race logic,
     /// AI opponents), then gets its own spline, sections, pads, colours, sky, light, fog and scenery,
     /// and is registered in the Content Catalog with a preview picture and a track JSON export.
@@ -34,11 +34,21 @@ namespace HoverRacer.EditorTools
         [MenuItem(Menu + "Build Magma Core (hard)", priority = 62)]
         static void BuildHard() => BuildWithDialog(TrackPresets.All[2]);
 
-        [MenuItem(Menu + "Build All Three", priority = 63)]
+        [MenuItem(Menu + "Build Desert Mirage (easy, 1 crossing)", priority = 64)]
+        static void BuildEasyCrossing() => BuildWithDialog(TrackPresets.All[3]);
+
+        [MenuItem(Menu + "Build Neon Skyline (medium, 2 crossings)", priority = 65)]
+        static void BuildMediumCrossing() => BuildWithDialog(TrackPresets.All[4]);
+
+        [MenuItem(Menu + "Build Glacier Knot (hard, 3 crossings)", priority = 66)]
+        static void BuildHardCrossing() => BuildWithDialog(TrackPresets.All[5]);
+
+        [MenuItem(Menu + "Build All", priority = 67)]
         static void BuildAll()
         {
+            string names = string.Join(", ", System.Array.ConvertAll(TrackPresets.All, p => p.displayName));
             if (!EditorUtility.DisplayDialog("New Tracks",
-                    "Builds Sunset Lagoon, Aurora Canyon and Magma Core as new scenes (existing ones with these names are replaced) " +
+                    $"Builds {names} as new scenes (existing ones with these names are replaced) " +
                     "and adds them to the track menu.", "Build", "Cancel")) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             foreach (TrackPreset preset in TrackPresets.All) Build(preset);
@@ -52,7 +62,7 @@ namespace HoverRacer.EditorTools
             var track = Object.FindFirstObjectByType<TrackGenerator>();
             if (preset == null || track == null)
             {
-                EditorUtility.DisplayDialog("New Tracks", "Open one of the preset track scenes (SunsetLagoon, AuroraCanyon, MagmaCore) first.", "OK");
+                EditorUtility.DisplayDialog("New Tracks", "Open one of the preset track scenes (see HoverRacer/New Tracks) first.", "OK");
                 return;
             }
             track.Rebuild();

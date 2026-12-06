@@ -34,8 +34,16 @@ namespace HoverRacer.EditorTools
             switch (theme.props)
             {
                 case TrackPropStyle.Palms: Palms(track, root, groundY, mats, rng); break;
-                case TrackPropStyle.Crystals: Crystals(track, root, groundY, b, mats, rng); break;
+                case TrackPropStyle.Crystals:
+                    Crystals(track, root, groundY, mats, rng);
+                    Mesas(root, b, groundY, mats, rng, theme.mountainPeaks);
+                    break;
                 case TrackPropStyle.MagmaRings: MagmaRings(track, root, groundY, mats); break;
+                case TrackPropStyle.Desert:
+                    Desert(track, root, groundY, mats, rng);
+                    Mesas(root, b, groundY, mats, rng, false);
+                    break;
+                case TrackPropStyle.Skyline: Skyline(track, root, groundY, b, mats, rng); break;
             }
 
             foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
@@ -100,7 +108,7 @@ namespace HoverRacer.EditorTools
         // ======================================================================== Medium: crystals + mesas
 
         /// <summary>Clusters of glowing crystal spires beside the road and a ring of dark mesas around the canyon.</summary>
-        static void Crystals(TrackGenerator track, Transform root, float groundY, Bounds b, Materials mats, System.Random rng)
+        static void Crystals(TrackGenerator track, Transform root, float groundY, Materials mats, System.Random rng)
         {
             const float spacing = 55f;
             float length = track.Length;
@@ -130,8 +138,14 @@ namespace HoverRacer.EditorTools
                         Vector3.one * w * 0.7f, k == 0 ? mats.neon2 : mats.neon);
                 }
             }
+        }
 
-            // Mesas: big dark blocks with a glowing rim, far around the track (they frame the horizon)
+        /// <summary>
+        /// Big blocks with a glowing rim far around the track that frame the horizon - flat-topped mesas,
+        /// or (<paramref name="peaks"/>) cubes standing on a corner, half sunk into the ground, that read as mountain peaks.
+        /// </summary>
+        static void Mesas(Transform root, Bounds b, float groundY, Materials mats, System.Random rng, bool peaks)
+        {
             float radius = Mathf.Max(b.extents.x, b.extents.z) + 160f;
             const int mesas = 18;
             for (int i = 0; i < mesas; i++)
@@ -140,10 +154,124 @@ namespace HoverRacer.EditorTools
                 float r = radius + (float)rng.NextDouble() * 120f;
                 float h = 70f + (float)rng.NextDouble() * 110f;
                 float w = 60f + (float)rng.NextDouble() * 80f;
+                Quaternion turn = Quaternion.Euler(0f, (float)rng.NextDouble() * 90f, 0f);
+                if (peaks)
+                {
+                    // A cube on its corner: the visible top half is a pyramid. Neon tip on top
+                    float size = h * 1.1f;
+                    var centre = new Vector3(b.center.x + Mathf.Cos(a) * r, groundY, b.center.z + Mathf.Sin(a) * r);
+                    Quaternion rot = turn * Quaternion.Euler(45f, 0f, 35.26f);
+                    Prop(PrimitiveType.Cube, root, $"Peak {i}", centre, rot, Vector3.one * size, mats.body);
+                    Prop(PrimitiveType.Cube, root, "Peak Snow", centre + Vector3.up * (size * 0.866f - size * 0.15f), rot, Vector3.one * size * 0.3f, mats.neon2);
+                    continue;
+                }
                 var pos = new Vector3(b.center.x + Mathf.Cos(a) * r, groundY + h * 0.5f, b.center.z + Mathf.Sin(a) * r);
-                Quaternion rot = Quaternion.Euler(0f, (float)rng.NextDouble() * 90f, 0f);
-                Transform mesa = Prop(PrimitiveType.Cube, root, $"Mesa {i}", pos, rot, new Vector3(w, h, w * 0.7f), mats.body);
-                Prop(PrimitiveType.Cube, mesa.parent, "Mesa Rim", pos + Vector3.up * (h * 0.5f), rot, new Vector3(w + 1f, 0.8f, w * 0.7f + 1f), mats.neon);
+                Transform mesa = Prop(PrimitiveType.Cube, root, $"Mesa {i}", pos, turn, new Vector3(w, h, w * 0.7f), mats.body);
+                Prop(PrimitiveType.Cube, mesa.parent, "Mesa Rim", pos + Vector3.up * (h * 0.5f), turn, new Vector3(w + 1f, 0.8f, w * 0.7f + 1f), mats.neon);
+            }
+        }
+
+        // ======================================================================== Desert: obelisks + cacti
+
+        /// <summary>Sandstone obelisks with a glowing cap and neon cacti beside the road.</summary>
+        static void Desert(TrackGenerator track, Transform root, float groundY, Materials mats, System.Random rng)
+        {
+            const float spacing = 45f;
+            float length = track.Length;
+            int count = Mathf.FloorToInt(length / spacing);
+            for (int i = 0; i < count; i++)
+            {
+                float t = (i + 0.3f) / count;
+                if (NearLapLine(t, length) || !TryFrame(track, t, 40f, out TrackFrame f)) continue;
+                float side = i % 2 == 0 ? 1f : -1f;
+                Vector3 p = f.position + Flat(f.right) * (side * (f.width * 0.5f + 9f + (float)rng.NextDouble() * 10f));
+                p.y = groundY;
+                float roadHeight = f.position.y - groundY;
+                if (i % 3 == 0)
+                {
+                    // Obelisk: tall thin block, a turned cube as glowing tip
+                    float h = roadHeight + 14f + (float)rng.NextDouble() * 10f;
+                    if (!ClearOfTrack(track, p, h + 3f, 8f)) continue;
+                    Quaternion yaw = Quaternion.Euler(0f, (float)rng.NextDouble() * 90f, 0f);
+                    Transform o = Prop(PrimitiveType.Cube, root, $"Obelisk {i}", p + Vector3.up * (h * 0.5f), yaw, new Vector3(2.6f, h, 2.6f), mats.body);
+                    Prop(PrimitiveType.Cube, o.parent, "Obelisk Tip", p + Vector3.up * (h + 0.6f), yaw * Quaternion.Euler(45f, 0f, 35.26f), Vector3.one * 2f, mats.neon);
+                }
+                else
+                {
+                    // Cactus: trunk and two arms, all glowing (they stand in the dark below the road)
+                    float h = roadHeight + 5f + (float)rng.NextDouble() * 5f;
+                    if (!ClearOfTrack(track, p, h + 1f, 8f)) continue;
+                    Transform cactus = new GameObject($"Cactus {i}").transform;
+                    cactus.SetParent(root, false);
+                    Quaternion yaw = Quaternion.Euler(0f, (float)rng.NextDouble() * 180f, 0f);
+                    Prop(PrimitiveType.Cylinder, cactus, "Trunk", p + Vector3.up * (h * 0.5f), yaw, new Vector3(1.6f, h * 0.5f, 1.6f), mats.neon2);
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        float armY = h * (k < 0 ? 0.55f : 0.7f);
+                        Vector3 outDir = yaw * Vector3.right * k;
+                        Prop(PrimitiveType.Cylinder, cactus, "Arm", p + Vector3.up * armY + outDir * 1.6f, yaw * Quaternion.Euler(0f, 0f, 90f),
+                            new Vector3(1f, 1.4f, 1f), mats.neon2);
+                        Prop(PrimitiveType.Cylinder, cactus, "Arm Up", p + Vector3.up * (armY + 2f) + outDir * 3f, yaw,
+                            new Vector3(1f, 2.2f, 1f), mats.neon2);
+                    }
+                }
+            }
+        }
+
+        // ======================================================================== City: towers
+
+        /// <summary>Dark towers with neon edges on both sides of the road and inside the loops, kept clear of every pass.</summary>
+        static void Skyline(TrackGenerator track, Transform root, float groundY, Bounds b, Materials mats, System.Random rng)
+        {
+            const float spacing = 40f;
+            float length = track.Length;
+            int count = Mathf.FloorToInt(length / spacing);
+            for (int i = 0; i < count; i++)
+            {
+                float t = (i + 0.5f) / count;
+                if (NearLapLine(t, length) || !TryFrame(track, t, 90f, out TrackFrame f)) continue;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    if (rng.NextDouble() < 0.35) continue; // gaps, so it doesn't look like a wall
+                    float w = 16f + (float)rng.NextDouble() * 18f;
+                    float d = 16f + (float)rng.NextDouble() * 18f;
+                    float h = (f.position.y - groundY) + 20f + (float)rng.NextDouble() * 70f;
+                    Vector3 p = f.position + Flat(f.right) * (side * (f.width * 0.5f + 10f + Mathf.Max(w, d) * 0.5f + (float)rng.NextDouble() * 25f));
+                    p.y = groundY;
+                    if (!ClearOfTrack(track, p, h, Mathf.Max(w, d) * 0.75f + 4f)) continue;
+                    Tower(root, $"Tower {i}{(side < 0 ? "L" : "R")}", p, w, d, h, Quaternion.LookRotation(Flat(f.forward)), mats, rng);
+                }
+            }
+
+            // A few very tall towers further out make the skyline on the horizon
+            for (int i = 0; i < 14; i++)
+            {
+                float a = i / 14f * Mathf.PI * 2f + (float)rng.NextDouble() * 0.3f;
+                float r = Mathf.Max(b.extents.x, b.extents.z) + 120f + (float)rng.NextDouble() * 200f;
+                var p = new Vector3(b.center.x + Mathf.Cos(a) * r, groundY, b.center.z + Mathf.Sin(a) * r);
+                Tower(root, $"Skyline {i}", p, 30f + (float)rng.NextDouble() * 30f, 30f + (float)rng.NextDouble() * 30f,
+                    120f + (float)rng.NextDouble() * 160f, Quaternion.Euler(0f, (float)rng.NextDouble() * 90f, 0f), mats, rng);
+            }
+        }
+
+        static void Tower(Transform root, string name, Vector3 basePos, float w, float d, float h, Quaternion rot, Materials mats, System.Random rng)
+        {
+            Transform tower = new GameObject(name).transform;
+            tower.SetParent(root, false);
+            Prop(PrimitiveType.Cube, tower, "Body", basePos + Vector3.up * (h * 0.5f), rot, new Vector3(w, h, d), mats.body);
+            Material edge = rng.NextDouble() < 0.5 ? mats.neon : mats.neon2;
+            // Glowing corner edges and a roof rim
+            for (int cx = -1; cx <= 1; cx += 2)
+            for (int cz = -1; cz <= 1; cz += 2)
+                Prop(PrimitiveType.Cube, tower, "Edge", basePos + rot * new Vector3(cx * w * 0.5f, h * 0.5f, cz * d * 0.5f), rot,
+                    new Vector3(0.6f, h, 0.6f), edge);
+            Prop(PrimitiveType.Cube, tower, "Roof", basePos + Vector3.up * h, rot, new Vector3(w + 0.6f, 0.6f, d + 0.6f), edge);
+            // A few glowing floor bands
+            int bands = 1 + rng.Next(3);
+            for (int k = 0; k < bands; k++)
+            {
+                float y = h * (0.3f + 0.6f * (float)rng.NextDouble());
+                Prop(PrimitiveType.Cube, tower, "Band", basePos + Vector3.up * y, rot, new Vector3(w + 0.3f, 0.5f, d + 0.3f), edge == mats.neon ? mats.neon2 : mats.neon);
             }
         }
 

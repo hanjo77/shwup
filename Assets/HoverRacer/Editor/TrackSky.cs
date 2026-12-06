@@ -6,7 +6,7 @@ namespace HoverRacer.EditorTools
 {
     /// <summary>
     /// Paints a panoramic sky picture (equirectangular, 2048 x 1024) for a track theme: colour gradient, sun or moon,
-    /// stars, aurora or glowing ash clouds. It is saved as Content/Tracks/&lt;Scene&gt;/Sky.png - paint over it in any
+    /// stars, aurora or a band of clouds. It is saved as Content/Tracks/&lt;Scene&gt;/Sky.png - paint over it in any
     /// image editor if you like - and shown by a "Skybox/Panoramic" material (Sky.mat). Both are only created when missing.
     /// One texture lookup per pixel: cheap enough for Quest.
     /// </summary>
@@ -85,7 +85,7 @@ namespace HoverRacer.EditorTools
                     }
 
                     if (t.aurora && el > 0f && el < 75f) c += Aurora(lon, el);
-                    if (t.ashClouds && el > -5f && el < 45f) c = AshClouds(c, n, el);
+                    if (t.clouds && el > -5f && el < 45f) c = Clouds(c, n, el, t.cloudDark, t.cloudLit);
 
                     // Sun or moon: soft halo, then the disc (optionally with retro stripes in the lower half)
                     if (sunRadius > 0f)
@@ -132,13 +132,13 @@ namespace HoverRacer.EditorTools
             return Color.Lerp(green, violet, Mathf.Clamp01(d / 16f + 0.2f)) * intensity;
         }
 
-        /// <summary>Dark smoke over the horizon, lit orange from below.</summary>
-        static Color AshClouds(Color c, Vector3 n, float el)
+        /// <summary>A noisy band of clouds over the horizon: <paramref name="lit"/> near the horizon, <paramref name="dark"/> higher up.</summary>
+        static Color Clouds(Color c, Vector3 n, float el, Color dark, Color lit)
         {
             float noise = Fbm(n * 3.5f + new Vector3(0f, n.y * 6f, 0f));
             float density = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.42f, 0.78f, noise)) * Mathf.Exp(-Mathf.Max(el, 0f) / 16f);
             float glow = Mathf.Exp(-Mathf.Max(el, 0f) / 5f);
-            Color cloud = Color.Lerp(new Color(0.07f, 0.02f, 0.02f), new Color(1f, 0.35f, 0.08f), glow * 0.8f);
+            Color cloud = Color.Lerp(dark, lit, glow * 0.8f);
             return Color.Lerp(c, cloud, density * 0.85f);
         }
 
