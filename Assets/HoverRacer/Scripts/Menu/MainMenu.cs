@@ -35,6 +35,8 @@ namespace HoverRacer
         public Color lockedTextColor = new Color(1f, 0.2f, 0.2f);
         [Tooltip("Opacity of the preview picture of a locked track (0 = invisible, 1 = normal)")]
         [Range(0f, 1f)] public float lockedPreviewAlpha = 0.35f;
+        [Tooltip("Phone in portrait: hide the preview picture while the spinning track model stands on the stage above")]
+        public bool hidePreviewInPortrait = false;
 
         [Header("Track card: best result in the chosen league")]
         [Tooltip("Icon in the top right corner of the preview: trophy (gold/silver/bronze) or red lock. Created at runtime when empty")]
@@ -165,10 +167,10 @@ namespace HoverRacer
 
         void LateUpdate()
         {
-            // Phone in portrait: the track stands on the stage above, so the picture would only take room
+            // Phone in portrait: the track stands on the stage above; the picture stays unless hidePreviewInPortrait is on
             if (stage != null && trackPanel != null && trackPanel.activeSelf)
             {
-                bool picture = !stage.Portrait;
+                bool picture = !stage.Portrait || !hidePreviewInPortrait;
                 if (trackPreview != null && trackPreview.enabled != picture) trackPreview.enabled = picture;
                 if (trackPreviewMissing != null && !picture && trackPreviewMissing.gameObject.activeSelf)
                     trackPreviewMissing.gameObject.SetActive(false);
