@@ -322,7 +322,7 @@ namespace HoverRacer
         void UpdateStatus()
         {
             string text = "";
-            if (!paused && !finished && FlatSettings.Steering == FlatSteering.Head) // not over the result panel
+            if (!paused && !(race != null && race.Finished) && FlatSettings.Steering == FlatSteering.Head) // not over the result panel
             {
                 FaceTiltTracker face = FaceTiltTracker.Instance;
                 text = face.State switch
