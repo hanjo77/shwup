@@ -65,7 +65,8 @@ Assets/HoverRacer/
   Scripts/Flat/     Handy-Version (iOS / Android "flat", kein VR): FlatMode (aktiv bei iOS, Define HOVER_FLAT oder Editor-Vorschau),
                     FlatRaceRig (baut beim Rennstart per Code um: Verfolgerkamera, HUD auf den Bildschirm), FlatChaseCamera,
                     FlatControls (virtueller Analog-Stick + Gas/Bremse, spiegelbar; Pause-Menü öffnet die OptionsMenu-Seite; BikeInput liest daraus), FlatSettings (PlayerPrefs),
-                    FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation)
+                    FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation),
+                    FlatMenuStage (Menü-Bühne: Hochformat Tafel unten / Bike bzw. Strecke oben, Querformat Bühne links)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog"),

@@ -93,6 +93,9 @@ namespace HoverRacer
         void Start()
         {
             EnsureTrackModel();
+            // Phone: bike or track on a "stage" above (portrait) or beside (landscape) the panel
+            if (FlatMode.IsActive && mainPanel != null)
+                stage = FlatMenuStage.Create(this, mainPanel.transform.parent as RectTransform, bikeDisplay, trackModel);
             if (OpenTrackSelectOnLoad)
             {
                 OpenTrackSelectOnLoad = false;
@@ -140,7 +143,8 @@ namespace HoverRacer
             foreach (GameObject p in new[] { mainPanel, trackPanel, optionsPanel })
                 if (p != null) p.SetActive(p == panel);
             if (optionsScreen != null) optionsScreen.SetActive(panel == optionsPanel);
-            if (trackModel != null && panel != trackPanel) trackModel.Hide();
+            if (stage != null) stage.SetTrackPage(panel == trackPanel);
+            else if (trackModel != null && panel != trackPanel) trackModel.Hide();
 
             // Fade the new page in (a CanvasGroup dims everything on it at once)
             if (panel != null && panelFadeTime > 0f)
@@ -151,9 +155,28 @@ namespace HoverRacer
         }
 
         CanvasGroup fadingPanel;
+        FlatMenuStage stage;
+
+        /// <summary>Shows the chosen track on the spinning model (also called by the phone stage when it swaps bike and track).</summary>
+        public void ShowTrackModel()
+        {
+            if (trackModel != null) trackModel.Show(RaceSelection.Track, !ChosenTrackUnlocked);
+        }
 
         void LateUpdate()
         {
+            // Phone in portrait: the track stands on the stage above, so the picture would only take room
+            if (stage != null && trackPanel != null && trackPanel.activeSelf)
+            {
+                bool picture = !stage.Portrait;
+                if (trackPreview != null && trackPreview.enabled != picture) trackPreview.enabled = picture;
+                if (trackPreviewMissing != null && !picture && trackPreviewMissing.gameObject.activeSelf)
+                    trackPreviewMissing.gameObject.SetActive(false);
+                else if (trackPreviewMissing != null && picture && trackPreview != null
+                         && trackPreviewMissing.gameObject.activeSelf != (trackPreview.texture == null))
+                    trackPreviewMissing.gameObject.SetActive(trackPreview.texture == null);
+            }
+
             if (fadingPanel != null && fadingPanel.alpha < 1f)
                 fadingPanel.alpha = Mathf.MoveTowards(fadingPanel.alpha, 1f, Time.unscaledDeltaTime / Mathf.Max(0.01f, panelFadeTime));
         }
@@ -173,7 +196,7 @@ namespace HoverRacer
         /// <summary>Menu scenes built before the track model: put one opposite the bike turntable.</summary>
         void EnsureTrackModel()
         {
-            if (trackModel != null || FlatMode.IsActive) return;
+            if (trackModel != null) return;
             var go = new GameObject("Track Model");
             go.transform.position = bikeDisplay != null
                 ? new Vector3(-bikeDisplay.position.x, bikeDisplay.position.y + 0.45f, bikeDisplay.position.z)
@@ -228,6 +251,7 @@ namespace HoverRacer
         {
             RaceSelection.BikeIndex += direction;
             ShowChosenBikeModel();
+            if (stage != null) stage.PeekBike();
             RefreshTrackSelect();
         }
 
@@ -258,7 +282,7 @@ namespace HoverRacer
                     : trackOpen ? Color.white : new Color(1f, 1f, 1f, lockedPreviewAlpha);
             }
             RefreshRecord(track, trackOpen);
-            if (trackModel != null) trackModel.Show(track, !trackOpen);
+            if (stage == null || stage.TrackVisible) ShowTrackModel();
             if (trackPreviewMissing != null) trackPreviewMissing.gameObject.SetActive(preview == null);
             if (trackName != null) trackName.text = track != null ? track.DisplayName.ToUpperInvariant() : Localization.Get("track.empty");
             if (trackDescription != null)
