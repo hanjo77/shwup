@@ -139,6 +139,25 @@ namespace HoverRacer
             ["track.difficulty.hard"] = new[] {
                 "SCHWER", "HARD", "DIFFICILE", "DIFFICILE", "DIFÍCIL",
                 "むずかしい", "困难", "어려움", "СЛОЖНАЯ" },
+            // ---------- Leagues (AI difficulty, LeagueDefinition) ----------
+            ["league.spark"] = new[] {
+                "Funken-Liga", "Spark League", "Ligue Étincelle", "Lega Scintilla", "Liga Chispa",
+                "スパークリーグ", "火花联赛", "스파크 리그", "Лига «Искра»" },
+            ["league.bolt"] = new[] {
+                "Blitz-Liga", "Bolt League", "Ligue Éclair", "Lega Fulmine", "Liga Rayo",
+                "ライトニングリーグ", "闪电联赛", "라이트닝 리그", "Лига «Молния»" },
+            ["league.nova"] = new[] {
+                "Nova-Liga", "Nova League", "Ligue Nova", "Lega Nova", "Liga Nova",
+                "ノヴァリーグ", "新星联赛", "노바 리그", "Лига «Сверхновая»" },
+            ["league.locked"] = new[] {
+                "GESPERRT – schliesse zuerst die {0} ab", "LOCKED – complete the {0} first", "VERROUILLÉ – terminez d'abord la {0}", "BLOCCATO – completa prima la {0}", "BLOQUEADO – completa primero la {0}",
+                "ロック中 – 先に{0}をクリアしよう", "未解锁 – 请先完成{0}", "잠김 – {0} 완료 시 해제", "ЗАКРЫТО – сначала пройдите: {0}" },
+            ["track.locked"] = new[] {
+                "GESPERRT – Platz {0} oder besser auf {1} schaltet sie frei", "LOCKED – place {0} or better on {1} unlocks it", "VERROUILLÉ – terminez dans les {0} premiers sur {1}", "BLOCCATO – arriva tra i primi {0} su {1}", "BLOQUEADO – termina entre los {0} primeros en {1}",
+                "ロック中 – {1}で{0}位以内に入ると解放", "未解锁 – 在{1}中获得前{0}名即可解锁", "잠김 – {1}에서 {0}위 이내로 들어오면 해제", "ЗАКРЫТО – займите место не ниже {0}-го на трассе {1}" },
+            ["track.locked.win"] = new[] {
+                "GESPERRT – gewinne auf {0}, um sie freizuschalten", "LOCKED – win on {0} to unlock it", "VERROUILLÉ – gagnez sur {0} pour le débloquer", "BLOCCATO – vinci su {0} per sbloccarla", "BLOQUEADO – gana en {0} para desbloquearlo",
+                "ロック中 – {0}で優勝すると解放", "未解锁 – 在{0}中获胜即可解锁", "잠김 – {0}에서 우승하면 해제", "ЗАКРЫТО – победите на трассе {0}, чтобы открыть" },
             ["track.sunset.name"] = new[] {
                 "SUNSET-LAGUNE", "SUNSET LAGOON", "LAGON DU COUCHANT", "LAGUNA DEL TRAMONTO", "LAGUNA DEL OCASO",
                 "サンセット・ラグーン", "日落泻湖", "선셋 라군", "ЗАКАТНАЯ ЛАГУНА" },
@@ -437,6 +456,21 @@ namespace HoverRacer
                 "ミサイル接近！", "导弹来袭！", "미사일 접근!", "РАКЕТА НА ПОДЛЁТЕ!" },
 
             // ---------- Result screen after the finish ----------
+            ["result.unlock.track"] = new[] {
+                "NEUE STRECKE FREI: {0}", "NEW TRACK UNLOCKED: {0}", "NOUVEAU CIRCUIT DÉBLOQUÉ : {0}", "NUOVA PISTA SBLOCCATA: {0}", "NUEVO CIRCUITO DESBLOQUEADO: {0}",
+                "新コース解放: {0}", "新赛道已解锁：{0}", "새 트랙 해제: {0}", "НОВАЯ ТРАССА ОТКРЫТА: {0}" },
+            ["result.unlock.league"] = new[] {
+                "NEUE LIGA FREI: {0}", "NEW LEAGUE UNLOCKED: {0}", "NOUVELLE LIGUE DÉBLOQUÉE : {0}", "NUOVA LEGA SBLOCCATA: {0}", "NUEVA LIGA DESBLOQUEADA: {0}",
+                "新リーグ解放: {0}", "新联赛已解锁：{0}", "새 리그 해제: {0}", "НОВАЯ ЛИГА ОТКРЫТА: {0}" },
+            ["result.unlock.cleared"] = new[] {
+                "LIGA ABGESCHLOSSEN!", "LEAGUE COMPLETE!", "LIGUE TERMINÉE !", "LEGA COMPLETATA!", "¡LIGA COMPLETADA!",
+                "リーグ制覇！", "联赛完成！", "리그 정복!", "ЛИГА ПРОЙДЕНА!" },
+            ["result.unlock.need"] = new[] {
+                "Platz {0} oder besser schaltet die nächste Strecke frei", "Place {0} or better unlocks the next track", "Finissez dans les {0} premiers pour débloquer le circuit suivant", "Arriva tra i primi {0} per sbloccare la pista successiva", "Termina entre los {0} primeros para desbloquear el siguiente circuito",
+                "{0}位以内で次のコースが解放", "获得前{0}名即可解锁下一条赛道", "{0}위 이내로 들어오면 다음 트랙 해제", "Займите место не ниже {0}-го, чтобы открыть следующую трассу" },
+            ["result.unlock.need.win"] = new[] {
+                "Ein Sieg schaltet die nächste Strecke frei", "A win unlocks the next track", "Une victoire débloque le circuit suivant", "Una vittoria sblocca la pista successiva", "Una victoria desbloquea el siguiente circuito",
+                "優勝で次のコースが解放", "获胜即可解锁下一条赛道", "우승하면 다음 트랙 해제", "Победа открывает следующую трассу" },
             ["result.bravo"] = new[] {
                 "BRAVO!", "BRAVO!", "BRAVO !", "BRAVO!", "¡BRAVO!",
                 "ブラボー！", "太棒了！", "브라보!", "БРАВО!" },

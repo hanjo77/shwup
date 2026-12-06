@@ -138,6 +138,9 @@ namespace HoverRacer
         readonly LapTracker laps = new LapTracker();
         RaceCountdown countdown; // null = no countdown (switched off, or already over)
         TrackDefinition trackDefinition; // catalog entry of this scene, null when it is not in the track menu
+
+        /// <summary>League chosen in the menu (sets the opponents' driving style), null without a catalog.</summary>
+        public LeagueDefinition League { get; private set; }
         readonly List<float> opponentTotals = new List<float>();
         float lastSafeT;
         float sampleTimer;
@@ -175,6 +178,16 @@ namespace HoverRacer
             {
                 BikeDefinition opponentBike = catalog.OpponentBike(i);
                 if (opponentBike != null && opponents[i] != null) opponentBike.ApplyTo(opponents[i].GetComponent<HoverbikeController>());
+            }
+
+            // The chosen league scales how the opponents drive and use their extras
+            League = RaceSelection.League;
+            if (League != null)
+            {
+                foreach (AIDriver ai in opponents) League.ApplyTo(ai);
+                // Speed class: every bike gets faster or slower, the player's too (after the chosen bike's profile is on)
+                League.ApplySpeedClass(bike);
+                foreach (AIDriver ai in opponents) if (ai != null) League.ApplySpeedClass(ai.GetComponent<HoverbikeController>());
             }
         }
 
@@ -505,7 +518,8 @@ namespace HoverRacer
                     pilot.EngageUntilStopped(); // keeps steering along the track while the bike stops after the lap
                 }
             }
-            if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime);
+            UnlockResult unlock = LeagueProgress.RecordFinish(League, trackDefinition, Position);
+            if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime, unlock);
         }
 
         /// <summary>A bike crossed the line after its last lap. Returns its final position (finish order).</summary>

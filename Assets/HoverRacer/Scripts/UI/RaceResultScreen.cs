@@ -18,6 +18,8 @@ namespace HoverRacer
         public Text place;
         public Text times;
         public Text hint;
+        [Tooltip("'New track unlocked: ...' line (created at runtime when empty)")]
+        public Text unlock;
 
         [Tooltip("Worst position that still gets a 'Bravo'. 0 = better half of the field")]
         [Min(0)] public int bravoMaxPosition = 0;
@@ -41,8 +43,13 @@ namespace HoverRacer
             if (panel != null) panel.SetActive(false);
         }
 
-        public void Show(int position, int racers, float raceTime, float bestLap)
+        public void Show(int position, int racers, float raceTime, float bestLap) =>
+            Show(position, racers, raceTime, bestLap, default);
+
+        /// <summary>Shows the result plus what it unlocked (new track / new league) or which place would have.</summary>
+        public void Show(int position, int racers, float raceTime, float bestLap, UnlockResult unlocked)
         {
+            if (unlock != null) ShowUnlock(unlocked);
             bravo = RaceResult.IsBravo(position, racers, bravoMaxPosition);
             Color main = bravo ? bravoColor : pfuiColor;
             Color accent = bravo ? pfuiColor : bravoColor;
@@ -63,6 +70,28 @@ namespace HoverRacer
             if (!FlatMode.IsActive && !XRSettings.isDeviceActive) PlaceInDesktopView();
             panel.SetActive(true);
             shownAt = Time.time;
+        }
+
+        void ShowUnlock(UnlockResult u)
+        {
+            string text = "";
+            Color color = Soft;
+            if (u.newLeague != null)
+            {
+                text = Localization.Format("result.unlock.league", u.newLeague.DisplayName.ToUpperInvariant());
+                color = u.newLeague.color;
+            }
+            else if (u.newTrack != null)
+            {
+                text = Localization.Format("result.unlock.track", u.newTrack.DisplayName.ToUpperInvariant());
+                color = bravoColor;
+            }
+            else if (u.leagueCleared) text = Localization.Get("result.unlock.cleared");
+            else if (!u.qualified && !u.alreadyQualified && u.neededPlace > 0)
+                text = u.neededPlace == 1 ? Localization.Get("result.unlock.need.win")
+                                          : Localization.Format("result.unlock.need", u.neededPlace);
+            unlock.text = text;
+            unlock.color = color;
         }
 
         /// <summary>
@@ -141,7 +170,8 @@ namespace HoverRacer
             screen.comment = MakeText(prt, "Comment", font, 40, FontStyle.Normal, new Vector2(0f, 50f), new Vector2(980f, 60f), Color.white);
             screen.place = MakeText(prt, "Place", font, 60, FontStyle.Bold, new Vector2(0f, -40f), new Vector2(980f, 80f), Color.white);
             screen.times = MakeText(prt, "Times", font, 32, FontStyle.Normal, new Vector2(0f, -120f), new Vector2(980f, 50f), Soft);
-            screen.hint = MakeText(prt, "Hint", font, 26, FontStyle.Normal, new Vector2(0f, -215f), new Vector2(980f, 40f), new Color(0.5f, 0.55f, 0.7f));
+            screen.unlock = MakeText(prt, "Unlock", font, 30, FontStyle.Bold, new Vector2(0f, -175f), new Vector2(980f, 44f), Soft);
+            screen.hint = MakeText(prt, "Hint", font, 26, FontStyle.Normal, new Vector2(0f, -232f), new Vector2(980f, 40f), new Color(0.5f, 0.55f, 0.7f));
 
             panelGO.SetActive(false);
 

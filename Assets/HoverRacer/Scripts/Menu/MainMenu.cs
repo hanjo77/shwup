@@ -23,6 +23,17 @@ namespace HoverRacer
                  "the sensor is a tab of the options now")]
         public GameObject sensorPanel;
 
+        [Header("League (chosen first; locked leagues and tracks cannot be started)")]
+        [Tooltip("Name of the chosen league, in the league's colour")]
+        public UnityEngine.UI.Text leagueName;
+        [Tooltip("Icon of the chosen league (placed left of the name)")]
+        public UnityEngine.UI.Image leagueIcon;
+        public MenuButton leaguePrevButton, leagueNextButton;
+        [Tooltip("'Go!' - hidden while the chosen league or track is locked")]
+        public MenuButton goButton;
+        [Tooltip("Colour of the 'locked' line")]
+        public Color lockedColor = new Color(1f, 0.15f, 0.75f);
+
         [Header("Track selection (content comes from Resources/ContentCatalog)")]
         [Tooltip("Shows the preview picture of the track")]
         public UnityEngine.UI.RawImage trackPreview;
@@ -86,6 +97,7 @@ namespace HoverRacer
         /// <summary>Called by "Go!": loads the scene of the chosen track.</summary>
         public void StartRace()
         {
+            if (!ChosenTrackUnlocked) return;
             TrackDefinition track = RaceSelection.Track;
             string scene = track != null && !string.IsNullOrEmpty(track.sceneName) ? track.sceneName : raceScene;
             if (!Application.CanStreamedLevelBeLoaded(scene))
@@ -110,8 +122,32 @@ namespace HoverRacer
         /// <summary>Called by "Start race": opens the track and bike choice.</summary>
         public void ShowTrackSelect()
         {
+            // Start on something playable: an open league, and its furthest open track
+            if (!LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex)) RaceSelection.LeagueIndex = 0;
+            if (!ChosenTrackUnlocked) SelectFurthestUnlockedTrack();
             ShowPanel(trackPanel);
             RefreshTrackSelect();
+        }
+
+        /// <summary>Called by the league arrow buttons with -1 or +1. Locked leagues can be looked at, not started.</summary>
+        public void ChangeLeague(int direction)
+        {
+            RaceSelection.LeagueIndex += direction;
+            if (LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex) && !ChosenTrackUnlocked) SelectFurthestUnlockedTrack();
+            RefreshTrackSelect();
+        }
+
+        static bool ChosenTrackUnlocked =>
+            RaceSelection.TrackCount == 0 || LeagueProgress.IsTrackUnlocked(RaceSelection.LeagueIndex, RaceSelection.TrackIndex);
+
+        static void SelectFurthestUnlockedTrack()
+        {
+            for (int i = RaceSelection.TrackCount - 1; i >= 0; i--)
+            {
+                if (RaceSelection.Catalog.tracks[i] == null || !LeagueProgress.IsTrackUnlocked(RaceSelection.LeagueIndex, i)) continue;
+                RaceSelection.TrackIndex = i;
+                return;
+            }
         }
 
         /// <summary>Called by the track arrow buttons with -1 or +1.</summary>
@@ -140,14 +176,20 @@ namespace HoverRacer
         {
             if (trackPanel == null || !trackPanel.activeSelf) return;
 
+            RefreshLeague();
+            bool leagueOpen = LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex);
+            bool trackOpen = ChosenTrackUnlocked;
+
             TrackDefinition track = RaceSelection.Track;
             int trackCount = RaceSelection.TrackCount;
             Texture2D preview = track != null ? track.preview : null;
             if (trackPreview != null)
             {
                 trackPreview.texture = preview;
-                // Without a picture the RawImage would be a white box - dim it to a dark plate instead
-                trackPreview.color = preview != null ? Color.white : new Color(0.06f, 0.06f, 0.12f);
+                // Without a picture the RawImage would be a white box - dim it to a dark plate instead.
+                // Locked tracks are shown dark too, so the player sees what is waiting
+                trackPreview.color = preview == null ? new Color(0.06f, 0.06f, 0.12f)
+                    : trackOpen ? Color.white : new Color(0.25f, 0.25f, 0.3f);
             }
             if (trackPreviewMissing != null) trackPreviewMissing.gameObject.SetActive(preview == null);
             if (trackName != null) trackName.text = track != null ? track.DisplayName.ToUpperInvariant() : Localization.Get("track.empty");
@@ -155,8 +197,11 @@ namespace HoverRacer
             {
                 string label = track != null ? track.DifficultyLabel : "";
                 string description = track != null ? track.Description : "";
-                trackDescription.text = string.IsNullOrEmpty(label) ? description
+                trackDescription.text = !leagueOpen ? LeagueLockedText()
+                    : !trackOpen ? TrackLockedText()
+                    : string.IsNullOrEmpty(label) ? description
                     : string.IsNullOrEmpty(description) ? label : label + "  ·  " + description;
+                trackDescription.color = trackOpen ? descriptionColor : lockedColor;
             }
             if (trackInfo != null)
             {
@@ -168,10 +213,65 @@ namespace HoverRacer
             BikeDefinition bike = RaceSelection.Bike;
             if (bikeLabel != null) bikeLabel.text = Localization.Format("track.bike", bike != null ? bike.DisplayName.ToUpperInvariant() : "-");
 
+            SetVisible(goButton, trackOpen);
             SetVisible(trackPrevButton, trackCount > 1);
             SetVisible(trackNextButton, trackCount > 1);
             SetVisible(bikePrevButton, RaceSelection.BikeCount > 1);
             SetVisible(bikeNextButton, RaceSelection.BikeCount > 1);
+        }
+
+        Color descriptionColor = new Color(0.75f, 0.8f, 0.95f);
+        bool descriptionColorRead;
+
+        void RefreshLeague()
+        {
+            if (!descriptionColorRead && trackDescription != null)
+            {
+                descriptionColor = trackDescription.color; // the colour from the scene, restored after a locked track
+                descriptionColorRead = true;
+            }
+            LeagueDefinition league = RaceSelection.League;
+            bool open = LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex);
+            Color color = league != null ? league.color : Color.white;
+            if (!open) color = Color.Lerp(color, new Color(0.3f, 0.3f, 0.35f), 0.6f);
+            if (leagueName != null)
+            {
+                leagueName.text = league != null ? league.DisplayName.ToUpperInvariant() : "";
+                leagueName.color = color;
+            }
+            if (leagueIcon != null)
+            {
+                Sprite icon = league != null ? league.Icon : null;
+                leagueIcon.sprite = icon;
+                leagueIcon.color = color;
+                leagueIcon.enabled = icon != null;
+                // Keep the icon just left of the (centred) name, however long the name is in this language
+                if (leagueName != null)
+                {
+                    var iconRect = leagueIcon.rectTransform;
+                    float half = Mathf.Min(leagueName.preferredWidth, leagueName.rectTransform.rect.width) * 0.5f;
+                    iconRect.anchoredPosition = new Vector2(leagueName.rectTransform.anchoredPosition.x - half - iconRect.rect.width * 0.5f - 16f,
+                                                            leagueName.rectTransform.anchoredPosition.y);
+                }
+            }
+            SetVisible(leaguePrevButton, RaceSelection.LeagueCount > 1);
+            SetVisible(leagueNextButton, RaceSelection.LeagueCount > 1);
+        }
+
+        static string LeagueLockedText()
+        {
+            int index = RaceSelection.LeagueIndex;
+            LeagueDefinition previous = index > 0 ? RaceSelection.Catalog.Leagues[index - 1] : null;
+            return Localization.Format("league.locked", previous != null ? previous.DisplayName.ToUpperInvariant() : "-");
+        }
+
+        static string TrackLockedText()
+        {
+            LeagueDefinition league = RaceSelection.League;
+            int place = league != null ? league.UnlockPlace(RaceSelection.Catalog) : 3;
+            TrackDefinition previous = LeagueProgress.PreviousTrack(RaceSelection.TrackIndex);
+            string name = previous != null ? previous.DisplayName.ToUpperInvariant() : "-";
+            return place <= 1 ? Localization.Format("track.locked.win", name) : Localization.Format("track.locked", place, name);
         }
 
         static void SetVisible(MenuButton button, bool visible)

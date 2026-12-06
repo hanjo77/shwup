@@ -227,8 +227,17 @@ namespace HoverRacer.EditorTools
             // Texts, picture and arrow visibility are filled in by MainMenu from the content catalog
             Color softText = new Color(0.75f, 0.8f, 0.95f);
             RectTransform trackPanel = Stretch(crt, "Track Panel");
-            Text trackTitle = Localized(Label(trackPanel, "Title", "", 60, new Vector2(0f, 340f), new Vector2(1000f, 80f), NeonCyan, FontStyle.Bold), "track.title");
-            ChromaShadow(trackTitle);
+            // League row on top: "[<]  (icon) FUNKEN-LIGA  [>]" - chosen first, it decides the opponents and the unlocked tracks
+            Text leagueName = Label(trackPanel, "League Name", "", 54, new Vector2(0f, 340f), new Vector2(560f, 80f), NeonCyan, FontStyle.Bold);
+            ChromaShadow(leagueName);
+            RectTransform leagueIconRect = Centered(trackPanel, "League Icon", new Vector2(-200f, 340f), new Vector2(72f, 72f));
+            var leagueIcon = leagueIconRect.gameObject.AddComponent<Image>();
+            leagueIcon.raycastTarget = false;
+            leagueIcon.preserveAspect = true;
+            MenuButton leaguePrev = Button(trackPanel, "League Prev", null, new Vector2(-400f, 340f), new Vector2(84f, 72f));
+            leaguePrev.label.text = "<";
+            MenuButton leagueNext = Button(trackPanel, "League Next", null, new Vector2(400f, 340f), new Vector2(84f, 72f));
+            leagueNext.label.text = ">";
             Line(trackPanel, new Vector2(0f, 292f), 560f);
 
             // Preview picture (16:9) with a cyan frame; the "no preview" text sits on top when there is no picture
@@ -271,6 +280,11 @@ namespace HoverRacer.EditorTools
             // ---------- Wiring (visible in the Inspector under each button's "On Click") ----------
             menu.mainPanel = main.gameObject;
             menu.trackPanel = trackPanel.gameObject;
+            menu.leagueName = leagueName;
+            menu.leagueIcon = leagueIcon;
+            menu.leaguePrevButton = leaguePrev;
+            menu.leagueNextButton = leagueNext;
+            menu.goButton = go;
             menu.trackPreview = preview;
             menu.trackPreviewMissing = previewMissing;
             menu.trackName = trackName;
@@ -285,6 +299,8 @@ namespace HoverRacer.EditorTools
             UnityEventTools.AddPersistentListener(start.onClick, new UnityAction(menu.ShowTrackSelect));
             UnityEventTools.AddPersistentListener(go.onClick, new UnityAction(menu.StartRace));
             UnityEventTools.AddPersistentListener(trackBack.onClick, new UnityAction(menu.ShowMain));
+            UnityEventTools.AddIntPersistentListener(leaguePrev.onClick, menu.ChangeLeague, -1);
+            UnityEventTools.AddIntPersistentListener(leagueNext.onClick, menu.ChangeLeague, 1);
             UnityEventTools.AddIntPersistentListener(trackPrev.onClick, menu.ChangeTrack, -1);
             UnityEventTools.AddIntPersistentListener(trackNext.onClick, menu.ChangeTrack, 1);
             UnityEventTools.AddIntPersistentListener(bikePrev.onClick, menu.ChangeBike, -1);
