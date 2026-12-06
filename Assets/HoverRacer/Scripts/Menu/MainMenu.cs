@@ -246,7 +246,8 @@ namespace HoverRacer
             if (trackBadge != null)
             {
                 bool trophy = record.Exists && record.place <= trophies.maxPlace;
-                trackBadge.sprite = !open ? ItemIcons.Get("Lock") : trophy ? ItemIcons.Get("Trophy") : null;
+                // Round badges: black disc with a coloured ring and line icon (white in the PNG, tinted here)
+                trackBadge.sprite = !open ? ItemIcons.Get("Badge_Lock") : trophy ? ItemIcons.Get("Badge_Trophy") : null;
                 trackBadge.color = !open ? lockedTextColor : trophies.ColorFor(record.place);
                 trackBadge.enabled = trackBadge.sprite != null;
             }
@@ -259,7 +260,7 @@ namespace HoverRacer
             }
         }
 
-        /// <summary>Menu scenes built before the badge existed: put it in the top right corner of the preview.</summary>
+        /// <summary>Menu scenes built before the badge existed: put it on the top right corner of the preview frame.</summary>
         UnityEngine.UI.Image CreateBadge()
         {
             if (trackPreview == null) return null;
@@ -267,9 +268,9 @@ namespace HoverRacer
             var rt = (RectTransform)go.transform;
             rt.SetParent(trackPreview.rectTransform, false);
             rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
-            rt.sizeDelta = new Vector2(72f, 72f);
-            rt.anchoredPosition = new Vector2(-6f, -6f);
-            rt.pivot = new Vector2(1f, 1f);
+            rt.sizeDelta = new Vector2(84f, 84f);
+            rt.anchoredPosition = new Vector2(-10f, -10f); // centred near the corner, half over the frame
+            rt.pivot = new Vector2(0.5f, 0.5f);
             var image = go.AddComponent<UnityEngine.UI.Image>();
             image.raycastTarget = false;
             image.preserveAspect = true;

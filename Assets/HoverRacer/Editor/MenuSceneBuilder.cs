@@ -263,8 +263,8 @@ namespace HoverRacer.EditorTools
             Text trackBest = Label(trackPanel, "Track Best", "", 22, new Vector2(0f, -72f), new Vector2(900f, 30f), new Color(1f, 0.74f, 0.18f), FontStyle.Normal);
             Text trackInfo = Label(trackPanel, "Track Info", "", 20, new Vector2(0f, -103f), new Vector2(900f, 28f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal);
 
-            // Trophy (best place in this league) or red lock, top right on the preview
-            RectTransform badgeRect = Centered(previewRect, "Track Badge", new Vector2(160f, 72f), new Vector2(72f, 72f));
+            // Round badge on the top right corner of the preview frame: trophy (best place in this league) or red lock
+            RectTransform badgeRect = Centered(previewRect, "Track Badge", new Vector2(190f, 102f), new Vector2(84f, 84f));
             var trackBadge = badgeRect.gameObject.AddComponent<Image>();
             trackBadge.raycastTarget = false;
             trackBadge.preserveAspect = true;
