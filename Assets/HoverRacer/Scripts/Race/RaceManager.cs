@@ -531,18 +531,14 @@ namespace HoverRacer
         }
 
         /// <summary>
-        /// Makes the result buttons clickable: the mouse on desktop, laser pointers on both controllers in VR
+        /// Makes the result buttons clickable in VR: laser pointers on both controllers
         /// (like in the main menu; trigger clicks). Phones have their own buttons.
         /// </summary>
         void EnableResultPointers()
         {
             if (FlatMode.IsActive || bike == null) return;
-            Camera cam = Camera.main;
-            if (!UnityEngine.XR.XRSettings.isDeviceActive)
-            {
-                if (cam != null && !cam.TryGetComponent(out MenuPointerBase _)) cam.gameObject.AddComponent<DesktopMenuPointer>();
-                return;
-            }
+            // The mouse is handled by the result screen itself (screen rectangles); VR needs lasers
+            if (!UnityEngine.XR.XRSettings.isDeviceActive) return;
             HeadPoseTracker head = bike.GetComponentInChildren<HeadPoseTracker>();
             if (head == null) head = FindFirstObjectByType<HeadPoseTracker>();
             if (head == null || head.transform.parent == null) return;

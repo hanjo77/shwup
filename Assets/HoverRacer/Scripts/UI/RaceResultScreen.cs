@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace HoverRacer
 {
@@ -139,8 +142,47 @@ namespace HoverRacer
             transform.SetPositionAndRotation(c.position + dir * desktopDistance, Quaternion.LookRotation(dir, c.up));
         }
 
+        bool hoverAgain, hoverTracks;
+
+        /// <summary>
+        /// Mouse on the result buttons. Done with screen rectangles, not with physics rays: the panel is a child
+        /// of the bike's Rigidbody, so its button colliders are part of the bike and a ray is not reliable there.
+        /// Works whenever a mouse is there (also with a headset connected while you look at the Game view).
+        /// </summary>
+        void UpdateMouse()
+        {
+            if (FlatMode.IsActive || panel == null || !panel.activeInHierarchy) return;
+            Camera cam = Camera.main;
+            if (cam == null) return;
+#if ENABLE_INPUT_SYSTEM
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return;
+            Vector2 position = mouse.position.ReadValue();
+            bool click = mouse.leftButton.wasPressedThisFrame;
+#else
+            Vector2 position = Input.mousePosition;
+            bool click = Input.GetMouseButtonDown(0);
+#endif
+            MouseOn(againButton, ref hoverAgain, position, click, cam);
+            MouseOn(tracksButton, ref hoverTracks, position, click, cam);
+        }
+
+        static void MouseOn(MenuButton button, ref bool hovered, Vector2 position, bool click, Camera cam)
+        {
+            if (button == null) return;
+            bool over = button.isActiveAndEnabled &&
+                        RectTransformUtility.RectangleContainsScreenPoint((RectTransform)button.transform, position, cam);
+            if (over != hovered)
+            {
+                hovered = over;
+                button.SetHover(over);
+            }
+            if (over && click) button.Click();
+        }
+
         void Update()
         {
+            UpdateMouse();
             if (shownAt < 0f || title == null) return;
             float t = Time.time - shownAt;
             // Only the title text moves (pop-in, then a pulse or a mocking wobble); the view stays still
