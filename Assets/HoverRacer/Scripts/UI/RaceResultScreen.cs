@@ -71,7 +71,9 @@ namespace HoverRacer
         public void Show(int position, int racers, float raceTime, float bestLap, UnlockResult unlocked)
         {
             if (unlock != null) ShowUnlock(unlocked);
-            bravo = RaceResult.IsBravo(position, racers, bravoMaxPosition);
+            // Celebrate every place that counts for the league (default: top 3), else the better half of the field
+            int bravoLimit = bravoMaxPosition > 0 ? bravoMaxPosition : unlocked.neededPlace;
+            bravo = RaceResult.IsBravo(position, racers, bravoLimit);
             Color main = bravo ? bravoColor : pfuiColor;
             Color accent = bravo ? pfuiColor : bravoColor;
 
