@@ -36,6 +36,10 @@ namespace HoverRacer
         [Tooltip("Laps on this track. 0 = use the lap count from the options menu")]
         [Min(0)] public int laps = 0;
 
+        [Header("Menu model (baked)")]
+        [Tooltip("Shape of the track for the spinning model in the menu. Filled by 'HoverRacer/Bake Track Models for Menu' - re-bake after spline edits")]
+        public TrackLayout layout = new TrackLayout();
+
         public string Id => string.IsNullOrEmpty(id) ? name : id;
 
         public string DisplayName => Localized(nameKey, displayName);
@@ -65,5 +69,26 @@ namespace HoverRacer
             }
             return fallback ?? "";
         }
+    }
+
+    /// <summary>
+    /// The track's shape as plain points (sampled from the spline in the editor), so the menu can draw a small
+    /// model of it without loading the track scene. Positions are in the track scene's world space.
+    /// </summary>
+    [System.Serializable]
+    public class TrackLayout
+    {
+        public bool closed = true;
+        [Tooltip("Road centre at each sample")]
+        public Vector3[] centre = new Vector3[0];
+        [Tooltip("Half the road width, pointing right")]
+        public Vector3[] right = new Vector3[0];
+        [Tooltip("Road normal (including banking)")]
+        public Vector3[] up = new Vector3[0];
+        [Tooltip("False where the sample lies in a jump gap (no road)")]
+        public bool[] road = new bool[0];
+
+        public bool IsValid => centre != null && centre.Length >= 4 && right != null && right.Length == centre.Length &&
+                               up != null && up.Length == centre.Length && road != null && road.Length == centre.Length;
     }
 }

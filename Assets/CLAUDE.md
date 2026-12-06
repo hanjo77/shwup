@@ -49,7 +49,7 @@ Assets/HoverRacer/
                     LeagueProgress (Freischaltung pro Liga in PlayerPrefs; LeagueRules testbar: Platz ≤ unlockPlace öffnet die nächste Strecke, alle Strecken = nächste Liga)
   Scripts/Rider/    RiderDefinition (ScriptableObject: Modell, Knochennamen, VR-Tuning), RiderRig (Pose: Gegner lehnen sich, Spieler: Oberkörper folgt dem Kopf, Hände am Lenker, Kopf versteckt; optional Arme an den Controllern),
                     TwoBoneIK (testbare IK-Mathematik), RiderSettings ("Mein Körper" an/aus, PlayerPrefs)
-  Scripts/Menu/     MainMenu (Titel + Streckenauswahl), OptionsMenu (die eine Optionsseite mit Tabs, zur Laufzeit gebaut: im VR-Menü auf dem World-Space-Canvas,
+  Scripts/Menu/     MainMenu (Titel + Liga-/Streckenauswahl mit Pokal-Abzeichen und Bestwerten, Seiten blenden ein), TrackHologram (drehendes Neon-Modell der gewählten Strecke links der Tafel, blendet über; Form aus TrackDefinition.layout), OptionsMenu (die eine Optionsseite mit Tabs, zur Laufzeit gebaut: im VR-Menü auf dem World-Space-Canvas,
                     auf dem Handy als Bildschirm-Overlay – gleich im Hauptmenü und im Pause-Menü), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
   Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
   Scripts/Energy/   EnergyState (testbare Energieregeln), BikeEnergy (Energie pro Bike, Kollisionsschaden, Systemausfall bei 0),
@@ -71,6 +71,7 @@ Assets/HoverRacer/
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog"),
                     ProgressMenu ("HoverRacer/Progress/...": Liga-Fortschritt zurücksetzen / alles freischalten),
                     TrophyProfileMenu ("HoverRacer/Trophy Profile": legt die Pokal-Werte als Asset an bzw. öffnet sie),
+                    TrackModelBaker ("HoverRacer/Bake Track Models for Menu": liest den Spline jeder Katalog-Strecke in TrackDefinition.layout; nach Spline-Änderungen neu ausführen),
                     AudioImportRules (Importeinstellungen der Sound-Files), SoundProfileMenu (HoverRacer > Sound Profile),
                     TrackJsonTools ("HoverRacer/Track JSON": Export/Import), StartGateBuilder ("HoverRacer/Start Gate", "HoverRacer/Torii Gates", "HoverRacer/Ghost")
                     AppIconSetup ("HoverRacer/App Icons/Apply To Player Settings": setzt die Icons aus Icons/ für Standard, iOS und Android inkl. adaptiv)

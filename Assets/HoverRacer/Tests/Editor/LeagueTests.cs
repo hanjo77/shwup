@@ -74,6 +74,30 @@ namespace HoverRacer.Tests
         }
 
         [Test]
+        public void TrackModel_FitsTheSize_AndSkipsGaps()
+        {
+            const int n = 8;
+            var layout = new TrackLayout { closed = true, centre = new Vector3[n], right = new Vector3[n], up = new Vector3[n], road = new bool[n] };
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n;
+                layout.centre[i] = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 100f;
+                layout.right[i] = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 7f;
+                layout.up[i] = Vector3.up;
+                layout.road[i] = i != 3; // a gap around sample 3
+            }
+            Mesh mesh = TrackHologramMesh.Build(layout, 1.6f, 2.5f, 1.5f);
+            try
+            {
+                Assert.That(Mathf.Max(mesh.bounds.size.x, mesh.bounds.size.z), Is.EqualTo(1.6f).Within(0.01f));
+                // 8 segments, 2 touch the gap: 6 road quads = 12 triangles
+                Assert.That(mesh.GetTriangles(0).Length / 3, Is.EqualTo(12));
+                Assert.That(mesh.GetTriangles(1).Length / 3, Is.EqualTo(24), "two walls per road quad");
+            }
+            finally { Object.DestroyImmediate(mesh); }
+        }
+
+        [Test]
         public void TrophyMesh_IsValid()
         {
             Mesh mesh = TrophyMesh.Build(24);

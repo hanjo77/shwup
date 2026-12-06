@@ -105,10 +105,15 @@ namespace HoverRacer.EditorTools
             CreateBikeVisual(bikeStand, bikeMat, bikeGlowMat);
             bikeStand.gameObject.AddComponent<Turntable>();
 
+            // Spinning model of the chosen track, opposite the bike (filled from the baked TrackLayout)
+            var trackModel = new GameObject("Track Model").AddComponent<TrackHologram>();
+            trackModel.transform.position = new Vector3(-2.4f, 1.35f, 3.6f);
+
             // ---------- Menu ----------
             ContentTools.GetOrCreateCatalog(); // tracks and bikes for the track selection
             MainMenu menu = BuildMenu(edgeMat, pylonMat);
             menu.bikeDisplay = bikeStand;
+            menu.trackModel = trackModel;
 
             // ---------- Save ----------
             EditorSceneManager.SaveScene(scene, MenuScenePath);

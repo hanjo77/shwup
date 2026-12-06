@@ -58,6 +58,14 @@ namespace HoverRacer
         [Tooltip("The turntable bike: shows the model of the chosen bike")]
         public Transform bikeDisplay;
 
+        [Header("Track model and fades")]
+        [Tooltip("Spinning model of the chosen track (left of the panel). Created at runtime when empty, mirrored to the bike turntable")]
+        public TrackHologram trackModel;
+        [Tooltip("Fade-in time of a menu page (s)")]
+        [Range(0f, 1f)] public float panelFadeTime = 0.25f;
+        [Tooltip("Fade-in time of the track card (picture, name, texts) when the track or league changes (s)")]
+        [Range(0f, 1f)] public float cardFadeTime = 0.3f;
+
         [Tooltip("Fallback scene for 'Go!' when the content catalog has no tracks (must be in File > Build Profiles)")]
         public string raceScene = "StarterTrack";
 
@@ -84,6 +92,7 @@ namespace HoverRacer
 
         void Start()
         {
+            EnsureTrackModel();
             if (OpenTrackSelectOnLoad)
             {
                 OpenTrackSelectOnLoad = false;
@@ -131,6 +140,45 @@ namespace HoverRacer
             foreach (GameObject p in new[] { mainPanel, trackPanel, optionsPanel })
                 if (p != null) p.SetActive(p == panel);
             if (optionsScreen != null) optionsScreen.SetActive(panel == optionsPanel);
+            if (trackModel != null && panel != trackPanel) trackModel.Hide();
+
+            // Fade the new page in (a CanvasGroup dims everything on it at once)
+            if (panel != null && panelFadeTime > 0f)
+            {
+                if (!panel.TryGetComponent(out fadingPanel)) fadingPanel = panel.AddComponent<CanvasGroup>();
+                fadingPanel.alpha = 0f;
+            }
+        }
+
+        CanvasGroup fadingPanel;
+
+        void LateUpdate()
+        {
+            if (fadingPanel != null && fadingPanel.alpha < 1f)
+                fadingPanel.alpha = Mathf.MoveTowards(fadingPanel.alpha, 1f, Time.unscaledDeltaTime / Mathf.Max(0.01f, panelFadeTime));
+        }
+
+        /// <summary>Lets picture, name and texts of the track card fade in again (after a track or league change).</summary>
+        void FadeCard()
+        {
+            if (cardFadeTime <= 0f) return;
+            foreach (UnityEngine.UI.Graphic g in new UnityEngine.UI.Graphic[] { trackPreview, trackName, trackDescription, trackBest, trackInfo, trackBadge })
+            {
+                if (g == null) continue;
+                g.canvasRenderer.SetAlpha(0f);
+                g.CrossFadeAlpha(1f, cardFadeTime, true);
+            }
+        }
+
+        /// <summary>Menu scenes built before the track model: put one opposite the bike turntable.</summary>
+        void EnsureTrackModel()
+        {
+            if (trackModel != null || FlatMode.IsActive) return;
+            var go = new GameObject("Track Model");
+            go.transform.position = bikeDisplay != null
+                ? new Vector3(-bikeDisplay.position.x, bikeDisplay.position.y + 0.45f, bikeDisplay.position.z)
+                : new Vector3(-2.4f, 1.35f, 3.6f);
+            trackModel = go.AddComponent<TrackHologram>();
         }
 
         public void ShowMain() => ShowPanel(mainPanel);
@@ -149,6 +197,7 @@ namespace HoverRacer
         public void ChangeLeague(int direction)
         {
             RaceSelection.LeagueIndex += direction;
+            FadeCard();
             if (LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex) && !ChosenTrackUnlocked) SelectFurthestUnlockedTrack();
             RefreshTrackSelect();
         }
@@ -170,6 +219,7 @@ namespace HoverRacer
         public void ChangeTrack(int direction)
         {
             RaceSelection.TrackIndex += direction;
+            FadeCard();
             RefreshTrackSelect();
         }
 
@@ -208,6 +258,7 @@ namespace HoverRacer
                     : trackOpen ? Color.white : new Color(1f, 1f, 1f, lockedPreviewAlpha);
             }
             RefreshRecord(track, trackOpen);
+            if (trackModel != null) trackModel.Show(track, !trackOpen);
             if (trackPreviewMissing != null) trackPreviewMissing.gameObject.SetActive(preview == null);
             if (trackName != null) trackName.text = track != null ? track.DisplayName.ToUpperInvariant() : Localization.Get("track.empty");
             if (trackDescription != null)
