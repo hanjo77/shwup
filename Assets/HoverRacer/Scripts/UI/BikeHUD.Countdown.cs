@@ -16,9 +16,10 @@ namespace HoverRacer
         [Range(40, 240)] public int countdownSizePhone = 120;
         [Tooltip("Height of the call above the middle of the HUD (design units)")]
         public float countdownHeight = 80f;
-        public Color countdownReadyColor = new Color(1f, 0.15f, 0.75f);
-        public Color countdownSetColor = new Color(1f, 0.85f, 0.1f);
-        public Color countdownGoColor = new Color(0.1f, 0.95f, 0.6f);
+        [Tooltip("Colours of the three calls: almost the BRIGHT red, yellow and green of the ZX Spectrum")]
+        public Color countdownReadyColor = new Color(1f, 0.1f, 0.08f);
+        public Color countdownSetColor = new Color(1f, 0.95f, 0.08f);
+        public Color countdownGoColor = new Color(0.1f, 1f, 0.12f);
         [Tooltip("How much bigger a call starts before it settles (0.5 = 150 %)")]
         [Range(0f, 1.5f)] public float countdownPop = 0.6f;
 

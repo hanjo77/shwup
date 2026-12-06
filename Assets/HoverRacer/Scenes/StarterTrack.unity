@@ -3026,9 +3026,9 @@ MonoBehaviour:
   countdownSize: 190
   countdownSizePhone: 120
   countdownHeight: 80
-  countdownReadyColor: {r: 1, g: 0.15, b: 0.75, a: 1}
-  countdownSetColor: {r: 1, g: 0.85, b: 0.1, a: 1}
-  countdownGoColor: {r: 0.1, g: 0.95, b: 0.6, a: 1}
+  countdownReadyColor: {r: 1, g: 0.1, b: 0.08, a: 1}
+  countdownSetColor: {r: 1, g: 0.95, b: 0.08, a: 1}
+  countdownGoColor: {r: 0.1, g: 1, b: 0.12, a: 1}
   countdownPop: 0.6
   bike: {fileID: 304779449}
   race: {fileID: 844064768}
