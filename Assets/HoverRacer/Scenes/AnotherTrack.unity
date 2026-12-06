@@ -2016,7 +2016,7 @@ Transform:
   m_GameObject: {fileID: 848496695}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.4, z: 0}
+  m_LocalPosition: {x: 0, y: 0.45, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3182,6 +3182,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ee8c3fa7e26fb946a5e2b547ca5e89f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  countdownSize: 190
+  countdownSizePhone: 120
+  countdownHeight: 80
+  countdownReadyColor: {r: 1, g: 0.1, b: 0.08, a: 1}
+  countdownSetColor: {r: 1, g: 0.95, b: 0.08, a: 1}
+  countdownGoColor: {r: 0.1, g: 1, b: 0.12, a: 1}
+  countdownPop: 0.6
   bike: {fileID: 1002233994}
   race: {fileID: 1754486762}
   input: {fileID: 1002233992}
@@ -3199,6 +3206,11 @@ MonoBehaviour:
   phoneValueRowLandscape: 150
   phoneBarLengthLandscape: 400
   barOpacity: 0.6
+  currentNumberScale: 1.6
+  podiumColors:
+  - {r: 1, g: 0.82, b: 0.2, a: 1}
+  - {r: 0.8, g: 0.84, b: 0.9, a: 1}
+  - {r: 0.85, g: 0.5, b: 0.25, a: 1}
   barStart: {r: 1, g: 0.1, b: 0.1, a: 1}
   barEnd: {r: 0.1, g: 0.95, b: 0.2, a: 1}
   energySegments: []
@@ -5836,6 +5848,10 @@ MonoBehaviour:
   gridLaneOffset: 3.5
   gridDistanceBeforeLine: 8
   bikeCollisions: 1
+  startCountdown: 1
+  countdownLeadIn: 1.5
+  countdownStep: 1
+  countdownGoShown: 1
   stopDeceleration: 3
   winnerHonourLap: 1
   honourLapSpeed: 0.55

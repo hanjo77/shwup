@@ -17,6 +17,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/HoverRacer/Scenes/AnotherTrack.unity
     guid: df08a22981e668542bc102f5a095a83c
+  - enabled: 1
+    path: Assets/HoverRacer/Scenes/SunsetLagoon.unity
+    guid: e62915c18f24da24c945a9d1d846e432
+  - enabled: 1
+    path: Assets/HoverRacer/Scenes/AuroraCanyon.unity
+    guid: b8efc8ca74af9984db45e1a05a611caa
+  - enabled: 1
+    path: Assets/HoverRacer/Scenes/MagmaCore.unity
+    guid: dceb3e75daa92c94781c791dfe2ff82f
+  - enabled: 1
+    path: Assets/HoverRacer/Scenes/DesertMirage.unity
+    guid: 9f72711489199fe47912f403955c39f2
+  - enabled: 1
+    path: Assets/HoverRacer/Scenes/NeonSkyline.unity
+    guid: 0c09a24cb3dc2d940bb9b2b647eae03a
+  - enabled: 1
+    path: Assets/HoverRacer/Scenes/GlacierKnot.unity
+    guid: 43364929da3e3a94f847b2c3aab65381
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 20292c5a9e48e42a28890ab01584ae59, type: 2}
     UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 454e50f3ee5ab4d32b0463c3b2c2a9fe, type: 2}

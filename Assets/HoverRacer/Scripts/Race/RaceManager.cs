@@ -54,9 +54,11 @@ namespace HoverRacer
         [Tooltip("Every bike slows down by this much (m/s², on top of its drag) after its last lap until it stands still. " +
                  "Gentle values (2-4) are easiest on the stomach in VR. 0 = bikes only roll out")]
         [Min(0f)] public float stopDeceleration = 3f;
-        [Tooltip("The winner drives one more calm lap (no timing, no extras) before it stops. " +
-                 "If you won, you drive it yourself - the game never steers your bike")]
+        [Tooltip("The winner drives one more calm lap (no timing, no extras) before it stops")]
         public bool winnerHonourLap = true;
+        [Tooltip("If you won, the autopilot drives your honour lap (also in VR, like an autopilot extra) and you just enjoy the view. " +
+                 "Off = you drive it yourself at the capped speed")]
+        public bool honourLapAutopilot = true;
         [Tooltip("Top speed on the honour lap, as a share of the bike's top speed")]
         [Range(0.2f, 1f)] public float honourLapSpeed = 0.55f;
         [Tooltip("Bikes that finished drive through all others like ghosts, so nobody crashes into a bike standing after the line")]
@@ -490,10 +492,15 @@ namespace HoverRacer
             Position = RegisterFinish();
             if (input != null)
             {
-                // The player's bike is never steered by the game: on the honour lap you drive yourself (speed capped),
-                // otherwise the bike rolls out and gently comes to a stop (steering and brake still work)
+                // Winner: honour lap at capped speed, driven by the autopilot (or by yourself when that is off).
+                // Otherwise the bike rolls out and gently comes to a stop (steering and brake still work)
                 OnHonourLap = winnerHonourLap && Position == 1;
                 BikeFinished(bike, input, OnHonourLap);
+                if (OnHonourLap && honourLapAutopilot && bike != null)
+                {
+                    if (!bike.TryGetComponent(out AutopilotDriver pilot)) pilot = bike.gameObject.AddComponent<AutopilotDriver>();
+                    pilot.EngageUntilStopped(); // keeps steering along the track while the bike stops after the lap
+                }
             }
             if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime);
         }

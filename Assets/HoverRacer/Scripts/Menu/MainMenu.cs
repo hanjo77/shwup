@@ -151,7 +151,13 @@ namespace HoverRacer
             }
             if (trackPreviewMissing != null) trackPreviewMissing.gameObject.SetActive(preview == null);
             if (trackName != null) trackName.text = track != null ? track.DisplayName.ToUpperInvariant() : Localization.Get("track.empty");
-            if (trackDescription != null) trackDescription.text = track != null ? track.Description : "";
+            if (trackDescription != null)
+            {
+                string label = track != null ? track.DifficultyLabel : "";
+                string description = track != null ? track.Description : "";
+                trackDescription.text = string.IsNullOrEmpty(label) ? description
+                    : string.IsNullOrEmpty(description) ? label : label + "  ·  " + description;
+            }
             if (trackInfo != null)
             {
                 int laps = track != null ? track.Laps : RaceSettings.Laps;

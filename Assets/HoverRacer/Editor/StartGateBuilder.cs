@@ -127,7 +127,7 @@ namespace HoverRacer.EditorTools
             }
         }
 
-        static StartFinishGate AddToScene()
+        internal static StartFinishGate AddToScene()
         {
             var existing = Object.FindFirstObjectByType<StartFinishGate>();
             if (existing != null) return existing;

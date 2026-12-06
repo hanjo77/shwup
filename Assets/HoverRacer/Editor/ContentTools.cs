@@ -63,7 +63,7 @@ namespace HoverRacer.EditorTools
         }
 
         /// <summary>Track Definition for a scene (Content/Tracks/&lt;scene&gt;.asset), created if missing.</summary>
-        static TrackDefinition GetOrCreateTrack(string sceneName)
+        internal static TrackDefinition GetOrCreateTrack(string sceneName)
         {
             EnsureFolder(TrackDir);
             string path = TrackDir + "/" + sceneName + ".asset";
@@ -129,6 +129,12 @@ namespace HoverRacer.EditorTools
                 Debug.LogWarning("[HoverRacer] No Scene view open - no preview picture taken. Assign one by hand in the Track Definition.");
                 return null;
             }
+            return CapturePreview(cam, path);
+        }
+
+        /// <summary>Renders <paramref name="cam"/> into a 16:9 PNG at <paramref name="path"/> and imports it as a texture.</summary>
+        internal static Texture2D CapturePreview(Camera cam, string path)
+        {
 
             var rt = RenderTexture.GetTemporary(PreviewWidth, PreviewHeight, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             RenderTexture previousTarget = cam.targetTexture, previousActive = RenderTexture.active;

@@ -1,0 +1,364 @@
+using System.IO;
+using Unity.Mathematics;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.Splines;
+using static HoverRacer.EditorTools.StarterSceneBuilder;
+
+namespace HoverRacer.EditorTools
+{
+    /// <summary>
+    /// Menu "HoverRacer/New Tracks": builds the preset tracks of <see cref="TrackPresets"/> (two sets of easy, medium, hard)
+    /// as complete, playable scenes. Each scene starts as a copy of the starter scene (bike, VR rig, HUD, race logic,
+    /// AI opponents), then gets its own spline, sections, pads, colours, sky, light, fog and scenery,
+    /// and is registered in the Content Catalog with a preview picture and a track JSON export.
+    ///
+    /// What is yours afterwards: the scene (edit the spline and sections freely - but "Build" again overwrites it),
+    /// and the theme folder Content/Tracks/&lt;Scene&gt;/ (materials + Sky.png: created only when missing, never overwritten).
+    /// After moving knots, "Rebuild Scenery of Open Track" puts palms/crystals/rings along the new path again.
+    /// </summary>
+    public static class TrackPresetBuilder
+    {
+        const string Menu = "HoverRacer/New Tracks/";
+
+        [MenuItem(Menu + "Build Sunset Lagoon (easy)", priority = 60)]
+        static void BuildEasy() => BuildWithDialog(TrackPresets.All[0]);
+
+        [MenuItem(Menu + "Build Aurora Canyon (medium)", priority = 61)]
+        static void BuildMedium() => BuildWithDialog(TrackPresets.All[1]);
+
+        [MenuItem(Menu + "Build Magma Core (hard)", priority = 62)]
+        static void BuildHard() => BuildWithDialog(TrackPresets.All[2]);
+
+        [MenuItem(Menu + "Build Desert Mirage (easy, 1 crossing)", priority = 64)]
+        static void BuildEasyCrossing() => BuildWithDialog(TrackPresets.All[3]);
+
+        [MenuItem(Menu + "Build Neon Skyline (medium, 2 crossings)", priority = 65)]
+        static void BuildMediumCrossing() => BuildWithDialog(TrackPresets.All[4]);
+
+        [MenuItem(Menu + "Build Glacier Knot (hard, 3 crossings)", priority = 66)]
+        static void BuildHardCrossing() => BuildWithDialog(TrackPresets.All[5]);
+
+        [MenuItem(Menu + "Build All", priority = 67)]
+        static void BuildAll()
+        {
+            string names = string.Join(", ", System.Array.ConvertAll(TrackPresets.All, p => p.displayName));
+            if (!EditorUtility.DisplayDialog("New Tracks",
+                    $"Builds {names} as new scenes (existing ones with these names are replaced) " +
+                    "and adds them to the track menu.", "Build", "Cancel")) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            foreach (TrackPreset preset in TrackPresets.All) Build(preset);
+        }
+
+        [MenuItem(Menu + "Rebuild Scenery of Open Track", priority = 80)]
+        static void RebuildSceneryMenu()
+        {
+            Scene scene = EditorSceneManager.GetActiveScene();
+            TrackPreset preset = TrackPresets.Find(scene.name);
+            var track = Object.FindFirstObjectByType<TrackGenerator>();
+            if (preset == null || track == null)
+            {
+                EditorUtility.DisplayDialog("New Tracks", "Open one of the preset track scenes (see HoverRacer/New Tracks) first.", "OK");
+                return;
+            }
+            track.Rebuild();
+            ApplyLook(preset, track);
+            EditorSceneManager.MarkSceneDirty(scene);
+            Debug.Log($"[HoverRacer] Scenery of {preset.displayName} rebuilt along the current spline. Save the scene to keep it.");
+        }
+
+        [MenuItem(Menu + "Retake Preview of Open Track", priority = 81)]
+        static void RetakePreviewMenu()
+        {
+            Scene scene = EditorSceneManager.GetActiveScene();
+            var track = Object.FindFirstObjectByType<TrackGenerator>();
+            TrackDefinition def = ContentTools.GetOrCreateCatalog().FindTrackByScene(scene.name);
+            if (track == null || def == null)
+            {
+                EditorUtility.DisplayDialog("New Tracks", "Open a track scene that is in the Content Catalog first.", "OK");
+                return;
+            }
+            Texture2D preview = RenderPreview(track, $"{ContentTools.TrackDir}/{scene.name}_Preview.png");
+            if (preview == null) return;
+            def.preview = preview;
+            EditorUtility.SetDirty(def);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[HoverRacer] New preview for {def.displayName} (from behind the start line).");
+        }
+
+        static void BuildWithDialog(TrackPreset preset)
+        {
+            string path = ScenePathOf(preset);
+            if (File.Exists(path) && !EditorUtility.DisplayDialog("New Tracks",
+                    $"{path} exists already. Build it again? Your changes in that scene are lost " +
+                    $"(the materials and the sky in Content/Tracks/{preset.sceneName} are kept).", "Rebuild", "Cancel")) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Build(preset);
+        }
+
+        static string ScenePathOf(TrackPreset preset) => $"{SceneDir}/{preset.sceneName}.unity";
+        internal static string ThemeDir(TrackPreset preset) => $"{ContentTools.TrackDir}/{preset.sceneName}";
+
+        // ======================================================================== Build
+
+        static void Build(TrackPreset preset)
+        {
+            if (!File.Exists(ScenePath))
+            {
+                EditorUtility.DisplayDialog("New Tracks", "The starter scene is missing - run 'HoverRacer/Build Starter Scene' once first. " +
+                                                          "The new tracks start as a copy of it (bike, rig, HUD, race logic, opponents).", "OK");
+                return;
+            }
+
+            // 1. Copy the starter scene, so the new track has the same bike, rig, HUD, race logic and opponents
+            string path = ScenePathOf(preset);
+            AssetDatabase.DeleteAsset(path);
+            if (!AssetDatabase.CopyAsset(ScenePath, path))
+            {
+                Debug.LogError($"[HoverRacer] Could not copy {ScenePath} to {path}");
+                return;
+            }
+            Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+
+            var track = Object.FindFirstObjectByType<TrackGenerator>();
+            if (track == null)
+            {
+                Debug.LogError("[HoverRacer] The starter scene has no TrackGenerator - rebuild it with 'HoverRacer/Build Starter Scene'.");
+                return;
+            }
+
+            // 2. Track shape, pads and race start
+            ApplyGeometry(preset, track, out int loopKnots);
+            ApplyPads(preset, track, loopKnots);
+            var race = Object.FindFirstObjectByType<RaceManager>();
+            if (race != null) race.startT = 0f;
+
+            // 3. Look: materials, sky, light, fog, scenery, start gate
+            ApplyLook(preset, track);
+
+            // 4. Save, list in the build and in the track menu, export the JSON
+            EditorSceneManager.SaveScene(scene);
+            AddSceneToBuildSettings(path, false);
+            Register(preset, track);
+            EditorSceneManager.SaveScene(scene);
+            TrackJsonTools.Export(preset.sceneName);
+            AssetDatabase.SaveAssets();
+            Selection.activeGameObject = track.gameObject;
+            Debug.Log($"[HoverRacer] Built {preset.displayName} ({preset.difficulty}): {path}, {track.Length:0} m. Press Play to drive it.");
+        }
+
+        /// <summary>Spline knots (auto-smooth), one section per knot, optional loop.</summary>
+        static void ApplyGeometry(TrackPreset preset, TrackGenerator track, out int loopKnots)
+        {
+            track.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            track.transform.localScale = Vector3.one;
+
+            Spline spline = track.Spline;
+            spline.Clear();
+            track.sections.Clear();
+            foreach (PresetKnot k in preset.knots)
+            {
+                spline.Add(new BezierKnot((float3)k.position), TangentMode.AutoSmooth);
+                track.sections.Add(new TrackSection { width = k.width, bank = k.bank, arc = k.arc, wallHeight = k.wallHeight });
+            }
+            spline.Closed = true;
+
+            loopKnots = 0;
+            if (preset.loopAfterKnot >= 0 && preset.loop != null)
+                loopKnots = LoopTool.InsertLoop(track, preset.loopAfterKnot, preset.loop.Clone(), preset.loopWidth, preset.loopArc,
+                    track.sections[preset.loopAfterKnot].wallHeight);
+
+            EditorUtility.SetDirty(track.Container);
+            EditorUtility.SetDirty(track);
+            track.Rebuild();
+        }
+
+        /// <summary>Pad rows at the preset's knot positions (knot indices behind a loop are shifted by its knots).</summary>
+        static void ApplyPads(TrackPreset preset, TrackGenerator track, int loopKnots)
+        {
+            var pads = track.GetComponent<PickupPadTrack>();
+            if (pads == null) pads = track.gameObject.AddComponent<PickupPadTrack>();
+            pads.rows.Clear();
+            foreach (PresetPads row in preset.pads)
+            {
+                float knot = row.knot;
+                if (preset.loopAfterKnot >= 0 && knot >= preset.loopAfterKnot + 1) knot += loopKnots;
+                float t = track.Spline.ConvertIndexUnit(knot, PathIndexUnit.Knot, PathIndexUnit.Normalized);
+                var padRow = new PadRow { t = t, count = row.items.Length, lateral = 0f };
+                padRow.items.AddRange(row.items);
+                pads.rows.Add(padRow);
+            }
+            EditorUtility.SetDirty(pads);
+        }
+
+        // ======================================================================== Look
+
+        static void ApplyLook(TrackPreset preset, TrackGenerator track)
+        {
+            TrackTheme th = preset.theme;
+            string dir = ThemeDir(preset);
+            EnsureFolder(dir);
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            Texture2D grid = GetOrCreateGridTexture();
+
+            // Materials of this track: created once, then yours (the builder never overwrites them)
+            Material road = ThemeMaterial(dir, "Road", lit, th.roadBase, th.roadGlow, grid, new Vector2(4f, 1f), 0.75f, 0.4f, true);
+            Material edge = ThemeMaterial(dir, "Edge", lit, th.edgeGlow * 0.1f, th.edgeGlow, null, Vector2.one, 0.5f, 0f, true);
+            Material ground = ThemeMaterial(dir, "Ground", lit, th.groundBase, th.groundGlow, grid, Vector2.one * th.groundTiling, th.groundSmoothness, 0f, false);
+            var mats = new TrackScenery.Materials
+            {
+                neon = ThemeMaterial(dir, "Neon", lit, th.propNeon * 0.1f, th.propNeon, null, Vector2.one, 0.5f, 0f, false),
+                neon2 = ThemeMaterial(dir, "Neon2", lit, th.propNeon2 * 0.1f, th.propNeon2, null, Vector2.one, 0.5f, 0f, false),
+                body = ThemeMaterial(dir, "Body", lit, th.propBody, th.propNeon * 0.05f, null, Vector2.one, 0.6f, 0.3f, false),
+            };
+            track.GetComponent<MeshRenderer>().sharedMaterials = new[] { road, edge };
+
+            // Sky, fog, ambient light, sun
+            Material sky = TrackSky.GetOrCreate(dir, th);
+            RenderSettings.skybox = sky;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = th.ambient;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = th.fog;
+            RenderSettings.fogDensity = th.fogDensity;
+            foreach (Camera cam in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                cam.clearFlags = CameraClearFlags.Skybox;
+                cam.backgroundColor = th.fog;
+            }
+            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (light.type != LightType.Directional) continue;
+                light.color = th.lightColor;
+                light.intensity = th.lightIntensity;
+                light.shadows = LightShadows.None; // Quest-friendly
+                light.transform.rotation = Quaternion.LookRotation(-TrackSky.SunDirection(th));
+            }
+
+            // Scenery (the old "Decoration" with pylons is replaced) and the optional torii row
+            foreach (ToriiRow old in Object.FindObjectsByType<ToriiRow>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Object.DestroyImmediate(old.gameObject);
+            TrackScenery.Build(track, th, ground, mats);
+            if (preset.toriiSpacing > 0f)
+            {
+                var row = new GameObject("Torii Row").AddComponent<ToriiRow>();
+                row.track = track;
+                row.spacing = preset.toriiSpacing;
+                row.bodyMaterial = mats.body;
+                row.neonMaterial = mats.neon2;
+                row.Rebuild();
+            }
+
+            // Start gate in the track's colours (material overrides on the prefab instance; the prefab stays magenta)
+            StartFinishGate gate = Object.FindFirstObjectByType<StartFinishGate>();
+            if (gate == null) gate = StartGateBuilder.AddToScene();
+            if (gate != null)
+            {
+                // Matched by name, so it also works when the prefab was built with older material names
+                foreach (Renderer r in gate.GetComponentsInChildren<Renderer>(true))
+                {
+                    Material[] shared = r.sharedMaterials;
+                    bool changed = false;
+                    for (int i = 0; i < shared.Length; i++)
+                    {
+                        string n = shared[i] != null ? shared[i].name : "";
+                        if (n == "Pylon" || n.StartsWith("Gate_Neon")) { shared[i] = mats.neon; changed = true; }
+                        else if (n == "Gate_Lacquer") { shared[i] = mats.body; changed = true; }
+                    }
+                    if (!changed) continue;
+                    r.sharedMaterials = shared;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+                }
+                gate.Refresh();
+            }
+        }
+
+        /// <summary>Like StarterSceneBuilder.GetOrCreateMaterial, but in the track's own folder and never overwritten.</summary>
+        static Material ThemeMaterial(string dir, string name, Shader shader, Color baseColor, Color emission, Texture2D map,
+            Vector2 tiling, float smoothness, float metallic, bool doubleSided)
+        {
+            string path = $"{dir}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null) return mat;
+
+            mat = new Material(shader);
+            mat.SetColor("_BaseColor", baseColor);
+            mat.SetFloat("_Smoothness", smoothness);
+            mat.SetFloat("_Metallic", metallic);
+            if (map != null)
+            {
+                mat.SetTexture("_BaseMap", map);
+                mat.SetTextureScale("_BaseMap", tiling);
+            }
+            if (emission.maxColorComponent > 0f)
+            {
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", emission);
+                if (map != null) mat.SetTexture("_EmissionMap", map); // only the grid lines glow
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // "None" leaves the material dark in Unity 6.3
+            }
+            if (doubleSided) mat.SetFloat("_Cull", 0f);
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
+        // ======================================================================== Catalog + preview
+
+        static void Register(TrackPreset preset, TrackGenerator track)
+        {
+            ContentCatalog catalog = ContentTools.GetOrCreateCatalog();
+            TrackDefinition def = ContentTools.GetOrCreateTrack(preset.sceneName);
+            // Only fill in what is empty, so names, descriptions and laps you changed by hand stay
+            if (string.IsNullOrEmpty(def.id)) def.id = preset.id;
+            if (string.IsNullOrEmpty(def.nameKey)) def.nameKey = preset.nameKey;
+            if (string.IsNullOrEmpty(def.descriptionKey)) def.descriptionKey = preset.descriptionKey;
+            if (def.difficulty == TrackDifficulty.None) def.difficulty = preset.difficulty;
+            def.displayName = preset.displayName;
+            def.sceneName = preset.sceneName;
+
+            Texture2D preview = RenderPreview(track, $"{ContentTools.TrackDir}/{preset.sceneName}_Preview.png");
+            if (preview != null) def.preview = preview;
+            EditorUtility.SetDirty(def);
+
+            if (!catalog.tracks.Contains(def))
+            {
+                catalog.tracks.Add(def);
+                EditorUtility.SetDirty(catalog);
+            }
+        }
+
+        /// <summary>
+        /// Preview picture from a temporary camera (no Scene view needed): high behind the start line, looking along the
+        /// track towards the horizon, so the picture shows the road, the scenery and the track's own sky.
+        /// </summary>
+        static Texture2D RenderPreview(TrackGenerator track, string path)
+        {
+            TrackFrame start = track.GetWorldFrame(0f);
+            TrackFrame ahead = track.GetWorldFrame(Mathf.Clamp01(160f / Mathf.Max(1f, track.Length)));
+            Vector3 back = new Vector3(start.forward.x, 0f, start.forward.z).normalized;
+            var go = new GameObject("Preview Camera (temporary)");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                cam.clearFlags = CameraClearFlags.Skybox;
+                cam.fieldOfView = 55f;
+                cam.nearClipPlane = 0.5f;
+                cam.farClipPlane = 5000f;
+                cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+                Vector3 eye = start.position - back * 45f + Vector3.up * 22f;
+                go.transform.position = eye;
+                go.transform.rotation = Quaternion.LookRotation(ahead.position + Vector3.up * 12f - eye);
+                return ContentTools.CapturePreview(cam, path);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+    }
+}

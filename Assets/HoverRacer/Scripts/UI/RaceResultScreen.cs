@@ -24,6 +24,13 @@ namespace HoverRacer
         public Color bravoColor = new Color(0.1f, 0.9f, 1f);
         public Color pfuiColor = new Color(1f, 0.15f, 0.75f);
 
+        [Header("Desktop placement (VR keeps the fixed spot above the cockpit)")]
+        [Tooltip("Desktop only: distance of the panel from the camera (m). It is put where the desktop camera looks when it appears, " +
+                 "so it stays centred whatever camera position and view pitch the scene uses")]
+        [Min(0.3f)] public float desktopDistance = 1.9f;
+        [Tooltip("Desktop only: how far above the centre of the view the panel sits (degrees)")]
+        [Range(-30f, 30f)] public float desktopRaise = 4f;
+
         bool bravo;
         float shownAt = -1f;
 
@@ -53,8 +60,22 @@ namespace HoverRacer
             var frame = panel.GetComponent<Outline>();
             if (frame != null) frame.effectColor = main;
 
+            if (!FlatMode.IsActive && !XRSettings.isDeviceActive) PlaceInDesktopView();
             panel.SetActive(true);
             shownAt = Time.time;
+        }
+
+        /// <summary>
+        /// Desktop: moves the panel into the middle of the camera's view (it stays a child of the bike, so it rides along).
+        /// In VR the head moves freely, so there the panel keeps its fixed place above the cockpit.
+        /// </summary>
+        void PlaceInDesktopView()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Transform c = cam.transform;
+            Vector3 dir = Quaternion.AngleAxis(-desktopRaise, c.right) * c.forward;
+            transform.SetPositionAndRotation(c.position + dir * desktopDistance, Quaternion.LookRotation(dir, c.up));
         }
 
         void Update()
