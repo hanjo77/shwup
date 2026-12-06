@@ -139,12 +139,19 @@ namespace HoverRacer
         {
             var result = new UnlockResult();
             // Track not in the catalog (e.g. a test scene) or no leagues: no progress, nothing shown
-            if (league == null || track == null || Catalog == null) return result;
+            if (league == null || track == null || Catalog == null)
+            {
+                Debug.Log($"[HoverRacer] Race result not recorded: league={(league != null ? league.Id : "none")}, " +
+                          $"track={(track != null ? track.Id : "not in the Content Catalog")}");
+                return result;
+            }
             result.neededPlace = league.UnlockPlace(Catalog);
             result.qualified = LeagueRules.Qualifies(position, result.neededPlace);
             List<string> ids = TrackIds();
             HashSet<string> qualified = Qualified(league);
             result.alreadyQualified = qualified.Contains(track.Id);
+            Debug.Log($"[HoverRacer] Race result: place {position} on '{track.Id}' in league '{league.Id}' " +
+                      $"(needed: {result.neededPlace}, qualified: {result.qualified}, already before: {result.alreadyQualified})");
             if (!result.qualified || result.alreadyQualified) return result; // nothing new
             qualified.Add(track.Id);
 
@@ -152,6 +159,7 @@ namespace HoverRacer
             bool nextLeagueWasOpen = leagueIndex >= 0 && IsLeagueUnlocked(leagueIndex + 1);
             PlayerPrefs.SetString(Key(league), string.Join(Separator.ToString(), qualified));
             PlayerPrefs.Save();
+            Debug.Log($"[HoverRacer] Saved progress of league '{league.Id}': {string.Join(", ", qualified)}");
 
             result.leagueCleared = LeagueRules.IsLeagueCleared(ids, qualified);
             int next = LeagueRules.NextTrack(ids, ids.IndexOf(track.Id));
