@@ -26,6 +26,10 @@ namespace HoverRacer
         public float stageDepth = 0.6f;
         [Tooltip("Share of the free area the bike or track may fill")]
         [Range(0.3f, 1f)] public float fill = 0.85f;
+        [Tooltip("Moves the bike inside the stage, as a share of the stage size (x right, y up)")]
+        public Vector2 bikeOffset = new Vector2(0f, -0.12f);
+        [Tooltip("Moves the track model inside the stage, as a share of the stage size (x right, y up)")]
+        public Vector2 trackOffset = Vector2.zero;
 
         [Header("Bike / track swap")]
         [Tooltip("Seconds the new bike is shown on the track page after a bike change")]
@@ -175,7 +179,10 @@ namespace HoverRacer
             float fit = Mathf.Min(stageSize.x / across, stageSize.y / Mathf.Max(0.01f, bikeSize.y));
             float ease = Mathf.SmoothStep(0f, 1f, bikePop);
             bike.localScale = bikeStartScale * (fit * ease);
-            bike.position = stagePoint - c.up * (bikeCentre.y * fit);
+            // Spin around the middle of the model, not around the stand's origin (often at the nose or the rear):
+            // the model's centre, turned with the stand, lands on the stage point every frame
+            Vector3 target = stagePoint + c.right * (bikeOffset.x * stageSize.x) + c.up * (bikeOffset.y * stageSize.y);
+            bike.position = target - bike.rotation * (bikeCentre * fit);
         }
 
         void UpdateTrack(Vector3 stagePoint, Vector2 stageSize, bool roomy)
@@ -197,7 +204,8 @@ namespace HoverRacer
             // The tilted model is about as wide as its size and a bit more than half as high
             float size = Mathf.Max(0.1f, trackModel.size);
             float fit = Mathf.Min(stageSize.x / size, stageSize.y / (size * 0.75f));
-            trackModel.transform.position = stagePoint;
+            trackModel.transform.position = stagePoint + Camera.main.transform.right * (trackOffset.x * stageSize.x)
+                                            + Camera.main.transform.up * (trackOffset.y * stageSize.y);
             trackModel.transform.localScale = Vector3.one * fit;
         }
 
