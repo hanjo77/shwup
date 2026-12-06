@@ -106,8 +106,9 @@ namespace HoverRacer.EditorTools
         // ------------------------------------------------------------------ Easy
 
         /// <summary>
-        /// Easy: wide (20 m), almost flat (6 m of height in total), soft banks up to 12°, turn radius 80 m and more,
-        /// one gentle S-bend. Retro sunset over a dark lagoon, neon palms along the road. About 1.7 km.
+        /// Easy: wide (20 m), almost flat (6 m of height in total), soft banks up to 15°. Long start straight, a fast
+        /// S-bend, a wide hairpin (radius about 55 m, slightly dished) and a double right onto the straight.
+        /// Retro sunset over a dark lagoon, neon palms along the road. About 1.7 km.
         /// </summary>
         static TrackPreset SunsetLagoon()
         {
@@ -119,24 +120,54 @@ namespace HoverRacer.EditorTools
             };
             p.knots.AddRange(new[]
             {
-                new PresetKnot(0, 0, 0, 20, wallHeight: 1.6f),            // 0 start/finish
-                new PresetKnot(0, 0, 210, 20, wallHeight: 1.6f),          // 1 long start straight
-                new PresetKnot(49, 2, 343, 20, 10, wallHeight: 1.6f),     // 2 first right-hander
-                new PresetKnot(182, 6, 406, 20, 6, wallHeight: 1.6f),     // 3 crest by the sea
-                new PresetKnot(329, 6, 371, 20, 10, wallHeight: 1.6f),    // 4
-                new PresetKnot(399, 3, 245, 22, 12, 20, 1.6f),            // 5 slightly dished turn
-                new PresetKnot(367, 1, 119, 20, -8, wallHeight: 1.6f),    // 6 S-bend (left)
-                new PresetKnot(399, 0, -28, 20, 10, wallHeight: 1.6f),    // 7
-                new PresetKnot(343, 0, -175, 20, 10, wallHeight: 1.6f),   // 8
-                new PresetKnot(196, 0, -231, 20, 8, wallHeight: 1.6f),    // 9 back straight
-                new PresetKnot(63, 0, -168, 20, 6, wallHeight: 1.6f),     // 10 last turn onto the start straight
+                new PresetKnot(0, 0, 0, 20, 0, 0, 1.6f),                      // 0
+                new PresetKnot(0, 0.1f, 25, 20, 0, 0, 1.6f),                  // 1
+                new PresetKnot(0, 0.6f, 100, 20, 0, 0, 1.6f),                 // 2
+                new PresetKnot(0, 1, 175, 20, 0, 0, 1.6f),                    // 3
+                new PresetKnot(0, 1.2f, 200, 20, 0, 0, 1.6f),                 // 4
+                new PresetKnot(14.7f, 1.5f, 255, 20, 8, 0, 1.6f),             // 5
+                new PresetKnot(55, 1.8f, 295.3f, 20, 4, 0, 1.6f),             // 6
+                new PresetKnot(76.7f, 2, 307.8f, 20, 0, 0, 1.6f),             // 7
+                new PresetKnot(107, 2.3f, 325.3f, 20, 0, 0, 1.6f),            // 8
+                new PresetKnot(135.7f, 2.7f, 351.6f, 20, -9, 0, 1.6f),        // 9
+                new PresetKnot(150.6f, 3, 387.6f, 20, -5, 0, 1.6f),           // 10
+                new PresetKnot(164, 3.4f, 421.4f, 20, 9, 0, 1.6f),            // 11
+                new PresetKnot(189.8f, 3.7f, 447.1f, 20, 9, 0, 1.6f),         // 12
+                new PresetKnot(223.6f, 4.1f, 460.6f, 20, 5, 0, 1.6f),         // 13
+                new PresetKnot(248.2f, 4.3f, 464.9f, 20, 0, 0, 1.6f),         // 14
+                new PresetKnot(332.7f, 5.1f, 479.8f, 20, 0, 0, 1.6f),         // 15
+                new PresetKnot(357.3f, 5.3f, 484.2f, 20, 0, 0, 1.6f),         // 16
+                new PresetKnot(387.2f, 5.6f, 481.5f, 22, 14, 20, 1.6f),       // 17
+                new PresetKnot(411.8f, 5.9f, 464.3f, 22, 14, 20, 1.6f),       // 18
+                new PresetKnot(424.5f, 5.9f, 437.1f, 22, 14, 20, 1.6f),       // 19
+                new PresetKnot(421.9f, 5.8f, 407.2f, 22, 14, 20, 1.6f),       // 20
+                new PresetKnot(404.7f, 5.7f, 382.6f, 22, 14, 20, 1.6f),       // 21
+                new PresetKnot(377.5f, 5.6f, 369.9f, 22, 7, 20, 1.6f),        // 22
+                new PresetKnot(352.9f, 5.5f, 365.6f, 20, 0, 0, 1.6f),         // 23
+                new PresetKnot(313.5f, 5.3f, 358.6f, 20, 0, 0, 1.6f),         // 24
+                new PresetKnot(288.8f, 5.2f, 354.3f, 20, 0, 0, 1.6f),         // 25
+                new PresetKnot(232.6f, 4.9f, 328, 20, -7, 0, 1.6f),           // 26
+                new PresetKnot(196.9f, 4.2f, 277.2f, 20, -7, 0, 1.6f),        // 27
+                new PresetKnot(191.5f, 3.5f, 215.3f, 20, -4, 0, 1.6f),        // 28
+                new PresetKnot(195.9f, 3.2f, 190.7f, 20, 0, 0, 1.6f),         // 29
+                new PresetKnot(210.1f, 2.2f, 109.6f, 20, 0, 0, 1.6f),         // 30
+                new PresetKnot(224.4f, 1.3f, 28.5f, 20, 0, 0, 1.6f),          // 31
+                new PresetKnot(228.8f, 1, 3.9f, 20, 0, 0, 1.6f),              // 32
+                new PresetKnot(227.3f, 0.9f, -30.7f, 20, 10, 0, 1.6f),        // 33
+                new PresetKnot(211.3f, 0.8f, -61.4f, 20, 10, 0, 1.6f),        // 34
+                new PresetKnot(183.8f, 0.7f, -82.5f, 20, 10, 0, 1.6f),        // 35
+                new PresetKnot(150, 0.6f, -90, 20, 5, 0, 1.6f),               // 36
+                new PresetKnot(125, 0.5f, -90, 20, 0, 0, 1.6f),               // 37
+                new PresetKnot(90, 0.4f, -90, 20, 0, 0, 1.6f),                // 38
+                new PresetKnot(45, 0.3f, -77.9f, 20, 9, 0, 1.6f),             // 39
+                new PresetKnot(12.1f, 0.1f, -45, 20, 9, 0, 1.6f),             // 40
             });
             p.pads.AddRange(new[]
             {
-                new PresetPads(1.0f, ItemType.Turbo, ItemType.Shield, ItemType.Autopilot),
-                new PresetPads(3.5f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
-                new PresetPads(7.4f, ItemType.Shield, ItemType.Autopilot, ItemType.Turbo),
-                new PresetPads(9.5f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
+                new PresetPads(2.3f, ItemType.Turbo, ItemType.Shield, ItemType.Autopilot),
+                new PresetPads(11.7f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
+                new PresetPads(23.1f, ItemType.Shield, ItemType.Autopilot, ItemType.Turbo),
+                new PresetPads(30.4f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
             });
             p.theme = new TrackTheme
             {
@@ -158,9 +189,9 @@ namespace HoverRacer.EditorTools
         // ------------------------------------------------------------------ Medium
 
         /// <summary>
-        /// Medium: figure eight with a bridge (26 m over the lower pass), banks up to 30°, a half-pipe in the left lobe,
-        /// width 14-16 m, turn radius from about 55 m. Night canyon under an aurora, glowing crystals, a violet torii row.
-        /// About 2.5 km.
+        /// Medium: lopsided figure eight with a bridge (24 m over the lower pass): a twisty right-hand lobe with a hairpin
+        /// and kinks, a wide left-hand lobe with a half-pipe sweeper, width 15-22 m, turn radius from about 40 m. Night canyon under an aurora, glowing crystals, a violet torii row.
+        /// About 2.2 km.
         /// </summary>
         static TrackPreset AuroraCanyon()
         {
@@ -173,31 +204,68 @@ namespace HoverRacer.EditorTools
             };
             p.knots.AddRange(new[]
             {
-                new PresetKnot(403, 12, 52, 15),             // 0 start/finish on the east straight
-                new PresetKnot(377, 14, -117, 16, 20),       // 1 right
-                new PresetKnot(247, 17, -195, 16, 30),       // 2 right, steepest bank
-                new PresetKnot(117, 23, -117, 15),           // 3 climb to the bridge
-                new PresetKnot(46, 26, -46, 14),             // 4 bridge
-                new PresetKnot(-46, 26, 46, 14),             // 5 bridge
-                new PresetKnot(-143, 23, 143, 15),           // 6
-                new PresetKnot(-299, 16, 208, 16, -30),      // 7 left
-                new PresetKnot(-416, 10, 91, 22, 0, 120),    // 8 half-pipe
-                new PresetKnot(-390, 4, -117, 22, 0, 120),   // 9 half-pipe
-                new PresetKnot(-247, 1, -195, 16, -25),      // 10 left
-                new PresetKnot(-117, 0, -117, 15),           // 11 towards the underpass
-                new PresetKnot(-46, 0, -46, 14),             // 12 under the bridge
-                new PresetKnot(46, 0, 46, 14),               // 13
-                new PresetKnot(143, 2, 143, 15),             // 14
-                new PresetKnot(299, 6, 221, 16, 25),         // 15 right
-                new PresetKnot(396, 9, 182, 16, 30),         // 16 right onto the start straight
+                new PresetKnot(0, 4, 0, 15),                                  // 0
+                new PresetKnot(0, 4.7f, 25, 15),                              // 1
+                new PresetKnot(0, 7.4f, 125, 15),                             // 2
+                new PresetKnot(0, 8, 150, 15),                                // 3
+                new PresetKnot(6.6f, 8.9f, 179.6f, 15, 18),                   // 4
+                new PresetKnot(25, 9.7f, 203.6f, 15, 18),                     // 5
+                new PresetKnot(51.9f, 10.5f, 217.6f, 15, 18),                 // 6
+                new PresetKnot(82.2f, 11.3f, 218.9f, 15, 9),                  // 7
+                new PresetKnot(113.4f, 12.2f, 218.9f, 15, -14),               // 8
+                new PresetKnot(142.8f, 13, 229.6f, 15, -7),                   // 9
+                new PresetKnot(164.4f, 12.5f, 242.1f, 15),                    // 10
+                new PresetKnot(194.7f, 11.9f, 259.6f, 15),                    // 11
+                new PresetKnot(215.3f, 11.5f, 265.6f, 15, 28),                // 12
+                new PresetKnot(236.3f, 11.1f, 261.4f, 15, 28),                // 13
+                new PresetKnot(252.9f, 10.8f, 248.1f, 15, 28),                // 14
+                new PresetKnot(261.6f, 10.4f, 228.5f, 15, 14),                // 15
+                new PresetKnot(271.3f, 9.8f, 199.7f, 15, -13),                // 16
+                new PresetKnot(289.3f, 9.3f, 175.1f, 15, -6),                 // 17
+                new PresetKnot(307.3f, 9.5f, 150.6f, 15, 13),                 // 18
+                new PresetKnot(317.1f, 10.6f, 121.8f, 15, 6),                 // 19
+                new PresetKnot(321.4f, 11.5f, 97.2f, 15),                     // 20
+                new PresetKnot(338.8f, 15.1f, -1.3f, 15),                     // 21
+                new PresetKnot(343.1f, 16, -25.9f, 15),                       // 22
+                new PresetKnot(341.6f, 17.2f, -60.5f, 15, 16),                // 23
+                new PresetKnot(325.6f, 18.5f, -91.3f, 15, 16),                // 24
+                new PresetKnot(298.2f, 19.7f, -112.3f, 15, 16),               // 25
+                new PresetKnot(264.4f, 21, -119.8f, 15, 8),                   // 26
+                new PresetKnot(239.4f, 21.9f, -119.8f, 15),                   // 27
+                new PresetKnot(142.1f, 24, -119.8f, 15),                      // 28
+                new PresetKnot(44.8f, 24, -119.8f, 15),                       // 29
+                new PresetKnot(-52.5f, 24, -119.8f, 15),                      // 30
+                new PresetKnot(-77.5f, 24, -119.8f, 15),                      // 31
+                new PresetKnot(-137.5f, 23.7f, -135.9f, 22, -10, 120),        // 32
+                new PresetKnot(-181.4f, 21.3f, -179.8f, 22, -10, 120),        // 33
+                new PresetKnot(-197.5f, 19, -239.8f, 22, -10, 120),           // 34
+                new PresetKnot(-181.4f, 16.6f, -299.8f, 22, -10, 120),        // 35
+                new PresetKnot(-137.5f, 14.3f, -343.8f, 22, -5, 120),         // 36
+                new PresetKnot(-113.5f, 13.1f, -363.8f, 15, 14),              // 37
+                new PresetKnot(-97.9f, 11.9f, -390.9f, 15, 7),                // 38
+                new PresetKnot(-84.2f, 10.6f, -428.5f, 15),                   // 39
+                new PresetKnot(-69, 9.7f, -451.6f, 15, -21),                  // 40
+                new PresetKnot(-45.1f, 8.8f, -465.5f, 15, -21),               // 41
+                new PresetKnot(-17.4f, 7.9f, -467.1f, 15, -21),               // 42
+                new PresetKnot(8, 7, -456.1f, 15, -21),                       // 43
+                new PresetKnot(25.8f, 6.1f, -434.9f, 15, -21),                // 44
+                new PresetKnot(32.2f, 5.2f, -408, 15, -10),                   // 45
+                new PresetKnot(28.1f, 4.2f, -376.9f, 15, -10),                // 46
+                new PresetKnot(16.1f, 3.2f, -348, 15, -5),                    // 47
+                new PresetKnot(4.1f, 2.2f, -319, 15, 10),                     // 48
+                new PresetKnot(0, 1.1f, -288, 15, 5),                         // 49
+                new PresetKnot(0, 0.3f, -263, 15),                            // 50
+                new PresetKnot(0, 0, -183.7f, 15),                            // 51
+                new PresetKnot(0, 0, -104.3f, 15),                            // 52
+                new PresetKnot(0, 2.7f, -25, 15),                             // 53
             });
             p.pads.AddRange(new[]
             {
-                new PresetPads(0.6f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
-                new PresetPads(3.4f, ItemType.Shockwave, ItemType.Autopilot, ItemType.Turbo),
-                new PresetPads(6.4f, ItemType.Missile, ItemType.Shield, ItemType.Shockwave),
-                new PresetPads(11.4f, ItemType.Turbo, ItemType.Missile, ItemType.Autopilot),
-                new PresetPads(14.4f, ItemType.Shield, ItemType.Turbo, ItemType.Shockwave),
+                new PresetPads(3.2f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
+                new PresetPads(17.8f, ItemType.Shockwave, ItemType.Autopilot, ItemType.Turbo),
+                new PresetPads(27.6f, ItemType.Missile, ItemType.Shield, ItemType.Shockwave),
+                new PresetPads(33.4f, ItemType.Turbo, ItemType.Missile, ItemType.Autopilot),
+                new PresetPads(44.3f, ItemType.Shield, ItemType.Turbo, ItemType.Shockwave),
             });
             p.theme = new TrackTheme
             {
@@ -219,8 +287,9 @@ namespace HoverRacer.EditorTools
         // ------------------------------------------------------------------ Hard
 
         /// <summary>
-        /// Hard: narrow (12-13 m), 40 m of climb, a loop right after the start, a closed tube, hairpins with banks
-        /// up to 50° and a crest before a drop. Black rock over a lava sea, glowing rings around the road. About 2.4 km.
+        /// Hard: narrow (12-13 m), 40 m of climb, a loop right after the start, a switchback (two hairpins, radius about 32 m),
+        /// a closed tube on a long downhill sweeper, a half-pipe hairpin and a chicane. Black rock over a lava sea, glowing
+        /// rings around the road. About 2.5 km.
         /// </summary>
         static TrackPreset MagmaCore()
         {
@@ -236,33 +305,82 @@ namespace HoverRacer.EditorTools
             };
             p.knots.AddRange(new[]
             {
-                new PresetKnot(0, 0, 0, 13, wallHeight: 1f),         // 0 start/finish
-                new PresetKnot(0, 0, 150, 13, wallHeight: 1f),       // 1 loop entry
-                new PresetKnot(18, 0, 299, 12, wallHeight: 1f),      // 2 after the loop
-                new PresetKnot(69, 12, 379, 12, 35, wallHeight: 1f), // 3 right, climbing
-                new PresetKnot(184, 30, 408, 12, 30, wallHeight: 1f),// 4
-                new PresetKnot(282, 40, 345, 12, 50, wallHeight: 1f),// 5 hairpin at the top
-                new PresetKnot(276, 36, 230, 12, 45, wallHeight: 1f),// 6
-                new PresetKnot(172, 28, 195, 12, -40, wallHeight: 1f),// 7 left chicane
-                new PresetKnot(138, 20, 103, 12, -45, wallHeight: 1f),// 8
-                new PresetKnot(207, 12, 23, 13, -15, wallHeight: 1f),// 9
-                new PresetKnot(322, 6, -17, 26, 0, 300),             // 10 tube
-                new PresetKnot(437, 4, -46, 24, 0, 300),             // 11 tube
-                new PresetKnot(489, 6, -161, 18, 0, 160),            // 12 half-pipe hairpin
-                new PresetKnot(397, 14, -259, 12, 40, wallHeight: 1f),// 13 right
-                new PresetKnot(259, 22, -230, 12, -30, wallHeight: 1f),// 14 left over the crest
-                new PresetKnot(138, 10, -282, 12, 40, wallHeight: 1f),// 15 right after the drop
-                new PresetKnot(34, 0, -195, 13, 25, wallHeight: 1f), // 16
-                new PresetKnot(0, 0, -92, 13, 10, wallHeight: 1f),   // 17 onto the start straight
+                new PresetKnot(0, 0, 0, 12, 0, 0, 1),                         // 0
+                new PresetKnot(0, 0, 150, 13, 0, 0, 1),                       // 1
+                new PresetKnot(18, 0, 299, 12, 0, 0, 1),                      // 2
+                new PresetKnot(18, 0, 324, 12, 0, 0, 1),                      // 3
+                new PresetKnot(18, 1.4f, 369, 12, 0, 0, 1),                   // 4
+                new PresetKnot(21.4f, 2.5f, 385.1f, 12, 40, 0, 1),            // 5
+                new PresetKnot(31, 3.6f, 398.5f, 12, 40, 0, 1),               // 6
+                new PresetKnot(45.1f, 4.7f, 406.9f, 12, 40, 0, 1),            // 7
+                new PresetKnot(61.5f, 5.8f, 408.8f, 12, 20, 0, 1),            // 8
+                new PresetKnot(86.4f, 7.4f, 406.7f, 12, 0, 0, 1),             // 9
+                new PresetKnot(121.3f, 9.8f, 403.6f, 12, 0, 0, 1),            // 10
+                new PresetKnot(136.7f, 10.8f, 406.1f, 12, -40, 0, 1),         // 11
+                new PresetKnot(149.1f, 11.9f, 415.6f, 12, -40, 0, 1),         // 12
+                new PresetKnot(155.6f, 12.9f, 429.9f, 12, -40, 0, 1),         // 13
+                new PresetKnot(154.4f, 13.9f, 445.6f, 12, -40, 0, 1),         // 14
+                new PresetKnot(146, 15, 458.8f, 12, -40, 0, 1),               // 15
+                new PresetKnot(132.3f, 16, 466.4f, 12, -20, 0, 1),            // 16
+                new PresetKnot(108.2f, 17.7f, 472.9f, 12, 0, 0, 1),           // 17
+                new PresetKnot(84, 19.4f, 479.3f, 12, 0, 0, 1),               // 18
+                new PresetKnot(70.4f, 20.4f, 487, 12, 40, 0, 1),              // 19
+                new PresetKnot(61.9f, 21.5f, 500.2f, 12, 40, 0, 1),           // 20
+                new PresetKnot(60.8f, 22.5f, 515.8f, 12, 40, 0, 1),           // 21
+                new PresetKnot(67.2f, 23.6f, 530.1f, 12, 40, 0, 1),           // 22
+                new PresetKnot(79.6f, 24.6f, 539.6f, 12, 40, 0, 1),           // 23
+                new PresetKnot(95.1f, 25.6f, 542.1f, 12, 20, 0, 1),           // 24
+                new PresetKnot(120, 27.3f, 540, 12, 0, 0, 1),                 // 25
+                new PresetKnot(194.7f, 32.3f, 533.4f, 12, 0, 0, 1),           // 26
+                new PresetKnot(269.4f, 37.3f, 526.9f, 12, 0, 0, 1),           // 27
+                new PresetKnot(294.3f, 39, 524.7f, 12, 0, 0, 1),              // 28
+                new PresetKnot(334.9f, 39.4f, 511, 12, 19, 0, 1),             // 29
+                new PresetKnot(364.4f, 38.6f, 480, 12, 9, 0, 1),              // 30
+                new PresetKnot(390.4f, 37.2f, 417.3f, 26, 6, 300, 1),         // 31
+                new PresetKnot(399.3f, 35.9f, 350, 26, 3, 300, 1),            // 32
+                new PresetKnot(399.3f, 35.4f, 325, 26, 0, 300, 1),            // 33
+                new PresetKnot(399.3f, 30.7f, 215, 26, 0, 300, 1),            // 34
+                new PresetKnot(399.3f, 28.7f, 190, 26, 0, 300, 1),            // 35
+                new PresetKnot(404.4f, 26, 157, 12, -15, 0, 1),               // 36
+                new PresetKnot(419.2f, 23.3f, 127, 12, -8, 0, 1),             // 37
+                new PresetKnot(434, 20.6f, 96.9f, 12, 15, 0, 1),              // 38
+                new PresetKnot(439.1f, 17.9f, 63.9f, 12, 8, 0, 1),            // 39
+                new PresetKnot(439.1f, 15.9f, 38.9f, 12, 0, 0, 1),            // 40
+                new PresetKnot(439.1f, 9.8f, -47.5f, 12, 0, 0, 1),            // 41
+                new PresetKnot(439.1f, 8, -133.9f, 12, 0, 0, 1),              // 42
+                new PresetKnot(439.1f, 6.3f, -220.3f, 12, 0, 0, 1),           // 43
+                new PresetKnot(439.1f, 10.6f, -306.7f, 12, 0, 0, 1),          // 44
+                new PresetKnot(439.1f, 12.2f, -331.7f, 12, 0, 0, 1),          // 45
+                new PresetKnot(433.7f, 13.5f, -351.7f, 18, 40, 160, 1),       // 46
+                new PresetKnot(419.1f, 14.8f, -366.4f, 18, 40, 160, 1),       // 47
+                new PresetKnot(399.1f, 16.2f, -371.7f, 18, 40, 160, 1),       // 48
+                new PresetKnot(379.1f, 17.5f, -366.4f, 18, 40, 160, 1),       // 49
+                new PresetKnot(364.4f, 18.8f, -351.7f, 18, 20, 160, 1),       // 50
+                new PresetKnot(351.9f, 20.4f, -330.1f, 12, 0, 0, 1),          // 51
+                new PresetKnot(334.4f, 21.2f, -299.8f, 12, 0, 0, 1),          // 52
+                new PresetKnot(321.3f, 19.6f, -285.4f, 12, -37, 0, 1),        // 53
+                new PresetKnot(303.3f, 18, -278, 12, -19, 0, 1),              // 54
+                new PresetKnot(285.3f, 16.5f, -270.5f, 12, 37, 0, 1),         // 55
+                new PresetKnot(272.1f, 14.9f, -256.1f, 12, 19, 0, 1),         // 56
+                new PresetKnot(259.6f, 12.9f, -234.5f, 12, 0, 0, 1),          // 57
+                new PresetKnot(227, 8.7f, -178.1f, 12, 0, 0, 1),              // 58
+                new PresetKnot(194.5f, 5.8f, -121.7f, 12, 0, 0, 1),           // 59
+                new PresetKnot(182, 4.7f, -100, 12, 0, 0, 1),                 // 60
+                new PresetKnot(160, 3.3f, -78, 12, -28, 0, 1),                // 61
+                new PresetKnot(130, 2, -70, 12, -14, 0, 1),                   // 62
+                new PresetKnot(105, 0.8f, -70, 12, 0, 0, 1),                  // 63
+                new PresetKnot(70, 0, -70, 12, 0, 0, 1),                      // 64
+                new PresetKnot(35, 0, -60.6f, 12, 24, 0, 1),                  // 65
+                new PresetKnot(9.4f, 0, -35, 12, 24, 0, 1),                   // 66
             });
             p.pads.AddRange(new[]
             {
-                new PresetPads(0.5f, ItemType.Shield, ItemType.Turbo),
-                new PresetPads(2.4f, ItemType.Missile, ItemType.Shockwave),
-                new PresetPads(4.5f, ItemType.Turbo, ItemType.Autopilot),
-                new PresetPads(9.4f, ItemType.Shield, ItemType.Missile),
-                new PresetPads(13.5f, ItemType.Shockwave, ItemType.Turbo),
-                new PresetPads(16.5f, ItemType.Autopilot, ItemType.Shield),
+                new PresetPads(3f, ItemType.Shield, ItemType.Turbo),
+                new PresetPads(13.9f, ItemType.Missile, ItemType.Shockwave),
+                new PresetPads(28.2f, ItemType.Turbo, ItemType.Autopilot),
+                new PresetPads(35.2f, ItemType.Shield, ItemType.Missile),
+                new PresetPads(42.7f, ItemType.Shockwave, ItemType.Turbo),
+                new PresetPads(56.1f, ItemType.Autopilot, ItemType.Shield),
             });
             p.theme = new TrackTheme
             {
@@ -285,8 +403,8 @@ namespace HoverRacer.EditorTools
         // Their heights were solved so every crossing has 18-24 m between the two roads. All turns go left (negative bank).
 
         /// <summary>
-        /// Easy: wide (18-20 m) desert loop with one flyover - the track curls into an inner loop and passes 18 m under itself.
-        /// Gentle climbs (at most 4 %), banks up to 12°, turn radius 60 m and more. Dusk with a low sun, obelisks and cacti. About 2.4 km.
+        /// Easy: wide (18-20 m) desert course with one flyover - the track curls into a 270° loop and passes 18 m under itself,
+        /// plus S-bends on the way out and back. Gentle climbs (at most 5 %), banks up to 12°, turn radius 50 m and more. Dusk with a low sun, obelisks and cacti. About 2.3 km.
         /// </summary>
         static TrackPreset DesertMirage()
         {
@@ -298,38 +416,62 @@ namespace HoverRacer.EditorTools
             };
             p.knots.AddRange(new[]
             {
-                new PresetKnot(0, 9.1f, 0, 18, -4, 0, 1.5f),              // 0 start/finish, gentle climb
-                new PresetKnot(0, 10f, 100, 18, -4, 0, 1.5f),             // 1
-                new PresetKnot(-36, 11f, 193, 18, -4, 0, 1.5f),           // 2
-                new PresetKnot(-102, 12.2f, 266, 18, -4, 0, 1.5f),        // 3
-                new PresetKnot(-192, 13.7f, 309, 18, -4, 0, 1.5f),        // 4
-                new PresetKnot(-291, 15.4f, 315, 18, -4, 0, 1.5f),        // 5
-                new PresetKnot(-384, 16.9f, 279, 18, -4, 0, 1.5f),        // 6
-                new PresetKnot(-452, 18f, 207, 18, -4, 0, 1.5f),          // 7 top of the flyover
-                new PresetKnot(-479, 18.2f, 112, 18, -4, 0, 1.5f),        // 8 flyover (the inner loop passes 18 m below)
-                new PresetKnot(-452, 17.4f, 17, 18, -8, 0, 1.5f),         // 9
-                new PresetKnot(-375, 15.4f, -43, 18, -8, 0, 1.5f),        // 10
-                new PresetKnot(-278, 12.5f, -37, 20, -12, 20, 1.5f),      // 11
-                new PresetKnot(-220, 9.1f, 41, 20, -12, 20, 1.5f),        // 12 inner loop
-                new PresetKnot(-247, 5.7f, 134, 20, -12, 20, 1.5f),       // 13
-                new PresetKnot(-335, 2.8f, 175, 18, -8, 0, 1.5f),         // 14
-                new PresetKnot(-428, 0.9f, 145, 18, -8, 0, 1.5f),         // 15
-                new PresetKnot(-487, 0, 66, 18, -4, 0, 1.5f),             // 16 underpass
-                new PresetKnot(-496, 0.3f, -32, 18, -4, 0, 1.5f),         // 17
-                new PresetKnot(-458, 1.4f, -123, 18, -4, 0, 1.5f),        // 18
-                new PresetKnot(-384, 2.9f, -190, 18, -4, 0, 1.5f),        // 19
-                new PresetKnot(-289, 4.5f, -220, 18, -4, 0, 1.5f),        // 20
-                new PresetKnot(-190, 6f, -211, 18, -4, 0, 1.5f),          // 21
-                new PresetKnot(-102, 7.3f, -167, 18, -4, 0, 1.5f),        // 22
-                new PresetKnot(-35, 8.3f, -93, 18, -4, 0, 1.5f),          // 23
+                new PresetKnot(0, 9, 0, 18, 0, 0, 1.5f),                      // 0
+                new PresetKnot(0, 9.6f, 25, 18, 0, 0, 1.5f),                  // 1
+                new PresetKnot(0, 12.1f, 125, 18, 0, 0, 1.5f),                // 2
+                new PresetKnot(0, 12.7f, 150, 18, 0, 0, 1.5f),                // 3
+                new PresetKnot(14.1f, 14.3f, 213.4f, 18, 6, 0, 1.5f),         // 4
+                new PresetKnot(53.6f, 15.9f, 264.9f, 18, 3, 0, 1.5f),         // 5
+                new PresetKnot(68.9f, 16.4f, 277.8f, 18, 0, 0, 1.5f),         // 6
+                new PresetKnot(91.2f, 17.3f, 304.4f, 18, -8, 0, 1.5f),        // 7
+                new PresetKnot(103.1f, 18, 337, 18, -4, 0, 1.5f),             // 8
+                new PresetKnot(128.7f, 18, 396.3f, 18, 6, 0, 1.5f),           // 9
+                new PresetKnot(178.1f, 18, 437.8f, 18, 6, 0, 1.5f),           // 10
+                new PresetKnot(241, 18, 452.7f, 18, 3, 0, 1.5f),              // 11
+                new PresetKnot(260.2f, 18, 452.7f, 18, 0, 0, 1.5f),           // 12
+                new PresetKnot(302.7f, 16.3f, 441.3f, 20, 10, 20, 1.5f),      // 13
+                new PresetKnot(333.8f, 14.1f, 410.2f, 20, 10, 20, 1.5f),      // 14
+                new PresetKnot(345.2f, 12, 367.7f, 20, 10, 20, 1.5f),         // 15
+                new PresetKnot(333.8f, 9.8f, 325.2f, 20, 10, 20, 1.5f),       // 16
+                new PresetKnot(302.7f, 7.7f, 294.1f, 20, 10, 20, 1.5f),       // 17
+                new PresetKnot(260.2f, 5.5f, 282.7f, 20, 10, 20, 1.5f),       // 18
+                new PresetKnot(217.7f, 3.4f, 294.1f, 20, 10, 20, 1.5f),       // 19
+                new PresetKnot(186.6f, 1.2f, 325.2f, 20, 10, 20, 1.5f),       // 20
+                new PresetKnot(175.2f, 0, 367.7f, 20, 5, 20, 1.5f),           // 21
+                new PresetKnot(175.2f, 0, 407.7f, 18, 0, 0, 1.5f),            // 22
+                new PresetKnot(189.9f, 0, 462.7f, 18, 8, 0, 1.5f),            // 23
+                new PresetKnot(230.2f, 0.1f, 503, 18, 8, 0, 1.5f),            // 24
+                new PresetKnot(285.2f, 0.5f, 517.7f, 18, 8, 0, 1.5f),         // 25
+                new PresetKnot(340.2f, 0.9f, 503, 18, 8, 0, 1.5f),            // 26
+                new PresetKnot(380.4f, 1.3f, 462.7f, 18, 8, 0, 1.5f),         // 27
+                new PresetKnot(395.2f, 1.7f, 407.7f, 18, 4, 0, 1.5f),         // 28
+                new PresetKnot(399.6f, 2, 374, 18, -6, 0, 1.5f),              // 29
+                new PresetKnot(412.6f, 2.2f, 342.7f, 18, -3, 0, 1.5f),        // 30
+                new PresetKnot(425.6f, 2.5f, 311.3f, 18, 6, 0, 1.5f),         // 31
+                new PresetKnot(430, 2.7f, 277.7f, 18, 3, 0, 1.5f),            // 32
+                new PresetKnot(430, 2.9f, 252.7f, 18, 0, 0, 1.5f),            // 33
+                new PresetKnot(430, 3.5f, 168.9f, 18, 0, 0, 1.5f),            // 34
+                new PresetKnot(430, 4.1f, 85.2f, 18, 0, 0, 1.5f),             // 35
+                new PresetKnot(430, 4.3f, 60.2f, 18, 0, 0, 1.5f),             // 36
+                new PresetKnot(413.9f, 4.7f, 0.2f, 18, 7, 0, 1.5f),           // 37
+                new PresetKnot(370, 5.2f, -43.7f, 18, 7, 0, 1.5f),            // 38
+                new PresetKnot(310, 5.7f, -59.8f, 18, 4, 0, 1.5f),            // 39
+                new PresetKnot(271.2f, 6.1f, -64.9f, 18, -6, 0, 1.5f),        // 40
+                new PresetKnot(235, 6.4f, -79.9f, 18, -3, 0, 1.5f),           // 41
+                new PresetKnot(198.8f, 6.8f, -94.9f, 18, 6, 0, 1.5f),         // 42
+                new PresetKnot(160, 7.1f, -100, 18, 3, 0, 1.5f),              // 43
+                new PresetKnot(135, 7.3f, -100, 18, 0, 0, 1.5f),              // 44
+                new PresetKnot(100, 7.6f, -100, 18, 0, 0, 1.5f),              // 45
+                new PresetKnot(50, 8.1f, -86.6f, 18, 8, 0, 1.5f),             // 46
+                new PresetKnot(13.4f, 8.5f, -50, 18, 8, 0, 1.5f),             // 47
             });
             p.pads.AddRange(new[]
             {
-                new PresetPads(1.5f, ItemType.Turbo, ItemType.Shield, ItemType.Autopilot),
-                new PresetPads(5.5f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
-                new PresetPads(9.5f, ItemType.Shield, ItemType.Autopilot, ItemType.Turbo),
-                new PresetPads(16.5f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
-                new PresetPads(20.5f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
+                new PresetPads(3.1f, ItemType.Turbo, ItemType.Shield, ItemType.Autopilot),
+                new PresetPads(11.7f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
+                new PresetPads(21.4f, ItemType.Shield, ItemType.Autopilot, ItemType.Turbo),
+                new PresetPads(29.6f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
+                new PresetPads(37.9f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
             });
             p.theme = new TrackTheme
             {
@@ -349,8 +491,8 @@ namespace HoverRacer.EditorTools
         }
 
         /// <summary>
-        /// Medium: night city highway. Two tight spiral ramps (radius about 35 m, banked 38°, slightly dished) take you up
-        /// to an elevated ring road 27 m high and down again; the road crosses itself twice. Width 15-18 m. About 2.9 km.
+        /// Medium: night city grid with 90° corners and a chicane. Two spiral ramps (450°, radius 34 m, banked 38°, slightly
+        /// dished) take you up to an elevated road 27 m high and down again; each spiral crosses itself. Width 15-18 m. About 2.7 km.
         /// </summary>
         static TrackPreset NeonSkyline()
         {
@@ -362,45 +504,104 @@ namespace HoverRacer.EditorTools
             };
             p.knots.AddRange(new[]
             {
-                new PresetKnot(0, 0, 0, 15, -5),                          // 0 start/finish
-                new PresetKnot(0, 0, 97, 15, -5),                         // 1
-                new PresetKnot(-38, 0, 185, 15, -5),                      // 2
-                new PresetKnot(-108, 0.2f, 250, 15, -5),                  // 3
-                new PresetKnot(-200, 0.8f, 277, 15, -5),                  // 4 under the ring road
-                new PresetKnot(-293, 2.2f, 256, 15, -12),                 // 5
-                new PresetKnot(-354, 5.1f, 184, 16, -22),                 // 6 spiral ramp up
-                new PresetKnot(-340, 10.2f, 93, 18, -38, 40),             // 7 spiral ramp (curl)
-                new PresetKnot(-252, 16.9f, 75, 18, -38, 40),             // 8 curl
-                new PresetKnot(-203, 22f, 153, 16, -22),                  // 9
-                new PresetKnot(-232, 24.9f, 243, 15, -12),                // 10 over the lower road
-                new PresetKnot(-309, 26.3f, 299, 15, -5),                 // 11 elevated ring road (27 m)
-                new PresetKnot(-405, 26.9f, 309, 15, -5),                 // 12
-                new PresetKnot(-494, 27f, 277, 15, -5),                   // 13
-                new PresetKnot(-563, 27.1f, 210, 15, -5),                 // 14
-                new PresetKnot(-601, 27.1f, 121, 15, -5),                 // 15
-                new PresetKnot(-600, 27.1f, 25, 15, -5),                  // 16
-                new PresetKnot(-563, 27f, -63, 15, -5),                   // 17
-                new PresetKnot(-493, 26.9f, -128, 15, -5),                // 18
-                new PresetKnot(-401, 26.2f, -156, 15, -5),                // 19
-                new PresetKnot(-308, 24.8f, -134, 15, -12),               // 20 over the lower road
-                new PresetKnot(-246, 22f, -62, 16, -22),                  // 21
-                new PresetKnot(-261, 16.9f, 29, 18, -38, 40),             // 22 spiral ramp down
-                new PresetKnot(-349, 10.2f, 47, 18, -38, 40),             // 23 curl
-                new PresetKnot(-397, 5.1f, -32, 16, -22),                 // 24
-                new PresetKnot(-368, 2.2f, -122, 15, -12),                // 25 under the ring road
-                new PresetKnot(-291, 0.8f, -178, 15, -5),                 // 26
-                new PresetKnot(-196, 0.2f, -188, 15, -5),                 // 27
-                new PresetKnot(-106, 0, -155, 15, -5),                    // 28
-                new PresetKnot(-37, 0, -88, 15, -5),                      // 29
+                new PresetKnot(0, 0, 0, 15),                                  // 0
+                new PresetKnot(0, 0, 25, 15),                                 // 1
+                new PresetKnot(0, 0, 120.9f, 15),                             // 2
+                new PresetKnot(0, 0, 216.8f, 15),                             // 3
+                new PresetKnot(0, 0, 312.7f, 15),                             // 4
+                new PresetKnot(0, 0, 337.7f, 15),                             // 5
+                new PresetKnot(5.4f, 0, 357.7f, 15, 32),                      // 6
+                new PresetKnot(20, 0, 372.3f, 15, 32),                        // 7
+                new PresetKnot(40, 0, 377.7f, 15, 16),                        // 8
+                new PresetKnot(65, 0, 377.7f, 15),                            // 9
+                new PresetKnot(175, 0, 377.7f, 15),                           // 10
+                new PresetKnot(200, 0, 377.7f, 15),                           // 11
+                new PresetKnot(223, 0, 382.3f, 15, -21),                      // 12
+                new PresetKnot(242.4f, 0, 395.3f, 15, -10),                   // 13
+                new PresetKnot(261.9f, 0, 408.3f, 15, 21),                    // 14
+                new PresetKnot(284.9f, 0, 412.8f, 15, 10),                    // 15
+                new PresetKnot(309.9f, 0, 412.8f, 15),                        // 16
+                new PresetKnot(359.9f, 0, 412.8f, 15),                        // 17
+                new PresetKnot(384.9f, 0, 412.8f, 15),                        // 18
+                new PresetKnot(404.9f, 0, 418.2f, 15, -32),                   // 19
+                new PresetKnot(419.5f, 0, 432.8f, 15, -32),                   // 20
+                new PresetKnot(424.9f, 0, 452.8f, 15, -16),                   // 21
+                new PresetKnot(424.9f, 0, 477.8f, 15),                        // 22
+                new PresetKnot(424.9f, 0, 512.8f, 15),                        // 23
+                new PresetKnot(429.4f, 1.8f, 529.8f, 18, 38, 40),             // 24
+                new PresetKnot(441.9f, 3.6f, 542.3f, 18, 38, 40),             // 25
+                new PresetKnot(458.9f, 5.4f, 546.8f, 18, 38, 40),             // 26
+                new PresetKnot(475.9f, 7.2f, 542.3f, 18, 38, 40),             // 27
+                new PresetKnot(488.3f, 9, 529.8f, 18, 38, 40),                // 28
+                new PresetKnot(492.9f, 10.8f, 512.8f, 18, 38, 40),            // 29
+                new PresetKnot(488.3f, 12.6f, 495.8f, 18, 38, 40),            // 30
+                new PresetKnot(475.9f, 14.4f, 483.4f, 18, 38, 40),            // 31
+                new PresetKnot(458.9f, 16.2f, 478.8f, 18, 38, 40),            // 32
+                new PresetKnot(441.9f, 18, 483.4f, 18, 38, 40),               // 33
+                new PresetKnot(429.4f, 19.8f, 495.8f, 18, 38, 40),            // 34
+                new PresetKnot(424.9f, 21.6f, 512.8f, 18, 38, 40),            // 35
+                new PresetKnot(429.4f, 23.4f, 529.8f, 18, 38, 40),            // 36
+                new PresetKnot(441.9f, 25.2f, 542.3f, 18, 38, 40),            // 37
+                new PresetKnot(458.9f, 27, 546.8f, 18, 19, 40),               // 38
+                new PresetKnot(483.9f, 27, 546.8f, 15),                       // 39
+                new PresetKnot(533.9f, 27, 546.8f, 15),                       // 40
+                new PresetKnot(558.9f, 27, 546.8f, 15),                       // 41
+                new PresetKnot(581.4f, 27, 540.8f, 15, 28),                   // 42
+                new PresetKnot(597.8f, 27, 524.3f, 15, 28),                   // 43
+                new PresetKnot(603.9f, 27, 501.8f, 15, 14),                   // 44
+                new PresetKnot(603.9f, 27, 476.8f, 15),                       // 45
+                new PresetKnot(603.9f, 27, 426.8f, 15),                       // 46
+                new PresetKnot(603.9f, 27, 401.8f, 15),                       // 47
+                new PresetKnot(608.7f, 27, 374.5f, 15, -16),                  // 48
+                new PresetKnot(622.6f, 27, 350.4f, 15, -8),                   // 49
+                new PresetKnot(636.5f, 27, 326.4f, 15, 16),                   // 50
+                new PresetKnot(641.3f, 27, 299, 15, 8),                       // 51
+                new PresetKnot(641.3f, 27, 274, 15),                          // 52
+                new PresetKnot(641.3f, 27, 184, 15),                          // 53
+                new PresetKnot(641.3f, 27, 159, 15),                          // 54
+                new PresetKnot(635.3f, 27, 136.5f, 15, 28),                   // 55
+                new PresetKnot(618.8f, 27, 120, 15, 28),                      // 56
+                new PresetKnot(596.3f, 27, 114, 15, 14),                      // 57
+                new PresetKnot(571.3f, 27, 114, 15),                          // 58
+                new PresetKnot(463.9f, 27, 114, 15),                          // 59
+                new PresetKnot(356.4f, 27, 114, 15),                          // 60
+                new PresetKnot(249, 27, 114, 15),                             // 61
+                new PresetKnot(224, 27, 114, 15),                             // 62
+                new PresetKnot(207, 25.2f, 109.4f, 18, -38, 40),              // 63
+                new PresetKnot(194.6f, 23.4f, 97, 18, -38, 40),               // 64
+                new PresetKnot(190, 21.6f, 80, 18, -38, 40),                  // 65
+                new PresetKnot(194.6f, 19.8f, 63, 18, -38, 40),               // 66
+                new PresetKnot(207, 18, 50.6f, 18, -38, 40),                  // 67
+                new PresetKnot(224, 16.2f, 46, 18, -38, 40),                  // 68
+                new PresetKnot(241, 14.4f, 50.6f, 18, -38, 40),               // 69
+                new PresetKnot(253.4f, 12.6f, 63, 18, -38, 40),               // 70
+                new PresetKnot(258, 10.8f, 80, 18, -38, 40),                  // 71
+                new PresetKnot(253.4f, 9, 97, 18, -38, 40),                   // 72
+                new PresetKnot(241, 7.2f, 109.4f, 18, -38, 40),               // 73
+                new PresetKnot(224, 5.4f, 114, 18, -38, 40),                  // 74
+                new PresetKnot(207, 3.6f, 109.4f, 18, -38, 40),               // 75
+                new PresetKnot(194.6f, 1.8f, 97, 18, -38, 40),                // 76
+                new PresetKnot(190, 0, 80, 18, -19, 40),                      // 77
+                new PresetKnot(190, 0, 55, 15),                               // 78
+                new PresetKnot(190, 0, 25, 15),                               // 79
+                new PresetKnot(190, 0, -0, 15),                               // 80
+                new PresetKnot(184, 0, -22.5f, 15, 28),                       // 81
+                new PresetKnot(167.5f, 0, -39, 15, 28),                       // 82
+                new PresetKnot(145, 0, -45, 15, 14),                          // 83
+                new PresetKnot(120, 0, -45, 15),                              // 84
+                new PresetKnot(70, 0, -45, 15),                               // 85
+                new PresetKnot(45, 0, -45, 15),                               // 86
+                new PresetKnot(22.5f, 0, -39, 15, 28),                        // 87
+                new PresetKnot(6, 0, -22.5f, 15, 28),                         // 88
             });
             p.pads.AddRange(new[]
             {
-                new PresetPads(1.5f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
-                new PresetPads(3.5f, ItemType.Shockwave, ItemType.Autopilot, ItemType.Turbo),
-                new PresetPads(12.5f, ItemType.Missile, ItemType.Shield, ItemType.Shockwave),
-                new PresetPads(16.5f, ItemType.Turbo, ItemType.Missile, ItemType.Autopilot),
-                new PresetPads(18.5f, ItemType.Shield, ItemType.Turbo, ItemType.Shockwave),
-                new PresetPads(27.5f, ItemType.Autopilot, ItemType.Missile, ItemType.Shield),
+                new PresetPads(2.7f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
+                new PresetPads(12.7f, ItemType.Shockwave, ItemType.Autopilot, ItemType.Turbo),
+                new PresetPads(30.7f, ItemType.Missile, ItemType.Shield, ItemType.Shockwave),
+                new PresetPads(47.5f, ItemType.Turbo, ItemType.Missile, ItemType.Autopilot),
+                new PresetPads(58.7f, ItemType.Shield, ItemType.Turbo, ItemType.Shockwave),
+                new PresetPads(70.2f, ItemType.Autopilot, ItemType.Missile, ItemType.Shield),
             });
             p.theme = new TrackTheme
             {
@@ -419,9 +620,9 @@ namespace HoverRacer.EditorTools
         }
 
         /// <summary>
-        /// Hard: a trefoil knot - three lobes, the road crosses itself three times, always alternating over and under
-        /// (23 m apart). Three steep hills (up to 20 %), a closed tube on the first climb, a half-pipe lobe, banks up to 45°,
-        /// width 12 m. A bright day on a glacier: ice spires and snowy peaks. About 2.1 km.
+        /// Hard: a lopsided trefoil knot - three lobes of different size, the road crosses itself three times (16-21 m apart).
+        /// Steep hills (up to 16 %), a closed tube at the start, a half-pipe lobe, an S-bend, banks up to 40°,
+        /// width 12 m. A bright day on a glacier: ice spires and snowy peaks. About 1.9 km.
         /// </summary>
         static TrackPreset GlacierKnot()
         {
@@ -433,37 +634,63 @@ namespace HoverRacer.EditorTools
             };
             p.knots.AddRange(new[]
             {
-                new PresetKnot(0, 0.9f, 0, 12, -10, 0, 1f),               // 0 start/finish
-                new PresetKnot(0, 1.9f, 94, 12, -8, 0, 1f),               // 1
-                new PresetKnot(-38, 10.4f, 181, 24, 0, 300),              // 2 tube, climbing
-                new PresetKnot(-103, 21.2f, 250, 24, 0, 300),             // 3 tube
-                new PresetKnot(-187, 29.8f, 294, 12, -8, 0, 1f),          // 4 first summit
-                new PresetKnot(-282, 30.9f, 300, 12, -30, 0, 1f),         // 5
-                new PresetKnot(-359, 19.1f, 248, 12, -45, 0, 1f),         // 6 lobe 1
-                new PresetKnot(-354, 3.4f, 157, 12, -35, 0, 1f),          // 7
-                new PresetKnot(-282, 0.4f, 96, 12, -8, 0, 1f),            // 8
-                new PresetKnot(-190, 7f, 75, 12, -8, 0, 1f),              // 9
-                new PresetKnot(-96, 17.6f, 86, 12, -8, 0, 1f),            // 10
-                new PresetKnot(-10, 27.5f, 128, 12, -8, 0, 1f),           // 11
-                new PresetKnot(54, 31.7f, 197, 12, -30, 0, 1f),           // 12 second summit
-                new PresetKnot(72, 24.5f, 290, 18, 0, 150),               // 13 half-pipe lobe
-                new PresetKnot(11, 7.5f, 356, 12, -30, 0, 1f),            // 14
-                new PresetKnot(-82, 0, 345, 12, -8, 0, 1f),               // 15
-                new PresetKnot(-155, 4.1f, 285, 12, -8, 0, 1f),           // 16
-                new PresetKnot(-202, 13.9f, 203, 12, -8, 0, 1f),          // 17
-                new PresetKnot(-219, 24.6f, 109, 12, -8, 0, 1f),          // 18
-                new PresetKnot(-204, 31.3f, 15, 12, -8, 0, 1f),           // 19 third summit
-                new PresetKnot(-148, 28.6f, -60, 12, -35, 0, 1f),         // 20
-                new PresetKnot(-58, 13f, -73, 12, -45, 0, 1f),            // 21 lobe 3
+                new PresetKnot(0, 0, 0, 12, 0, 0, 1),                         // 0
+                new PresetKnot(0, 0, 25, 12, 0, 0, 1),                        // 1
+                new PresetKnot(0, 0, 123.4f, 12, 0, 0, 1),                    // 2
+                new PresetKnot(0, 1.7f, 148.4f, 12, 0, 0, 1),                 // 3
+                new PresetKnot(0, 4.3f, 173.4f, 24, 0, 300, 1),               // 4
+                new PresetKnot(0, 11.1f, 238.4f, 24, 0, 300, 1),              // 5
+                new PresetKnot(0, 15.7f, 303.4f, 24, 0, 300, 1),              // 6
+                new PresetKnot(0, 16.8f, 328.4f, 24, 0, 300, 1),              // 7
+                new PresetKnot(0, 17.9f, 353.4f, 12, 0, 0, 1),                // 8
+                new PresetKnot(0, 19.4f, 388.4f, 12, 0, 0, 1),                // 9
+                new PresetKnot(9.4f, 21, 423.4f, 12, 22, 0, 1),               // 10
+                new PresetKnot(35, 22.6f, 449, 12, 22, 0, 1),                 // 11
+                new PresetKnot(70, 24.2f, 458.4f, 12, 22, 0, 1),              // 12
+                new PresetKnot(105, 25.8f, 449, 12, 22, 0, 1),                // 13
+                new PresetKnot(130.6f, 26.5f, 423.4f, 12, 22, 0, 1),          // 14
+                new PresetKnot(140, 27, 388.4f, 12, 22, 0, 1),                // 15
+                new PresetKnot(130.6f, 27.6f, 353.4f, 12, 22, 0, 1),          // 16
+                new PresetKnot(105, 28.2f, 327.8f, 12, 11, 0, 1),             // 17
+                new PresetKnot(83.3f, 28.5f, 315.3f, 12, 0, 0, 1),            // 18
+                new PresetKnot(5.4f, 29.9f, 270.3f, 12, 0, 0, 1),             // 19
+                new PresetKnot(-16.2f, 27.1f, 257.8f, 12, 0, 0, 1),           // 20
+                new PresetKnot(-43.2f, 22.3f, 237.1f, 12, -12, 0, 1),         // 21
+                new PresetKnot(-63.8f, 17.6f, 210.2f, 12, -6, 0, 1),          // 22
+                new PresetKnot(-84.5f, 13.1f, 183.3f, 12, 12, 0, 1),          // 23
+                new PresetKnot(-111.4f, 14.8f, 162.6f, 12, 6, 0, 1),          // 24
+                new PresetKnot(-133.1f, 16.1f, 150.1f, 12, 0, 0, 1),          // 25
+                new PresetKnot(-163.4f, 17.9f, 132.6f, 12, 0, 0, 1),          // 26
+                new PresetKnot(-190.9f, 19.3f, 125.2f, 18, 28, 150, 1),       // 27
+                new PresetKnot(-218.4f, 20.8f, 132.6f, 18, 28, 150, 1),       // 28
+                new PresetKnot(-238.6f, 22.2f, 152.7f, 18, 28, 150, 1),       // 29
+                new PresetKnot(-245.9f, 23.5f, 180.2f, 18, 28, 150, 1),       // 30
+                new PresetKnot(-238.6f, 24.8f, 207.7f, 18, 28, 150, 1),       // 31
+                new PresetKnot(-218.4f, 26.2f, 227.9f, 18, 28, 150, 1),       // 32
+                new PresetKnot(-190.9f, 27.5f, 235.2f, 18, 28, 150, 1),       // 33
+                new PresetKnot(-163.4f, 28.8f, 227.9f, 18, 14, 150, 1),       // 34
+                new PresetKnot(-141.8f, 30, 215.4f, 12, 0, 0, 1),             // 35
+                new PresetKnot(-61, 29.2f, 168.7f, 12, 0, 0, 1),              // 36
+                new PresetKnot(19.9f, 18.7f, 122, 12, 0, 0, 1),               // 37
+                new PresetKnot(100.7f, 13.7f, 75.4f, 12, 0, 0, 1),            // 38
+                new PresetKnot(122.3f, 12.4f, 62.9f, 12, 0, 0, 1),            // 39
+                new PresetKnot(150.6f, 10.3f, 35.3f, 12, 19, 0, 1),           // 40
+                new PresetKnot(162.2f, 8.2f, -2.4f, 12, 19, 0, 1),            // 41
+                new PresetKnot(154.4f, 6.1f, -41.1f, 12, 19, 0, 1),           // 42
+                new PresetKnot(129, 5, -71.4f, 12, 19, 0, 1),                 // 43
+                new PresetKnot(92.3f, 3.9f, -85.8f, 12, 19, 0, 1),            // 44
+                new PresetKnot(53.1f, 2.8f, -80.9f, 12, 19, 0, 1),            // 45
+                new PresetKnot(21.1f, 1.7f, -57.9f, 12, 10, 0, 1),            // 46
+                new PresetKnot(5.4f, 0.9f, -30.8f, 12, 17, 0, 1),             // 47
             });
             p.pads.AddRange(new[]
             {
-                new PresetPads(0.5f, ItemType.Shield, ItemType.Turbo),
-                new PresetPads(4.5f, ItemType.Missile, ItemType.Shockwave),
-                new PresetPads(8.5f, ItemType.Turbo, ItemType.Autopilot),
-                new PresetPads(10.5f, ItemType.Shield, ItemType.Missile),
-                new PresetPads(16.5f, ItemType.Shockwave, ItemType.Turbo),
-                new PresetPads(18.5f, ItemType.Autopilot, ItemType.Shield),
+                new PresetPads(2.4f, ItemType.Shield, ItemType.Turbo),
+                new PresetPads(10.1f, ItemType.Missile, ItemType.Shockwave),
+                new PresetPads(18.2f, ItemType.Turbo, ItemType.Autopilot),
+                new PresetPads(26f, ItemType.Shield, ItemType.Missile),
+                new PresetPads(35.4f, ItemType.Shockwave, ItemType.Turbo),
+                new PresetPads(39.7f, ItemType.Autopilot, ItemType.Shield),
             });
             p.theme = new TrackTheme
             {
@@ -486,8 +713,8 @@ namespace HoverRacer.EditorTools
         // ------------------------------------------------------------------ Jumps
 
         /// <summary>
-        /// Easy jumps: wide (20 m), flat rounded-rectangle course with three short gaps (18 m, landing 3 m lower, lip 4°,
-        /// landing slope 8°). Cleared from about 25 m/s - you only miss one when you nearly stop. Sunny dunes. About 2 km.
+        /// Easy jumps: wide (20 m), flat course with S-bends, a wide hairpin and three short gaps (18 m, landing 3 m lower, lip 4°,
+        /// landing slope 8°). Cleared from about 25 m/s - you only miss one when you nearly stop. Sunny dunes. About 2.1 km.
         /// Note: the hover probes reach 6 m, so on a crest the bike sticks to the road - air time only comes from gaps.
         /// </summary>
         static TrackPreset DuneHopper()
@@ -500,54 +727,60 @@ namespace HoverRacer.EditorTools
             };
             p.knots.AddRange(new[]
             {
-                new PresetKnot(0, 0, 0, 20, 0),                           // 0 start/finish
-                new PresetKnot(0, 0, 25, 20, 0),                          // 1
-                new PresetKnot(0, 0, 105, 20, 0),                         // 2
-                new PresetKnot(0, 0, 130, 20, 0),                         // 3
-                new PresetKnot(0, 4, 205, 20, 0).Pitch(4).Gap(),          // 4 lip, 18 m gap
-                new PresetKnot(0, 1, 223, 20, 0).Pitch(-8),               // 5 landing
-                new PresetKnot(0, -4, 293, 20, 0),                        // 6
-                new PresetKnot(0, -4.6f, 318, 20, 0),                     // 7
-                new PresetKnot(0, -5.4f, 358, 20, 0),                     // 8
-                new PresetKnot(0, -6, 383, 20, 0),                        // 9
-                new PresetKnot(16.1f, -5.7f, 443, 20, 8),                 // 10
-                new PresetKnot(60, -5.3f, 486.9f, 20, 8),                 // 11
-                new PresetKnot(120, -5, 503, 20, 8),                      // 12
-                new PresetKnot(145, -4.5f, 503, 20, 0),                   // 13
-                new PresetKnot(255, -2.5f, 503, 20, 0),                   // 14
-                new PresetKnot(280, -2, 503, 20, 0),                      // 15
-                new PresetKnot(340, -1.3f, 486.9f, 20, 8),                // 16
-                new PresetKnot(383.9f, -0.7f, 443, 20, 8),                // 17
-                new PresetKnot(400, 0, 383, 20, 8),                       // 18
-                new PresetKnot(400, 0.3f, 358, 20, 0),                    // 19
-                new PresetKnot(400, 0.7f, 328, 20, 0),                    // 20
-                new PresetKnot(400, 1, 303, 20, 0),                       // 21
-                new PresetKnot(400, 5, 228, 20, 0).Pitch(4).Gap(),        // 22 lip, 18 m gap
-                new PresetKnot(400, 2, 210, 20, 0).Pitch(-8),             // 23 landing
-                new PresetKnot(400, -3, 140, 20, 0),                      // 24
-                new PresetKnot(400, -3.2f, 115, 20, 0),                   // 25
-                new PresetKnot(400, -4, 22.5f, 20, 0),                    // 26
-                new PresetKnot(400, -4.8f, -70, 20, 0),                   // 27
-                new PresetKnot(400, -5, -95, 20, 0),                      // 28
-                new PresetKnot(383.9f, -4, -155, 20, 8),                  // 29
-                new PresetKnot(340, -3, -198.9f, 20, 8),                  // 30
-                new PresetKnot(280, -2, -215, 20, 8),                     // 31
-                new PresetKnot(190, 4, -215, 20, 0).Pitch(4).Gap(),       // 32 lip, 18 m gap
-                new PresetKnot(172, 1, -215, 20, 0).Pitch(-8),            // 33 landing
-                new PresetKnot(110, -3, -215, 20, 0),                     // 34
-                new PresetKnot(55, -2.3f, -200.3f, 20, 8),                // 35
-                new PresetKnot(14.7f, -1.7f, -160, 20, 8),                // 36
-                new PresetKnot(0, -1, -105, 20, 8),                       // 37
-                new PresetKnot(0, -0.8f, -80, 20, 0),                     // 38
-                new PresetKnot(0, -0.2f, -25, 20, 0),                     // 39
+                new PresetKnot(0, 0, 0, 20),                                  // 0
+                new PresetKnot(0, 0, 25, 20),                                 // 1
+                new PresetKnot(0, 0, 105, 20),                                // 2
+                new PresetKnot(0, 0, 130, 20),                                // 3
+                new PresetKnot(0, 4, 205, 20).Pitch(4).Gap(),                 // 4
+                new PresetKnot(0, 1, 223, 20).Pitch(-8),                      // 5
+                new PresetKnot(0, -4, 293, 20),                               // 6
+                new PresetKnot(0, -3, 333, 20),                               // 7
+                new PresetKnot(16.1f, -2.7f, 393, 20, 7),                     // 8
+                new PresetKnot(60, -2.3f, 436.9f, 20, 7),                     // 9
+                new PresetKnot(120, -2, 453, 20, 4),                          // 10
+                new PresetKnot(145.9f, -1, 456.4f, 20, -8),                   // 11
+                new PresetKnot(170, 0, 466.4f, 20, -4),                       // 12
+                new PresetKnot(191.7f, 0.1f, 478.9f, 20),                     // 13
+                new PresetKnot(265.3f, 0.5f, 521.4f, 20),                     // 14
+                new PresetKnot(338.9f, 0.9f, 563.9f, 20),                     // 15
+                new PresetKnot(360.5f, 1, 576.4f, 20),                        // 16
+                new PresetKnot(390.5f, 1.2f, 584.4f, 20, 14),                 // 17
+                new PresetKnot(420.5f, 1.5f, 576.4f, 20, 14),                 // 18
+                new PresetKnot(442.5f, 1.8f, 554.4f, 20, 14),                 // 19
+                new PresetKnot(450.5f, 2, 524.4f, 20, 7),                     // 20
+                new PresetKnot(450.5f, 1.9f, 499.4f, 20),                     // 21
+                new PresetKnot(450.5f, 1.5f, 428.7f, 20),                     // 22
+                new PresetKnot(450.5f, 1.1f, 357.9f, 20),                     // 23
+                new PresetKnot(450.5f, 1, 332.9f, 20),                        // 24
+                new PresetKnot(450.5f, 5, 257.9f, 20).Pitch(4).Gap(),         // 25
+                new PresetKnot(450.5f, 2, 239.9f, 20).Pitch(-8),              // 26
+                new PresetKnot(450.5f, -3, 169.9f, 20),                       // 27
+                new PresetKnot(450.5f, -3, 129.9f, 20),                       // 28
+                new PresetKnot(456, -2.5f, 99.1f, 20, -9),                    // 29
+                new PresetKnot(471.6f, -2, 72, 20, -5),                       // 30
+                new PresetKnot(488.9f, -1.7f, 40, 20, 9),                     // 31
+                new PresetKnot(492, -1.3f, 3.7f, 20, 9),                      // 32
+                new PresetKnot(480.6f, -1, -30.8f, 20, 5),                    // 33
+                new PresetKnot(468.1f, -0.8f, -52.5f, 20),                    // 34
+                new PresetKnot(421.3f, -0.2f, -133.5f, 20),                   // 35
+                new PresetKnot(408.8f, 0, -155.2f, 20),                       // 36
+                new PresetKnot(364.9f, 0, -199.1f, 20, 7),                    // 37
+                new PresetKnot(304.9f, 0, -215.2f, 20, 7),                    // 38
+                new PresetKnot(244.9f, 0, -199.1f, 20, 4),                    // 39
+                new PresetKnot(218.9f, 0, -184.1f, 20),                       // 40
+                new PresetKnot(153.9f, 4, -146.6f, 20).Pitch(4).Gap(),        // 41
+                new PresetKnot(138.3f, 1, -137.6f, 20).Pitch(-8),             // 42
+                new PresetKnot(84.6f, -3, -106.6f, 20),                       // 43
+                new PresetKnot(50, -2, -86.6f, 20),                           // 44
+                new PresetKnot(13.4f, -1, -50, 20, 8),                        // 45
             });
             p.pads.AddRange(new[]
             {
-                new PresetPads(2f, ItemType.Turbo, ItemType.Shield, ItemType.Turbo),
-                new PresetPads(14f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
-                new PresetPads(20f, ItemType.Turbo, ItemType.Autopilot, ItemType.Turbo),
-                new PresetPads(27f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
-                new PresetPads(34f, ItemType.Shield, ItemType.Turbo, ItemType.Autopilot),
+                new PresetPads(3.3f, ItemType.Turbo, ItemType.Shield, ItemType.Turbo),
+                new PresetPads(10.9f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
+                new PresetPads(20.9f, ItemType.Turbo, ItemType.Autopilot, ItemType.Turbo),
+                new PresetPads(28.7f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
+                new PresetPads(37.6f, ItemType.Shield, ItemType.Turbo, ItemType.Autopilot),
             });
             p.theme = new TrackTheme
             {
@@ -567,8 +800,8 @@ namespace HoverRacer.EditorTools
         }
 
         /// <summary>
-        /// Medium jumps: the road runs over the roofs of a city at night (16 m wide, 90° street corners with radius
-        /// about 40 m, banked 20°). Three gaps of 25, 30 and 35 m between the buildings (lip 5°, landing 4-5 m lower,
+        /// Medium jumps: the road runs over the roofs of a city at night (16 m wide, a chicane, a block staircase and
+        /// 90° street corners with radius about 40 m). Three gaps of 25, 30 and 35 m between the buildings (lip 5°, landing 4-5 m lower,
         /// landing slope 10°); you need about 35 m/s. About 2.3 km.
         /// </summary>
         static TrackPreset RooftopRun()
@@ -581,70 +814,72 @@ namespace HoverRacer.EditorTools
             };
             p.knots.AddRange(new[]
             {
-                new PresetKnot(0, 30, 0, 16, 0),                          // 0 start/finish
-                new PresetKnot(0, 30, 25, 16, 0),                         // 1
-                new PresetKnot(0, 30, 125, 16, 0),                        // 2
-                new PresetKnot(0, 30, 150, 16, 0),                        // 3
-                new PresetKnot(0, 34, 230, 16, 0).Pitch(5).Gap(),         // 4 lip, 25 m gap
-                new PresetKnot(0, 30, 255, 16, 0).Pitch(-10),             // 5 landing on the next roof
-                new PresetKnot(0, 20, 335, 16, 0),                        // 6
-                new PresetKnot(0, 20, 360, 16, 0),                        // 7
-                new PresetKnot(0, 20, 395, 16, 0),                        // 8
-                new PresetKnot(6, 20.7f, 417.5f, 16, 20),                 // 9
-                new PresetKnot(22.5f, 21.3f, 434, 16, 20),                // 10
-                new PresetKnot(45, 22, 440, 16, 20),                      // 11
-                new PresetKnot(70, 22.8f, 440, 16, 0),                    // 12
-                new PresetKnot(140, 25.2f, 440, 16, 0),                   // 13
-                new PresetKnot(165, 26, 440, 16, 0),                      // 14
-                new PresetKnot(187.5f, 26.7f, 434, 16, 20),               // 15
-                new PresetKnot(204, 27.3f, 417.5f, 16, 20),               // 16
-                new PresetKnot(210, 28, 395, 16, 20),                     // 17
-                new PresetKnot(210, 28.5f, 370, 16, 0),                   // 18
-                new PresetKnot(210, 29.5f, 320, 16, 0),                   // 19
-                new PresetKnot(210, 30, 295, 16, 0),                      // 20
-                new PresetKnot(216, 30.7f, 272.5f, 16, -20),              // 21 left-hander
-                new PresetKnot(232.5f, 31.3f, 256, 16, -20),              // 22
-                new PresetKnot(255, 32, 250, 16, -20),                    // 23
-                new PresetKnot(280, 32.4f, 250, 16, 0),                   // 24
-                new PresetKnot(325, 33, 250, 16, 0),                      // 25
-                new PresetKnot(405, 37, 250, 16, 0).Pitch(5).Gap(),       // 26 lip, 30 m gap
-                new PresetKnot(435, 33, 250, 16, 0).Pitch(-10),           // 27 landing
-                new PresetKnot(515, 23, 250, 16, 0),                      // 28
-                new PresetKnot(540, 23, 250, 16, 0),                      // 29
-                new PresetKnot(585, 23, 250, 16, 0),                      // 30
-                new PresetKnot(610, 23.3f, 243.3f, 16, 20),               // 31
-                new PresetKnot(628.3f, 23.7f, 225, 16, 20),               // 32
-                new PresetKnot(635, 24, 200, 16, 20),                     // 33
-                new PresetKnot(635, 24.8f, 175, 16, 0),                   // 34
-                new PresetKnot(635, 27.2f, 91.7f, 16, 0),                 // 35
-                new PresetKnot(635, 29.8f, 8.3f, 16, 0),                  // 36
-                new PresetKnot(635, 32.2f, -75, 16, 0),                   // 37
-                new PresetKnot(635, 33, -100, 16, 0),                     // 38
-                new PresetKnot(628.3f, 33.3f, -125, 16, 20),              // 39
-                new PresetKnot(610, 33.7f, -143.3f, 16, 20),              // 40
-                new PresetKnot(585, 34, -150, 16, 20),                    // 41
-                new PresetKnot(555, 34, -150, 16, 0),                     // 42
-                new PresetKnot(475, 39, -150, 16, 0).Pitch(5).Gap(),      // 43 lip, 35 m gap
-                new PresetKnot(440, 34, -150, 16, 0).Pitch(-10),          // 44 landing
-                new PresetKnot(360, 22, -150, 16, 0),                     // 45
-                new PresetKnot(335, 22, -150, 16, 0),                     // 46
-                new PresetKnot(248.3f, 22, -150, 16, 0),                  // 47
-                new PresetKnot(161.7f, 22, -150, 16, 0),                  // 48
-                new PresetKnot(75, 22, -150, 16, 0),                      // 49
-                new PresetKnot(50, 22, -150, 16, 0),                      // 50
-                new PresetKnot(25, 22.7f, -143.3f, 16, 20),               // 51
-                new PresetKnot(6.7f, 23.3f, -125, 16, 20),                // 52
-                new PresetKnot(0, 24, -100, 16, 20),                     // 53
-                new PresetKnot(0, 25.5f, -75, 16, 0),                    // 54
-                new PresetKnot(0, 28.5f, -25, 16, 0),                    // 55
+                new PresetKnot(0, 30, 0, 16),                                 // 0
+                new PresetKnot(0, 30, 25, 16),                                // 1
+                new PresetKnot(0, 30, 95, 16),                                // 2
+                new PresetKnot(0, 30, 120, 16),                               // 3
+                new PresetKnot(0, 34, 200, 16).Pitch(5).Gap(),                // 4
+                new PresetKnot(0, 30, 225, 16).Pitch(-10),                    // 5
+                new PresetKnot(0, 20, 305, 16),                               // 6
+                new PresetKnot(0, 20, 335, 16),                               // 7
+                new PresetKnot(-6, 20.5f, 357.5f, 16, -31),                   // 8
+                new PresetKnot(-22.5f, 21, 374, 16, -16),                     // 9
+                new PresetKnot(-39, 21.5f, 390.4f, 16, 31),                   // 10
+                new PresetKnot(-45, 22, 412.9f, 16, 16),                      // 11
+                new PresetKnot(-45, 22, 442.9f, 16),                          // 12
+                new PresetKnot(-39, 22.3f, 465.4f, 16, 31),                   // 13
+                new PresetKnot(-22.5f, 22.7f, 481.9f, 16, 31),                // 14
+                new PresetKnot(0, 23, 487.9f, 16, 16),                        // 15
+                new PresetKnot(25, 23.3f, 487.9f, 16),                        // 16
+                new PresetKnot(110, 24.5f, 487.9f, 16),                       // 17
+                new PresetKnot(195, 25.7f, 487.9f, 16),                       // 18
+                new PresetKnot(220, 26, 487.9f, 16),                          // 19
+                new PresetKnot(260, 29, 487.9f, 16),                          // 20
+                new PresetKnot(340, 33, 487.9f, 16).Pitch(5).Gap(),           // 21
+                new PresetKnot(370, 29, 487.9f, 16).Pitch(-10),               // 22
+                new PresetKnot(450, 19, 487.9f, 16),                          // 23
+                new PresetKnot(490, 22, 487.9f, 16),                          // 24
+                new PresetKnot(512.5f, 22.3f, 481.9f, 16, 31),                // 25
+                new PresetKnot(529, 22.7f, 465.4f, 16, 31),                   // 26
+                new PresetKnot(535, 23, 442.9f, 16, 16),                      // 27
+                new PresetKnot(535, 23.6f, 417.9f, 16),                       // 28
+                new PresetKnot(535, 24.4f, 387.9f, 16),                       // 29
+                new PresetKnot(535, 25, 362.9f, 16),                          // 30
+                new PresetKnot(529.6f, 25.3f, 342.9f, 16, 35),                // 31
+                new PresetKnot(515, 25.7f, 328.3f, 16, 35),                   // 32
+                new PresetKnot(495, 26, 322.9f, 16, 18),                      // 33
+                new PresetKnot(470, 26.2f, 322.9f, 16),                       // 34
+                new PresetKnot(420, 26.8f, 322.9f, 16),                       // 35
+                new PresetKnot(395, 27, 322.9f, 16),                          // 36
+                new PresetKnot(375, 27.3f, 317.6f, 16, -35),                  // 37
+                new PresetKnot(360.4f, 27.7f, 302.9f, 16, -35),               // 38
+                new PresetKnot(355, 28, 282.9f, 16, -18),                     // 39
+                new PresetKnot(355, 28.1f, 257.9f, 16),                       // 40
+                new PresetKnot(355, 28.7f, 157, 16),                          // 41
+                new PresetKnot(355, 29.3f, 56, 16),                           // 42
+                new PresetKnot(355, 29.9f, -45, 16),                          // 43
+                new PresetKnot(355, 30, -70, 16),                             // 44
+                new PresetKnot(350.3f, 30.3f, -87.5f, 16, 40),                // 45
+                new PresetKnot(337.5f, 30.7f, -100.3f, 16, 40),               // 46
+                new PresetKnot(320, 31, -105, 16, 20),                        // 47
+                new PresetKnot(290, 33, -105, 16),                            // 48
+                new PresetKnot(210, 38, -105, 16).Pitch(5).Gap(),             // 49
+                new PresetKnot(175, 33, -105, 16).Pitch(-10),                 // 50
+                new PresetKnot(95, 21, -105, 16),                             // 51
+                new PresetKnot(70, 21.5f, -105, 16),                          // 52
+                new PresetKnot(45, 22, -105, 16),                             // 53
+                new PresetKnot(22.5f, 23, -99, 16, 31),                       // 54
+                new PresetKnot(6, 24, -82.5f, 16, 31),                        // 55
+                new PresetKnot(0, 25, -60, 16, 16),                           // 56
+                new PresetKnot(0, 27.1f, -35, 16),                            // 57
             });
             p.pads.AddRange(new[]
             {
-                new PresetPads(2f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
-                new PresetPads(13f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
-                new PresetPads(24f, ItemType.Turbo, ItemType.Turbo, ItemType.Autopilot),
-                new PresetPads(35.5f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
-                new PresetPads(47.5f, ItemType.Shield, ItemType.Turbo, ItemType.Missile),
+                new PresetPads(3.4f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
+                new PresetPads(16.1f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
+                new PresetPads(22.8f, ItemType.Turbo, ItemType.Turbo, ItemType.Autopilot),
+                new PresetPads(38f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
+                new PresetPads(45.7f, ItemType.Shield, ItemType.Turbo, ItemType.Missile),
             });
             p.theme = new TrackTheme
             {
@@ -664,9 +899,9 @@ namespace HoverRacer.EditorTools
         }
 
         /// <summary>
-        /// Hard jumps: narrow (14 m) with a tight chicane and a serpentine. A 30 m gap (about 38 m/s) and the canyon:
+        /// Hard jumps: narrow (14 m) with a chicane, a serpentine, a switchback and an S-bend. A 30 m gap (about 38 m/s) and the canyon:
         /// a 50 m gap 70 m above the canyon floor (lip 8°, landing 8 m lower, then 120 m downhill at 12°) - take it at
-        /// 40 m/s or more. Red rock at dusk. About 2.3 km.
+        /// 40 m/s or more. Red rock at dusk. About 2.5 km.
         /// </summary>
         static TrackPreset CanyonLeap()
         {
@@ -678,71 +913,85 @@ namespace HoverRacer.EditorTools
             };
             p.knots.AddRange(new[]
             {
-                new PresetKnot(0, 50, 0, 14, 0),                          // 0 start/finish on the plateau
-                new PresetKnot(0, 50, 25, 14, 0),                         // 1
-                new PresetKnot(0, 50, 110, 14, 0),                        // 2
-                new PresetKnot(0, 50, 195, 14, 0),                        // 3
-                new PresetKnot(0, 50, 220, 14, 0),                        // 4
-                new PresetKnot(6, 50.3f, 242.5f, 14, 20),                 // 5 chicane
-                new PresetKnot(22.5f, 50.7f, 259, 14, 20),                // 6
-                new PresetKnot(45, 51, 265, 14, 20),                      // 7
-                new PresetKnot(67.5f, 51.3f, 271, 14, -20),               // 8
-                new PresetKnot(84, 51.7f, 287.5f, 14, -20),               // 9
-                new PresetKnot(90, 52, 310, 14, -20),                     // 10
-                new PresetKnot(90, 52, 350, 14, 0),                       // 11
-                new PresetKnot(90, 56, 430, 14, 0).Pitch(6).Gap(),        // 12 lip, 30 m gap
-                new PresetKnot(90, 51, 460, 14, 0).Pitch(-11),            // 13 landing
-                new PresetKnot(90, 41, 530, 14, 0),                       // 14
-                new PresetKnot(90, 40.6f, 555, 14, 0),                    // 15
-                new PresetKnot(90, 40, 590, 14, 0),                       // 16
-                new PresetKnot(96, 40.3f, 612.5f, 14, 20),                // 17
-                new PresetKnot(112.5f, 40.7f, 629, 14, 20),               // 18
-                new PresetKnot(135, 41, 635, 14, 20),                     // 19
-                new PresetKnot(160, 41.5f, 635, 14, 0),                   // 20
-                new PresetKnot(261.4f, 43.5f, 635, 14, 0),                // 21
-                new PresetKnot(286.4f, 44, 635, 14, 0),                   // 22
-                new PresetKnot(308.9f, 44.7f, 629, 14, 20),               // 23
-                new PresetKnot(325.4f, 45.3f, 612.5f, 14, 20),            // 24
-                new PresetKnot(331.4f, 46, 590, 14, 20),                  // 25
-                new PresetKnot(331.4f, 46.3f, 565, 14, 0),                // 26
-                new PresetKnot(331.4f, 47, 495, 14, 0),                   // 27
-                new PresetKnot(331.4f, 47.7f, 425, 14, 0),                // 28
-                new PresetKnot(331.4f, 48, 400, 14, 0),                   // 29
-                new PresetKnot(331.4f, 54, 300, 14, 0).Pitch(8).Gap(),    // 30 lip of the canyon: 50 m gap
-                new PresetKnot(331.4f, 46, 250, 14, 0).Pitch(-12),        // 31 landing, long downhill
-                new PresetKnot(331.4f, 22, 130, 14, 0),                   // 32
-                new PresetKnot(331.4f, 21.8f, 105, 14, 0),                // 33
-                new PresetKnot(331.4f, 21.3f, 21.7f, 14, 0),              // 34
-                new PresetKnot(331.4f, 20.7f, -61.7f, 14, 0),             // 35
-                new PresetKnot(331.4f, 20.2f, -145, 14, 0),               // 36
-                new PresetKnot(331.4f, 20, -170, 14, 0),                  // 37
-                new PresetKnot(324.7f, 20.7f, -195, 14, 20),              // 38
-                new PresetKnot(306.4f, 21.3f, -213.3f, 14, 20),           // 39
-                new PresetKnot(281.4f, 22, -220, 14, 20),                 // 40
-                new PresetKnot(241.4f, 24, -220, 14, 0),                  // 41
-                new PresetKnot(222.3f, 26, -223.8f, 14, -20),             // 42 serpentine climb back up
-                new PresetKnot(206, 28, -234.6f, 14, -20),                // 43
-                new PresetKnot(183.6f, 29.7f, -247.6f, 14, 20),           // 44
-                new PresetKnot(157.7f, 31.3f, -247.6f, 14, 20),           // 45
-                new PresetKnot(135.3f, 33, -234.6f, 14, 20),              // 46
-                new PresetKnot(119.1f, 34.5f, -223.8f, 14, -20),          // 47
-                new PresetKnot(100, 36, -220, 14, -20),                   // 48
-                new PresetKnot(75, 38, -220, 14, 0),                      // 49
-                new PresetKnot(50, 40, -220, 14, 0),                      // 50
-                new PresetKnot(25, 40.7f, -213.3f, 14, 20),               // 51
-                new PresetKnot(6.7f, 41.3f, -195, 14, 20),                // 52
-                new PresetKnot(0, 42, -170, 14, 20),                     // 53
-                new PresetKnot(0, 43.2f, -145, 14, 0),                   // 54
-                new PresetKnot(0, 46, -85, 14, 0),                       // 55
-                new PresetKnot(0, 48.8f, -25, 14, 0),                    // 56
+                new PresetKnot(0, 50, 0, 14),                                 // 0
+                new PresetKnot(0, 50, 25, 14),                                // 1
+                new PresetKnot(0, 50, 75, 14),                                // 2
+                new PresetKnot(0, 50, 100, 14),                               // 3
+                new PresetKnot(-3.8f, 50, 119.1f, 14, -34),                   // 4
+                new PresetKnot(-14.6f, 50, 135.4f, 14, -17),                  // 5
+                new PresetKnot(-25.5f, 50.5f, 151.6f, 14, 34),                // 6
+                new PresetKnot(-29.3f, 51, 170.7f, 14, 17),                   // 7
+                new PresetKnot(-29.3f, 52, 210.7f, 14),                       // 8
+                new PresetKnot(-29.3f, 56, 290.7f, 14).Pitch(6).Gap(),        // 9
+                new PresetKnot(-29.3f, 51, 320.7f, 14).Pitch(-11),            // 10
+                new PresetKnot(-29.3f, 41, 390.7f, 14),                       // 11
+                new PresetKnot(-29.3f, 40, 430.7f, 14),                       // 12
+                new PresetKnot(-21.9f, 40.3f, 458.2f, 14, 31),                // 13
+                new PresetKnot(-1.8f, 40.7f, 478.3f, 14, 31),                 // 14
+                new PresetKnot(25.7f, 41, 485.7f, 14, 15),                    // 15
+                new PresetKnot(65.7f, 42, 485.7f, 14),                        // 16
+                new PresetKnot(90.7f, 42.5f, 492.4f, 14, -34),                // 17
+                new PresetKnot(109, 43, 510.7f, 14, -17),                     // 18
+                new PresetKnot(125.5f, 43.2f, 527.2f, 14, 37),                // 19
+                new PresetKnot(148, 43.5f, 533.2f, 14, 37),                   // 20
+                new PresetKnot(170.5f, 43.8f, 527.2f, 14, 37),                // 21
+                new PresetKnot(187, 44, 510.7f, 14, 19),                      // 22
+                new PresetKnot(205.3f, 44.5f, 492.4f, 14, -34),               // 23
+                new PresetKnot(230.3f, 45, 485.7f, 14, -17),                  // 24
+                new PresetKnot(255.3f, 45.2f, 485.7f, 14),                    // 25
+                new PresetKnot(319.6f, 45.8f, 485.7f, 14),                    // 26
+                new PresetKnot(344.6f, 46, 485.7f, 14),                       // 27
+                new PresetKnot(369.6f, 46.3f, 479, 14, 34),                   // 28
+                new PresetKnot(387.9f, 46.7f, 460.7f, 14, 34),                // 29
+                new PresetKnot(394.6f, 47, 435.7f, 14, 17),                   // 30
+                new PresetKnot(394.6f, 47.4f, 410.7f, 14),                    // 31
+                new PresetKnot(394.6f, 48, 375.7f, 14),                       // 32
+                new PresetKnot(394.6f, 54, 275.7f, 14).Pitch(8).Gap(),        // 33
+                new PresetKnot(394.6f, 46, 225.7f, 14).Pitch(-12),            // 34
+                new PresetKnot(394.6f, 22, 105.7f, 14),                       // 35
+                new PresetKnot(394.6f, 21.6f, 80.7f, 14),                     // 36
+                new PresetKnot(394.6f, 20.4f, 10.7f, 14),                     // 37
+                new PresetKnot(394.6f, 20, -14.3f, 14),                       // 38
+                new PresetKnot(398.8f, 20, -41.4f, 14, -19),                  // 39
+                new PresetKnot(410.9f, 20, -65.9f, 14, -9),                   // 40
+                new PresetKnot(423, 20, -90.5f, 14, 19),                      // 41
+                new PresetKnot(427.2f, 20, -117.5f, 14, 9),                   // 42
+                new PresetKnot(427.2f, 20, -142.5f, 14),                      // 43
+                new PresetKnot(427.2f, 20, -242.5f, 14),                      // 44
+                new PresetKnot(427.2f, 20, -267.5f, 14),                      // 45
+                new PresetKnot(419.8f, 20.3f, -295, 14, 31),                  // 46
+                new PresetKnot(399.7f, 20.7f, -315.2f, 14, 31),               // 47
+                new PresetKnot(372.2f, 21, -322.5f, 14, 15),                  // 48
+                new PresetKnot(332.2f, 22, -322.5f, 14),                      // 49
+                new PresetKnot(315.5f, 22.5f, -318.3f, 14, 40),               // 50
+                new PresetKnot(302.9f, 23, -306.8f, 14, 40),                  // 51
+                new PresetKnot(297.3f, 23.5f, -290.6f, 14, 40),               // 52
+                new PresetKnot(300, 24, -273.7f, 14, 40),                     // 53
+                new PresetKnot(310.4f, 24.5f, -260.1f, 14, 40),               // 54
+                new PresetKnot(326.1f, 25, -253.1f, 14, 20),                  // 55
+                new PresetKnot(341.7f, 25.8f, -246.1f, 14, -40),              // 56
+                new PresetKnot(352.1f, 26.7f, -232.5f, 14, -40),              // 57
+                new PresetKnot(354.9f, 27.5f, -215.5f, 14, -40),              // 58
+                new PresetKnot(349.2f, 28.3f, -199.4f, 14, -40),              // 59
+                new PresetKnot(336.6f, 29.2f, -187.8f, 14, -40),              // 60
+                new PresetKnot(320, 30, -183.6f, 14, -20),                    // 61
+                new PresetKnot(295, 30.8f, -183.6f, 14),                      // 62
+                new PresetKnot(190, 34, -183.6f, 14),                         // 63
+                new PresetKnot(85, 37.2f, -183.6f, 14),                       // 64
+                new PresetKnot(60, 38, -183.6f, 14),                          // 65
+                new PresetKnot(30, 39.7f, -175.6f, 14, 28),                   // 66
+                new PresetKnot(8, 41.3f, -153.6f, 14, 28),                    // 67
+                new PresetKnot(-0, 43, -123.6f, 14, 14),                      // 68
+                new PresetKnot(-0, 44.4f, -98.6f, 14),                        // 69
+                new PresetKnot(-0, 48.6f, -25, 14),                           // 70
             });
             p.pads.AddRange(new[]
             {
-                new PresetPads(2f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
-                new PresetPads(20.5f, ItemType.Missile, ItemType.Shockwave, ItemType.Shield),
-                new PresetPads(27.5f, ItemType.Turbo, ItemType.Turbo, ItemType.Turbo),
-                new PresetPads(34f, ItemType.Shield, ItemType.Missile, ItemType.Autopilot),
-                new PresetPads(49.5f, ItemType.Turbo, ItemType.Shockwave, ItemType.Missile),
+                new PresetPads(6.7f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
+                new PresetPads(18.5f, ItemType.Missile, ItemType.Shockwave, ItemType.Shield),
+                new PresetPads(34.8f, ItemType.Turbo, ItemType.Turbo, ItemType.Turbo),
+                new PresetPads(43f, ItemType.Shield, ItemType.Missile, ItemType.Autopilot),
+                new PresetPads(60.9f, ItemType.Turbo, ItemType.Shockwave, ItemType.Missile),
             });
             p.theme = new TrackTheme
             {
