@@ -41,7 +41,9 @@ namespace HoverRacer
             if (race == null) race = GetComponent<RaceManager>();
             if (race == null || race.track == null || bike == null) { enabled = false; return; }
 
-            trackId = race.TrackId;
+            // One ghost per track AND league: the leagues have different speed classes, so a ghost from
+            // another league would drive away from you (or crawl). File name e.g. "starter@spark.ghost"
+            trackId = GhostStore.IdFor(race.TrackId, race.League != null ? race.League.Id : null);
             trackHash = TrackJson.ComputeHash(TrackJson.Capture(race.track, race.track.GetComponent<PickupPadTrack>(), 0f, "", "", 0));
             bikeId = RaceSelection.Bike != null ? RaceSelection.Bike.Id : "";
 

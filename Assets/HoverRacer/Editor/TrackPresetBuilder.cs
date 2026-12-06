@@ -410,6 +410,7 @@ namespace HoverRacer.EditorTools
 
             Texture2D preview = RenderPreview(track, $"{ContentTools.TrackDir}/{preset.sceneName}_Preview.png");
             if (preview != null) def.preview = preview;
+            TrackModelBaker.Bake(def, track); // shape for the spinning model in the menu
             EditorUtility.SetDirty(def);
 
             if (!catalog.tracks.Contains(def))

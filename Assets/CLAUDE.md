@@ -39,13 +39,17 @@ Assets/HoverRacer/
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
   Scripts/UI/       BikeHUD (Renn-HUD in BikeHUD.Screen.cs, Countdown-Anzeige in BikeHUD.Countdown.cs: Desktop/Quest nach hud.png – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy eigenes Layout um die Knöpfe, hoch und quer; Balken rot→grün hinter Tempo/Energie; HUD-Symbole in Resources/ItemIcons, Zeichen-Skript Tools/Icons/HudSymbols),
                     GameFont (die eine Schrift des Spiels: Resources/Fonts/Anton-Regular, ersetzt beim Laden die Unity-Standardschrift in allen Szenen)
+                    RaceResultScreen (Bravo/Pfui-Tafel nach dem Ziel, zur Laufzeit gebaut: Freischalt-Zeile, Knöpfe NOCHMAL/STRECKENWAHL, A/B bzw. Enter/Esc),
+                    ResultTrophy + TrophyMesh (drehender 3D-Pokal Gold/Silber/Bronze, Mesh im Code gedrechselt; alle Werte in TrophyProfile = Resources/TrophyProfile, Menü "HoverRacer/Trophy Profile", wirken live)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, Quest/Android + iOS), CadenceBle (Plattform-Plugin dahinter), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
   Plugins/iOS/      (unter Assets/) CadenceBle.mm – dasselbe für iOS (CoreBluetooth); Editor/IosBluetoothPlist setzt Bluetooth-Text + Framework im Xcode-Projekt
-  Scripts/Content/  TrackDefinition, BikeDefinition (ScriptableObjects), ContentCatalog (Resources/ContentCatalog.asset: Strecken, Spieler-Bikes, Gegner-Bikes), RaceSelection (gewählte Strecke/Bike, PlayerPrefs)
+  Scripts/Content/  TrackDefinition, BikeDefinition (ScriptableObjects), ContentCatalog (Resources/ContentCatalog.asset: Strecken, Spieler-Bikes, Gegner-Bikes, Ligen, unlockPlace), RaceSelection (gewählte Liga/Strecke/Bike, PlayerPrefs),
+                    LeagueDefinition (Liga = KI-Schwierigkeit + Geschwindigkeitsklasse aller Bikes; skaliert die KI-Werte der Szene; ohne Liste im Katalog eingebaut: Funken/Blitz/Nova, Icons Resources/ItemIcons/League_<id>),
+                    LeagueProgress (Freischaltung pro Liga in PlayerPrefs; LeagueRules testbar: Platz ≤ unlockPlace öffnet die nächste Strecke, alle Strecken = nächste Liga)
   Scripts/Rider/    RiderDefinition (ScriptableObject: Modell, Knochennamen, VR-Tuning), RiderRig (Pose: Gegner lehnen sich, Spieler: Oberkörper folgt dem Kopf, Hände am Lenker, Kopf versteckt; optional Arme an den Controllern),
                     TwoBoneIK (testbare IK-Mathematik), RiderSettings ("Mein Körper" an/aus, PlayerPrefs)
-  Scripts/Menu/     MainMenu (Titel + Streckenauswahl), OptionsMenu (die eine Optionsseite mit Tabs, zur Laufzeit gebaut: im VR-Menü auf dem World-Space-Canvas,
+  Scripts/Menu/     MainMenu (Titel + Liga-/Streckenauswahl mit Pokal-Abzeichen und Bestwerten, Seiten blenden ein), TrackHologram (drehendes Neon-Modell der gewählten Strecke links der Tafel, blendet über; Form aus TrackDefinition.layout), OptionsMenu (die eine Optionsseite mit Tabs, zur Laufzeit gebaut: im VR-Menü auf dem World-Space-Canvas,
                     auf dem Handy als Bildschirm-Overlay – gleich im Hauptmenü und im Pause-Menü), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus)
   Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
   Scripts/Energy/   EnergyState (testbare Energieregeln), BikeEnergy (Energie pro Bike, Kollisionsschaden, Systemausfall bei 0),
@@ -61,10 +65,14 @@ Assets/HoverRacer/
   Scripts/Flat/     Handy-Version (iOS / Android "flat", kein VR): FlatMode (aktiv bei iOS, Define HOVER_FLAT oder Editor-Vorschau),
                     FlatRaceRig (baut beim Rennstart per Code um: Verfolgerkamera, HUD auf den Bildschirm), FlatChaseCamera,
                     FlatControls (virtueller Analog-Stick + Gas/Bremse, spiegelbar; Pause-Menü öffnet die OptionsMenu-Seite; BikeInput liest daraus), FlatSettings (PlayerPrefs),
-                    FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation)
+                    FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation),
+                    FlatMenuStage (Menü-Bühne: Hochformat Tafel unten / Bike bzw. Strecke oben, Querformat Bühne links; bewegt die Kamera, nie die Tafel)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
                     ContentTools ("HoverRacer/Register Open Scene as Track", "HoverRacer/Open Content Catalog"),
+                    ProgressMenu ("HoverRacer/Progress/...": Liga-Fortschritt zurücksetzen / alles freischalten),
+                    TrophyProfileMenu ("HoverRacer/Trophy Profile": legt die Pokal-Werte als Asset an bzw. öffnet sie),
+                    TrackModelBaker ("HoverRacer/Bake Track Models for Menu": liest den Spline jeder Katalog-Strecke in TrackDefinition.layout; nach Spline-Änderungen neu ausführen),
                     AudioImportRules (Importeinstellungen der Sound-Files), SoundProfileMenu (HoverRacer > Sound Profile),
                     TrackJsonTools ("HoverRacer/Track JSON": Export/Import), StartGateBuilder ("HoverRacer/Start Gate", "HoverRacer/Torii Gates", "HoverRacer/Ghost")
                     AppIconSetup ("HoverRacer/App Icons/Apply To Player Settings": setzt die Icons aus Icons/ für Standard, iOS und Android inkl. adaptiv)

@@ -138,6 +138,9 @@ namespace HoverRacer
         readonly LapTracker laps = new LapTracker();
         RaceCountdown countdown; // null = no countdown (switched off, or already over)
         TrackDefinition trackDefinition; // catalog entry of this scene, null when it is not in the track menu
+
+        /// <summary>League chosen in the menu (sets the opponents' driving style), null without a catalog.</summary>
+        public LeagueDefinition League { get; private set; }
         readonly List<float> opponentTotals = new List<float>();
         float lastSafeT;
         float sampleTimer;
@@ -176,6 +179,16 @@ namespace HoverRacer
                 BikeDefinition opponentBike = catalog.OpponentBike(i);
                 if (opponentBike != null && opponents[i] != null) opponentBike.ApplyTo(opponents[i].GetComponent<HoverbikeController>());
             }
+
+            // The chosen league scales how the opponents drive and use their extras
+            League = RaceSelection.League;
+            if (League != null)
+            {
+                foreach (AIDriver ai in opponents) League.ApplyTo(ai);
+                // Speed class: every bike gets faster or slower, the player's too (after the chosen bike's profile is on)
+                League.ApplySpeedClass(bike);
+                foreach (AIDriver ai in opponents) if (ai != null) League.ApplySpeedClass(ai.GetComponent<HoverbikeController>());
+            }
         }
 
         void Start()
@@ -187,6 +200,11 @@ namespace HoverRacer
             if (!bikeCollisions) DisableBikeCollisions();
             if (startCountdown) BeginCountdown();
             if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
+            if (resultScreen != null)
+            {
+                resultScreen.onAgain = RestartRace;
+                resultScreen.onTrackSelect = GoToTrackSelect;
+            }
             if (bestLapGhost && bike != null && track != null && !TryGetComponent(out GhostRace _))
             {
                 var ghost = gameObject.AddComponent<GhostRace>();
@@ -425,10 +443,12 @@ namespace HoverRacer
 
             // Always read "confirm", so an old press from the race can't restart instantly after the finish
             bool confirm = input != null && input.ConsumeConfirmRequest();
-            if (Finished && confirm && Time.time > finishedAt + restartLockTime)
+            bool back = input != null && input.ConsumeBackRequest(); // read during the race too, so old presses don't count
+            if (Finished && Time.time > finishedAt + restartLockTime)
             {
-                SceneManager.LoadScene(gameObject.scene.name);
-                return;
+                if (confirm) { RestartRace(); return; }
+                // After the finish, B / Esc / the menu button lead to the track selection instead of the title screen
+                if (back || (input != null && input.ConsumeMenuRequest())) { GoToTrackSelect(); return; }
             }
 
             // No reset on the grid (it would put you onto the centre line, into another bike)
@@ -505,7 +525,55 @@ namespace HoverRacer
                     pilot.EngageUntilStopped(); // keeps steering along the track while the bike stops after the lap
                 }
             }
-            if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime);
+            UnlockResult unlock = LeagueProgress.RecordFinish(League, trackDefinition, Position, RaceTime, BestLapTime);
+            if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime, unlock);
+            EnableResultPointers();
+        }
+
+        /// <summary>
+        /// Makes the result buttons clickable in VR: laser pointers on both controllers
+        /// (like in the main menu; trigger clicks). Phones have their own buttons.
+        /// </summary>
+        void EnableResultPointers()
+        {
+            if (FlatMode.IsActive || bike == null) return;
+            // The mouse is handled by the result screen itself (screen rectangles); VR needs lasers
+            if (!UnityEngine.XR.XRSettings.isDeviceActive) return;
+            HeadPoseTracker head = bike.GetComponentInChildren<HeadPoseTracker>();
+            if (head == null) head = FindFirstObjectByType<HeadPoseTracker>();
+            if (head == null || head.transform.parent == null) return;
+            if (head.transform.parent.GetComponentInChildren<MenuPointer>() != null) return; // already there
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            var rayMaterial = new Material(shader) { color = new Color(0.1f, 0.9f, 1f) };
+            foreach (UnityEngine.XR.XRNode node in new[] { UnityEngine.XR.XRNode.LeftHand, UnityEngine.XR.XRNode.RightHand })
+            {
+                // Same setup as the menu scene's hands: child of the rig (the camera's parent), pose from the controller
+                var go = new GameObject("Result Pointer " + node);
+                go.transform.SetParent(head.transform.parent, false);
+                var line = go.AddComponent<LineRenderer>();
+                line.useWorldSpace = false;
+                line.positionCount = 2;
+                line.widthMultiplier = 0.004f;
+                line.sharedMaterial = rayMaterial;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                line.receiveShadows = false;
+                var pointer = go.AddComponent<MenuPointer>();
+                pointer.hand = node;
+                pointer.head = head;
+                pointer.line = line;
+            }
+        }
+
+        /// <summary>Same track again (result screen "Race again", A / Enter).</summary>
+        public void RestartRace() => SceneManager.LoadScene(gameObject.scene.name);
+
+        /// <summary>Back to the menu, straight onto the league and track selection (result screen "Track selection", B / Esc).</summary>
+        public void GoToTrackSelect()
+        {
+            if (!Application.CanStreamedLevelBeLoaded(menuScene)) return;
+            MainMenu.OpenTrackSelectOnLoad = true;
+            SceneManager.LoadScene(menuScene);
         }
 
         /// <summary>A bike crossed the line after its last lap. Returns its final position (finish order).</summary>

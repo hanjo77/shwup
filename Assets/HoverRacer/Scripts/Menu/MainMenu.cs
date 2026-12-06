@@ -23,6 +23,25 @@ namespace HoverRacer
                  "the sensor is a tab of the options now")]
         public GameObject sensorPanel;
 
+        [Header("League (chosen first; locked leagues and tracks cannot be started)")]
+        [Tooltip("Name of the chosen league, in the league's colour")]
+        public UnityEngine.UI.Text leagueName;
+        [Tooltip("Icon of the chosen league (placed left of the name)")]
+        public UnityEngine.UI.Image leagueIcon;
+        public MenuButton leaguePrevButton, leagueNextButton;
+        [Tooltip("'Go!' - hidden while the chosen league or track is locked")]
+        public MenuButton goButton;
+        [Tooltip("Colour of the 'locked' line and the lock icon")]
+        public Color lockedTextColor = new Color(1f, 0.2f, 0.2f);
+        [Tooltip("Opacity of the preview picture of a locked track (0 = invisible, 1 = normal)")]
+        [Range(0f, 1f)] public float lockedPreviewAlpha = 0.35f;
+
+        [Header("Track card: best result in the chosen league")]
+        [Tooltip("Icon in the top right corner of the preview: trophy (gold/silver/bronze) or red lock. Created at runtime when empty")]
+        public UnityEngine.UI.Image trackBadge;
+        [Tooltip("Shows 'best place · best time · best lap' in this league")]
+        public UnityEngine.UI.Text trackBest;
+
         [Header("Track selection (content comes from Resources/ContentCatalog)")]
         [Tooltip("Shows the preview picture of the track")]
         public UnityEngine.UI.RawImage trackPreview;
@@ -39,8 +58,19 @@ namespace HoverRacer
         [Tooltip("The turntable bike: shows the model of the chosen bike")]
         public Transform bikeDisplay;
 
+        [Header("Track model and fades")]
+        [Tooltip("Spinning model of the chosen track (left of the panel). Created at runtime when empty, mirrored to the bike turntable")]
+        public TrackHologram trackModel;
+        [Tooltip("Fade-in time of a menu page (s)")]
+        [Range(0f, 1f)] public float panelFadeTime = 0.25f;
+        [Tooltip("Fade-in time of the track card (picture, name, texts) when the track or league changes (s)")]
+        [Range(0f, 1f)] public float cardFadeTime = 0.3f;
+
         [Tooltip("Fallback scene for 'Go!' when the content catalog has no tracks (must be in File > Build Profiles)")]
         public string raceScene = "StarterTrack";
+
+        /// <summary>Set by the race before it loads the menu: open the league and track selection instead of the title page.</summary>
+        public static bool OpenTrackSelectOnLoad;
 
         OptionsMenu options;
         GameObject optionsScreen; // flat mode: the options are a screen overlay, like in the pause menu
@@ -62,7 +92,16 @@ namespace HoverRacer
 
         void Start()
         {
-            ShowMain();
+            EnsureTrackModel();
+            // Phone: bike or track on a "stage" above (portrait) or beside (landscape) the panel
+            if (FlatMode.IsActive && mainPanel != null)
+                stage = FlatMenuStage.Create(this, mainPanel.transform.parent as RectTransform, bikeDisplay, trackModel);
+            if (OpenTrackSelectOnLoad)
+            {
+                OpenTrackSelectOnLoad = false;
+                ShowTrackSelect();
+            }
+            else ShowMain();
             ShowChosenBikeModel();
         }
 
@@ -86,6 +125,7 @@ namespace HoverRacer
         /// <summary>Called by "Go!": loads the scene of the chosen track.</summary>
         public void StartRace()
         {
+            if (!ChosenTrackUnlocked) return;
             TrackDefinition track = RaceSelection.Track;
             string scene = track != null && !string.IsNullOrEmpty(track.sceneName) ? track.sceneName : raceScene;
             if (!Application.CanStreamedLevelBeLoaded(scene))
@@ -103,6 +143,65 @@ namespace HoverRacer
             foreach (GameObject p in new[] { mainPanel, trackPanel, optionsPanel })
                 if (p != null) p.SetActive(p == panel);
             if (optionsScreen != null) optionsScreen.SetActive(panel == optionsPanel);
+            if (stage != null) stage.SetTrackPage(panel == trackPanel);
+            else if (trackModel != null && panel != trackPanel) trackModel.Hide();
+
+            // Fade the new page in (a CanvasGroup dims everything on it at once)
+            if (panel != null && panelFadeTime > 0f)
+            {
+                if (!panel.TryGetComponent(out fadingPanel)) fadingPanel = panel.AddComponent<CanvasGroup>();
+                fadingPanel.alpha = 0f;
+            }
+        }
+
+        CanvasGroup fadingPanel;
+        FlatMenuStage stage;
+
+        /// <summary>Shows the chosen track on the spinning model (also called by the phone stage when it swaps bike and track).</summary>
+        public void ShowTrackModel()
+        {
+            if (trackModel != null) trackModel.Show(RaceSelection.Track, !ChosenTrackUnlocked);
+        }
+
+        void LateUpdate()
+        {
+            // Phone in portrait: the track stands on the stage above, so the picture would only take room
+            if (stage != null && trackPanel != null && trackPanel.activeSelf)
+            {
+                bool picture = !stage.Portrait;
+                if (trackPreview != null && trackPreview.enabled != picture) trackPreview.enabled = picture;
+                if (trackPreviewMissing != null && !picture && trackPreviewMissing.gameObject.activeSelf)
+                    trackPreviewMissing.gameObject.SetActive(false);
+                else if (trackPreviewMissing != null && picture && trackPreview != null
+                         && trackPreviewMissing.gameObject.activeSelf != (trackPreview.texture == null))
+                    trackPreviewMissing.gameObject.SetActive(trackPreview.texture == null);
+            }
+
+            if (fadingPanel != null && fadingPanel.alpha < 1f)
+                fadingPanel.alpha = Mathf.MoveTowards(fadingPanel.alpha, 1f, Time.unscaledDeltaTime / Mathf.Max(0.01f, panelFadeTime));
+        }
+
+        /// <summary>Lets picture, name and texts of the track card fade in again (after a track or league change).</summary>
+        void FadeCard()
+        {
+            if (cardFadeTime <= 0f) return;
+            foreach (UnityEngine.UI.Graphic g in new UnityEngine.UI.Graphic[] { trackPreview, trackName, trackDescription, trackBest, trackInfo, trackBadge })
+            {
+                if (g == null) continue;
+                g.canvasRenderer.SetAlpha(0f);
+                g.CrossFadeAlpha(1f, cardFadeTime, true);
+            }
+        }
+
+        /// <summary>Menu scenes built before the track model: put one opposite the bike turntable.</summary>
+        void EnsureTrackModel()
+        {
+            if (trackModel != null) return;
+            var go = new GameObject("Track Model");
+            go.transform.position = bikeDisplay != null
+                ? new Vector3(-bikeDisplay.position.x, bikeDisplay.position.y + 0.45f, bikeDisplay.position.z)
+                : new Vector3(-2.4f, 1.35f, 3.6f);
+            trackModel = go.AddComponent<TrackHologram>();
         }
 
         public void ShowMain() => ShowPanel(mainPanel);
@@ -110,14 +209,40 @@ namespace HoverRacer
         /// <summary>Called by "Start race": opens the track and bike choice.</summary>
         public void ShowTrackSelect()
         {
+            // Start on something playable: an open league, and its furthest open track
+            if (!LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex)) RaceSelection.LeagueIndex = 0;
+            if (!ChosenTrackUnlocked) SelectFurthestUnlockedTrack();
             ShowPanel(trackPanel);
             RefreshTrackSelect();
+        }
+
+        /// <summary>Called by the league arrow buttons with -1 or +1. Locked leagues can be looked at, not started.</summary>
+        public void ChangeLeague(int direction)
+        {
+            RaceSelection.LeagueIndex += direction;
+            FadeCard();
+            if (LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex) && !ChosenTrackUnlocked) SelectFurthestUnlockedTrack();
+            RefreshTrackSelect();
+        }
+
+        static bool ChosenTrackUnlocked =>
+            RaceSelection.TrackCount == 0 || LeagueProgress.IsTrackUnlocked(RaceSelection.LeagueIndex, RaceSelection.TrackIndex);
+
+        static void SelectFurthestUnlockedTrack()
+        {
+            for (int i = RaceSelection.TrackCount - 1; i >= 0; i--)
+            {
+                if (RaceSelection.Catalog.tracks[i] == null || !LeagueProgress.IsTrackUnlocked(RaceSelection.LeagueIndex, i)) continue;
+                RaceSelection.TrackIndex = i;
+                return;
+            }
         }
 
         /// <summary>Called by the track arrow buttons with -1 or +1.</summary>
         public void ChangeTrack(int direction)
         {
             RaceSelection.TrackIndex += direction;
+            FadeCard();
             RefreshTrackSelect();
         }
 
@@ -126,6 +251,7 @@ namespace HoverRacer
         {
             RaceSelection.BikeIndex += direction;
             ShowChosenBikeModel();
+            if (stage != null) stage.PeekBike();
             RefreshTrackSelect();
         }
 
@@ -140,23 +266,34 @@ namespace HoverRacer
         {
             if (trackPanel == null || !trackPanel.activeSelf) return;
 
+            RefreshLeague();
+            bool leagueOpen = LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex);
+            bool trackOpen = ChosenTrackUnlocked;
+
             TrackDefinition track = RaceSelection.Track;
             int trackCount = RaceSelection.TrackCount;
             Texture2D preview = track != null ? track.preview : null;
             if (trackPreview != null)
             {
                 trackPreview.texture = preview;
-                // Without a picture the RawImage would be a white box - dim it to a dark plate instead
-                trackPreview.color = preview != null ? Color.white : new Color(0.06f, 0.06f, 0.12f);
+                // Without a picture the RawImage would be a white box - dim it to a dark plate instead.
+                // Locked tracks are shown dark too, so the player sees what is waiting
+                trackPreview.color = preview == null ? new Color(0.06f, 0.06f, 0.12f, trackOpen ? 1f : lockedPreviewAlpha)
+                    : trackOpen ? Color.white : new Color(1f, 1f, 1f, lockedPreviewAlpha);
             }
+            RefreshRecord(track, trackOpen);
+            if (stage == null || stage.TrackVisible) ShowTrackModel();
             if (trackPreviewMissing != null) trackPreviewMissing.gameObject.SetActive(preview == null);
             if (trackName != null) trackName.text = track != null ? track.DisplayName.ToUpperInvariant() : Localization.Get("track.empty");
             if (trackDescription != null)
             {
                 string label = track != null ? track.DifficultyLabel : "";
                 string description = track != null ? track.Description : "";
-                trackDescription.text = string.IsNullOrEmpty(label) ? description
+                trackDescription.text = !leagueOpen ? LeagueLockedText()
+                    : !trackOpen ? TrackLockedText()
+                    : string.IsNullOrEmpty(label) ? description
                     : string.IsNullOrEmpty(description) ? label : label + "  ·  " + description;
+                trackDescription.color = trackOpen ? descriptionColor : lockedTextColor;
             }
             if (trackInfo != null)
             {
@@ -168,10 +305,105 @@ namespace HoverRacer
             BikeDefinition bike = RaceSelection.Bike;
             if (bikeLabel != null) bikeLabel.text = Localization.Format("track.bike", bike != null ? bike.DisplayName.ToUpperInvariant() : "-");
 
+            SetVisible(goButton, trackOpen);
             SetVisible(trackPrevButton, trackCount > 1);
             SetVisible(trackNextButton, trackCount > 1);
             SetVisible(bikePrevButton, RaceSelection.BikeCount > 1);
             SetVisible(bikeNextButton, RaceSelection.BikeCount > 1);
+        }
+
+        /// <summary>Badge on the preview (trophy in the podium colour, or a red lock) and the best-result line.</summary>
+        void RefreshRecord(TrackDefinition track, bool open)
+        {
+            TrackRecord record = open ? LeagueProgress.Record(RaceSelection.League, track) : TrackRecord.None;
+            TrophyProfile trophies = TrophyProfile.Current;
+            if (trackBadge == null) trackBadge = CreateBadge();
+            if (trackBadge != null)
+            {
+                bool trophy = record.Exists && record.place <= trophies.maxPlace;
+                // Round badges: black disc with a coloured ring and line icon (white in the PNG, tinted here)
+                trackBadge.sprite = !open ? ItemIcons.Get("Badge_Lock") : trophy ? ItemIcons.Get("Badge_Trophy") : null;
+                trackBadge.color = !open ? lockedTextColor : trophies.ColorFor(record.place);
+                trackBadge.enabled = trackBadge.sprite != null;
+            }
+            if (trackBest != null)
+            {
+                trackBest.text = record.Exists
+                    ? Localization.Format("track.best", record.place, RaceResultScreen.FormatTime(record.raceTime), RaceResultScreen.FormatTime(record.bestLap))
+                    : "";
+                trackBest.color = record.Exists && record.place <= trophies.maxPlace ? trophies.ColorFor(record.place) : descriptionColor;
+            }
+        }
+
+        /// <summary>Menu scenes built before the badge existed: put it on the top right corner of the preview frame.</summary>
+        UnityEngine.UI.Image CreateBadge()
+        {
+            if (trackPreview == null) return null;
+            var go = new GameObject("Track Badge", typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(trackPreview.rectTransform, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+            rt.sizeDelta = new Vector2(84f, 84f);
+            rt.anchoredPosition = new Vector2(-10f, -10f); // centred near the corner, half over the frame
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            var image = go.AddComponent<UnityEngine.UI.Image>();
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+            return image;
+        }
+
+        Color descriptionColor = new Color(0.75f, 0.8f, 0.95f);
+        bool descriptionColorRead;
+
+        void RefreshLeague()
+        {
+            if (!descriptionColorRead && trackDescription != null)
+            {
+                descriptionColor = trackDescription.color; // the colour from the scene, restored after a locked track
+                descriptionColorRead = true;
+            }
+            LeagueDefinition league = RaceSelection.League;
+            bool open = LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex);
+            Color color = league != null ? league.color : Color.white;
+            if (!open) color = Color.Lerp(color, new Color(0.3f, 0.3f, 0.35f), 0.6f);
+            if (leagueName != null)
+            {
+                leagueName.text = league != null ? league.DisplayName.ToUpperInvariant() : "";
+                leagueName.color = color;
+            }
+            if (leagueIcon != null)
+            {
+                Sprite icon = league != null ? league.Icon : null;
+                leagueIcon.sprite = icon;
+                leagueIcon.color = color;
+                leagueIcon.enabled = icon != null;
+                // Keep the icon just left of the (centred) name, however long the name is in this language
+                if (leagueName != null)
+                {
+                    var iconRect = leagueIcon.rectTransform;
+                    float half = Mathf.Min(leagueName.preferredWidth, leagueName.rectTransform.rect.width) * 0.5f;
+                    iconRect.anchoredPosition = new Vector2(leagueName.rectTransform.anchoredPosition.x - half - iconRect.rect.width * 0.5f - 16f,
+                                                            leagueName.rectTransform.anchoredPosition.y);
+                }
+            }
+            SetVisible(leaguePrevButton, RaceSelection.LeagueCount > 1);
+            SetVisible(leagueNextButton, RaceSelection.LeagueCount > 1);
+        }
+
+        static string LeagueLockedText()
+        {
+            int index = RaceSelection.LeagueIndex;
+            LeagueDefinition previous = index > 0 ? RaceSelection.Catalog.Leagues[index - 1] : null;
+            return Localization.Format("league.locked", previous != null ? previous.DisplayName.ToUpperInvariant() : "-");
+        }
+
+        static string TrackLockedText()
+        {
+            LeagueDefinition league = RaceSelection.League;
+            int place = league != null ? league.UnlockPlace(RaceSelection.Catalog) : 3;
+            TrackDefinition previous = LeagueProgress.PreviousTrack(RaceSelection.TrackIndex);
+            string name = previous != null ? previous.DisplayName.ToUpperInvariant() : "-";
+            return place <= 1 ? Localization.Format("track.locked.win", name) : Localization.Format("track.locked", place, name);
         }
 
         static void SetVisible(MenuButton button, bool visible)

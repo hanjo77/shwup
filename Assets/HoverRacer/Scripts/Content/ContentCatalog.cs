@@ -24,6 +24,31 @@ namespace HoverRacer
         [Tooltip("Extras the pickup pads hand out (Item Definitions). Empty = the built-in Turbo, Shield and Autopilot")]
         public List<ItemDefinition> items = new List<ItemDefinition>();
 
+        [Header("Leagues and unlocking")]
+        [Tooltip("Leagues (AI difficulties) from easy to hard. All leagues use the tracks above, in that order. " +
+                 "Empty = the built-in Spark / Bolt / Nova leagues")]
+        public List<LeagueDefinition> leagues = new List<LeagueDefinition>();
+        [Tooltip("Place needed on a track to unlock the next track of the same league (1 = only a win counts). " +
+                 "A league can override it. Finishing the last track this way unlocks the next league")]
+        [Min(1)] public int unlockPlace = 3;
+        [Tooltip("Testing: everything is unlocked (leagues and tracks), progress is still recorded")]
+        public bool unlockEverything = false;
+
+        List<LeagueDefinition> builtInLeagues;
+
+        /// <summary>The leagues in use: the list above, or the built-in three when it has no entries.</summary>
+        public List<LeagueDefinition> Leagues
+        {
+            get
+            {
+                if (leagues.Exists(l => l != null)) return leagues;
+                return builtInLeagues ??= LeagueDefinition.CreateDefaults();
+            }
+        }
+
+        /// <summary>Index of the league with this id, or 0 when it is gone.</summary>
+        public int IndexOfLeague(string id) => IndexOf(Leagues, l => l.Id == id);
+
         /// <summary>Index of the track with this id, or 0 when it is gone (e.g. the asset was deleted).</summary>
         public int IndexOfTrack(string id) => IndexOf(tracks, t => t.Id == id);
 
