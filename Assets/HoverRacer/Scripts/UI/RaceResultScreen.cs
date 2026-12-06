@@ -34,7 +34,13 @@ namespace HoverRacer
         public Color bravoColor = new Color(0.1f, 0.9f, 1f);
         public Color pfuiColor = new Color(1f, 0.15f, 0.75f);
 
-        [Header("Desktop placement (VR keeps the fixed spot above the cockpit)")]
+        [Header("VR placement (fixed to the bike in front of the seat, never to the head)")]
+        [Tooltip("VR only: distance of the panel from the rider's eyes (m)")]
+        [Min(0.5f)] public float vrDistance = 1.9f;
+        [Tooltip("VR only: how far above eye height the panel centre sits (degrees, negative = lower)")]
+        [Range(-30f, 30f)] public float vrRaise = 0f;
+
+        [Header("Desktop placement")]
         [Tooltip("Desktop only: distance of the panel from the camera (m). It is put where the desktop camera looks when it appears, " +
                  "so it stays centred whatever camera position and view pitch the scene uses")]
         [Min(0.3f)] public float desktopDistance = 1.9f;
@@ -100,7 +106,11 @@ namespace HoverRacer
             var frame = panel.GetComponent<Outline>();
             if (frame != null) frame.effectColor = main;
 
-            if (!FlatMode.IsActive && !XRSettings.isDeviceActive) PlaceInDesktopView();
+            if (!FlatMode.IsActive)
+            {
+                if (XRSettings.isDeviceActive) PlaceInVrView();
+                else PlaceInDesktopView();
+            }
             panel.SetActive(true);
             shownAt = Time.time;
 
@@ -129,6 +139,22 @@ namespace HoverRacer
                                           : Localization.Format("result.unlock.need", u.neededPlace);
             unlock.text = text;
             unlock.color = color;
+        }
+
+        /// <summary>
+        /// VR: puts the panel straight ahead of the seat (the rider's eye point), <see cref="vrRaise"/> degrees up.
+        /// Only bike-local maths: the panel rides with the bike and does not follow the head (VR comfort).
+        /// </summary>
+        void PlaceInVrView()
+        {
+            Transform parent = transform.parent;
+            Camera cam = Camera.main;
+            Transform seat = cam != null ? cam.transform.parent : null;
+            if (parent == null || seat == null || !seat.IsChildOf(parent.root)) return;
+            Vector3 eyes = parent.InverseTransformPoint(seat.position);
+            Vector3 dir = Quaternion.AngleAxis(-vrRaise, Vector3.right) * Vector3.forward;
+            transform.localPosition = eyes + dir * vrDistance;
+            transform.localRotation = Quaternion.LookRotation(dir, Vector3.up);
         }
 
         /// <summary>
@@ -221,7 +247,7 @@ namespace HoverRacer
             canvasGO.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 2f; // sharper text in world space
             var rt = (RectTransform)canvasGO.transform;
             rt.sizeDelta = new Vector2(1000f, 660f);
-            rt.localPosition = new Vector3(0f, 1.1f, 1.9f); // above the cockpit HUD, about 2 m in front of the eyes
+            rt.localPosition = new Vector3(0f, 1.1f, 1.9f); // start value; Show() moves it in front of the eyes (VR) or the camera (desktop)
             rt.localRotation = Quaternion.identity;
             rt.localScale = Vector3.one * 0.0013f;     // 1000 units = 1.3 m
 
