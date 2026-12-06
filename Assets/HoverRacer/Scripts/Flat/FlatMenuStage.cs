@@ -5,15 +5,13 @@ namespace HoverRacer
     /// <summary>
     /// Phone menu: splits the screen into a "stage" and the menu panel, every frame (the phone may turn).
     /// Portrait: stage on top, panel at the bottom. Landscape: stage on the left, panel on the right.
-    /// The stage shows the bike (title and options) or the spinning track model (track selection); a bike
+    /// The camera moves (never the panel, it would sink into the floor). The stage shows the bike (title and options) or the spinning track model (track selection); a bike
     /// change on the track page shows the new bike for a moment. Everything is moved at runtime only -
     /// the Quest menu scene stays as it is (VR keeps bike right, track left). Added by <see cref="MainMenu"/>.
     /// </summary>
     public class FlatMenuStage : MonoBehaviour
     {
         public MainMenu menu;
-        [Tooltip("Everything of the menu panel (canvas + neon frame), moved as a whole")]
-        public Transform panelRoot;
         [Tooltip("The menu canvas (for its size and original centre)")]
         public RectTransform canvas;
         public Transform bike;
@@ -22,6 +20,8 @@ namespace HoverRacer
         [Header("Layout")]
         [Tooltip("Gap between the screen edge / panel and the stage, as a share of the visible height")]
         [Range(0f, 0.2f)] public float margin = 0.04f;
+        [Tooltip("Portrait: height of the panel's top edge above the screen centre, as a share of half the screen height")]
+        [Range(-0.5f, 0.8f)] public float panelTop = 0.08f;
         [Tooltip("How far behind the panel the stage stands (m), so nothing cuts through the panel")]
         public float stageDepth = 0.6f;
         [Tooltip("Share of the free area the bike or track may fill")]
@@ -39,8 +39,8 @@ namespace HoverRacer
         /// <summary>True while the stage shows the track (not the bike).</summary>
         public bool TrackVisible => trackShown;
 
-        Vector3 rootStart, canvasCentreStart, bikeStartScale, bikeStartPosition, trackStartScale, trackStartPosition;
-        Quaternion rootStartRotation;
+        Vector3 canvasCentre, bikeStartScale, bikeStartPosition, trackStartScale, trackStartPosition;
+        float startDistance = 2.2f;
         bool trackPage, trackShown;
         float peekUntil = -1f;
         float bikePop = 1f;
@@ -53,7 +53,6 @@ namespace HoverRacer
             var stage = menu.gameObject.AddComponent<FlatMenuStage>();
             stage.menu = menu;
             stage.canvas = canvas;
-            stage.panelRoot = canvas.parent != null ? canvas.parent : canvas;
             stage.bike = bike;
             stage.trackModel = trackModel;
             return stage;
@@ -61,9 +60,10 @@ namespace HoverRacer
 
         void Start()
         {
-            rootStart = panelRoot.position;
-            rootStartRotation = panelRoot.rotation;
-            canvasCentreStart = canvas.TransformPoint(canvas.rect.center);
+            canvasCentre = canvas.TransformPoint(canvas.rect.center);
+            if (Camera.main != null)
+                startDistance = Vector3.Dot(canvasCentre - Camera.main.transform.position, Camera.main.transform.forward);
+            if (startDistance < 0.5f) startDistance = 2.2f;
             if (bike != null)
             {
                 bikeStartScale = bike.localScale;
@@ -93,38 +93,52 @@ namespace HoverRacer
         void LateUpdate()
         {
             Camera cam = Camera.main;
-            if (cam == null || panelRoot == null) return;
+            if (cam == null || canvas == null) return;
             Transform c = cam.transform;
 
-            // How much of the world the camera sees at the panel's distance
-            float distance = Vector3.Dot(canvasCentreStart - c.position, c.forward);
-            if (distance <= 0.1f) return;
-            float halfHeight = distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            float halfWidth = halfHeight * cam.aspect;
-            Vector2 panelSize = Vector2.Scale(canvas.rect.size, (Vector2)canvas.lossyScale) + Vector2.one * 0.06f; // + neon frame
-            float m = margin * halfHeight;
+            // The panel stays where the scene put it (moving it down would sink it into the floor);
+            // the camera moves instead, so the panel lands at the bottom (portrait) or on the right (landscape)
+            float tanV = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float tanH = tanV * cam.aspect;
+            if (tanV <= 0f || tanH <= 0f) return;
+            Vector2 panelSize = Vector2.Scale(canvas.rect.size, (Vector2)canvas.lossyScale) + Vector2.one * 0.03f; // + neon frame
             Portrait = cam.aspect < 1f;
 
-            // Panel centre and free stage area in camera space (x right, y up)
-            Vector2 panelCentre, stageCentre, stageSize;
+            float distance;
+            Vector2 panelCentre; // in camera space (x right, y up) at that distance
             if (Portrait)
             {
-                panelCentre = new Vector2(0f, -halfHeight + m + panelSize.y * 0.5f);
+                // As wide as the screen allows, and never taller than "panelTop" down to the bottom margin
+                distance = Mathf.Max(panelSize.x / (2f * tanH * (1f - margin)),
+                                     panelSize.y / ((1f + panelTop - margin) * tanV));
+                float h = distance * tanV;
+                panelCentre = new Vector2(0f, panelTop * h - panelSize.y * 0.5f);
+            }
+            else
+            {
+                distance = Mathf.Max(startDistance, panelSize.y / (2f * tanV * (1f - margin)));
+                float h = distance * tanV;
+                panelCentre = new Vector2(distance * tanH - margin * h - panelSize.x * 0.5f, 0f);
+            }
+            c.position = canvasCentre - c.forward * distance - c.right * panelCentre.x - c.up * panelCentre.y;
+
+            // Free stage area beside the panel
+            float halfHeight = distance * tanV;
+            float halfWidth = distance * tanH;
+            float m = margin * halfHeight;
+            Vector2 stageCentre, stageSize;
+            if (Portrait)
+            {
                 float top = panelCentre.y + panelSize.y * 0.5f + m;
                 stageCentre = new Vector2(0f, (top + halfHeight - m) * 0.5f);
                 stageSize = new Vector2(halfWidth * 2f - 2f * m, halfHeight - m - top);
             }
             else
             {
-                panelCentre = new Vector2(halfWidth - m - panelSize.x * 0.5f, 0f);
                 float left = panelCentre.x - panelSize.x * 0.5f - m;
                 stageCentre = new Vector2((left - halfWidth + m) * 0.5f, 0f);
                 stageSize = new Vector2(left + halfWidth - m, halfHeight * 2f - 2f * m);
             }
-
-            // Move the whole panel (canvas + frame) so its centre lands on panelCentre
-            Vector3 panelTarget = c.position + c.right * panelCentre.x + c.up * panelCentre.y + c.forward * distance;
-            panelRoot.SetPositionAndRotation(rootStart + (panelTarget - canvasCentreStart), rootStartRotation);
 
             // Too little room (very wide or very tall screen): keep the stage objects where the scene put them
             bool roomy = stageSize.x > 0.2f && stageSize.y > 0.2f;
