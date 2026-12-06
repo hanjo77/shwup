@@ -49,7 +49,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -78,7 +79,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -107,7 +109,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -136,7 +139,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -165,7 +169,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -194,7 +199,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -223,7 +229,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -252,7 +259,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -281,7 +289,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -310,7 +319,8 @@
             "width": 18.0,
             "bank": -8.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -339,7 +349,8 @@
             "width": 18.0,
             "bank": -8.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -368,7 +379,8 @@
             "width": 20.0,
             "bank": -12.0,
             "arc": 20.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -397,7 +409,8 @@
             "width": 20.0,
             "bank": -12.0,
             "arc": 20.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -418,7 +431,7 @@
             "rotation": {
                 "x": 0.021897591650485994,
                 "y": -0.3466430902481079,
-                "z": -0.007801789324730635,
+                "z": -0.007801791653037071,
                 "w": 0.9377090334892273
             },
             "tangentMode": 0,
@@ -426,7 +439,8 @@
             "width": 20.0,
             "bank": -12.0,
             "arc": 20.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -445,17 +459,18 @@
                 "z": 30.280187606811525
             },
             "rotation": {
-                "x": -0.07990039885044098,
-                "y": -0.6802066564559937,
-                "z": 0.1041756421327591,
-                "w": 0.7211673259735107
+                "x": 0.009647877886891365,
+                "y": -0.6848154067993164,
+                "z": 0.0090681416913867,
+                "w": 0.7285963296890259
             },
             "tangentMode": 0,
             "tension": 0.5,
             "width": 18.0,
             "bank": -8.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -484,7 +499,8 @@
             "width": 18.0,
             "bank": -8.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -513,7 +529,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -542,7 +559,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -571,7 +589,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -600,7 +619,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -629,7 +649,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -658,7 +679,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -687,7 +709,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         },
         {
             "position": {
@@ -716,7 +739,8 @@
             "width": 18.0,
             "bank": -4.0,
             "arc": 0.0,
-            "wallHeight": 1.5
+            "wallHeight": 1.5,
+            "gap": false
         }
     ],
     "pads": [

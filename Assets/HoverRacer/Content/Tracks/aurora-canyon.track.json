@@ -49,7 +49,8 @@
             "width": 15.0,
             "bank": 0.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -78,7 +79,8 @@
             "width": 16.0,
             "bank": 20.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -107,7 +109,8 @@
             "width": 16.0,
             "bank": 30.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -136,7 +139,8 @@
             "width": 15.0,
             "bank": 0.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -165,7 +169,8 @@
             "width": 14.0,
             "bank": 0.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -194,7 +199,8 @@
             "width": 14.0,
             "bank": 0.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -215,7 +221,7 @@
             "rotation": {
                 "x": 0.030184676870703698,
                 "y": -0.4700939655303955,
-                "z": -0.02233237400650978,
+                "z": -0.02233237586915493,
                 "w": 0.8818174004554749
             },
             "tangentMode": 0,
@@ -223,7 +229,8 @@
             "width": 15.0,
             "bank": 0.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -242,17 +249,18 @@
                 "z": 46.11737823486328
             },
             "rotation": {
-                "x": -0.10372301936149597,
-                "y": 0.7656373977661133,
-                "z": 0.05518575757741928,
-                "w": -0.6324518918991089
+                "x": -0.01482439786195755,
+                "y": 0.772489070892334,
+                "z": -0.018045557662844659,
+                "w": -0.634598433971405
             },
             "tangentMode": 0,
             "tension": 0.5,
             "width": 16.0,
             "bank": -30.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -281,7 +289,8 @@
             "width": 22.0,
             "bank": 0.0,
             "arc": 120.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -310,7 +319,8 @@
             "width": 22.0,
             "bank": 0.0,
             "arc": 120.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -339,7 +349,8 @@
             "width": 16.0,
             "bank": -25.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -368,7 +379,8 @@
             "width": 15.0,
             "bank": 0.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -397,7 +409,8 @@
             "width": 14.0,
             "bank": 0.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -426,7 +439,8 @@
             "width": 14.0,
             "bank": 0.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -455,7 +469,8 @@
             "width": 15.0,
             "bank": 0.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -484,7 +499,8 @@
             "width": 16.0,
             "bank": 25.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         },
         {
             "position": {
@@ -513,7 +529,8 @@
             "width": 16.0,
             "bank": 30.0,
             "arc": 0.0,
-            "wallHeight": 1.2000000476837159
+            "wallHeight": 1.2000000476837159,
+            "gap": false
         }
     ],
     "pads": [
