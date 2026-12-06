@@ -322,7 +322,7 @@ namespace HoverRacer
         void UpdateStatus()
         {
             string text = "";
-            if (!paused && FlatSettings.Steering == FlatSteering.Head)
+            if (!paused && !(race != null && race.Finished) && FlatSettings.Steering == FlatSteering.Head) // not over the result panel
             {
                 FaceTiltTracker face = FaceTiltTracker.Instance;
                 text = face.State switch
@@ -522,8 +522,11 @@ namespace HoverRacer
             portrait = isPortrait;
             Vector2 tr = new Vector2(1f, 1f), bc = new Vector2(0.5f, 0f), tc = new Vector2(0.5f, 1f);
             Place(pause, tc, new Vector2(0f, -30f), new Vector2(130f, 130f));
-            Place(again, bc, new Vector2(-230f, 60f), new Vector2(420f, 130f));
-            Place(toMenu, bc, new Vector2(230f, 60f), new Vector2(420f, 130f));
+            // Result buttons in the empty bottom row of the result panel (see RaceResultScreen.FlatPosition / FlatScale)
+            Vector2 mc = new Vector2(0.5f, 0.5f);
+            float resultY = RaceResultScreen.FlatButtonY(portrait);
+            Place(again, mc, new Vector2(-205f, resultY), new Vector2(380f, 110f));
+            Place(toMenu, mc, new Vector2(205f, resultY), new Vector2(380f, 110f));
             // Below the pause button and the HUD's lap and time rows
             Place(statusText.rectTransform, tc, new Vector2(0f, portrait ? -260f : -200f), new Vector2(portrait ? 1000f : 1200f, 60f));
             pedalsLaidOutFor = -1;
