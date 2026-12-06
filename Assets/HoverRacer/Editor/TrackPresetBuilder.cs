@@ -43,7 +43,16 @@ namespace HoverRacer.EditorTools
         [MenuItem(Menu + "Build Glacier Knot (hard, 3 crossings)", priority = 66)]
         static void BuildHardCrossing() => BuildWithDialog(TrackPresets.All[5]);
 
-        [MenuItem(Menu + "Build All", priority = 67)]
+        [MenuItem(Menu + "Build Dune Hopper (easy, jumps)", priority = 68)]
+        static void BuildEasyJumps() => BuildWithDialog(TrackPresets.All[6]);
+
+        [MenuItem(Menu + "Build Rooftop Run (medium, jumps)", priority = 69)]
+        static void BuildMediumJumps() => BuildWithDialog(TrackPresets.All[7]);
+
+        [MenuItem(Menu + "Build Canyon Leap (hard, jumps)", priority = 70)]
+        static void BuildHardJumps() => BuildWithDialog(TrackPresets.All[8]);
+
+        [MenuItem(Menu + "Build All", priority = 71)]
         static void BuildAll()
         {
             string names = string.Join(", ", System.Array.ConvertAll(TrackPresets.All, p => p.displayName));
@@ -163,9 +172,26 @@ namespace HoverRacer.EditorTools
             foreach (PresetKnot k in preset.knots)
             {
                 spline.Add(new BezierKnot((float3)k.position), TangentMode.AutoSmooth);
-                track.sections.Add(new TrackSection { width = k.width, bank = k.bank, arc = k.arc, wallHeight = k.wallHeight });
+                track.sections.Add(new TrackSection { width = k.width, bank = k.bank, arc = k.arc, wallHeight = k.wallHeight, gap = k.gap });
             }
             spline.Closed = true;
+
+            // Ramp lips and landings: keep the Auto Smooth heading but force the slope
+            for (int i = 0; i < preset.knots.Count; i++)
+            {
+                if (!preset.knots[i].hasPitch) continue;
+                BezierKnot knot = spline[i];
+                Vector3 tangent = (Vector3)math.rotate(knot.Rotation, knot.TangentOut);
+                float len = tangent.magnitude;
+                Vector3 flat = new Vector3(tangent.x, 0f, tangent.z).normalized;
+                float rad = preset.knots[i].pitch * Mathf.Deg2Rad;
+                Vector3 dir = flat * Mathf.Cos(rad) + Vector3.up * Mathf.Sin(rad);
+                knot.Rotation = quaternion.LookRotationSafe(dir, Vector3.up);
+                knot.TangentIn = new float3(0f, 0f, -len);
+                knot.TangentOut = new float3(0f, 0f, len);
+                spline.SetTangentMode(i, TangentMode.Continuous);
+                spline.SetKnot(i, knot);
+            }
 
             loopKnots = 0;
             if (preset.loopAfterKnot >= 0 && preset.loop != null)

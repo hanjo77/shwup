@@ -44,7 +44,20 @@ namespace HoverRacer.EditorTools
                     Mesas(root, b, groundY, mats, rng, false);
                     break;
                 case TrackPropStyle.Skyline: Skyline(track, root, groundY, b, mats, rng); break;
+                case TrackPropStyle.Dunes:
+                    Dunes(track, root, groundY, mats, rng);
+                    Mesas(root, b, groundY, mats, rng, false);
+                    break;
+                case TrackPropStyle.Rooftops:
+                    Rooftops(track, root, groundY, mats, rng);
+                    HorizonTowers(root, groundY, b, mats, rng);
+                    break;
+                case TrackPropStyle.Canyon:
+                    Canyon(track, root, groundY, mats, rng);
+                    Mesas(root, b, groundY, mats, rng, false);
+                    break;
             }
+            GapMarkers(track, root, mats);
 
             foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
@@ -243,7 +256,12 @@ namespace HoverRacer.EditorTools
                 }
             }
 
-            // A few very tall towers further out make the skyline on the horizon
+            HorizonTowers(root, groundY, b, mats, rng);
+        }
+
+        /// <summary>A few very tall towers further out make the skyline on the horizon.</summary>
+        static void HorizonTowers(Transform root, float groundY, Bounds b, Materials mats, System.Random rng)
+        {
             for (int i = 0; i < 14; i++)
             {
                 float a = i / 14f * Mathf.PI * 2f + (float)rng.NextDouble() * 0.3f;
@@ -325,6 +343,158 @@ namespace HoverRacer.EditorTools
                 Prop(PrimitiveType.Cube, ring, "Segment", centre + radial * radius, Quaternion.LookRotation(f.forward, radial),
                     new Vector3(chord, 0.6f, 0.6f), mat);
             }
+        }
+
+        // ======================================================================== Jumps: dunes, rooftops, canyon
+
+        /// <summary>Low sand dunes around the road and neon flag poles along it (Dune Hopper).</summary>
+        static void Dunes(TrackGenerator track, Transform root, float groundY, Materials mats, System.Random rng)
+        {
+            float length = track.Length;
+            const float duneSpacing = 55f;
+            int count = Mathf.FloorToInt(length / duneSpacing);
+            for (int i = 0; i < count; i++)
+            {
+                float t = (i + 0.5f) / count;
+                if (!TryFrame(track, t, 90f, out TrackFrame f)) continue;
+                float side = rng.NextDouble() < 0.5 ? 1f : -1f;
+                float lengthAlong = 60f + (float)rng.NextDouble() * 70f;
+                float height = 8f + (float)rng.NextDouble() * 18f;
+                float across = 30f + (float)rng.NextDouble() * 30f;
+                Vector3 c = f.position + Flat(f.right) * (side * (f.width * 0.5f + across * 0.5f + 12f + (float)rng.NextDouble() * 40f));
+                c.y = groundY;
+                if (!ClearOfTrack(track, c, height * 0.5f, across * 0.5f + 4f)) continue;
+                Quaternion rot = Quaternion.LookRotation(Flat(f.forward)) * Quaternion.Euler(0f, (float)rng.NextDouble() * 40f - 20f, 0f);
+                Prop(PrimitiveType.Sphere, root, $"Dune {i}", c, rot, new Vector3(across, height, lengthAlong), mats.body);
+            }
+
+            // Flag poles: VR comfort - far enough apart that they don't strobe
+            const float flagSpacing = 60f;
+            int flags = Mathf.FloorToInt(length / flagSpacing);
+            for (int i = 0; i < flags; i++)
+            {
+                float t = (i + 0.5f) / flags;
+                if (NearLapLine(t, length) || !TryFrame(track, t, 30f, out TrackFrame f)) continue;
+                float side = i % 2 == 0 ? 1f : -1f;
+                Vector3 baseFlat = f.position + Flat(f.right) * (side * (f.width * 0.5f + 5f));
+                var basePos = new Vector3(baseFlat.x, groundY, baseFlat.z);
+                float h = f.position.y - groundY + 7f;
+                if (!ClearOfTrack(track, basePos, h, 3f)) continue;
+                Transform pole = Prop(PrimitiveType.Cylinder, root, $"Flag {i}", basePos + Vector3.up * (h * 0.5f), Quaternion.identity,
+                    new Vector3(0.3f, h * 0.5f, 0.3f), mats.body);
+                Quaternion along = Quaternion.LookRotation(Flat(f.forward));
+                Prop(PrimitiveType.Cube, pole.parent, "Flag Cloth", basePos + Vector3.up * (h - 0.9f) + along * new Vector3(0f, 0f, -1.3f),
+                    along, new Vector3(0.1f, 1.4f, 2.4f), i % 4 < 2 ? mats.neon : mats.neon2);
+            }
+        }
+
+        /// <summary>
+        /// The road runs over the roofs: a building under every piece of road, so the jump gaps become the alleys
+        /// between two buildings (Rooftop Run).
+        /// </summary>
+        static void Rooftops(TrackGenerator track, Transform root, float groundY, Materials mats, System.Random rng)
+        {
+            float length = track.Length;
+            const float depth = 22f, spacing = 25f;
+            int count = Mathf.FloorToInt(length / spacing);
+            for (int i = 0; i < count; i++)
+            {
+                float t = (i + 0.5f) / count;
+                float half = depth * 0.5f / length;
+                if (track.IsGap(t) || track.IsGap(Mathf.Repeat(t - half, 1f)) || track.IsGap(Mathf.Repeat(t + half, 1f))) continue;
+                if (!TryFrame(track, t, 30f, out TrackFrame f)) continue;
+                Building(root, $"Building {i}", track, f, groundY, depth, mats, rng);
+            }
+
+            // One building ending exactly at every lip and one starting exactly at every landing
+            foreach (Vector2 gap in track.GetGapRanges())
+            {
+                float back = 10f / length;
+                if (TryFrame(track, Mathf.Repeat(gap.x - back, 1f), 30f, out TrackFrame lip))
+                    Building(root, "Building Lip", track, lip, groundY, 20f, mats, rng);
+                if (TryFrame(track, Mathf.Repeat(gap.y + back, 1f), 30f, out TrackFrame landing))
+                    Building(root, "Building Landing", track, landing, groundY, 20f, mats, rng);
+            }
+        }
+
+        static void Building(Transform root, string name, TrackGenerator track, TrackFrame f, float groundY, float depth, Materials mats, System.Random rng)
+        {
+            // Roof just under the lowest edge of the (banked, sloped) road
+            float edgeDrop = Mathf.Abs(f.right.y) * f.width * 0.5f;
+            float slopeDrop = Mathf.Abs(f.forward.y) * depth * 0.5f;
+            float top = f.position.y - edgeDrop - slopeDrop - 0.8f;
+            float h = top - groundY;
+            if (h < 4f) return;
+            Vector3 basePos = new Vector3(f.position.x, groundY, f.position.z);
+            Tower(root, name, basePos, f.width + 4f, depth, h, Quaternion.LookRotation(Flat(f.forward)), mats, rng);
+        }
+
+        /// <summary>Rock needles beside the road and cliffs under every lip and landing, so each gap reads as a canyon (Canyon Leap).</summary>
+        static void Canyon(TrackGenerator track, Transform root, float groundY, Materials mats, System.Random rng)
+        {
+            float length = track.Length;
+            const float spacing = 38f;
+            int count = Mathf.FloorToInt(length / spacing);
+            for (int i = 0; i < count; i++)
+            {
+                float t = (i + 0.5f) / count;
+                if (NearLapLine(t, length) || !TryFrame(track, t, 60f, out TrackFrame f)) continue;
+                float side = i % 2 == 0 ? 1f : -1f;
+                float w = 8f + (float)rng.NextDouble() * 14f;
+                float h = (f.position.y - groundY) + (float)rng.NextDouble() * 35f - 5f;
+                Vector3 p = f.position + Flat(f.right) * (side * (f.width * 0.5f + w * 0.5f + 8f + (float)rng.NextDouble() * 30f));
+                p.y = groundY;
+                if (!ClearOfTrack(track, p, h, w * 0.75f + 3f)) continue;
+                Quaternion rot = Quaternion.Euler((float)rng.NextDouble() * 6f - 3f, (float)rng.NextDouble() * 90f, (float)rng.NextDouble() * 6f - 3f);
+                Transform rock = Prop(PrimitiveType.Cube, root, $"Rock {i}", p + Vector3.up * (h * 0.5f), rot, new Vector3(w, h, w * 0.8f), mats.body);
+                if (i % 3 == 0) // some needles get a glowing seam on top
+                    Prop(PrimitiveType.Cube, rock.parent, "Rock Seam", p + Vector3.up * h, rot, new Vector3(w + 0.4f, 0.6f, w * 0.8f + 0.4f), mats.neon2);
+            }
+
+            foreach (Vector2 gap in track.GetGapRanges())
+            {
+                Cliff(root, "Cliff Lip", track, Mathf.Repeat(gap.x - 35f / length, 1f), groundY, mats);
+                Cliff(root, "Cliff Landing", track, Mathf.Repeat(gap.y + 35f / length, 1f), groundY, mats);
+            }
+        }
+
+        static void Cliff(Transform root, string name, TrackGenerator track, float t, float groundY, Materials mats)
+        {
+            TrackFrame f = track.GetWorldFrame(t);
+            const float depth = 70f; // 70 m along the road, centred 35 m before the lip / after the landing
+            float top = f.position.y - Mathf.Abs(f.forward.y) * depth * 0.5f - 1.5f;
+            float h = top - groundY;
+            if (h < 4f) return;
+            Quaternion rot = Quaternion.LookRotation(Flat(f.forward));
+            var centre = new Vector3(f.position.x, groundY + h * 0.5f, f.position.z);
+            Transform cliff = Prop(PrimitiveType.Cube, root, name, centre, rot, new Vector3(f.width + 90f, h, depth), mats.body);
+            Prop(PrimitiveType.Cube, cliff.parent, name + " Rim", centre + Vector3.up * (h * 0.5f), rot, new Vector3(f.width + 90.5f, 0.5f, depth + 0.5f), mats.neon2);
+        }
+
+        /// <summary>
+        /// A glowing bar across the road at every lip (where you take off) and landing (where the road starts again),
+        /// so a gap is easy to read from far away.
+        /// </summary>
+        static void GapMarkers(TrackGenerator track, Transform root, Materials mats)
+        {
+            float length = Mathf.Max(1f, track.Length);
+            int n = 0;
+            foreach (Vector2 gap in track.GetGapRanges())
+            {
+                Bar(track, root, $"Gap {n} Lip", Mathf.Repeat(gap.x - 0.6f / length, 1f), mats.neon2);
+                Bar(track, root, $"Gap {n} Landing", Mathf.Repeat(gap.y + 0.6f / length, 1f), mats.neon);
+                n++;
+            }
+        }
+
+        static void Bar(TrackGenerator track, Transform root, string name, float t, Material mat)
+        {
+            TrackFrame f = track.GetWorldFrame(t);
+            Quaternion rot = Quaternion.LookRotation(f.forward, f.up);
+            Prop(PrimitiveType.Cube, root, name, f.position + f.up * 0.02f, rot, new Vector3(f.width, 0.08f, 1.2f), mat);
+            for (int side = -1; side <= 1; side += 2) // posts at both edges
+                Prop(PrimitiveType.Cube, root, name + " Post", f.position + f.right * (side * (f.width * 0.5f + 0.4f)) + f.up * 1.5f, rot,
+                    new Vector3(0.5f, 3f, 0.5f), mat);
         }
 
         // ======================================================================== Helpers
