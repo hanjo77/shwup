@@ -179,6 +179,24 @@ namespace HoverRacer
             visual.localRotation = Quaternion.Euler(0f, 0f, -visualLean * profile.visualLeanAngle + wobble);
         }
 
+        Collider lastTrackCollider;
+        TrackGenerator lastTrack;
+
+        /// <summary>
+        /// True for a hit on the glowing side walls of a track. Without this a probe that touches a wall on a steep bank
+        /// takes the wall as the floor, the bike turns onto it and rides up over the edge.
+        /// </summary>
+        bool IsTrackWall(in RaycastHit hit)
+        {
+            if (!(hit.collider is MeshCollider)) return false;
+            if (hit.collider != lastTrackCollider)
+            {
+                lastTrackCollider = hit.collider;
+                lastTrack = hit.collider.GetComponent<TrackGenerator>();
+            }
+            return lastTrack != null && !lastTrack.IsRoadTriangle(hit.triangleIndex);
+        }
+
         bool Probe(Vector3 origin, Vector3 dir, out RaycastHit best)
         {
             best = default;
@@ -188,6 +206,7 @@ namespace HoverRacer
             for (int i = 0; i < n; i++)
             {
                 if (hitBuffer[i].rigidbody == rb) continue; // ignore our own collider
+                if (IsTrackWall(hitBuffer[i])) continue;     // the side walls are no floor: never hover on them
                 if (hitBuffer[i].distance < bestDist)
                 {
                     bestDist = hitBuffer[i].distance;

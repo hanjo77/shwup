@@ -283,6 +283,22 @@ namespace HoverRacer
 
         // ---------------------------------------------------------------- Mesh building
 
+        int roadTriangleCount = -1;
+
+        /// <summary>
+        /// True when a raycast hit on this track's collider (<see cref="RaycastHit.triangleIndex"/>) lies on the road,
+        /// false for the side walls. The road is submesh 0, so its triangles come first in the collider.
+        /// </summary>
+        public bool IsRoadTriangle(int triangleIndex)
+        {
+            if (roadTriangleCount < 0)
+            {
+                Mesh m = GetComponent<MeshFilter>().sharedMesh;
+                roadTriangleCount = m != null && m.subMeshCount > 0 ? (int)(m.GetSubMesh(0).indexCount / 3) : int.MaxValue;
+            }
+            return triangleIndex < roadTriangleCount;
+        }
+
         public void Rebuild()
         {
             Spline s = Spline;
@@ -374,6 +390,7 @@ namespace HoverRacer
             mesh.subMeshCount = 2;
             mesh.SetTriangles(roadTris, 0);
             mesh.SetTriangles(wallTris, 1);
+            roadTriangleCount = roadTris.Count / 3;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
 
