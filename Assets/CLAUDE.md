@@ -29,7 +29,7 @@ Assets/HoverRacer/
   Scripts/Bike/     HoverbikeController (Physik), HoverbikeProfile (Werte), BikeControls (Basis: Steer/Throttle/Brake/Tuck),
                     BikeInput (Spieler: Neigung + Controller)
   Scripts/XR/       HeadPoseTracker (Kopf → Kamera, Zentrieren)
-  Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten), LoopShape (Looping-Mathematik),
+  Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten; Section.gap = Sprunglücke bis zum nächsten Knoten, Respawn landet per SafeRespawnT hinter der Lücke), LoopShape (Looping-Mathematik),
                     TrackJson (Strecke als JSON: Knoten, Sections, Pads, Start; Hash = Fingerabdruck der Fahrbahn),
                     StartFinishGate (setzt ein Tor-Modell auf die Rundenlinie t = 0 und legt eine Karolinie über die Fahrbahn),
                     ToriiRow (Reihe einfacher Neon-Torii über der Strecke, Fushimi-Inari-Stil, ersetzt die Pylonen)
@@ -71,7 +71,7 @@ Assets/HoverRacer/
                     IconShotRenderer + AppIconComposer ("HoverRacer/App Icons/Render Shots", "Build Icons From Render"): rendert Bike + Fahrer scharf in einer Vorschau-Szene
                     (Werte in Icons/IconShotSettings.asset: Pose, Kamera, Licht, Grössen; transparent per Schwarz/Weiss-Doppelrendering) nach StoreArt/Renders und baut daraus alle App-Icons
                     MobileFlatBuild ("HoverRacer/Flat Mode/...": Editor-Vorschau, Android-Flat-APK, iOS-Xcode-Projekt; stellt Quest-Einstellungen danach wieder her)
-                    TrackPresetBuilder ("HoverRacer/New Tracks": baut die Strecken aus TrackPresets – Sunset Lagoon / Desert Mirage leicht, Aurora Canyon / Neon Skyline mittel, Magma Core / Glacier Knot schwer –
+                    TrackPresetBuilder ("HoverRacer/New Tracks": baut die Strecken aus TrackPresets – Sunset Lagoon / Desert Mirage / Dune Hopper leicht, Aurora Canyon / Neon Skyline / Rooftop Run mittel, Magma Core / Glacier Knot / Canyon Leap schwer; die letzten drei mit Sprüngen (PresetKnot.Pitch für Absprung/Landung, .Gap für die Lücke) –
                     als Kopie der Starter-Szene mit eigenem Spline, Sections, Pads, Looping, Himmel (TrackSky malt Sky.png), Deko aus Grundformen (TrackScenery),
                     Katalogeintrag, Vorschaubild und JSON; "Rebuild Scenery of Open Track" setzt die Deko nach Spline-Änderungen neu, "Retake Preview of Open Track" das Vorschaubild)
   Icons/            App-Icons (1024er Master, Android adaptiv Vorder-/Hintergrund, rund) – erzeugt per "Build Icons From Render" (erste Version aus einem Screenshot mit Tools/Icons/make_icons.py), Quest-Store-Bilder liegen in StoreArt/Quest (ausserhalb von Assets)

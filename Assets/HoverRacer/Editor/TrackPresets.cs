@@ -4,7 +4,7 @@ using UnityEngine;
 namespace HoverRacer.EditorTools
 {
     /// <summary>Which kind of scenery the preset builder puts along a track.</summary>
-    public enum TrackPropStyle { Palms, Crystals, MagmaRings, Desert, Skyline }
+    public enum TrackPropStyle { Palms, Crystals, MagmaRings, Desert, Skyline, Dunes, Rooftops, Canyon }
 
     /// <summary>Colours, sky, fog, light and scenery of one track. All values are only starting points.</summary>
     public class TrackTheme
@@ -41,12 +41,22 @@ namespace HoverRacer.EditorTools
     {
         public Vector3 position;
         public float width, bank, arc, wallHeight;
+        public bool hasPitch;   // false = Auto Smooth tangent (the usual case)
+        public float pitch;     // degrees, positive = nose up; fixes the tangent so ramp lips and landings keep their angle
+        public bool gap;        // jump gap from this knot to the next one (see TrackSection.gap)
 
         public PresetKnot(float x, float y, float z, float width, float bank = 0f, float arc = 0f, float wallHeight = 1.2f)
         {
             position = new Vector3(x, y, z);
             this.width = width; this.bank = bank; this.arc = arc; this.wallHeight = wallHeight;
+            hasPitch = false; pitch = 0f; gap = false;
         }
+
+        /// <summary>Same knot with a fixed slope (Auto Smooth would round a ramp lip off and point it downwards).</summary>
+        public PresetKnot Pitch(float degrees) { PresetKnot k = this; k.hasPitch = true; k.pitch = degrees; return k; }
+
+        /// <summary>Same knot as the lip of a jump gap: no road until the next knot.</summary>
+        public PresetKnot Gap() { PresetKnot k = this; k.gap = true; return k; }
     }
 
     /// <summary>A row of pickup pads, placed by knot index (1.5 = halfway between knot 1 and knot 2 of the preset).</summary>
@@ -75,14 +85,15 @@ namespace HoverRacer.EditorTools
     }
 
     /// <summary>
-    /// The three built-in track presets. The layouts were checked outside Unity for turn radius, slope and the
+    /// The built-in track presets. The layouts were checked outside Unity for turn radius, slope and the
     /// clearance at the bridge, but not driven yet - they are starting points to tune by hand.
     /// Coordinates are metres; the start/finish line is knot 0 and the track runs from knot 0 to knot 1.
     /// Bank: positive = right edge lower (right turns), negative for left turns.
     /// </summary>
     public static class TrackPresets
     {
-        public static readonly TrackPreset[] All = { SunsetLagoon(), AuroraCanyon(), MagmaCore(), DesertMirage(), NeonSkyline(), GlacierKnot() };
+        public static readonly TrackPreset[] All = { SunsetLagoon(), AuroraCanyon(), MagmaCore(), DesertMirage(), NeonSkyline(), GlacierKnot(),
+            DuneHopper(), RooftopRun(), CanyonLeap() };
 
         public static TrackPreset Find(string sceneName)
         {
@@ -468,6 +479,284 @@ namespace HoverRacer.EditorTools
                 fog = Hex("#C4DCEE"), fogDensity = 0.0009f,
                 ambient = Hex("#8AA4C0"),
                 lightColor = Hex("#FFF6E8"), lightIntensity = 1.1f,
+            };
+            return p;
+        }
+
+        // ------------------------------------------------------------------ Jumps
+
+        /// <summary>
+        /// Easy jumps: wide (20 m), flat rounded-rectangle course with three short gaps (18 m, landing 3 m lower, lip 4°,
+        /// landing slope 8°). Cleared from about 25 m/s - you only miss one when you nearly stop. Sunny dunes. About 2 km.
+        /// Note: the hover probes reach 6 m, so on a crest the bike sticks to the road - air time only comes from gaps.
+        /// </summary>
+        static TrackPreset DuneHopper()
+        {
+            var p = new TrackPreset
+            {
+                id = "dune-hopper", sceneName = "DuneHopper", displayName = "Dune Hopper",
+                nameKey = "track.dune.name", descriptionKey = "track.dune.desc",
+                difficulty = TrackDifficulty.Easy,
+            };
+            p.knots.AddRange(new[]
+            {
+                new PresetKnot(0, 0, 0, 20, 0),                           // 0 start/finish
+                new PresetKnot(0, 0, 25, 20, 0),                          // 1
+                new PresetKnot(0, 0, 105, 20, 0),                         // 2
+                new PresetKnot(0, 0, 130, 20, 0),                         // 3
+                new PresetKnot(0, 4, 205, 20, 0).Pitch(4).Gap(),          // 4 lip, 18 m gap
+                new PresetKnot(0, 1, 223, 20, 0).Pitch(-8),               // 5 landing
+                new PresetKnot(0, -4, 293, 20, 0),                        // 6
+                new PresetKnot(0, -4.6f, 318, 20, 0),                     // 7
+                new PresetKnot(0, -5.4f, 358, 20, 0),                     // 8
+                new PresetKnot(0, -6, 383, 20, 0),                        // 9
+                new PresetKnot(16.1f, -5.7f, 443, 20, 8),                 // 10
+                new PresetKnot(60, -5.3f, 486.9f, 20, 8),                 // 11
+                new PresetKnot(120, -5, 503, 20, 8),                      // 12
+                new PresetKnot(145, -4.5f, 503, 20, 0),                   // 13
+                new PresetKnot(255, -2.5f, 503, 20, 0),                   // 14
+                new PresetKnot(280, -2, 503, 20, 0),                      // 15
+                new PresetKnot(340, -1.3f, 486.9f, 20, 8),                // 16
+                new PresetKnot(383.9f, -0.7f, 443, 20, 8),                // 17
+                new PresetKnot(400, 0, 383, 20, 8),                       // 18
+                new PresetKnot(400, 0.3f, 358, 20, 0),                    // 19
+                new PresetKnot(400, 0.7f, 328, 20, 0),                    // 20
+                new PresetKnot(400, 1, 303, 20, 0),                       // 21
+                new PresetKnot(400, 5, 228, 20, 0).Pitch(4).Gap(),        // 22 lip, 18 m gap
+                new PresetKnot(400, 2, 210, 20, 0).Pitch(-8),             // 23 landing
+                new PresetKnot(400, -3, 140, 20, 0),                      // 24
+                new PresetKnot(400, -3.2f, 115, 20, 0),                   // 25
+                new PresetKnot(400, -4, 22.5f, 20, 0),                    // 26
+                new PresetKnot(400, -4.8f, -70, 20, 0),                   // 27
+                new PresetKnot(400, -5, -95, 20, 0),                      // 28
+                new PresetKnot(383.9f, -4, -155, 20, 8),                  // 29
+                new PresetKnot(340, -3, -198.9f, 20, 8),                  // 30
+                new PresetKnot(280, -2, -215, 20, 8),                     // 31
+                new PresetKnot(190, 4, -215, 20, 0).Pitch(4).Gap(),       // 32 lip, 18 m gap
+                new PresetKnot(172, 1, -215, 20, 0).Pitch(-8),            // 33 landing
+                new PresetKnot(110, -3, -215, 20, 0),                     // 34
+                new PresetKnot(55, -2.3f, -200.3f, 20, 8),                // 35
+                new PresetKnot(14.7f, -1.7f, -160, 20, 8),                // 36
+                new PresetKnot(0, -1, -105, 20, 8),                       // 37
+                new PresetKnot(0, -0.8f, -80, 20, 0),                     // 38
+                new PresetKnot(0, -0.2f, -25, 20, 0),                     // 39
+            });
+            p.pads.AddRange(new[]
+            {
+                new PresetPads(2f, ItemType.Turbo, ItemType.Shield, ItemType.Turbo),
+                new PresetPads(14f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
+                new PresetPads(20f, ItemType.Turbo, ItemType.Autopilot, ItemType.Turbo),
+                new PresetPads(27f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
+                new PresetPads(34f, ItemType.Shield, ItemType.Turbo, ItemType.Autopilot),
+            });
+            p.theme = new TrackTheme
+            {
+                roadBase = Hex("#3A2418"), roadGlow = Hex("#FF7A2A") * 0.35f, edgeGlow = Hex("#FF2E9A") * 2.5f,
+                groundBase = Hex("#D9A55A"), groundGlow = Hex("#FFD080") * 0.1f, groundDepth = 8f, groundTiling = 60f, groundSmoothness = 0.05f,
+                props = TrackPropStyle.Dunes,
+                propNeon = Hex("#FF2E9A") * 2.2f, propNeon2 = Hex("#2EE6FF") * 2.2f, propBody = Hex("#C98A48"),
+                skyTop = Hex("#1F6FD0"), skyHorizon = Hex("#F6D7A6"), skyBottom = Hex("#C98A48"),
+                sunElevation = 38f, sunAzimuth = 200f, sunSize = 3.5f,
+                sunTop = Hex("#FFFFF0"), sunBottom = Hex("#FFF2B0"),
+                clouds = true, cloudDark = Hex("#A8BCD8"), cloudLit = Hex("#FFFFFF"),
+                fog = Hex("#E8C99A"), fogDensity = 0.0006f,
+                ambient = Hex("#9A8C80"),
+                lightColor = Hex("#FFF0D0"), lightIntensity = 1.3f,
+            };
+            return p;
+        }
+
+        /// <summary>
+        /// Medium jumps: the road runs over the roofs of a city at night (16 m wide, 90° street corners with radius
+        /// about 40 m, banked 20°). Three gaps of 25, 30 and 35 m between the buildings (lip 5°, landing 4-5 m lower,
+        /// landing slope 10°); you need about 35 m/s. About 2.3 km.
+        /// </summary>
+        static TrackPreset RooftopRun()
+        {
+            var p = new TrackPreset
+            {
+                id = "rooftop-run", sceneName = "RooftopRun", displayName = "Rooftop Run",
+                nameKey = "track.rooftop.name", descriptionKey = "track.rooftop.desc",
+                difficulty = TrackDifficulty.Medium,
+            };
+            p.knots.AddRange(new[]
+            {
+                new PresetKnot(0, 30, 0, 16, 0),                          // 0 start/finish
+                new PresetKnot(0, 30, 25, 16, 0),                         // 1
+                new PresetKnot(0, 30, 125, 16, 0),                        // 2
+                new PresetKnot(0, 30, 150, 16, 0),                        // 3
+                new PresetKnot(0, 34, 230, 16, 0).Pitch(5).Gap(),         // 4 lip, 25 m gap
+                new PresetKnot(0, 30, 255, 16, 0).Pitch(-10),             // 5 landing on the next roof
+                new PresetKnot(0, 20, 335, 16, 0),                        // 6
+                new PresetKnot(0, 20, 360, 16, 0),                        // 7
+                new PresetKnot(0, 20, 395, 16, 0),                        // 8
+                new PresetKnot(6, 20.7f, 417.5f, 16, 20),                 // 9
+                new PresetKnot(22.5f, 21.3f, 434, 16, 20),                // 10
+                new PresetKnot(45, 22, 440, 16, 20),                      // 11
+                new PresetKnot(70, 22.8f, 440, 16, 0),                    // 12
+                new PresetKnot(140, 25.2f, 440, 16, 0),                   // 13
+                new PresetKnot(165, 26, 440, 16, 0),                      // 14
+                new PresetKnot(187.5f, 26.7f, 434, 16, 20),               // 15
+                new PresetKnot(204, 27.3f, 417.5f, 16, 20),               // 16
+                new PresetKnot(210, 28, 395, 16, 20),                     // 17
+                new PresetKnot(210, 28.5f, 370, 16, 0),                   // 18
+                new PresetKnot(210, 29.5f, 320, 16, 0),                   // 19
+                new PresetKnot(210, 30, 295, 16, 0),                      // 20
+                new PresetKnot(216, 30.7f, 272.5f, 16, -20),              // 21 left-hander
+                new PresetKnot(232.5f, 31.3f, 256, 16, -20),              // 22
+                new PresetKnot(255, 32, 250, 16, -20),                    // 23
+                new PresetKnot(280, 32.4f, 250, 16, 0),                   // 24
+                new PresetKnot(325, 33, 250, 16, 0),                      // 25
+                new PresetKnot(405, 37, 250, 16, 0).Pitch(5).Gap(),       // 26 lip, 30 m gap
+                new PresetKnot(435, 33, 250, 16, 0).Pitch(-10),           // 27 landing
+                new PresetKnot(515, 23, 250, 16, 0),                      // 28
+                new PresetKnot(540, 23, 250, 16, 0),                      // 29
+                new PresetKnot(585, 23, 250, 16, 0),                      // 30
+                new PresetKnot(610, 23.3f, 243.3f, 16, 20),               // 31
+                new PresetKnot(628.3f, 23.7f, 225, 16, 20),               // 32
+                new PresetKnot(635, 24, 200, 16, 20),                     // 33
+                new PresetKnot(635, 24.8f, 175, 16, 0),                   // 34
+                new PresetKnot(635, 27.2f, 91.7f, 16, 0),                 // 35
+                new PresetKnot(635, 29.8f, 8.3f, 16, 0),                  // 36
+                new PresetKnot(635, 32.2f, -75, 16, 0),                   // 37
+                new PresetKnot(635, 33, -100, 16, 0),                     // 38
+                new PresetKnot(628.3f, 33.3f, -125, 16, 20),              // 39
+                new PresetKnot(610, 33.7f, -143.3f, 16, 20),              // 40
+                new PresetKnot(585, 34, -150, 16, 20),                    // 41
+                new PresetKnot(555, 34, -150, 16, 0),                     // 42
+                new PresetKnot(475, 39, -150, 16, 0).Pitch(5).Gap(),      // 43 lip, 35 m gap
+                new PresetKnot(440, 34, -150, 16, 0).Pitch(-10),          // 44 landing
+                new PresetKnot(360, 22, -150, 16, 0),                     // 45
+                new PresetKnot(335, 22, -150, 16, 0),                     // 46
+                new PresetKnot(248.3f, 22, -150, 16, 0),                  // 47
+                new PresetKnot(161.7f, 22, -150, 16, 0),                  // 48
+                new PresetKnot(75, 22, -150, 16, 0),                      // 49
+                new PresetKnot(50, 22, -150, 16, 0),                      // 50
+                new PresetKnot(25, 22.7f, -143.3f, 16, 20),               // 51
+                new PresetKnot(6.7f, 23.3f, -125, 16, 20),                // 52
+                new PresetKnot(0, 24, -100, 16, 20),                     // 53
+                new PresetKnot(0, 25.5f, -75, 16, 0),                    // 54
+                new PresetKnot(0, 28.5f, -25, 16, 0),                    // 55
+            });
+            p.pads.AddRange(new[]
+            {
+                new PresetPads(2f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
+                new PresetPads(13f, ItemType.Missile, ItemType.Turbo, ItemType.Shield),
+                new PresetPads(24f, ItemType.Turbo, ItemType.Turbo, ItemType.Autopilot),
+                new PresetPads(35.5f, ItemType.Shockwave, ItemType.Turbo, ItemType.Missile),
+                new PresetPads(47.5f, ItemType.Shield, ItemType.Turbo, ItemType.Missile),
+            });
+            p.theme = new TrackTheme
+            {
+                roadBase = Hex("#0C1010"), roadGlow = Hex("#FF8A00") * 0.4f, edgeGlow = Hex("#39FF14") * 2.5f,
+                groundBase = Hex("#050808"), groundGlow = Hex("#FF8A00") * 0.4f, groundDepth = 30f, groundTiling = 120f,
+                props = TrackPropStyle.Rooftops,
+                propNeon = Hex("#39FF14") * 2.2f, propNeon2 = Hex("#FF8A00") * 2.4f, propBody = Hex("#121618"),
+                skyTop = Hex("#020509"), skyHorizon = Hex("#0F3A3A"), skyBottom = Hex("#04080A"),
+                sunElevation = 28f, sunAzimuth = 300f, sunSize = 2.5f,
+                sunTop = Hex("#F0FFF0"), sunBottom = Hex("#B0FFD0"),
+                stars = 0.25f, clouds = true, cloudDark = Hex("#061212"), cloudLit = Hex("#2AD0A0"),
+                fog = Hex("#0A1E1E"), fogDensity = 0.0013f,
+                ambient = Hex("#23332F"),
+                lightColor = Hex("#C0FFE0"), lightIntensity = 0.5f,
+            };
+            return p;
+        }
+
+        /// <summary>
+        /// Hard jumps: narrow (14 m) with a tight chicane and a serpentine. A 30 m gap (about 38 m/s) and the canyon:
+        /// a 50 m gap 70 m above the canyon floor (lip 8°, landing 8 m lower, then 120 m downhill at 12°) - take it at
+        /// 40 m/s or more. Red rock at dusk. About 2.3 km.
+        /// </summary>
+        static TrackPreset CanyonLeap()
+        {
+            var p = new TrackPreset
+            {
+                id = "canyon-leap", sceneName = "CanyonLeap", displayName = "Canyon Leap",
+                nameKey = "track.canyon.name", descriptionKey = "track.canyon.desc",
+                difficulty = TrackDifficulty.Hard,
+            };
+            p.knots.AddRange(new[]
+            {
+                new PresetKnot(0, 50, 0, 14, 0),                          // 0 start/finish on the plateau
+                new PresetKnot(0, 50, 25, 14, 0),                         // 1
+                new PresetKnot(0, 50, 110, 14, 0),                        // 2
+                new PresetKnot(0, 50, 195, 14, 0),                        // 3
+                new PresetKnot(0, 50, 220, 14, 0),                        // 4
+                new PresetKnot(6, 50.3f, 242.5f, 14, 20),                 // 5 chicane
+                new PresetKnot(22.5f, 50.7f, 259, 14, 20),                // 6
+                new PresetKnot(45, 51, 265, 14, 20),                      // 7
+                new PresetKnot(67.5f, 51.3f, 271, 14, -20),               // 8
+                new PresetKnot(84, 51.7f, 287.5f, 14, -20),               // 9
+                new PresetKnot(90, 52, 310, 14, -20),                     // 10
+                new PresetKnot(90, 52, 350, 14, 0),                       // 11
+                new PresetKnot(90, 56, 430, 14, 0).Pitch(6).Gap(),        // 12 lip, 30 m gap
+                new PresetKnot(90, 51, 460, 14, 0).Pitch(-11),            // 13 landing
+                new PresetKnot(90, 41, 530, 14, 0),                       // 14
+                new PresetKnot(90, 40.6f, 555, 14, 0),                    // 15
+                new PresetKnot(90, 40, 590, 14, 0),                       // 16
+                new PresetKnot(96, 40.3f, 612.5f, 14, 20),                // 17
+                new PresetKnot(112.5f, 40.7f, 629, 14, 20),               // 18
+                new PresetKnot(135, 41, 635, 14, 20),                     // 19
+                new PresetKnot(160, 41.5f, 635, 14, 0),                   // 20
+                new PresetKnot(261.4f, 43.5f, 635, 14, 0),                // 21
+                new PresetKnot(286.4f, 44, 635, 14, 0),                   // 22
+                new PresetKnot(308.9f, 44.7f, 629, 14, 20),               // 23
+                new PresetKnot(325.4f, 45.3f, 612.5f, 14, 20),            // 24
+                new PresetKnot(331.4f, 46, 590, 14, 20),                  // 25
+                new PresetKnot(331.4f, 46.3f, 565, 14, 0),                // 26
+                new PresetKnot(331.4f, 47, 495, 14, 0),                   // 27
+                new PresetKnot(331.4f, 47.7f, 425, 14, 0),                // 28
+                new PresetKnot(331.4f, 48, 400, 14, 0),                   // 29
+                new PresetKnot(331.4f, 54, 300, 14, 0).Pitch(8).Gap(),    // 30 lip of the canyon: 50 m gap
+                new PresetKnot(331.4f, 46, 250, 14, 0).Pitch(-12),        // 31 landing, long downhill
+                new PresetKnot(331.4f, 22, 130, 14, 0),                   // 32
+                new PresetKnot(331.4f, 21.8f, 105, 14, 0),                // 33
+                new PresetKnot(331.4f, 21.3f, 21.7f, 14, 0),              // 34
+                new PresetKnot(331.4f, 20.7f, -61.7f, 14, 0),             // 35
+                new PresetKnot(331.4f, 20.2f, -145, 14, 0),               // 36
+                new PresetKnot(331.4f, 20, -170, 14, 0),                  // 37
+                new PresetKnot(324.7f, 20.7f, -195, 14, 20),              // 38
+                new PresetKnot(306.4f, 21.3f, -213.3f, 14, 20),           // 39
+                new PresetKnot(281.4f, 22, -220, 14, 20),                 // 40
+                new PresetKnot(241.4f, 24, -220, 14, 0),                  // 41
+                new PresetKnot(222.3f, 26, -223.8f, 14, -20),             // 42 serpentine climb back up
+                new PresetKnot(206, 28, -234.6f, 14, -20),                // 43
+                new PresetKnot(183.6f, 29.7f, -247.6f, 14, 20),           // 44
+                new PresetKnot(157.7f, 31.3f, -247.6f, 14, 20),           // 45
+                new PresetKnot(135.3f, 33, -234.6f, 14, 20),              // 46
+                new PresetKnot(119.1f, 34.5f, -223.8f, 14, -20),          // 47
+                new PresetKnot(100, 36, -220, 14, -20),                   // 48
+                new PresetKnot(75, 38, -220, 14, 0),                      // 49
+                new PresetKnot(50, 40, -220, 14, 0),                      // 50
+                new PresetKnot(25, 40.7f, -213.3f, 14, 20),               // 51
+                new PresetKnot(6.7f, 41.3f, -195, 14, 20),                // 52
+                new PresetKnot(0, 42, -170, 14, 20),                     // 53
+                new PresetKnot(0, 43.2f, -145, 14, 0),                   // 54
+                new PresetKnot(0, 46, -85, 14, 0),                       // 55
+                new PresetKnot(0, 48.8f, -25, 14, 0),                    // 56
+            });
+            p.pads.AddRange(new[]
+            {
+                new PresetPads(2f, ItemType.Turbo, ItemType.Shield, ItemType.Missile),
+                new PresetPads(20.5f, ItemType.Missile, ItemType.Shockwave, ItemType.Shield),
+                new PresetPads(27.5f, ItemType.Turbo, ItemType.Turbo, ItemType.Turbo),
+                new PresetPads(34f, ItemType.Shield, ItemType.Missile, ItemType.Autopilot),
+                new PresetPads(49.5f, ItemType.Turbo, ItemType.Shockwave, ItemType.Missile),
+            });
+            p.theme = new TrackTheme
+            {
+                roadBase = Hex("#1A0E0A"), roadGlow = Hex("#FF4A10") * 0.4f, edgeGlow = Hex("#FFE020") * 2.6f,
+                groundBase = Hex("#3A140A"), groundGlow = Hex("#FF4A10") * 0.15f, groundDepth = 40f, groundTiling = 90f, groundSmoothness = 0.1f,
+                props = TrackPropStyle.Canyon,
+                propNeon = Hex("#FFE020") * 2.4f, propNeon2 = Hex("#FF4A10") * 2.4f, propBody = Hex("#7A2E16"),
+                skyTop = Hex("#24103A"), skyHorizon = Hex("#FF6A3A"), skyBottom = Hex("#2A0E08"),
+                sunElevation = 4f, sunAzimuth = 180f, sunSize = 7f,
+                sunTop = Hex("#FFE8A0"), sunBottom = Hex("#FF5020"),
+                stars = 0.15f, clouds = true, cloudDark = Hex("#2A0E18"), cloudLit = Hex("#FF8A40"),
+                fog = Hex("#7A3020"), fogDensity = 0.0009f,
+                ambient = Hex("#5A3030"),
+                lightColor = Hex("#FFB070"), lightIntensity = 1.1f,
             };
             return p;
         }

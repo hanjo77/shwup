@@ -43,7 +43,16 @@ namespace HoverRacer.EditorTools
         [MenuItem(Menu + "Build Glacier Knot (hard, 3 crossings)", priority = 66)]
         static void BuildHardCrossing() => BuildWithDialog(TrackPresets.All[5]);
 
-        [MenuItem(Menu + "Build All", priority = 67)]
+        [MenuItem(Menu + "Build Dune Hopper (easy, jumps)", priority = 68)]
+        static void BuildEasyJumps() => BuildWithDialog(TrackPresets.All[6]);
+
+        [MenuItem(Menu + "Build Rooftop Run (medium, jumps)", priority = 69)]
+        static void BuildMediumJumps() => BuildWithDialog(TrackPresets.All[7]);
+
+        [MenuItem(Menu + "Build Canyon Leap (hard, jumps)", priority = 70)]
+        static void BuildHardJumps() => BuildWithDialog(TrackPresets.All[8]);
+
+        [MenuItem(Menu + "Build All", priority = 71)]
         static void BuildAll()
         {
             string names = string.Join(", ", System.Array.ConvertAll(TrackPresets.All, p => p.displayName));
@@ -69,6 +78,66 @@ namespace HoverRacer.EditorTools
             ApplyLook(preset, track);
             EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log($"[HoverRacer] Scenery of {preset.displayName} rebuilt along the current spline. Save the scene to keep it.");
+        }
+
+        [MenuItem(Menu + "Fix Twisted Road of Open Track", priority = 82)]
+        static void FixTwistMenu()
+        {
+            // Only preset tracks: on hand-made tracks a tilted Auto Smooth knot may be part of a loop on purpose
+            var track = Object.FindFirstObjectByType<TrackGenerator>();
+            if (track == null || TrackPresets.Find(EditorSceneManager.GetActiveScene().name) == null)
+            {
+                EditorUtility.DisplayDialog("New Tracks", "Open one of the preset track scenes (see HoverRacer/New Tracks) first.", "OK");
+                return;
+            }
+            Undo.RecordObjects(new Object[] { track.Container, track }, "Fix twisted road");
+            int fixedKnots = UprightKnots(track.Spline);
+            EditorUtility.SetDirty(track.Container);
+            track.Rebuild();
+            EditorSceneManager.MarkSceneDirty(track.gameObject.scene);
+            Debug.Log($"[HoverRacer] {fixedKnots} twisted knot(s) turned upright (loop knots left alone). " +
+                      "Run \"Rebuild Scenery of Open Track\" if the scenery should follow, then save the scene.", track);
+        }
+
+        /// <summary>
+        /// Removes the roll from every Auto Smooth / Continuous knot whose up vector is tilted sideways or upside down,
+        /// keeping its heading, slope and tangent lengths. Unity derives an Auto Smooth knot's roll from its previous
+        /// rotation, and a knot created without one can end up on its side, which twists the road into a corkscrew.
+        /// Mirrored/Broken knots (loops made by the Loop Tool, hand-made shapes) are left alone.
+        /// </summary>
+        internal static int UprightKnots(Spline spline)
+        {
+            int fixedKnots = 0;
+            for (int pass = 0; pass < 2; pass++) // a fixed knot can re-smooth its neighbours, so check once more
+            {
+                for (int i = 0; i < spline.Count; i++)
+                {
+                    TangentMode mode = spline.GetTangentMode(i);
+                    if (mode != TangentMode.AutoSmooth && mode != TangentMode.Continuous) continue;
+                    BezierKnot knot = spline[i];
+                    Vector3 fwd = (Vector3)math.rotate(knot.Rotation, knot.TangentOut);
+                    if (fwd.sqrMagnitude < 1e-8f) fwd = -(Vector3)math.rotate(knot.Rotation, knot.TangentIn);
+                    if (fwd.sqrMagnitude < 1e-8f)
+                    {
+                        int prev = spline.Closed ? (i - 1 + spline.Count) % spline.Count : Mathf.Max(0, i - 1);
+                        int next = spline.Closed ? (i + 1) % spline.Count : Mathf.Min(spline.Count - 1, i + 1);
+                        fwd = (Vector3)(spline[next].Position - spline[prev].Position);
+                    }
+                    if (fwd.sqrMagnitude < 1e-8f) continue;
+                    fwd.Normalize();
+                    Vector3 up = (Vector3)math.rotate(knot.Rotation, math.up());
+                    Vector3 wantedUp = Vector3.ProjectOnPlane(Vector3.up, fwd).normalized;
+                    if (wantedUp.sqrMagnitude < 0.5f || Vector3.Dot(up, wantedUp) > 0.995f) continue; // vertical or already upright
+
+                    float lenIn = math.length(knot.TangentIn), lenOut = math.length(knot.TangentOut);
+                    knot.Rotation = quaternion.LookRotationSafe(fwd, wantedUp);
+                    knot.TangentIn = new float3(0f, 0f, -lenIn);
+                    knot.TangentOut = new float3(0f, 0f, lenOut);
+                    spline.SetKnot(i, knot);
+                    if (pass == 0) fixedKnots++;
+                }
+            }
+            return fixedKnots;
         }
 
         [MenuItem(Menu + "Retake Preview of Open Track", priority = 81)]
@@ -162,10 +231,28 @@ namespace HoverRacer.EditorTools
             track.sections.Clear();
             foreach (PresetKnot k in preset.knots)
             {
-                spline.Add(new BezierKnot((float3)k.position), TangentMode.AutoSmooth);
-                track.sections.Add(new TrackSection { width = k.width, bank = k.bank, arc = k.arc, wallHeight = k.wallHeight });
+                spline.Add(new BezierKnot((float3)k.position, float3.zero, float3.zero, quaternion.identity), TangentMode.AutoSmooth);
+                track.sections.Add(new TrackSection { width = k.width, bank = k.bank, arc = k.arc, wallHeight = k.wallHeight, gap = k.gap });
             }
             spline.Closed = true;
+
+            // Ramp lips and landings: keep the Auto Smooth heading but force the slope
+            for (int i = 0; i < preset.knots.Count; i++)
+            {
+                if (!preset.knots[i].hasPitch) continue;
+                BezierKnot knot = spline[i];
+                Vector3 tangent = (Vector3)math.rotate(knot.Rotation, knot.TangentOut);
+                float len = tangent.magnitude;
+                Vector3 flat = new Vector3(tangent.x, 0f, tangent.z).normalized;
+                float rad = preset.knots[i].pitch * Mathf.Deg2Rad;
+                Vector3 dir = flat * Mathf.Cos(rad) + Vector3.up * Mathf.Sin(rad);
+                knot.Rotation = quaternion.LookRotationSafe(dir, Vector3.up);
+                knot.TangentIn = new float3(0f, 0f, -len);
+                knot.TangentOut = new float3(0f, 0f, len);
+                spline.SetTangentMode(i, TangentMode.Continuous);
+                spline.SetKnot(i, knot);
+            }
+            UprightKnots(spline);
 
             loopKnots = 0;
             if (preset.loopAfterKnot >= 0 && preset.loop != null)
