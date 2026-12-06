@@ -527,10 +527,46 @@ namespace HoverRacer
             }
             UnlockResult unlock = LeagueProgress.RecordFinish(League, trackDefinition, Position, RaceTime, BestLapTime);
             if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime, unlock);
-            // Desktop: the mouse can click the result buttons (VR uses A / B, phones their own buttons)
+            EnableResultPointers();
+        }
+
+        /// <summary>
+        /// Makes the result buttons clickable: the mouse on desktop, laser pointers on both controllers in VR
+        /// (like in the main menu; trigger clicks). Phones have their own buttons.
+        /// </summary>
+        void EnableResultPointers()
+        {
+            if (FlatMode.IsActive || bike == null) return;
             Camera cam = Camera.main;
-            if (cam != null && !FlatMode.IsActive && !UnityEngine.XR.XRSettings.isDeviceActive && !cam.TryGetComponent(out MenuPointerBase _))
-                cam.gameObject.AddComponent<DesktopMenuPointer>();
+            if (!UnityEngine.XR.XRSettings.isDeviceActive)
+            {
+                if (cam != null && !cam.TryGetComponent(out MenuPointerBase _)) cam.gameObject.AddComponent<DesktopMenuPointer>();
+                return;
+            }
+            HeadPoseTracker head = bike.GetComponentInChildren<HeadPoseTracker>();
+            if (head == null) head = FindFirstObjectByType<HeadPoseTracker>();
+            if (head == null || head.transform.parent == null) return;
+            if (head.transform.parent.GetComponentInChildren<MenuPointer>() != null) return; // already there
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            var rayMaterial = new Material(shader) { color = new Color(0.1f, 0.9f, 1f) };
+            foreach (UnityEngine.XR.XRNode node in new[] { UnityEngine.XR.XRNode.LeftHand, UnityEngine.XR.XRNode.RightHand })
+            {
+                // Same setup as the menu scene's hands: child of the rig (the camera's parent), pose from the controller
+                var go = new GameObject("Result Pointer " + node);
+                go.transform.SetParent(head.transform.parent, false);
+                var line = go.AddComponent<LineRenderer>();
+                line.useWorldSpace = false;
+                line.positionCount = 2;
+                line.widthMultiplier = 0.004f;
+                line.sharedMaterial = rayMaterial;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                line.receiveShadows = false;
+                var pointer = go.AddComponent<MenuPointer>();
+                pointer.hand = node;
+                pointer.head = head;
+                pointer.line = line;
+            }
         }
 
         /// <summary>Same track again (result screen "Race again", A / Enter).</summary>
