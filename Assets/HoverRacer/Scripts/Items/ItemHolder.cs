@@ -36,7 +36,8 @@ namespace HoverRacer
         public ItemDefinition ActiveShield { get; private set; }
         public ItemDefinition ActiveAutopilot { get; private set; }
         /// <summary>Seconds the autopilot still drives (0 = off).</summary>
-        public float AutopilotTimeLeft => autopilot != null && autopilot.Engaged ? autopilot.TimeLeft : 0f;
+        // The honour-lap autopilot is not an extra: no timer badge, no beeps
+        public float AutopilotTimeLeft => autopilot != null && autopilot.Engaged && !autopilot.UntilStopped ? autopilot.TimeLeft : 0f;
 
         public event System.Action<ItemDefinition> Picked;
         public event System.Action<ItemDefinition> Used;

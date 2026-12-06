@@ -28,6 +28,9 @@ namespace HoverRacer
         [Tooltip("Seconds over which control goes back to the player at the end")]
         public float handoverTime = 0.6f;
 
+        /// <summary>True while it drives until the bike stops (the winner's honour lap), not as a timed extra.</summary>
+        public bool UntilStopped { get; private set; }
+
         /// <summary>True while the autopilot drives (including the handover).</summary>
         public bool Engaged => timeLeft > 0f;
         public float TimeLeft => timeLeft;
@@ -72,6 +75,17 @@ namespace HoverRacer
                 bike.input = this;
             }
             timeLeft = Mathf.Max(timeLeft, seconds); // a second autopilot extends the first
+            return true;
+        }
+
+        /// <summary>
+        /// Drives the bike from now on without a time limit (the winner's honour lap). The race state of the player's
+        /// controls (speed limit, stop at the line) is still copied every step, so the bike follows the race rules.
+        /// </summary>
+        public bool EngageUntilStopped()
+        {
+            if (!Engage(float.MaxValue)) return false;
+            UntilStopped = true;
             return true;
         }
 
@@ -180,6 +194,7 @@ namespace HoverRacer
         public void Disengage()
         {
             timeLeft = 0f;
+            UntilStopped = false;
             if (bike != null && bike.input == this) bike.input = player;
         }
 
