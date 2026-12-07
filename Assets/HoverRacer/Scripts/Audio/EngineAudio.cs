@@ -15,8 +15,8 @@ namespace HoverRacer
         public SoundProfile profileOverride;
 
         /// <summary>
-        /// Share of the engine volume all bikes fade to (1 = normal). The race lowers it on the winner's
-        /// honour lap so the music comes through; every engine follows over <see cref="DuckFadeSeconds"/>.
+        /// Share of the engine volume all bikes fade to (1 = normal). The race lowers it once you cross
+        /// the finish line (honour lap) so the music comes through; every engine follows over <see cref="DuckFadeSeconds"/>.
         /// </summary>
         public static float DuckTarget { get; set; } = 1f;
         /// <summary>Fade time for <see cref="DuckTarget"/> changes (0 = instant).</summary>

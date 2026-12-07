@@ -230,14 +230,16 @@ namespace HoverRacer
         }
 
         /// <summary>
-        /// The engines step back on the honour lap so the track music comes through. They stay lower
-        /// until the race scene is left (the bike only idles after the lap anyway).
+        /// Once you cross the finish line the engines step back so the track music comes through: on your
+        /// honour lap, or while you roll out / watch the winner's honour lap. They stay lower until the next race.
         /// </summary>
-        static void DuckEnginesForHonourLap()
+        static void DuckEnginesAfterFinish()
         {
             EngineSoundSettings s = SoundProfile.Active.engineSound;
             EngineAudio.DuckFadeSeconds = s.honourLapFadeSeconds;
             EngineAudio.DuckTarget = 1f - s.honourLapDuck;
+            Debug.Log($"[HoverRacer] Finish: engines fade to {EngineAudio.DuckTarget:P0} over {s.honourLapFadeSeconds:0.#} s " +
+                      $"(Sound Profile '{SoundProfile.Active.name}', honourLapDuck {s.honourLapDuck:0.##})");
         }
 
         /// <summary>Holds every bike on its grid slot (or lets them go).</summary>
@@ -526,13 +528,13 @@ namespace HoverRacer
             Finished = true;
             finishedAt = Time.time;
             Position = RegisterFinish();
+            DuckEnginesAfterFinish();
             if (input != null)
             {
                 // Winner: honour lap at capped speed, driven by the autopilot (or by yourself when that is off).
                 // Otherwise the bike rolls out and gently comes to a stop (steering and brake still work)
                 OnHonourLap = winnerHonourLap && Position == 1;
                 BikeFinished(bike, input, OnHonourLap);
-                if (OnHonourLap) DuckEnginesForHonourLap();
                 if (OnHonourLap && honourLapAutopilot && bike != null)
                 {
                     if (!bike.TryGetComponent(out AutopilotDriver pilot)) pilot = bike.gameObject.AddComponent<AutopilotDriver>();
