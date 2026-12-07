@@ -85,6 +85,13 @@ namespace HoverRacer
         [Range(0f, 1f)] public float opponentVolume = 0.7f;
         [Tooltip("How quickly pitch and volume follow (higher = more direct)")]
         public float response = 4f;
+
+        [Header("Honour lap")]
+        [Tooltip("How much quieter all engines get on the winner's honour lap, so the track music comes through " +
+                 "(0.5 = half volume, 0 = no change, 1 = silent)")]
+        [Range(0f, 1f)] public float honourLapDuck = 0.5f;
+        [Tooltip("Seconds the engines take to fade down when the honour lap starts")]
+        [Min(0f)] public float honourLapFadeSeconds = 2f;
     }
 
     /// <summary>Pitch, volume and timing of every effect.</summary>

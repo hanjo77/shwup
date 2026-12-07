@@ -217,6 +217,7 @@ namespace HoverRacer
         {
             // Left the race during the countdown (menu, restart): the music must not stay quiet
             if (countdown != null) MusicPlayer.DuckTarget = 1f;
+            EngineAudio.DuckTarget = 1f; // engines are back at full volume in the next race
         }
 
         void BeginCountdown()
@@ -225,6 +226,18 @@ namespace HoverRacer
             CountdownVoice.Preload();
             HoldBikes(true);
             MusicPlayer.DuckTarget = SoundProfile.Active.effects.countdownMusicVolume; // music steps back for the calls
+            EngineAudio.DuckTarget = 1f;
+        }
+
+        /// <summary>
+        /// The engines step back on the honour lap so the track music comes through. They stay lower
+        /// until the race scene is left (the bike only idles after the lap anyway).
+        /// </summary>
+        static void DuckEnginesForHonourLap()
+        {
+            EngineSoundSettings s = SoundProfile.Active.engineSound;
+            EngineAudio.DuckFadeSeconds = s.honourLapFadeSeconds;
+            EngineAudio.DuckTarget = 1f - s.honourLapDuck;
         }
 
         /// <summary>Holds every bike on its grid slot (or lets them go).</summary>
@@ -519,6 +532,7 @@ namespace HoverRacer
                 // Otherwise the bike rolls out and gently comes to a stop (steering and brake still work)
                 OnHonourLap = winnerHonourLap && Position == 1;
                 BikeFinished(bike, input, OnHonourLap);
+                if (OnHonourLap) DuckEnginesForHonourLap();
                 if (OnHonourLap && honourLapAutopilot && bike != null)
                 {
                     if (!bike.TryGetComponent(out AutopilotDriver pilot)) pilot = bike.gameObject.AddComponent<AutopilotDriver>();

@@ -30,6 +30,8 @@ MonoBehaviour:
     fullVolume: 0.5
     opponentVolume: 0.46
     response: 4
+    honourLapDuck: 0.5
+    honourLapFadeSeconds: 2
   effects:
     opponentVolume: 0.6
     loudCrashDamage: 25
