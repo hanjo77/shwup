@@ -51,6 +51,14 @@ namespace HoverRacer
         [Tooltip("How far ahead turns are scanned (s at the current speed)")]
         public float cornerScanTime = 2.5f;
 
+        [Header("Steering fuzziness (0 = clean line)")]
+        [Tooltip("Quick, small sway of the aim point to the sides (m). Makes the line look less perfect. Set by the league")]
+        [Range(0f, 3f)] public float steerWobble = 0f;
+        [Tooltip("How fast the sway goes back and forth (roughly per second)")]
+        public float wobbleSpeed = 0.7f;
+        [Tooltip("Reaction delay of the steering (s): the AI steers for what it saw this long ago. Set by the league")]
+        [Range(0f, 0.3f)] public float steerDelay = 0f;
+
         [Header("Other bikes")]
         [Tooltip("Bikes closer than this in front are avoided (m)")]
         public float avoidDistance = 20f;
@@ -78,6 +86,11 @@ namespace HoverRacer
         [Range(0f, 1f)] public float weaponUse = 1f;
         [Tooltip("0 = Turbo only on straights, 1 = also into gentle turns. Set by the league")]
         [Range(0f, 1f)] public float turboDaring = 0f;
+        [Tooltip("Chance that a weapon is saved for the player: the missile only flies at the player, the shockwave " +
+                 "only goes off near the player (0 = fire at anybody). Set by the league")]
+        [Range(0f, 1f)] public float targetPlayer = 0f;
+        [Tooltip("A weapon saved for the player is fired at anybody after this many seconds (so it is not held forever)")]
+        public float huntPatience = 10f;
 
         [Header("Respawn")]
         [Tooltip("Respawn after being nearly stopped for this long (s)")]
@@ -106,6 +119,10 @@ namespace HoverRacer
         float itemReadyAt;
         ItemDefinition seenItem;
         bool fireThisWeapon;   // rolled once per picked-up weapon (weaponUse)
+        bool huntPlayer;       // rolled once per picked-up weapon (targetPlayer)
+        float wobbleSeed;
+        float[] steerHistory;  // ring buffer of past steering wishes (steerDelay)
+        int steerHistoryIndex;
         bool placed;
 
         const int CornerSamples = 6;
@@ -114,6 +131,7 @@ namespace HoverRacer
         {
             bike = GetComponent<HoverbikeController>();
             noiseSeed = Random.value * 100f;
+            wobbleSeed = Random.value * 100f + 200f;
         }
 
         void Start()
@@ -148,6 +166,7 @@ namespace HoverRacer
             launchTime = Time.time + launchDelay;
             stuckTimer = 0f;
             cornerTimer = 0f;
+            if (steerHistory != null) System.Array.Clear(steerHistory, 0, steerHistory.Length);
         }
 
         void FixedUpdate()
@@ -197,12 +216,15 @@ namespace HoverRacer
             // --- 3. Steering: aim at a point ahead on the chosen lane ---
             float lookAhead = Mathf.Max(minLookAhead, speed * lookAheadTime);
             TrackFrame ahead = track.GetWorldFrame(WrapT(trackT + lookAhead / length));
-            Vector3 target = ahead.position + ahead.right * lane;
+            // Steering fuzziness: a quick Perlin sway of the aim point (on top of the slow lane wander above)
+            float wobble = steerWobble > 0f ? (Mathf.PerlinNoise(wobbleSeed, Time.time * wobbleSpeed) * 2f - 1f) * steerWobble : 0f;
+            Vector3 target = ahead.position + ahead.right * (lane + wobble);
             Vector3 up = bike.transform.up;
             Vector3 toTarget = Vector3.ProjectOnPlane(target - pos, up);
             float alpha = Vector3.SignedAngle(Vector3.ProjectOnPlane(bike.transform.forward, up), toTarget, up);
             float available = AIDriverMath.AvailableSteerRate(speed, p.steerRate, p.highSpeedSteerFactor, p.maxSpeed);
             float steerTarget = AIDriverMath.PursuitSteer(alpha, toTarget.magnitude, Mathf.Max(speed, 8f), available) * steerGain;
+            steerTarget = DelayedSteer(steerTarget, dt);
             Steer = Mathf.Lerp(Steer, Mathf.Clamp(steerTarget, -1f, 1f), 1f - Mathf.Exp(-steerSmoothing * dt));
 
             // --- 4. Speed: straight-line target, limited by the turns ahead ---
@@ -231,6 +253,26 @@ namespace HoverRacer
         }
 
         /// <summary>
+        /// Reaction delay: stores this step's steering wish and returns the one from <see cref="steerDelay"/> seconds ago.
+        /// A ring buffer = fixed-size array where the write position goes round in a circle, so nothing is allocated per step.
+        /// </summary>
+        float DelayedSteer(float steerNow, float dt)
+        {
+            int steps = Mathf.RoundToInt(steerDelay / Mathf.Max(0.001f, dt));
+            if (steps <= 0) return steerNow;
+            if (steerHistory == null || steerHistory.Length != steps)
+            {
+                steerHistory = new float[steps]; // only when the delay changes (once per race)
+                for (int i = 0; i < steps; i++) steerHistory[i] = steerNow;
+                steerHistoryIndex = 0;
+            }
+            float old = steerHistory[steerHistoryIndex]; // written 'steps' steps ago
+            steerHistory[steerHistoryIndex] = steerNow;
+            steerHistoryIndex = (steerHistoryIndex + 1) % steps;
+            return old;
+        }
+
+        /// <summary>
         /// Simple extra tactics: low energy = convert, Turbo only when no turn is coming,
         /// Shield when energy runs low or after a short think.
         /// </summary>
@@ -243,6 +285,7 @@ namespace HoverRacer
                 seenItem = items.Held;
                 itemReadyAt = Time.time + itemReactionTime * Random.Range(0.5f, 1.5f);
                 fireThisWeapon = Random.value < weaponUse;
+                huntPlayer = Random.value < targetPlayer;
             }
             if (!items.CanUse || Time.time < launchTime) return;
 
@@ -268,11 +311,15 @@ namespace HoverRacer
                     if (energy < shieldBelowEnergy || Time.time >= itemReadyAt + 2f) items.Use();
                     break;
                 case ItemType.Missile:
-                    // Only fire with somebody to hit
-                    if (Time.time >= itemReadyAt && race != null && race.FindTargetAhead(bike, items.Held.range) != null) items.Use();
+                {
+                    // Only fire with somebody to hit (when hunting: only the player, until the patience runs out)
+                    if (Time.time < itemReadyAt || race == null) break;
+                    HoverbikeController victim = race.FindTargetAhead(bike, items.Held.range);
+                    if (victim != null && (!Hunting || victim == race.bike)) items.Use();
                     break;
+                }
                 case ItemType.Shockwave:
-                    if (Time.time >= itemReadyAt && OtherBikeWithin(items.Held.range * 0.8f)) items.Use();
+                    if (Time.time >= itemReadyAt && OtherBikeWithin(items.Held.range * 0.8f, Hunting)) items.Use();
                     break;
                 case ItemType.Autopilot:
                     // The AI drives itself already: turn it into energy (or just spend it when the energy is full)
@@ -287,12 +334,15 @@ namespace HoverRacer
         readonly List<HoverbikeController> nearBikes = new List<HoverbikeController>();
         readonly List<float> nearTotals = new List<float>();
 
-        bool OtherBikeWithin(float radius)
+        /// <summary>Saving the current weapon for the player (and still patient).</summary>
+        bool Hunting => huntPlayer && race != null && race.bike != null && Time.time < itemReadyAt + huntPatience;
+
+        bool OtherBikeWithin(float radius, bool playerOnly = false)
         {
             if (race == null) return false;
             race.GetRacers(nearBikes, nearTotals);
             foreach (HoverbikeController other in nearBikes)
-                if (other != null && other != bike && (other.transform.position - bike.transform.position).sqrMagnitude < radius * radius)
+                if (other != null && other != bike && (!playerOnly || other == race.bike) && (other.transform.position - bike.transform.position).sqrMagnitude < radius * radius)
                     return true;
             return false;
         }
