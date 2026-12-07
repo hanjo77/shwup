@@ -33,5 +33,10 @@ MonoBehaviour:
   highSpeedSteerFactor: 0.55
   brakeSteerBonus: 0.4
   grip: 6
+  maxEnergy: 100
+  minImpactSpeed: 4
+  damagePerImpactSpeed: 0.4
+  bikeCollisionDamageFactor: 0.5
+  ignoreFloorImpacts: 1
   visualLeanAngle: 28
   visualLeanSpeed: 6
