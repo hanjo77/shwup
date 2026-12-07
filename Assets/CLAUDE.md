@@ -40,7 +40,8 @@ Assets/HoverRacer/
   Scripts/UI/       BikeHUD (Renn-HUD in BikeHUD.Screen.cs, Countdown-Anzeige in BikeHUD.Countdown.cs: Desktop/Quest nach hud.png – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy eigenes Layout um die Knöpfe, hoch und quer; Balken rot→grün hinter Tempo/Energie; HUD-Symbole in Resources/ItemIcons, Zeichen-Skript Tools/Icons/HudSymbols),
                     GameFont (die eine Schrift des Spiels: Resources/Fonts/Anton-Regular, ersetzt beim Laden die Unity-Standardschrift in allen Szenen)
                     RaceResultScreen (Bravo/Pfui-Tafel nach dem Ziel, zur Laufzeit gebaut: Freischalt-Zeile, Knöpfe NOCHMAL/STRECKENWAHL, A/B bzw. Enter/Esc),
-                    ResultTrophy + TrophyMesh (drehender 3D-Pokal Gold/Silber/Bronze, Mesh im Code gedrechselt; alle Werte in TrophyProfile = Resources/TrophyProfile, Menü "HoverRacer/Trophy Profile", wirken live)
+                    ResultTrophy + TrophyMesh (drehender 3D-Pokal Gold/Silber/Bronze, Mesh im Code gedrechselt; alle Werte in TrophyProfile = Resources/TrophyProfile, Menü "HoverRacer/Trophy Profile", wirken live),
+                    DrawOnTop (nur ohne Headset: Ergebnis-Tafel + Pokal auf Layer 31 "Draw On Top", eine URP-Overlay-Kamera unter der Hauptkamera zeichnet sie über die Welt – Banden schneiden nicht mehr hinein)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, Quest/Android + iOS), CadenceBle (Plattform-Plugin dahinter), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
   Plugins/iOS/      (unter Assets/) CadenceBle.mm – dasselbe für iOS (CoreBluetooth); Editor/IosBluetoothPlist setzt Bluetooth-Text + Framework im Xcode-Projekt
