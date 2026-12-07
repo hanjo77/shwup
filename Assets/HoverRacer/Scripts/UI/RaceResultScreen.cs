@@ -109,7 +109,12 @@ namespace HoverRacer
             if (!FlatMode.IsActive)
             {
                 if (XRSettings.isDeviceActive) PlaceInVrView();
-                else PlaceInDesktopView();
+                else
+                {
+                    PlaceInDesktopView();
+                    // Desktop: drawn over the world, so track walls and the bike nose never cut through it
+                    DrawOnTop.Apply(gameObject);
+                }
             }
             panel.SetActive(true);
             shownAt = Time.time;

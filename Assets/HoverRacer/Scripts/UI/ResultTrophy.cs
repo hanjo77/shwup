@@ -45,6 +45,8 @@ namespace HoverRacer
             material = CreateMaterial();
             renderer.sharedMaterial = material;
             Rebuild();
+            // Desktop and phone: drawn over the world like the result panel (VR: stays a real object in the scene)
+            DrawOnTop.Apply(gameObject);
             LateUpdate();
         }
 
