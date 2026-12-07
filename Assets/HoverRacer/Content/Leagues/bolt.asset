@@ -24,8 +24,8 @@ MonoBehaviour:
   cornerScale: 1
   brakingScale: 1
   launchDelayScale: 1
-  rubberBandScale: 1
-  passingGapScale: 1
+  rubberBandScale: 1.2
+  passingGapScale: 0.8
   blocking: 0
   itemReactionScale: 1
   weaponUse: 1
