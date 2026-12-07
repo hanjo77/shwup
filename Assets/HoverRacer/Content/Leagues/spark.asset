@@ -20,13 +20,16 @@ MonoBehaviour:
   unlockPlace: 0
   speedClass: 0.85
   steerFollowsSpeed: 0.5
-  speedScale: 0.9
-  cornerScale: 0.88
-  brakingScale: 0.8
+  speedScale: 0.95
+  cornerScale: 0.95
+  brakingScale: 0.95
   launchDelayScale: 2
-  rubberBandScale: 1.5
-  passingGapScale: 1.4
+  rubberBandScale: 2
+  passingGapScale: 1
   blocking: 0
   itemReactionScale: 2.2
-  weaponUse: 0.35
-  turboDaring: 0
+  weaponUse: 0.428
+  turboDaring: 0.363
+  laneWanderScale: 1
+  steerWobble: 1
+  steerDelay: 0.05

@@ -5,7 +5,7 @@ namespace HoverRacer
 {
     /// <summary>
     /// Homing missile. It follows the track (spline position + lane) instead of flying straight, so it also
-    /// gets through tubes, loops and banked turns; on the last metres it flies straight at its target.
+    /// gets through tubes, loops and banked turns; on the last metres (only when the target is nearly straight ahead) it flies straight at its target.
     /// A hit costs energy and cuts the thrust for a moment (the bike slows by its own drag - no jolt for the
     /// rider). An active shield swallows the hit and is used up. Without a target it flies ahead and fizzles out.
     /// </summary>
@@ -15,8 +15,13 @@ namespace HoverRacer
         public float speedBonus = 40f;
         [Tooltip("Lowest flight speed (m/s)")]
         public float minSpeed = 90f;
-        [Tooltip("Distance at which it stops following the track and flies straight at the target (m)")]
-        public float homingDistance = 30f;
+        [Tooltip("Distance at which it stops following the track and flies straight at the target (m). " +
+                 "Only when the target is nearly straight ahead along the track, so it never cuts through a wall in a turn")]
+        public float homingDistance = 15f;
+        [Tooltip("Max. angle between the track direction and the target for the straight final approach (degrees)")]
+        public float homingAngle = 25f;
+        [Tooltip("How fast it moves sideways to the target's lane while following the track (m/s)")]
+        public float laneChaseSpeed = 18f;
         public float hitRadius = 2.5f;
         public float lifetime = 8f;
         [Tooltip("Height above the road while following the track (m)")]
@@ -28,6 +33,7 @@ namespace HoverRacer
         TrackGenerator track;
         ItemDefinition item;
         float t, lane, speed, life;
+        bool homing; // once on the final approach it stays on it
 
         /// <summary>Number of missiles currently flying at this bike (for the HUD warning).</summary>
         public static int IncomingFor(HoverbikeController bike)
@@ -89,17 +95,19 @@ namespace HoverRacer
                 Vector3 aim = target.transform.position + target.transform.up * 0.5f;
                 float dist = Vector3.Distance(pos, aim);
                 if (dist < hitRadius) { Hit(); return; }
-                if (dist < homingDistance)
+                TrackFrame tf = track.GetWorldFrame(t);
+                // (very close it homes in any case, so it cannot overshoot a bike right next to it)
+                if (homing || dist < homingDistance && (Vector3.Angle(tf.forward, aim - pos) < homingAngle || dist < hitRadius * 2.5f))
                 {
                     // Final approach: straight at the bike
+                    homing = true;
                     Vector3 next = Vector3.MoveTowards(pos, aim, speed * dt);
                     transform.SetPositionAndRotation(next, Quaternion.LookRotation(aim - pos, target.transform.up));
                     return;
                 }
                 // Drift towards the target's lane while following the track
-                TrackFrame tf = track.GetWorldFrame(t);
                 float targetLane = Vector3.Dot(target.transform.position - tf.position, tf.right);
-                lane = Mathf.MoveTowards(lane, targetLane, 12f * dt);
+                lane = Mathf.MoveTowards(lane, targetLane, laneChaseSpeed * dt);
             }
 
             float length = Mathf.Max(1f, track.Length);

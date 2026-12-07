@@ -19,6 +19,39 @@ namespace HoverRacer
         public static Sprite Slot => Get("Slot");
         /// <summary>Circle for the timer of a running effect (use with Image.Type.Filled, Radial360).</summary>
         public static Sprite Ring => Get("Ring");
+
+        /// <summary>
+        /// Lock-on signal for the missile: an open ring (3/4 of a circle) around an extra slot that spins and
+        /// breathes while a bike ahead is in reach. Built hidden; drive it with <see cref="UpdateLockRing"/>.
+        /// </summary>
+        public static UnityEngine.UI.Image MakeLockRing(Transform parent, float size)
+        {
+            var go = new GameObject("Missile Lock", typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(size, size);
+            var image = go.AddComponent<UnityEngine.UI.Image>();
+            image.sprite = Ring;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            image.type = UnityEngine.UI.Image.Type.Filled;
+            image.fillMethod = UnityEngine.UI.Image.FillMethod.Radial360;
+            image.fillAmount = 0.75f;
+            go.SetActive(false);
+            return image;
+        }
+
+        /// <summary>Shows / hides the lock ring and animates it (spinning, breathing, in the missile's colour).</summary>
+        public static void UpdateLockRing(UnityEngine.UI.Image ring, bool locked, Color color)
+        {
+            if (ring == null) return;
+            if (ring.gameObject.activeSelf != locked) ring.gameObject.SetActive(locked);
+            if (!locked) return;
+            ring.color = Color.Lerp(color, Color.white, 0.5f + 0.5f * Mathf.Sin(Time.time * 14f));
+            ring.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -Time.time * 360f);
+            ring.rectTransform.localScale = Vector3.one * (1f + 0.05f * Mathf.Sin(Time.time * 10f));
+        }
         /// <summary>Battery with a bolt: "convert the extra to energy".</summary>
         public static Sprite Energy => Get("Energy");
 

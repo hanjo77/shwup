@@ -24,8 +24,11 @@ namespace HoverRacer
         [Min(0f)] public float duration = 3f;
         [Tooltip("Turbo: extra top speed and thrust (0.35 = +35 %). Weapons: energy a hit costs")]
         [Min(0f)] public float strength = 0.35f;
-        [Tooltip("Missile: how far ahead it locks on (m). Shockwave: radius (m)")]
+        [Tooltip("Missile: lock-on range, how far ahead (along the track) a bike gets locked on (m). Shockwave: radius (m)")]
         [Min(0f)] public float range = 0f;
+        [Tooltip("Missile only: true = it can only be fired while a bike is locked on (the button is dimmed otherwise). " +
+                 "False = it can always be fired; without a lock it flies along the track and fizzles out")]
+        public bool needsLock = false;
         [Tooltip("Energy gained when the extra is converted with B instead of used")]
         [Min(0f)] public float energyValue = 20f;
         [Tooltip("Chance (relative to the other extras) when a pad without a set extra is filled at random")]

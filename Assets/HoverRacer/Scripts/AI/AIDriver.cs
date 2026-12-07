@@ -51,6 +51,14 @@ namespace HoverRacer
         [Tooltip("How far ahead turns are scanned (s at the current speed)")]
         public float cornerScanTime = 2.5f;
 
+        [Header("Steering fuzziness (0 = clean line)")]
+        [Tooltip("Quick, small sway of the aim point to the sides (m). Makes the line look less perfect. Set by the league")]
+        [Range(0f, 3f)] public float steerWobble = 0f;
+        [Tooltip("How fast the sway goes back and forth (roughly per second)")]
+        public float wobbleSpeed = 0.7f;
+        [Tooltip("Reaction delay of the steering (s): the AI steers for what it saw this long ago. Set by the league")]
+        [Range(0f, 0.3f)] public float steerDelay = 0f;
+
         [Header("Other bikes")]
         [Tooltip("Bikes closer than this in front are avoided (m)")]
         public float avoidDistance = 20f;
@@ -106,6 +114,9 @@ namespace HoverRacer
         float itemReadyAt;
         ItemDefinition seenItem;
         bool fireThisWeapon;   // rolled once per picked-up weapon (weaponUse)
+        float wobbleSeed;
+        float[] steerHistory;  // ring buffer of past steering wishes (steerDelay)
+        int steerHistoryIndex;
         bool placed;
 
         const int CornerSamples = 6;
@@ -114,6 +125,7 @@ namespace HoverRacer
         {
             bike = GetComponent<HoverbikeController>();
             noiseSeed = Random.value * 100f;
+            wobbleSeed = Random.value * 100f + 200f;
         }
 
         void Start()
@@ -148,6 +160,7 @@ namespace HoverRacer
             launchTime = Time.time + launchDelay;
             stuckTimer = 0f;
             cornerTimer = 0f;
+            if (steerHistory != null) System.Array.Clear(steerHistory, 0, steerHistory.Length);
         }
 
         void FixedUpdate()
@@ -197,12 +210,15 @@ namespace HoverRacer
             // --- 3. Steering: aim at a point ahead on the chosen lane ---
             float lookAhead = Mathf.Max(minLookAhead, speed * lookAheadTime);
             TrackFrame ahead = track.GetWorldFrame(WrapT(trackT + lookAhead / length));
-            Vector3 target = ahead.position + ahead.right * lane;
+            // Steering fuzziness: a quick Perlin sway of the aim point (on top of the slow lane wander above)
+            float wobble = steerWobble > 0f ? (Mathf.PerlinNoise(wobbleSeed, Time.time * wobbleSpeed) * 2f - 1f) * steerWobble : 0f;
+            Vector3 target = ahead.position + ahead.right * (lane + wobble);
             Vector3 up = bike.transform.up;
             Vector3 toTarget = Vector3.ProjectOnPlane(target - pos, up);
             float alpha = Vector3.SignedAngle(Vector3.ProjectOnPlane(bike.transform.forward, up), toTarget, up);
             float available = AIDriverMath.AvailableSteerRate(speed, p.steerRate, p.highSpeedSteerFactor, p.maxSpeed);
             float steerTarget = AIDriverMath.PursuitSteer(alpha, toTarget.magnitude, Mathf.Max(speed, 8f), available) * steerGain;
+            steerTarget = DelayedSteer(steerTarget, dt);
             Steer = Mathf.Lerp(Steer, Mathf.Clamp(steerTarget, -1f, 1f), 1f - Mathf.Exp(-steerSmoothing * dt));
 
             // --- 4. Speed: straight-line target, limited by the turns ahead ---
@@ -228,6 +244,26 @@ namespace HoverRacer
                 Brake = Mathf.Clamp01((speed - targetSpeed - 3f) * 0.1f);
             }
             Tuck = 0f;
+        }
+
+        /// <summary>
+        /// Reaction delay: stores this step's steering wish and returns the one from <see cref="steerDelay"/> seconds ago.
+        /// A ring buffer = fixed-size array where the write position goes round in a circle, so nothing is allocated per step.
+        /// </summary>
+        float DelayedSteer(float steerNow, float dt)
+        {
+            int steps = Mathf.RoundToInt(steerDelay / Mathf.Max(0.001f, dt));
+            if (steps <= 0) return steerNow;
+            if (steerHistory == null || steerHistory.Length != steps)
+            {
+                steerHistory = new float[steps]; // only when the delay changes (once per race)
+                for (int i = 0; i < steps; i++) steerHistory[i] = steerNow;
+                steerHistoryIndex = 0;
+            }
+            float old = steerHistory[steerHistoryIndex]; // written 'steps' steps ago
+            steerHistory[steerHistoryIndex] = steerNow;
+            steerHistoryIndex = (steerHistoryIndex + 1) % steps;
+            return old;
         }
 
         /// <summary>
@@ -268,8 +304,8 @@ namespace HoverRacer
                     if (energy < shieldBelowEnergy || Time.time >= itemReadyAt + 2f) items.Use();
                     break;
                 case ItemType.Missile:
-                    // Only fire with somebody to hit
-                    if (Time.time >= itemReadyAt && race != null && race.FindTargetAhead(bike, items.Held.range) != null) items.Use();
+                    // Only fire with somebody locked on (same lock-on range as the player's)
+                    if (Time.time >= itemReadyAt && items.LockTarget != null) items.Use();
                     break;
                 case ItemType.Shockwave:
                     if (Time.time >= itemReadyAt && OtherBikeWithin(items.Held.range * 0.8f)) items.Use();

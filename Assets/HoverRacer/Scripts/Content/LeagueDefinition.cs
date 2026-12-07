@@ -69,6 +69,14 @@ namespace HoverRacer
         [Tooltip("Turbo also on gentle turns, not only on straights (1 = very daring)")]
         [Range(0f, 1f)] public float turboDaring = 0f;
 
+        [Header("Steering fuzziness")]
+        [Tooltip("Slow drifting across the track. 1 = as in the scene, 0 = they stick to their lane, 2 = twice as much")]
+        [Range(0f, 2f)] public float laneWanderScale = 1f;
+        [Tooltip("Quick, small sway of their steering (m to the side). 0 = clean line, 1.5 = clearly wobbly")]
+        [Range(0f, 3f)] public float steerWobble = 0f;
+        [Tooltip("Steering reaction delay (s). 0 = instant, 0.15 = a bit sluggish, they swing a little wide after turns")]
+        [Range(0f, 0.3f)] public float steerDelay = 0f;
+
         public string Id => string.IsNullOrEmpty(id) ? name : id;
 
         /// <summary>The league's icon (own sprite or the built-in one for its id), or null.</summary>
@@ -98,6 +106,9 @@ namespace HoverRacer
             ai.itemReactionTime *= itemReactionScale;
             ai.weaponUse = weaponUse;
             ai.turboDaring = turboDaring;
+            ai.laneWander *= laneWanderScale;
+            ai.steerWobble = steerWobble;
+            ai.steerDelay = steerDelay;
         }
 
         readonly Dictionary<HoverbikeProfile, HoverbikeProfile> scaledProfiles = new Dictionary<HoverbikeProfile, HoverbikeProfile>();
@@ -132,7 +143,7 @@ namespace HoverRacer
         /// </summary>
         public static List<LeagueDefinition> CreateDefaults()
         {
-            // Spark: slower speed class; opponents calm and polite - brake early, gives you room, rarely shoots
+            // Spark: slower speed class; opponents calm and polite - brake early, gives you room, rarely shoots, steer a bit sloppily
             LeagueDefinition spark = Make("spark", "Spark League", "league.spark", new Color(1f, 0.85f, 0.2f));
             spark.speedClass = 0.85f;
             spark.speedScale = 0.9f;
@@ -143,11 +154,14 @@ namespace HoverRacer
             spark.passingGapScale = 1.4f;
             spark.itemReactionScale = 2.2f;
             spark.weaponUse = 0.35f;
+            spark.laneWanderScale = 1.3f;
+            spark.steerWobble = 1f;
+            spark.steerDelay = 0.12f;
 
             // Bolt: speed and AI as they were before leagues existed (all neutral)
             LeagueDefinition bolt = Make("bolt", "Bolt League", "league.bolt", new Color(0.1f, 0.9f, 1f));
 
-            // Nova: faster speed class; opponents brave in turns, squeezes past, blocks your line, fires at once
+            // Nova: faster speed class; opponents brave in turns, squeezes past, blocks your line, fires at once, tight line
             LeagueDefinition nova = Make("nova", "Nova League", "league.nova", new Color(1f, 0.15f, 0.75f));
             nova.speedClass = 1.15f;
             nova.speedScale = 1.05f;
@@ -160,6 +174,7 @@ namespace HoverRacer
             nova.itemReactionScale = 0.5f;
             nova.weaponUse = 1f;
             nova.turboDaring = 0.6f;
+            nova.laneWanderScale = 0.6f;
 
             return new List<LeagueDefinition> { spark, bolt, nova };
         }

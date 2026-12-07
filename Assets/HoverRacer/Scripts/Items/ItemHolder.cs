@@ -27,7 +27,13 @@ namespace HoverRacer
         public ItemDefinition Held { get; private set; }
         /// <summary>Time left until the held extra can be used.</summary>
         public float RouletteTimeLeft { get; private set; }
-        public bool CanUse => Held != null && RouletteTimeLeft <= 0f && !IsPowerless;
+        public bool CanUse => Held != null && RouletteTimeLeft <= 0f && !IsPowerless && !(Held.needsLock && Held.type == ItemType.Missile && LockTarget == null);
+
+        /// <summary>
+        /// While a missile is held: the bike it would fly at right now (closest racer ahead within the missile's
+        /// lock-on range, measured along the track), else null. The HUD shows a lock ring while it is set.
+        /// </summary>
+        public HoverbikeController LockTarget { get; private set; }
 
         public float TurboTimeLeft { get; private set; }
         public float ShieldTimeLeft { get; private set; }
@@ -143,15 +149,38 @@ namespace HoverRacer
                 missileBody = new Material(template);
                 missileBody.SetColor("_BaseColor", item.color);
             }
+            // Without a lock it still flies: along the track, until its lifetime runs out
             HoverbikeController target = r.FindTargetAhead(bike, item.range);
+            LockTarget = null;
             SeekerMissile.Launch(bike, target, r.track, item, missileBody, shieldMaterial);
         }
 
         /// <summary>Ends the shield at once (a weapon hit uses it up).</summary>
         public void BreakShield() => ShieldTimeLeft = 0f;
 
+        float lockTimer;
+
+        /// <summary>Looks for a lock-on target 10x per second while a missile is held.</summary>
+        void UpdateLock()
+        {
+            if (Held == null || Held.type != ItemType.Missile || RouletteTimeLeft > 0f || IsPowerless)
+            {
+                LockTarget = null;
+                return;
+            }
+            lockTimer -= Time.deltaTime;
+            if (lockTimer > 0f) return;
+            lockTimer = 0.1f;
+            RaceManager r = Race;
+            HoverbikeController found = r != null ? r.FindTargetAhead(bike, Held.range) : null;
+            if (found != null && found != LockTarget && playerInput != null)
+                Pulse(0.2f, 0.05f); // a short tick in the hand: "locked on"
+            LockTarget = found;
+        }
+
         void Update()
         {
+            UpdateLock();
             if (playerInput != null)
             {
                 if (playerInput.ConsumeUseItemRequest()) Use();
