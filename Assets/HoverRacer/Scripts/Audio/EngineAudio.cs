@@ -14,13 +14,21 @@ namespace HoverRacer
         [Tooltip("Own settings for this bike (empty = the game's Sound Profile)")]
         public SoundProfile profileOverride;
 
+        /// <summary>
+        /// Share of the engine volume all bikes fade to (1 = normal). The race lowers it once you cross
+        /// the finish line (honour lap) so the music comes through; every engine follows over <see cref="DuckFadeSeconds"/>.
+        /// </summary>
+        public static float DuckTarget { get; set; } = 1f;
+        /// <summary>Fade time for <see cref="DuckTarget"/> changes (0 = instant).</summary>
+        public static float DuckFadeSeconds { get; set; } = 2f;
+
         SoundProfile Profile => profileOverride != null ? profileOverride : SoundProfile.Active;
         EngineSoundSettings S => Profile.engineSound;
 
         HoverbikeController bike;
         AudioSource source;
         bool isPlayer;
-        float pitch, volume;
+        float pitch, volume, duck = 1f;
 
         void Start()
         {
@@ -61,7 +69,9 @@ namespace HoverRacer
             pitch = Mathf.Lerp(pitch, targetPitch, k);
             volume = Mathf.Lerp(volume, targetVolume, k);
             source.pitch = pitch;
-            source.volume = volume * SoundSettings.EffectsVolume;
+            float duckTarget = Mathf.Clamp01(DuckTarget);
+            duck = DuckFadeSeconds <= 0f ? duckTarget : Mathf.MoveTowards(duck, duckTarget, Time.deltaTime / DuckFadeSeconds);
+            source.volume = volume * duck * SoundSettings.EffectsVolume;
         }
     }
 }
