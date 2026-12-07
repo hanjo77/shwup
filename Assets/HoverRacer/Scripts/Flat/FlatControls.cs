@@ -487,6 +487,7 @@ namespace HoverRacer
             if (item.frame != null) foreach (Image edge in item.frame) Destroy(edge.gameObject);
             item.frame = null;
             item.icon = AddIcon(item, Vector2.zero, HexSize * 0.72f);
+            lockRing = ItemIcons.MakeLockRing(item.rect, HexSize * 0.9f);
             gas.icon = AddIcon(gas, Vector2.zero, 130f);
             gas.icon.sprite = ItemIcons.Gas;
             brake.icon = AddIcon(brake, Vector2.zero, 130f);
@@ -628,6 +629,7 @@ namespace HoverRacer
         }
 
         static readonly Color HexIdle = new Color(0.55f, 0.5f, 0.85f, 0.35f);
+        Image lockRing; // missile lock-on signal around the hexagon
         static readonly Color IconIdle = new Color(0.72f, 0.66f, 1f, 0.3f);
         static readonly Color EnergyIcon = new Color(0.72f, 0.66f, 1f);
 
@@ -667,9 +669,12 @@ namespace HoverRacer
             {
                 Color frame = !hasItem ? HexIdle
                     : items.RouletteTimeLeft > 0f ? Color.Lerp(HexIdle, Color.white, 0.5f)
-                    : held.color;
+                    : items.CanUse ? held.color
+                    : Color.Lerp(HexIdle, held.color, 0.4f); // missile without lock (when it needs one)
                 item.background.color = item.held ? Color.Lerp(frame, Color.white, 0.5f) : frame;
             }
+
+            ItemIcons.UpdateLockRing(lockRing, items != null && items.LockTarget != null, hasItem ? held.color : Color.white);
 
             // Battery + "+20": the amount only once the roulette has stopped
             bool energyPicture = convert.icon.sprite != null;

@@ -68,9 +68,6 @@ namespace HoverRacer
         [Range(0f, 1f)] public float weaponUse = 1f;
         [Tooltip("Turbo also on gentle turns, not only on straights (1 = very daring)")]
         [Range(0f, 1f)] public float turboDaring = 0f;
-        [Tooltip("Chance that they save a missile or shockwave for YOU instead of firing at whoever is near " +
-                 "(0 = anybody, 1 = always hunt the player; after a while they fire at anybody anyway)")]
-        [Range(0f, 1f)] public float targetPlayer = 0f;
 
         [Header("Steering fuzziness")]
         [Tooltip("Slow drifting across the track. 1 = as in the scene, 0 = they stick to their lane, 2 = twice as much")]
@@ -109,7 +106,6 @@ namespace HoverRacer
             ai.itemReactionTime *= itemReactionScale;
             ai.weaponUse = weaponUse;
             ai.turboDaring = turboDaring;
-            ai.targetPlayer = targetPlayer;
             ai.laneWander *= laneWanderScale;
             ai.steerWobble = steerWobble;
             ai.steerDelay = steerDelay;
@@ -165,7 +161,7 @@ namespace HoverRacer
             // Bolt: speed and AI as they were before leagues existed (all neutral)
             LeagueDefinition bolt = Make("bolt", "Bolt League", "league.bolt", new Color(0.1f, 0.9f, 1f));
 
-            // Nova: faster speed class; opponents brave in turns, squeezes past, blocks your line, fires at once (mostly at you), tight line
+            // Nova: faster speed class; opponents brave in turns, squeezes past, blocks your line, fires at once, tight line
             LeagueDefinition nova = Make("nova", "Nova League", "league.nova", new Color(1f, 0.15f, 0.75f));
             nova.speedClass = 1.15f;
             nova.speedScale = 1.05f;
@@ -178,7 +174,6 @@ namespace HoverRacer
             nova.itemReactionScale = 0.5f;
             nova.weaponUse = 1f;
             nova.turboDaring = 0.6f;
-            nova.targetPlayer = 0.6f;
             nova.laneWanderScale = 0.6f;
 
             return new List<LeagueDefinition> { spark, bolt, nova };

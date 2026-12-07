@@ -86,11 +86,6 @@ namespace HoverRacer
         [Range(0f, 1f)] public float weaponUse = 1f;
         [Tooltip("0 = Turbo only on straights, 1 = also into gentle turns. Set by the league")]
         [Range(0f, 1f)] public float turboDaring = 0f;
-        [Tooltip("Chance that a weapon is saved for the player: the missile only flies at the player, the shockwave " +
-                 "only goes off near the player (0 = fire at anybody). Set by the league")]
-        [Range(0f, 1f)] public float targetPlayer = 0f;
-        [Tooltip("A weapon saved for the player is fired at anybody after this many seconds (so it is not held forever)")]
-        public float huntPatience = 10f;
 
         [Header("Respawn")]
         [Tooltip("Respawn after being nearly stopped for this long (s)")]
@@ -119,7 +114,6 @@ namespace HoverRacer
         float itemReadyAt;
         ItemDefinition seenItem;
         bool fireThisWeapon;   // rolled once per picked-up weapon (weaponUse)
-        bool huntPlayer;       // rolled once per picked-up weapon (targetPlayer)
         float wobbleSeed;
         float[] steerHistory;  // ring buffer of past steering wishes (steerDelay)
         int steerHistoryIndex;
@@ -285,7 +279,6 @@ namespace HoverRacer
                 seenItem = items.Held;
                 itemReadyAt = Time.time + itemReactionTime * Random.Range(0.5f, 1.5f);
                 fireThisWeapon = Random.value < weaponUse;
-                huntPlayer = Random.value < targetPlayer;
             }
             if (!items.CanUse || Time.time < launchTime) return;
 
@@ -311,15 +304,11 @@ namespace HoverRacer
                     if (energy < shieldBelowEnergy || Time.time >= itemReadyAt + 2f) items.Use();
                     break;
                 case ItemType.Missile:
-                {
-                    // Only fire with somebody to hit (when hunting: only the player, until the patience runs out)
-                    if (Time.time < itemReadyAt || race == null) break;
-                    HoverbikeController victim = race.FindTargetAhead(bike, items.Held.range);
-                    if (victim != null && (!Hunting || victim == race.bike)) items.Use();
+                    // Only fire with somebody locked on (same lock-on range as the player's)
+                    if (Time.time >= itemReadyAt && items.LockTarget != null) items.Use();
                     break;
-                }
                 case ItemType.Shockwave:
-                    if (Time.time >= itemReadyAt && OtherBikeWithin(items.Held.range * 0.8f, Hunting)) items.Use();
+                    if (Time.time >= itemReadyAt && OtherBikeWithin(items.Held.range * 0.8f)) items.Use();
                     break;
                 case ItemType.Autopilot:
                     // The AI drives itself already: turn it into energy (or just spend it when the energy is full)
@@ -334,15 +323,12 @@ namespace HoverRacer
         readonly List<HoverbikeController> nearBikes = new List<HoverbikeController>();
         readonly List<float> nearTotals = new List<float>();
 
-        /// <summary>Saving the current weapon for the player (and still patient).</summary>
-        bool Hunting => huntPlayer && race != null && race.bike != null && Time.time < itemReadyAt + huntPatience;
-
-        bool OtherBikeWithin(float radius, bool playerOnly = false)
+        bool OtherBikeWithin(float radius)
         {
             if (race == null) return false;
             race.GetRacers(nearBikes, nearTotals);
             foreach (HoverbikeController other in nearBikes)
-                if (other != null && other != bike && (!playerOnly || other == race.bike) && (other.transform.position - bike.transform.position).sqrMagnitude < radius * radius)
+                if (other != null && other != bike && (other.transform.position - bike.transform.position).sqrMagnitude < radius * radius)
                     return true;
             return false;
         }

@@ -30,7 +30,6 @@ MonoBehaviour:
   itemReactionScale: 2.2
   weaponUse: 0.35
   turboDaring: 0
-  targetPlayer: 0
   laneWanderScale: 1.3
   steerWobble: 1
   steerDelay: 0.12

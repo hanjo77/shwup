@@ -90,7 +90,7 @@ namespace HoverRacer
             public Image back, ring, icon;
         }
 
-        Image slotFrame, slotIcon;
+        Image slotFrame, slotIcon, lockRing;
         bool itemSlotHidden;
         readonly EffectBadge[] badges = new EffectBadge[3];
 
@@ -216,6 +216,7 @@ namespace HoverRacer
                     {
                         SetIcon(slotIcon, ItemIcons.For(held), held.color);
                         slotFrame.color = held.color;
+                        if (!items.CanUse) slotFrame.color = Color.Lerp(SlotIdle, held.color, 0.4f); // missile without lock (when it needs one)
                         string name = showItemNames ? Colored(held) : "";
                         string key = FlatMode.IsActive ? "hud.item.flat" : XRSettings.isDeviceActive ? "hud.item.vr" : "hud.item.desktop";
                         itemSb.Append(Localization.Format(key, name, Mathf.RoundToInt(held.energyValue)).TrimStart());
@@ -224,6 +225,7 @@ namespace HoverRacer
                 else slotFrame.color = SlotIdle;
             }
             if (slotIcon != null && slotIcon.gameObject.activeSelf != hasItem) slotIcon.gameObject.SetActive(hasItem);
+            ItemIcons.UpdateLockRing(lockRing, items.LockTarget != null, hasItem ? held.color : Color.white);
             if (itemText != null) itemText.text = itemSb.ToString();
 
             int n = 0;
@@ -270,6 +272,7 @@ namespace HoverRacer
             // The hexagon art leaves room for the glow; the glyph fills about 70 % of the frame
             slotIcon = MakeImage("Extra Icon", slotFrame.transform, Vector2.zero, slotSize * 0.72f, null);
             slotIcon.gameObject.SetActive(false);
+            lockRing = ItemIcons.MakeLockRing(slotFrame.transform, slotSize * 0.9f);
 
             if (itemText == null)
             {

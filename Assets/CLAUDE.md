@@ -57,7 +57,7 @@ Assets/HoverRacer/
                     HitFeedback (Spieler: Vibration, rotes Aufblitzen, optional Kamera-Wackeln) – vom RaceManager zur Laufzeit angehängt
   Scripts/Items/    ItemDefinition (ScriptableObject pro Extra, ohne Liste im ContentCatalog eingebaute Defaults), ItemMath (testbar: gewichteter Zufall),
                     ItemHolder (Slot + aktive Effekte Turbo/Schild/Autopilot, A/B), AutopilotDriver (übernimmt das Spieler-Bike mit AIDriverMath, sanfte Übergabe),
-                    SeekerMissile (folgt dem Spline zum nächsten Bike vor dir, zuletzt direkt), ShockwaveFx (Treffer im Radius + Ring), PickupPadTrack (Pad-Reihen als Spline-t mit festem Extra pro Pad, baut Pads zur Laufzeit in der Farbe des Extras), PickupPad
+                    SeekerMissile (folgt dem Spline zum nächsten Bike vor dir innerhalb der Zielreichweite `range`, nur auf dem letzten geraden Stück direkt; ohne Ziel fliegt sie der Strecke nach ins Leere; ItemHolder.LockTarget + Lock-Ring im HUD), ShockwaveFx (Treffer im Radius + Ring), PickupPadTrack (Pad-Reihen als Spline-t mit festem Extra pro Pad, baut Pads zur Laufzeit in der Farbe des Extras), PickupPad
   Scripts/Audio/    GameAudio (Clips per Dateiname aus Resources, Effekt-Pool 2D/3D), MusicPlayer (Soundtrack, szenenübergreifend, blendet über), SceneMusic (Musik pro Szene),
                     SoundProfile (zentrales Asset Resources/SoundProfile: Clips + alle Sound-Werte), BeepPulse (periodische Beeps),
                     EngineAudio (Motor-Loop pro Bike, Pitch nach Tempo), BikeSfx (Effekte aus Energie-/Extra-Events), SoundSettings (Lautstärken, PlayerPrefs),
