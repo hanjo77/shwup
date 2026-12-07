@@ -91,6 +91,7 @@ namespace HoverRacer
         }
 
         Image slotFrame, slotIcon;
+        bool itemSlotHidden;
         readonly EffectBadge[] badges = new EffectBadge[3];
 
         readonly System.Text.StringBuilder sb = new System.Text.StringBuilder(256);
@@ -181,6 +182,19 @@ namespace HoverRacer
         {
             ItemHolder items = bike.Items;
             if (items == null) return;
+
+            // After the finish the extra is no use any more, and its slot would sit behind the result trophy
+            bool raceOver = race != null && race.Finished;
+            if (raceOver != itemSlotHidden)
+            {
+                itemSlotHidden = raceOver;
+                if (slotFrame != null) slotFrame.gameObject.SetActive(!raceOver);
+                if (itemText != null) itemText.gameObject.SetActive(!raceOver);
+                if (raceOver)
+                    foreach (EffectBadge b in badges)
+                        if (b != null) b.rect.gameObject.SetActive(false);
+            }
+            if (raceOver) return;
 
             ItemDefinition held = items.Held;
             bool hasItem = held != null;
