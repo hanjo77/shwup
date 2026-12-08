@@ -205,8 +205,8 @@ namespace HoverRacer
             foreach (AIDriver ai in opponents)
                 if (ai != null) ai.gameObject.SetActive(false);
             opponents.Clear();
-            foreach (PickupPadTrack pads in FindObjectsByType<PickupPadTrack>(FindObjectsSortMode.None))
-                pads.gameObject.SetActive(false);
+            // No pick-up pads: PickupPadTrack builds none while itemsEnabled is off
+            // (never switch its GameObject off - it is the track itself)
         }
 
         void Start()
