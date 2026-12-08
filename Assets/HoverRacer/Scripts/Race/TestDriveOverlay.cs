@@ -185,12 +185,13 @@ namespace HoverRacer
                    RectTransformUtility.RectangleContainsScreenPoint(toggleRect, Input.mousePosition, null);
         }
 
-        /// <summary>Centred, below the toggle (top centre) and above the bike and the driving buttons.</summary>
+        /// <summary>Portrait: along the bottom. Landscape: centred below the toggle (top centre), above the driving buttons.</summary>
         void PlaceOnScreen()
         {
             bool portrait = Screen.height > Screen.width;
-            screenHost.anchorMin = portrait ? new Vector2(0.03f, 0.45f) : new Vector2(0.27f, 0.3f);
-            screenHost.anchorMax = portrait ? new Vector2(0.97f, 0.88f) : new Vector2(0.73f, 0.84f);
+            // Portrait: at the bottom, where the screen is mostly empty, so the bike and rider stay visible above it
+            screenHost.anchorMin = portrait ? new Vector2(0.03f, 0f) : new Vector2(0.27f, 0.3f);
+            screenHost.anchorMax = portrait ? new Vector2(0.97f, 0.42f) : new Vector2(0.73f, 0.84f);
             screenHost.offsetMin = new Vector2(16f, 16f);
             screenHost.offsetMax = new Vector2(-16f, -16f);
         }
