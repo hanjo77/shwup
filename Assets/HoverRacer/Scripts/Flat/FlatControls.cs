@@ -127,8 +127,8 @@ namespace HoverRacer
             // ---- Visibility ----
             brake.Show(driving);
             gas.Show(gasOn);
-            item.Show(driving);
-            convert.Show(driving);
+            item.Show(driving && !TestDriveMode.Active); // test drive: only steering and pause
+            convert.Show(driving && !TestDriveMode.Active);
             pause.Show(!paused && !finished);
             again.Show(finished && !paused);
             toMenu.Show(finished && !paused);

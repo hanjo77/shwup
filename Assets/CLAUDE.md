@@ -37,7 +37,7 @@ Assets/HoverRacer/
                     GhostRace (nimmt jede Runde auf, zeigt die beste Runde als durchsichtiges Bike), GhostData (Aufnahme + Binärformat, testbar),
                     GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts),
                     TestDriveMode (Probefahrt aus Optionen > Steuerung: Starter-Szene ohne Gegner, Pads, Energie, Extras, Countdown und Ziel; zurück ins Menü auf den Steuerung-Tab),
-                    TestDriveOverlay (Steuerung-Optionen während der Probefahrt: VR als Tafel am CameraRig vorne links mit Controller-Lasern, Handy auf dem Bildschirm; Handy kalibriert beim Start und nach jeder Änderung)
+                    TestDriveOverlay (Steuerung-Optionen während der Probefahrt, Renn-HUD und Extra-Knöpfe ausgeblendet: VR als Tafel am CameraRig unten vorne mit Controller-Lasern, Handy mittig unter dem Pause-Knopf; Handy kalibriert beim Start und nach jeder Änderung)
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
   Scripts/UI/       BikeHUD (Renn-HUD in BikeHUD.Screen.cs, Countdown-Anzeige in BikeHUD.Countdown.cs: Desktop/Quest nach hud.png – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy eigenes Layout um die Knöpfe, hoch und quer; Balken rot→grün hinter Tempo/Energie; HUD-Symbole in Resources/ItemIcons, Zeichen-Skript Tools/Icons/HudSymbols),
                     GameFont (die eine Schrift des Spiels: Resources/Fonts/Anton-Regular, ersetzt beim Laden die Unity-Standardschrift in allen Szenen)

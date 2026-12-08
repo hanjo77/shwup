@@ -7,19 +7,19 @@ namespace HoverRacer
     /// <summary>
     /// During a test drive (<see cref="TestDriveMode"/>): the Controls options while riding, so the steering can be
     /// tuned and felt at the same time. Added by the <see cref="RaceManager"/>.
-    /// - VR / desktop: a small world-space panel fixed to the bike's camera rig, front left (it rides with the bike,
+    /// - VR / desktop: a small world-space panel fixed to the bike's camera rig, low in front (it rides with the bike,
     ///   never with the head - no forced motion), clicked with the controller lasers (trigger) or the mouse.
-    /// - Phone: the same page on the screen, top half in portrait, left side in landscape; the race keeps running.
+    /// - Phone: the same page centred on the screen, below the pause button; the race keeps running.
     ///   The steering is calibrated when the test drive starts (head steering: as soon as the face is seen).
     /// </summary>
     public class TestDriveOverlay : MonoBehaviour
     {
         [Tooltip("VR: panel position relative to the camera rig (m; x right, y up, z forward)")]
-        public Vector3 vrPosition = new Vector3(-0.45f, -0.15f, 0.65f);
-        [Tooltip("VR: panel rotation relative to the camera rig (degrees); turned towards the rider")]
-        public Vector3 vrRotation = new Vector3(15f, -35f, 0f);
+        public Vector3 vrPosition = new Vector3(0f, -0.3f, 0.65f);
+        [Tooltip("VR: panel rotation relative to the camera rig (degrees); tilted back towards the rider's eyes")]
+        public Vector3 vrRotation = new Vector3(35f, 0f, 0f);
         [Tooltip("VR: panel width in metres")]
-        public float vrWidth = 0.55f;
+        public float vrWidth = 0.5f;
 
         static readonly Color PanelColor = new Color(0.02f, 0.02f, 0.06f, 0.8f);
         const float CanvasWidth = 900f, CanvasHeight = 760f;
@@ -88,12 +88,12 @@ namespace HoverRacer
             calibratePending = true;
         }
 
-        /// <summary>Top half in portrait, left side in landscape, so the road ahead stays visible.</summary>
+        /// <summary>Centred, below the pause button (top centre) and above the bike and the driving buttons.</summary>
         void PlaceOnScreen()
         {
             bool portrait = Screen.height > Screen.width;
-            screenHost.anchorMin = portrait ? new Vector2(0f, 0.55f) : new Vector2(0f, 0.25f);
-            screenHost.anchorMax = portrait ? new Vector2(1f, 1f) : new Vector2(0.42f, 1f);
+            screenHost.anchorMin = portrait ? new Vector2(0.03f, 0.45f) : new Vector2(0.27f, 0.3f);
+            screenHost.anchorMax = portrait ? new Vector2(0.97f, 0.88f) : new Vector2(0.73f, 0.84f);
             screenHost.offsetMin = new Vector2(16f, 16f);
             screenHost.offsetMax = new Vector2(-16f, -16f);
         }
