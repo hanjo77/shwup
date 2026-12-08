@@ -549,11 +549,21 @@ namespace HoverRacer
             float top = size.y * 0.5f - pad;
             float bottom = -size.y * 0.5f + pad;
 
-            // Tab bar along the top
+            // Tab bar along the top: each tab as wide as its text plus the same padding, all together filling the width
+            float tabFont = bar * 0.4f;
+            var tabWidths = new float[tabs.Count];
+            float tabTotal = 0f;
             for (int i = 0; i < tabs.Count; i++)
             {
-                float x0 = (float)i / tabs.Count, x1 = (float)(i + 1) / tabs.Count;
-                Place(tabs[i].part, -width * 0.5f + x0 * width, (x1 - x0) * width, top - bar * 0.5f, bar * 0.86f, bar * 0.4f);
+                tabWidths[i] = TextWidth(tabs[i].part.label(), tabFont) + 2f * bar * 0.4f;
+                tabTotal += tabWidths[i];
+            }
+            float tabX = -width * 0.5f;
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                float w = tabTotal > 0f ? tabWidths[i] / tabTotal * width : width / tabs.Count;
+                Place(tabs[i].part, tabX, w, top - bar * 0.5f, bar * 0.86f, tabFont);
+                tabX += w;
             }
             // Back button at the bottom
             Place(backPart, -width * 0.3f, width * 0.6f, bottom + bar * 0.5f, bar * 0.86f, bar * 0.4f);
@@ -609,6 +619,30 @@ namespace HoverRacer
                 }
                 y -= h;
             }
+        }
+
+        static readonly TextGenerator measure = new TextGenerator();
+
+        /// <summary>Width of <paramref name="text"/> in the game font (bold, like the button labels) at <paramref name="fontSize"/>, in canvas units.</summary>
+        float TextWidth(string text, float fontSize)
+        {
+            if (string.IsNullOrEmpty(text) || font == null) return 0f;
+            var settings = new TextGenerationSettings
+            {
+                font = font,
+                fontSize = Mathf.Max(1, Mathf.RoundToInt(fontSize)),
+                fontStyle = FontStyle.Bold,
+                richText = true,
+                scaleFactor = 1f,
+                lineSpacing = 1f,
+                horizontalOverflow = HorizontalWrapMode.Overflow,
+                verticalOverflow = VerticalWrapMode.Overflow,
+                generationExtents = Vector2.zero,
+                pivot = new Vector2(0.5f, 0.5f),
+                textAnchor = TextAnchor.MiddleCenter,
+                color = Color.white
+            };
+            return measure.GetPreferredWidth(text, settings);
         }
 
         static void Place(Part p, float left, float w, float centerY, float h, float fontSize)
