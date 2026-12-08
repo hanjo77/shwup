@@ -60,6 +60,9 @@ namespace HoverRacer
         [Tooltip("Speed of the steering test drive in the options (a lap of the Starter Track), as a share of the bike's " +
                  "top speed (the bike turns as it would at this speed in a race; a finger on the picture brakes)")]
         [Range(0.2f, 1f)] public float testDriveSpeedShare = 0.7f;
+        [Tooltip("Cockpit view in the test drive: eye position relative to the hovering bike (m; x right, y up, z forward). " +
+                 "The race uses the bike's CameraRig instead")]
+        public Vector3 testDriveCockpitEye = new Vector3(0f, 0.9f, -0.1f);
 
         [Header("Virtual stick (touch steering)")]
         [Tooltip("How far the thumb moves sideways for full lock (screen units; the short screen side is 1080)")]

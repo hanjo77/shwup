@@ -196,11 +196,24 @@ namespace HoverRacer
                    RectTransformUtility.RectangleContainsScreenPoint(rt, Input.mousePosition, null);
         }
 
-        /// <summary>Chase camera like in the race: follows the bike's body (never the leaning model).</summary>
+        /// <summary>
+        /// The camera view from the settings (chase or cockpit), like in the race: it follows the bike's body,
+        /// never the leaning model. The cockpit view hides the rider (it would sit in the camera).
+        /// </summary>
         void UpdateCamera(Vector3 bikePos, Quaternion body, float dt)
         {
             FlatProfile p = FlatProfile.Active;
             float pb = cam.aspect < 1f ? 1f : 0f; // upright view: the portrait chase values
+            bool cockpit = FlatSettings.CameraView == FlatCameraView.Cockpit;
+            ShowRider(!cockpit);
+            if (cockpit)
+            {
+                cam.transform.localPosition = bikePos + body * p.testDriveCockpitEye;
+                cam.transform.localRotation = body * Quaternion.Euler(p.cockpitPitch, 0f, 0f);
+                cam.fieldOfView = Mathf.Lerp(p.baseFov, p.portraitFov, pb) +
+                                  Mathf.Lerp(p.speedFov, p.portraitSpeedFov, pb) * p.testDriveSpeedShare * speed01;
+                return;
+            }
             float chaseDistance = Mathf.Lerp(p.chaseDistance, p.portraitChaseDistance, pb);
             float height = Mathf.Lerp(p.chaseHeight, p.portraitChaseHeight, pb);
             float lookHeight = Mathf.Lerp(p.lookHeight, p.portraitLookHeight, pb);
@@ -214,6 +227,16 @@ namespace HoverRacer
             c.localRotation = Quaternion.Slerp(c.localRotation, target, 1f - Mathf.Exp(-p.rotationStiffness * dt));
             cam.fieldOfView = Mathf.Lerp(p.baseFov, p.portraitFov, pb) +
                               Mathf.Lerp(p.speedFov, p.portraitSpeedFov, pb) * FlatProfile.Active.testDriveSpeedShare * speed01;
+        }
+
+        bool riderShown = true;
+
+        void ShowRider(bool on)
+        {
+            if (on == riderShown) return;
+            riderShown = on;
+            foreach (Transform child in bikeModel)
+                if (child.name.StartsWith(BikeDefinition.RiderObjectName)) child.gameObject.SetActive(on);
         }
 
         /// <summary>Bar under the picture: steering from the centre, the raw signal as a tick, the dead zone shaded.</summary>
@@ -489,6 +512,7 @@ namespace HoverRacer
             BikeDefinition def = RaceSelection.Bike;
             BikeDefinition.ShowModel(bikeModel, def != null ? def.modelPrefab : null, def != null ? def.PaintColor : (Color?)null);
             BikeDefinition.ShowRider(bikeModel, def != null ? def.rider : null, def);
+            riderShown = true; // a fresh rider is visible; UpdateCamera hides it again in the cockpit view
             if ((def == null || def.modelPrefab == null) && bikeModel.Find("Placeholder") == null)
             {
                 // No model in the catalog: a simple neon block, so there is still something to steer

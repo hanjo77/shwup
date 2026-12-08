@@ -226,11 +226,7 @@ namespace HoverRacer
                                                                   : FlatSettings.AutoThrottle ? "flat.autothrottle.on" : "flat.autothrottle.off"),
                        () => { if (!CadenceSensor.Enabled) FlatSettings.AutoThrottle = !FlatSettings.AutoThrottle; },
                        () => FlatSettings.AutoThrottle && !CadenceSensor.Enabled);
-                ButtonRow(Tab.Controls, null, CameraLabel, () =>
-                {
-                    FlatSettings.CameraView = FlatSettings.CameraView == FlatCameraView.Chase ? FlatCameraView.Cockpit : FlatCameraView.Chase;
-                    cameraChanged = FlatControls.Active != null; // in a race the new view comes with the next start
-                });
+                ButtonRow(Tab.Controls, null, CameraLabel, ToggleCamera);
                 Stepper(Tab.Controls, null, () => Localization.Format("flat.deadzone", FlatSettings.DeadzonePercent),
                         d => FlatSettings.DeadzonePercent += d * FlatSettings.DeadzoneStep);
                 ButtonRow(Tab.Controls, () => Analog, () => Localization.Get("flat.calibrate"), FlatControls.Calibrate);
@@ -247,6 +243,7 @@ namespace HoverRacer
                 Row driveRow = NewRow(Tab.TestDrive, null);
                 AddButton(driveRow, 0f, 0.49f, () => Localization.Get("flat.calibrate"), FlatControls.Calibrate);
                 AddButton(driveRow, 0.51f, 1f, InvertLabel, ToggleInvert);
+                ButtonRow(Tab.TestDrive, null, CameraLabel, ToggleCamera);
             }
 
             // ---- Controls (VR / desktop): the player's own lean steering, see LeanSettings ----
@@ -362,6 +359,12 @@ namespace HoverRacer
             FlatSteering.Head => "flat.steering.head",
             _ => "flat.steering.touch"
         }));
+
+        void ToggleCamera()
+        {
+            FlatSettings.CameraView = FlatSettings.CameraView == FlatCameraView.Chase ? FlatCameraView.Cockpit : FlatCameraView.Chase;
+            cameraChanged = FlatControls.Active != null; // in a race the new view comes with the next start (the test drive switches at once)
+        }
 
         string CameraLabel()
         {
