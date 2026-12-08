@@ -29,6 +29,7 @@ namespace HoverRacer
         RectTransform screenHost;
         GameObject panel;              // the options page with its plate (hidden by the toggle)
         RectTransform toggleRect;
+        RectTransform worldPanel;      // VR / desktop canvas, placed from the vr* values every frame (tune them live in Play mode)
         Text toggleLabel;
         MenuButton toggleButton;
         bool calibratePending;
@@ -61,9 +62,8 @@ namespace HoverRacer
             var rt = (RectTransform)canvasGO.transform;
             rt.SetParent(rig, false);
             rt.sizeDelta = new Vector2(CanvasWidth, CanvasHeight);
-            rt.localPosition = vrPosition;
-            rt.localRotation = Quaternion.Euler(vrRotation);
-            rt.localScale = Vector3.one * (vrWidth / CanvasWidth);
+            worldPanel = rt;
+            PlaceInWorld();
             canvasGO.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             RectTransform page = MakePanel(rt);
             page.anchorMin = Vector2.zero;
@@ -82,6 +82,13 @@ namespace HoverRacer
             if (XRSettings.isDeviceActive) race.EnableMenuPointers();
             else if (Camera.main != null && Camera.main.GetComponent<DesktopMenuPointer>() == null)
                 Camera.main.gameObject.AddComponent<DesktopMenuPointer>(); // desktop testing: click with the mouse
+        }
+
+        void PlaceInWorld()
+        {
+            worldPanel.localPosition = vrPosition;
+            worldPanel.localRotation = Quaternion.Euler(vrRotation);
+            worldPanel.localScale = Vector3.one * (Mathf.Max(0.05f, vrWidth) / CanvasWidth);
         }
 
         // ======================================================================== Phone
@@ -198,6 +205,7 @@ namespace HoverRacer
 
         void Update()
         {
+            if (worldPanel != null) PlaceInWorld();
             if (screenHost == null) return;
             PlaceOnScreen();
             if (toggleRect != null && ToggleTapped()) toggleButton.Click();
