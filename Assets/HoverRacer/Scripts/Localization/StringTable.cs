@@ -662,6 +662,10 @@ namespace HoverRacer
             ["flat.live"] = new[] {
                 "Neigung {0}°  →  Lenkung {1} %", "Tilt {0}°  →  steering {1} %", "Inclinaison {0}°  →  direction {1} %", "Inclinazione {0}°  →  sterzo {1} %", "Inclinación {0}°  →  dirección {1} %",
                 "傾き {0}°  →  操作 {1} %", "倾斜 {0}°  →  转向 {1} %", "기울기 {0}°  →  조향 {1} %", "Наклон {0}°  →  руление {1} %" },
+            // Options, tilt/head steering: opens a straight endless road to try the steering live
+            ["flat.testdrive"] = new[] {
+                "PROBEFAHRT", "TEST DRIVE", "ESSAI SUR ROUTE", "GIRO DI PROVA", "PRUEBA DE MANEJO",
+                "試走", "试驾", "시험 주행", "ТЕСТ-ДРАЙВ" },
             // {0} = name of the held extra (coloured), {1} = energy it gives when converted (phones: on-screen buttons)
             ["hud.item.flat"] = new[] {
                 "{0}   +{1} Energie", "{0}   +{1} energy", "{0}   +{1} énergie", "{0}   +{1} energia", "{0}   +{1} energía",

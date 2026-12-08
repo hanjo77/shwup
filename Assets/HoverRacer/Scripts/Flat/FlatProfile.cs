@@ -56,6 +56,11 @@ namespace HoverRacer
         [Tooltip("Response curve for tilt and head steering: >1 = fine near the centre, strong at the edges")]
         [Range(1f, 3f)] public float responseExponent = 1.3f;
 
+        [Header("Test drive (options)")]
+        [Tooltip("Speed of the steering test drive in the options, as a share of the bike's top speed " +
+                 "(the bike turns as it would at this speed in a race)")]
+        [Range(0.2f, 1f)] public float testDriveSpeedShare = 0.8f;
+
         [Header("Virtual stick (touch steering)")]
         [Tooltip("How far the thumb moves sideways for full lock (screen units; the short screen side is 1080)")]
         [Range(60f, 300f)] public float stickRadius = 140f;

@@ -31,6 +31,8 @@ namespace HoverRacer
         const string Prefix = "HoverRacer.Flat.";
 
         public const int MinFullAngle = 10, MaxFullAngle = 60, AngleStep = 5;
+        /// <summary>Head steering goes lower and finer: a head tilts much less than a phone turns.</summary>
+        public const int MinHeadFullAngle = 4, HeadAngleStep = 2;
         public const int MaxDeadzonePercent = 40, DeadzoneStep = 2;
 
         public static FlatSteering Steering
@@ -72,7 +74,7 @@ namespace HoverRacer
         public static int HeadFullAngle
         {
             get => PlayerPrefs.GetInt(Prefix + "HeadFullAngle", 20);
-            set => SetInt("HeadFullAngle", Mathf.Clamp(value, MinFullAngle, MaxFullAngle));
+            set => SetInt("HeadFullAngle", Mathf.Clamp(value, MinHeadFullAngle, MaxFullAngle));
         }
 
         /// <summary>Dead zone in percent of full lock, shared by tilt and head steering.</summary>
@@ -116,6 +118,9 @@ namespace HoverRacer
             get => Steering == FlatSteering.Head ? HeadFullAngle : TiltFullAngle;
             set { if (Steering == FlatSteering.Head) HeadFullAngle = value; else TiltFullAngle = value; }
         }
+
+        /// <summary>Step of the full lock stepper for the current steering mode.</summary>
+        public static int FullAngleStep => Steering == FlatSteering.Head ? HeadAngleStep : AngleStep;
 
         static void SetInt(string key, int value)
         {
