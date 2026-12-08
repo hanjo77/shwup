@@ -138,7 +138,7 @@ namespace HoverRacer
             LayoutPedals(gasOn);
             // Tilt steering: turning the phone like a wheel must not flip the screen between portrait and landscape,
             // so the orientation is held while driving. Paused or finished, the screen follows the phone again.
-            FlatScreen.SetAutoRotate(!((driving || SteeringTestDrive.Running) && mode == FlatSteering.Tilt));
+            FlatScreen.SetAutoRotate(!(driving && mode == FlatSteering.Tilt));
 
             ReadPointers(stickOn);
 
@@ -275,12 +275,6 @@ namespace HoverRacer
             if (FlatSettings.Steering == FlatSteering.Head) _ = FaceTiltTracker.Instance;
             else FaceTiltTracker.Shutdown();
         }
-
-        /// <summary>
-        /// Tilt or head steering (-1..1) as the race would read it right now, for the test drive in the options;
-        /// <paramref name="raw"/> is the signal before dead zone and curve. 0 for touch steering.
-        /// </summary>
-        public static float PreviewSteer(out float raw) => AnalogSteer(EffectiveSteering, out raw);
 
         /// <summary>The current phone / head angle becomes "straight ahead".</summary>
         public static void Calibrate()

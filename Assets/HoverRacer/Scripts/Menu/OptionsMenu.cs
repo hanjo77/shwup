@@ -14,7 +14,8 @@ namespace HoverRacer
     ///
     /// Tabs: General (language, laps, body, camera shake), Controls (VR / desktop: lean steering, see <see cref="LeanSettings"/>;
     /// phone: stick / tilt / head steering,
-    /// touch layout, auto gas, camera; for tilt and head steering a live test drive, see <see cref="SteeringTestDrive"/>),
+    /// touch layout, auto gas, camera), both with a "test drive" on the Starter Track (see <see cref="TestDriveMode"/>,
+    /// which shows only the Controls tab as an overlay while driving),
     /// Sound, Sensor (Bluetooth cadence sensor).
     /// Everything is built in code and stored in PlayerPrefs right away by the settings classes,
     /// so a change in the main menu shows up in the race and the other way round.
@@ -24,8 +25,7 @@ namespace HoverRacer
     /// </summary>
     public class OptionsMenu : MonoBehaviour
     {
-        /// <summary>TestDrive is a sub-page of Controls (phone only): no tab of its own, "back" returns to Controls.</summary>
-        public enum Tab { General, Controls, Sound, Sensor, TestDrive }
+        public enum Tab { General, Controls, Sound, Sensor }
 
         static readonly Color NeonCyan = new Color(0.1f, 0.95f, 1f);
         static readonly Color SoftText = new Color(0.75f, 0.8f, 0.95f);
@@ -68,12 +68,19 @@ namespace HoverRacer
         Vector2 lastSize;
         int openedFrame;
         MenuButton touchHover;
-        SteeringTestDrive testDrive; // built on first use
+        bool singleTab; // test drive overlay: only one tab, no tab bar
+        string backKey = "options.back";
 
         // ======================================================================== Creating
 
         /// <summary>Builds the options into <paramref name="parent"/> (filling it). <paramref name="onBack"/> runs on "back".</summary>
-        public static OptionsMenu Create(RectTransform parent, bool screenSpace, Action onBack)
+        public static OptionsMenu Create(RectTransform parent, bool screenSpace, Action onBack) => Create(parent, screenSpace, onBack, null, null);
+
+        /// <summary>
+        /// Like above; <paramref name="only"/> shows just that tab without the tab bar (test drive overlay),
+        /// <paramref name="backKey"/> replaces the text of the back button.
+        /// </summary>
+        public static OptionsMenu Create(RectTransform parent, bool screenSpace, Action onBack, Tab? only, string backKey)
         {
             var go = new GameObject("Options", typeof(RectTransform));
             var rt = (RectTransform)go.transform;
@@ -82,6 +89,12 @@ namespace HoverRacer
             rt.anchorMax = Vector2.one;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             var menu = go.AddComponent<OptionsMenu>();
+            if (only.HasValue)
+            {
+                menu.singleTab = true;
+                menu.tab = only.Value;
+            }
+            if (!string.IsNullOrEmpty(backKey)) menu.backKey = backKey;
             menu.Init(rt, screenSpace, onBack);
             return menu;
         }
@@ -133,8 +146,14 @@ namespace HoverRacer
             Localization.Changed -= Refresh;
             if (touchHover != null) touchHover.SetHover(false);
             touchHover = null;
-            // Next time the options open on the Controls tab, not in the test drive (Refresh on enable hides it)
-            if (tab == Tab.TestDrive) tab = Tab.Controls;
+        }
+
+        /// <summary>Switches to <paramref name="t"/> (e.g. the main menu opening on Controls after a test drive).</summary>
+        public void ShowTab(Tab t)
+        {
+            tab = t;
+            languageOpen = false;
+            Refresh();
         }
 
         /// <summary>Esc / gamepad B / Android back: closes the language list first, then leaves the options.</summary>
@@ -143,12 +162,6 @@ namespace HoverRacer
             if (languageOpen)
             {
                 languageOpen = false;
-                Refresh();
-                return;
-            }
-            if (tab == Tab.TestDrive)
-            {
-                tab = Tab.Controls;
                 Refresh();
                 return;
             }
@@ -181,10 +194,13 @@ namespace HoverRacer
         void Build()
         {
             // ---- Tab bar ----
-            AddTab(Tab.General, "options.tab.general");
-            AddTab(Tab.Controls, "options.tab.controls");
-            AddTab(Tab.Sound, "options.tab.sound");
-            AddTab(Tab.Sensor, "options.tab.sensor");
+            if (!singleTab)
+            {
+                AddTab(Tab.General, "options.tab.general");
+                AddTab(Tab.Controls, "options.tab.controls");
+                AddTab(Tab.Sound, "options.tab.sound");
+                AddTab(Tab.Sensor, "options.tab.sensor");
+            }
 
             // ---- General ----
             ButtonRow(Tab.General, () => !languageOpen,
@@ -233,17 +249,7 @@ namespace HoverRacer
                 Stepper(Tab.Controls, () => Analog, FullAngleLabel, ChangeFullAngle);
                 ButtonRow(Tab.Controls, () => Analog, InvertLabel, ToggleInvert);
                 TextRow(Tab.Controls, () => Analog, FlatControls.SteeringReadout, 0.7f, NeonCyan, true);
-                ButtonRow(Tab.Controls, () => Analog, () => Localization.Get("flat.testdrive"), () => tab = Tab.TestDrive);
-
-                // ---- Test drive (sub-page of Controls): the picture above, the steering values below ----
-                TextRow(Tab.TestDrive, null, FlatControls.SteeringReadout, 0.7f, NeonCyan, true);
-                Stepper(Tab.TestDrive, null, FullAngleLabel, ChangeFullAngle);
-                Stepper(Tab.TestDrive, null, () => Localization.Format("flat.deadzone", FlatSettings.DeadzonePercent),
-                        d => FlatSettings.DeadzonePercent += d * FlatSettings.DeadzoneStep);
-                Row driveRow = NewRow(Tab.TestDrive, null);
-                AddButton(driveRow, 0f, 0.49f, () => Localization.Get("flat.calibrate"), FlatControls.Calibrate);
-                AddButton(driveRow, 0.51f, 1f, InvertLabel, ToggleInvert);
-                ButtonRow(Tab.TestDrive, null, CameraLabel, ToggleCamera);
+                ButtonRow(Tab.Controls, () => !TestDriveMode.Active, () => Localization.Get("flat.testdrive"), TestDriveMode.Begin);
             }
 
             // ---- Controls (VR / desktop): the player's own lean steering, see LeanSettings ----
@@ -261,6 +267,7 @@ namespace HoverRacer
                 AddButton(leanRow, 0f, 0.49f, () => Localization.Get("flat.calibrate"), () => { if (Head != null) Head.Recenter(); });
                 AddButton(leanRow, 0.51f, 1f, () => Localization.Get("options.lean.reset"), LeanSettings.ResetToDefaults);
                 TextRow(Tab.Controls, null, LeanReadout, 0.7f, NeonCyan, true);
+                ButtonRow(Tab.Controls, () => !TestDriveMode.Active, () => Localization.Get("flat.testdrive"), TestDriveMode.Begin);
             }
 
             // ---- Sound ----
@@ -307,7 +314,7 @@ namespace HoverRacer
                     d => CadenceSettings.FullThrustRpm += d * CadenceSettings.Step);
 
             // ---- Back ----
-            backPart = MakeButton(root, "Back", () => Localization.Get("options.back"), Back, null);
+            backPart = MakeButton(root, "Back", () => Localization.Get(backKey), Back, null);
         }
 
         static string LeanModeLabel() => Localization.Format("options.lean.mode", Localization.Get(LeanSettings.Mode(SteeringMode.LeanAndStick) switch
@@ -344,13 +351,6 @@ namespace HoverRacer
         {
             if (FlatSettings.Steering == FlatSteering.Head) FlatSettings.HeadInvert = !FlatSettings.HeadInvert;
             else FlatSettings.TiltInvert = !FlatSettings.TiltInvert;
-        }
-
-        /// <summary>Starts or ends the test drive picture (its little 3D world only exists while it is shown).</summary>
-        void ShowTestDrive(bool on)
-        {
-            if (on && testDrive == null) testDrive = SteeringTestDrive.Create(root);
-            if (testDrive != null && testDrive.gameObject.activeSelf != on) testDrive.gameObject.SetActive(on);
         }
 
         string SteeringLabel() => Localization.Format("flat.steering", Localization.Get(FlatSettings.Steering switch
@@ -444,7 +444,7 @@ namespace HoverRacer
             {
                 tab = t;
                 languageOpen = false;
-            }, () => tab == t || (t == Tab.Controls && tab == Tab.TestDrive));
+            }, () => tab == t);
             tabs.Add((t, p));
         }
 
@@ -477,11 +477,15 @@ namespace HoverRacer
             outline.effectColor = button.frameNormal;
             // On a screen overlay the collider would float somewhere in the 3D world: switch it off, touches are hit-tested by hand
             if (screenSpace) go.GetComponent<BoxCollider>().enabled = false;
+            // A trigger is enough for the pointers (they hit triggers) and never touches the physics,
+            // also when the panel rides on the bike (test drive overlay)
+            else go.GetComponent<BoxCollider>().isTrigger = true;
             button.onClick.AddListener(() =>
             {
                 onClick?.Invoke();
-                // Test drive: every change starts the steering afresh (new centre, no leftover smoothing)
-                if (tab == Tab.TestDrive && testDrive != null && testDrive.isActiveAndEnabled) testDrive.ResetTracking();
+                // Phone test drive: every change starts the steering afresh (the current phone / head angle is straight ahead).
+                // Not in VR: there you look at the panel while clicking, which must not become "straight ahead"
+                if (singleTab && screenSpace) FlatControls.Calibrate();
                 Refresh();
             });
             buttons.Add(button);
@@ -569,35 +573,10 @@ namespace HoverRacer
             Place(backPart, -width * 0.3f, width * 0.6f, bottom + bar * 0.5f, bar * 0.86f, bar * 0.4f);
 
             // Rows of the current tab in between
-            float y = top - bar * 1.35f;
+            float y = singleTab ? top : top - bar * 1.35f;
             float rowsBottom = bottom + bar * 1.35f;
             float rowsLeft = -width * 0.5f, rowsWidth = width;
 
-            // Test drive: the picture takes the top part (portrait) or the left part (landscape), the rows the rest
-            bool driving = tab == Tab.TestDrive && screenSpace;
-            ShowTestDrive(driving && isActiveAndEnabled);
-            if (driving && testDrive != null)
-            {
-                var view = (RectTransform)testDrive.transform;
-                view.anchorMin = view.anchorMax = view.pivot = new Vector2(0.5f, 0.5f);
-                float gap = bar * 0.3f;
-                if (size.x > size.y * 1.15f)
-                {
-                    float viewWidth = width * 0.55f;
-                    view.sizeDelta = new Vector2(viewWidth, y - rowsBottom);
-                    view.anchoredPosition = new Vector2(rowsLeft + viewWidth * 0.5f, (y + rowsBottom) * 0.5f);
-                    rowsLeft += viewWidth + gap;
-                    rowsWidth -= viewWidth + gap;
-                }
-                else
-                {
-                    float viewHeight = Mathf.Min((y - rowsBottom) * 0.55f, width * 0.9f);
-                    view.sizeDelta = new Vector2(width, viewHeight);
-                    view.anchoredPosition = new Vector2(0f, y - viewHeight * 0.5f);
-                    y -= viewHeight + gap;
-                }
-                view.SetAsFirstSibling();
-            }
             float room = y - rowsBottom;
             float weights = 0f;
             foreach (Row row in rows)

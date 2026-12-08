@@ -73,6 +73,8 @@ namespace HoverRacer
 
         /// <summary>Set by the race before it loads the menu: open the league and track selection instead of the title page.</summary>
         public static bool OpenTrackSelectOnLoad;
+        /// <summary>Set when a test drive ends: the menu opens on Options > Controls.</summary>
+        public static bool OpenControlsOnLoad;
 
         OptionsMenu options;
         GameObject optionsScreen; // flat mode: the options are a screen overlay, like in the pause menu
@@ -99,7 +101,14 @@ namespace HoverRacer
             // Phone: bike or track on a "stage" above (portrait) or beside (landscape) the panel
             if (FlatMode.IsActive && mainPanel != null)
                 stage = FlatMenuStage.Create(this, mainPanel.transform.parent as RectTransform, bikeDisplay, trackModel);
-            if (OpenTrackSelectOnLoad)
+            TestDriveMode.End();
+            if (OpenControlsOnLoad && options != null)
+            {
+                OpenControlsOnLoad = false;
+                ShowOptions();
+                options.ShowTab(OptionsMenu.Tab.Controls);
+            }
+            else if (OpenTrackSelectOnLoad)
             {
                 OpenTrackSelectOnLoad = false;
                 ShowTrackSelect();

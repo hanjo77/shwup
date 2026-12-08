@@ -159,6 +159,7 @@ namespace HoverRacer
 
         void Awake()
         {
+            if (TestDriveMode.Active) PrepareTestDrive();
             // Phone/tablet build: chase camera, touch controls (before the chosen bike and rider are put on)
             if (FlatMode.IsActive) FlatRaceRig.Setup(this);
             Time.fixedDeltaTime = 1f / physicsRate;
@@ -191,9 +192,27 @@ namespace HoverRacer
             }
         }
 
+        /// <summary>
+        /// Test drive (<see cref="TestDriveMode"/>): just the player on the bare track - opponents and pick-up pads switched off,
+        /// no energy, no extras, no countdown, no ghost, and the race never finishes.
+        /// </summary>
+        void PrepareTestDrive()
+        {
+            startCountdown = false;
+            energyEnabled = false;
+            itemsEnabled = false;
+            bestLapGhost = false;
+            foreach (AIDriver ai in opponents)
+                if (ai != null) ai.gameObject.SetActive(false);
+            opponents.Clear();
+            foreach (PickupPadTrack pads in FindObjectsByType<PickupPadTrack>(FindObjectsSortMode.None))
+                pads.gameObject.SetActive(false);
+        }
+
         void Start()
         {
             opponents.RemoveAll(ai => ai == null);
+            if (TestDriveMode.Active) TestDriveOverlay.Create(this);
             lastSafeT = startT;
             laps.Reset(startT); // PlaceStartGrid resets it again with the player's grid position
             PlaceStartGrid();
@@ -470,7 +489,8 @@ namespace HoverRacer
             if (input != null && input.ConsumeResetRequest() && !waiting) Respawn(lastSafeT);
             if (input != null && input.ConsumeMenuRequest() && Application.CanStreamedLevelBeLoaded(menuScene))
             {
-                SceneManager.LoadScene(menuScene);
+                if (TestDriveMode.Active) TestDriveMode.Leave(menuScene); // back to the Controls options
+                else SceneManager.LoadScene(menuScene);
                 return;
             }
             if (bike.TimeAirborne > MaxAirTime) Respawn(lastSafeT);
@@ -519,7 +539,7 @@ namespace HoverRacer
             if (BestLapTime < 0f || LastLapTime < BestLapTime) BestLapTime = LastLapTime;
             CurrentLapTime = 0f;
             LapCompleted?.Invoke(LastLapTime);
-            if (Lap > TotalLaps) Finish();
+            if (Lap > TotalLaps && !TestDriveMode.Active) Finish(); // a test drive goes on until the player leaves
             else LapStarted?.Invoke();
         }
 
@@ -543,14 +563,14 @@ namespace HoverRacer
             }
             UnlockResult unlock = LeagueProgress.RecordFinish(League, trackDefinition, Position, RaceTime, BestLapTime);
             if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime, unlock);
-            EnableResultPointers();
+            EnableMenuPointers();
         }
 
         /// <summary>
-        /// Makes the result buttons clickable in VR: laser pointers on both controllers
-        /// (like in the main menu; trigger clicks). Phones have their own buttons.
+        /// Makes buttons on the bike clickable in VR (result screen, test drive options): laser pointers on both
+        /// controllers (like in the main menu; trigger clicks). Phones have their own buttons.
         /// </summary>
-        void EnableResultPointers()
+        public void EnableMenuPointers()
         {
             if (FlatMode.IsActive || bike == null) return;
             // The mouse is handled by the result screen itself (screen rectangles); VR needs lasers
