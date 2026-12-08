@@ -70,6 +70,8 @@ namespace HoverRacer
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            // Test drive: the title / options music simply goes on (Hanjo's wish), the track's music is ignored
+            if (TestDriveMode.Active && source.clip != null && source.isPlaying) return;
             AudioClip wanted = ClipForScene(out float wantedVolume);
             if (wanted == source.clip && source.isPlaying)
             {
