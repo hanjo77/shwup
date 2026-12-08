@@ -95,21 +95,27 @@ namespace HoverRacer
             ["options.lean.mode.both"] = new[] {
                 "NEIGEN + STICK", "LEAN + STICK", "INCLINAISON + STICK", "INCLINAZIONE + STICK", "INCLINACIÓN + STICK",
                 "傾き + スティック", "倾身 + 摇杆", "기울이기 + 스틱", "НАКЛОН + СТИК" },
-            // {0} = percent (100 = as tuned)
-            ["options.lean.sensitivity"] = new[] {
-                "EMPFINDLICHKEIT: {0} %", "SENSITIVITY: {0} %", "SENSIBILITÉ : {0} %", "SENSIBILITÀ: {0} %", "SENSIBILIDAD: {0} %",
-                "感度: {0} %", "灵敏度：{0} %", "감도: {0} %", "ЧУВСТВИТЕЛЬНОСТЬ: {0} %" },
-            // {0} = share of head tilt vs. upper body offset, percent
-            ["options.lean.headtilt"] = new[] {
-                "ANTEIL KOPFKIPPEN: {0} %", "HEAD TILT SHARE: {0} %", "PART INCLINAISON TÊTE : {0} %", "QUOTA INCLINAZIONE TESTA: {0} %", "PARTE INCLINACIÓN CABEZA: {0} %",
-                "頭の傾きの割合: {0} %", "头部倾斜占比：{0} %", "머리 기울기 비율: {0} %", "ДОЛЯ НАКЛОНА ГОЛОВЫ: {0} %" },
+            // {0} = sideways lean of the head (cm) for full steering; head tilt adds to it
+            ["options.lean.cm"] = new[] {
+                "LEHNEN: VOLL BEI {0} CM", "LEAN: FULL AT {0} CM", "INCLINAISON : MAX À {0} CM", "INCLINAZIONE: MAX A {0} CM", "INCLINACIÓN: MÁX. A {0} CM",
+                "体の傾き: {0} CMで最大", "倾身：{0} CM 满舵", "몸 기울기: {0} CM에서 최대", "НАКЛОН: МАКС. ПРИ {0} СМ" },
+            ["options.lean.cm.off"] = new[] {
+                "LEHNEN: AUS", "LEAN: OFF", "INCLINAISON : DÉSACTIVÉE", "INCLINAZIONE: OFF", "INCLINACIÓN: DESACTIVADA",
+                "体の傾き: オフ", "倾身：关", "몸 기울기: 꺼짐", "НАКЛОН: ВЫКЛ" },
+            // {0} = head tilt (degrees) for full steering; adds to the lean
+            ["options.lean.roll"] = new[] {
+                "KOPF KIPPEN: VOLL BEI {0}°", "HEAD TILT: FULL AT {0}°", "TÊTE PENCHÉE : MAX À {0}°", "TESTA INCLINATA: MAX A {0}°", "CABEZA INCLINADA: MÁX. A {0}°",
+                "頭の傾き: {0}°で最大", "歪头：{0}° 满舵", "머리 기울기: {0}°에서 최대", "НАКЛОН ГОЛОВЫ: МАКС. ПРИ {0}°" },
+            ["options.lean.roll.off"] = new[] {
+                "KOPF KIPPEN: AUS", "HEAD TILT: OFF", "TÊTE PENCHÉE : DÉSACTIVÉE", "TESTA INCLINATA: OFF", "CABEZA INCLINADA: DESACTIVADA",
+                "頭の傾き: オフ", "歪头：关", "머리 기울기: 꺼짐", "НАКЛОН ГОЛОВЫ: ВЫКЛ" },
             ["options.lean.reset"] = new[] {
                 "STANDARDWERTE", "DEFAULTS", "VALEURS PAR DÉFAUT", "VALORI PREDEFINITI", "VALORES PREDETERMINADOS",
                 "初期設定に戻す", "恢复默认", "기본값", "ПО УМОЛЧАНИЮ" },
-            // {0} = lean in percent of full lean, {1} = resulting steering in percent
+            // {0} = sideways head offset (cm, + = right), {1} = head tilt (degrees, + = right), {2} = resulting steering in percent
             ["options.lean.live"] = new[] {
-                "Neigung {0} %  →  Lenkung {1} %", "Lean {0} %  →  steering {1} %", "Inclinaison {0} %  →  direction {1} %", "Inclinazione {0} %  →  sterzo {1} %", "Inclinación {0} %  →  dirección {1} %",
-                "傾き {0} %  →  操作 {1} %", "倾身 {0} %  →  转向 {1} %", "기울기 {0} %  →  조향 {1} %", "Наклон {0} %  →  руление {1} %" },
+                "{0} cm · {1}°  →  Lenkung {2} %", "{0} cm · {1}°  →  steering {2} %", "{0} cm · {1}°  →  direction {2} %", "{0} cm · {1}°  →  sterzo {2} %", "{0} cm · {1}°  →  dirección {2} %",
+                "{0} cm · {1}°  →  操作 {2} %", "{0} cm · {1}°  →  转向 {2} %", "{0} cm · {1}°  →  조향 {2} %", "{0} см · {1}°  →  руление {2} %" },
             ["options.lean.notracking"] = new[] {
                 "Kein Headset erkannt", "No headset tracked", "Aucun casque détecté", "Nessun visore rilevato", "No se detecta ningún visor",
                 "ヘッドセットが検出されません", "未检测到头显", "헤드셋이 감지되지 않음", "Шлем не обнаружен" },

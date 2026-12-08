@@ -257,12 +257,14 @@ namespace HoverRacer
             {
                 ButtonRow(Tab.Controls, null, LeanModeLabel,
                           () => LeanSettings.SetMode((SteeringMode)(((int)LeanSettings.Mode(SteeringMode.LeanAndStick) + 1) % 3)));
-                Stepper(Tab.Controls, null, () => Localization.Format("options.lean.sensitivity", LeanSettings.SensitivityPercent),
-                        d => LeanSettings.SensitivityPercent += d * LeanSettings.SensitivityStep);
+                Stepper(Tab.Controls, null, () => LeanCmLabel(LeanSettings.LeanCm(BikeInput.DefaultSceneLeanCm)),
+                        d => LeanSettings.SetLeanCm(LeanSettings.Step(LeanSettings.LeanCm(BikeInput.DefaultSceneLeanCm), d,
+                                                    LeanSettings.MinLeanCm, LeanSettings.MaxLeanCm, LeanSettings.LeanCmStep)));
+                Stepper(Tab.Controls, null, () => HeadRollLabel(LeanSettings.HeadRollDegrees(BikeInput.DefaultSceneHeadRoll)),
+                        d => LeanSettings.SetHeadRollDegrees(LeanSettings.Step(LeanSettings.HeadRollDegrees(BikeInput.DefaultSceneHeadRoll), d,
+                                                             LeanSettings.MinHeadRoll, LeanSettings.MaxHeadRoll, LeanSettings.HeadRollStep)));
                 Stepper(Tab.Controls, null, () => Localization.Format("flat.deadzone", LeanSettings.DeadzonePercent(BikeInput.DefaultDeadzone)),
                         d => LeanSettings.SetDeadzonePercent(LeanSettings.DeadzonePercent(BikeInput.DefaultDeadzone) + d * LeanSettings.DeadzoneStep));
-                Stepper(Tab.Controls, null, () => Localization.Format("options.lean.headtilt", LeanSettings.HeadTiltPercent(BikeInput.DefaultRollWeight)),
-                        d => LeanSettings.SetHeadTiltPercent(LeanSettings.HeadTiltPercent(BikeInput.DefaultRollWeight) + d * LeanSettings.HeadTiltStep));
                 Row leanRow = NewRow(Tab.Controls, null);
                 AddButton(leanRow, 0f, 0.49f, () => Localization.Get("flat.calibrate"), () => { if (Head != null) Head.Recenter(); });
                 AddButton(leanRow, 0.51f, 1f, () => Localization.Get("options.lean.reset"), LeanSettings.ResetToDefaults);
@@ -324,6 +326,12 @@ namespace HoverRacer
             _ => "options.lean.mode.both"
         }));
 
+        static string LeanCmLabel(int cm) => cm > 0 ? Localization.Format("options.lean.cm", cm)
+                                                     : Localization.Get("options.lean.cm.off");
+
+        static string HeadRollLabel(int degrees) => degrees > 0 ? Localization.Format("options.lean.roll", degrees)
+                                                               : Localization.Get("options.lean.roll.off");
+
         HeadPoseTracker head;
         /// <summary>The headset rig of the scene (VR main menu), for the live lean line and "center".</summary>
         HeadPoseTracker Head => head != null ? head : head = FindFirstObjectByType<HeadPoseTracker>();
@@ -333,8 +341,10 @@ namespace HoverRacer
         {
             HeadPoseTracker h = Head;
             if (h == null || !h.IsTracking) return Localization.Get("options.lean.notracking");
-            float steer = BikeInput.PreviewSteer(h, out float raw);
-            return Localization.Format("options.lean.live", Mathf.RoundToInt(raw * 100f), Mathf.RoundToInt(steer * 100f));
+            float steer = BikeInput.PreviewSteer(h, out _);
+            // What the head does right now (right = positive) and the steering it makes
+            return Localization.Format("options.lean.live", Mathf.RoundToInt(h.LocalOffset.x * 100f),
+                                       Mathf.RoundToInt(-h.RollDegrees), Mathf.RoundToInt(steer * 100f));
         }
 
         static string FullAngleLabel() => Localization.Format("flat.fullangle", FlatSettings.FullAngle);

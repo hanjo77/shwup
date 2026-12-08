@@ -48,6 +48,7 @@ namespace HoverRacer
         public float fullLeanRoll = DefaultLeanRoll;
         [Tooltip("Share of head tilt vs. upper body offset (0 = offset only, 1 = tilt only)")]
         [Range(0f, 1f)] public float rollWeight = DefaultRollWeight;
+        // Players see these three as "full steering at X cm lean / Y degrees head tilt" (SceneLeanCm, SceneHeadRoll)
         [Tooltip("Dead zone (fraction), so small head movements do not steer")]
         [Range(0f, 0.5f)] public float deadzone = DefaultDeadzone;
         [Tooltip("Response curve: >1 = fine near the centre, strong at the edges")]
@@ -265,15 +266,22 @@ namespace HoverRacer
         }
 
         /// <summary>
-        /// Lean signal -1..1 from the sideways head offset (m) and head roll (degrees, positive = tilted left),
-        /// with the player's sensitivity and head tilt share applied to this bike's tuned values.
+        /// The scene's lean tuning as the player sees it: the old formula Lerp(offset / fullLeanDistance, roll / fullLeanRoll,
+        /// rollWeight) is the same as offset / (fullLeanDistance / (1 - rollWeight)) + roll / (fullLeanRoll / rollWeight),
+        /// so these are the lean (cm) and head tilt (degrees) that each alone give full steering. 0 = that part is off.
         /// </summary>
-        public float PlayerLeanRaw(float lateralOffset, float rollDegrees)
-        {
-            float sensitivity = LeanSettings.SensitivityPercent / 100f;
-            float weight = LeanSettings.HeadTiltPercent(rollWeight) / 100f;
-            return LeanRaw01(lateralOffset, rollDegrees, fullLeanDistance / sensitivity, fullLeanRoll / sensitivity, weight);
-        }
+        public static int SceneLeanCm(float fullDistance, float weight) =>
+            weight >= 0.999f ? 0 : Mathf.RoundToInt(fullDistance / (1f - weight) * 100f);
+
+        public static int SceneHeadRoll(float fullRoll, float weight) =>
+            weight <= 0.001f ? 0 : Mathf.RoundToInt(fullRoll / weight);
+
+        public int DefaultLeanCm => SceneLeanCm(fullLeanDistance, rollWeight);
+        public int DefaultHeadRoll => SceneHeadRoll(fullLeanRoll, rollWeight);
+
+        /// <summary>Lean signal -1..1 from the sideways head offset (m) and head roll (degrees, positive = tilted left), with the player's values.</summary>
+        public float PlayerLeanRaw(float lateralOffset, float rollDegrees) =>
+            LeanRaw01(lateralOffset, rollDegrees, LeanSettings.LeanCm(DefaultLeanCm) / 100f, LeanSettings.HeadRollDegrees(DefaultHeadRoll));
 
         /// <summary>Lean signal to steering with the player's dead zone and this bike's response curve.</summary>
         public float PlayerShape(float raw) => Shape(raw, LeanSettings.DeadzonePercent(deadzone) / 100f, responseExponent);
@@ -292,18 +300,24 @@ namespace HoverRacer
                 raw = bike.PlayerLeanRaw(head.LocalOffset.x, head.RollDegrees);
                 return bike.PlayerShape(raw);
             }
-            float sensitivity = LeanSettings.SensitivityPercent / 100f;
-            raw = LeanRaw01(head.LocalOffset.x, head.RollDegrees, DefaultLeanDistance / sensitivity, DefaultLeanRoll / sensitivity,
-                            LeanSettings.HeadTiltPercent(DefaultRollWeight) / 100f);
+            raw = LeanRaw01(head.LocalOffset.x, head.RollDegrees, LeanSettings.LeanCm(DefaultSceneLeanCm) / 100f,
+                            LeanSettings.HeadRollDegrees(DefaultSceneHeadRoll));
             return Shape(raw, LeanSettings.DeadzonePercent(DefaultDeadzone) / 100f, DefaultResponse);
         }
 
-        /// <summary>Pure lean maths (EditMode tests): offset and roll mixed by <paramref name="rollWeight01"/>, clamped to -1..1.</summary>
-        public static float LeanRaw01(float lateralOffset, float rollDegrees, float fullDistance, float fullRoll, float rollWeight01)
+        /// <summary>Lean and head tilt of the default tuning (main menu, no bike in the scene).</summary>
+        public static int DefaultSceneLeanCm => SceneLeanCm(DefaultLeanDistance, DefaultRollWeight);
+        public static int DefaultSceneHeadRoll => SceneHeadRoll(DefaultLeanRoll, DefaultRollWeight);
+
+        /// <summary>
+        /// Pure lean maths (EditMode tests): sideways offset and head tilt each count as a share of their full-steering
+        /// size and add up, clamped to -1..1. A size of 0 switches that part off.
+        /// </summary>
+        public static float LeanRaw01(float lateralOffset, float rollDegrees, float fullDistance, float fullRoll)
         {
-            float lateral = lateralOffset / Mathf.Max(1e-3f, fullDistance);
-            float roll = -rollDegrees / Mathf.Max(0.1f, fullRoll); // tilt head right = steer right
-            return Mathf.Clamp(Mathf.Lerp(lateral, roll, rollWeight01), -1f, 1f);
+            float lateral = fullDistance > 0f ? lateralOffset / fullDistance : 0f;
+            float roll = fullRoll > 0f ? -rollDegrees / fullRoll : 0f; // tilt head right = steer right
+            return Mathf.Clamp(lateral + roll, -1f, 1f);
         }
 
         /// <summary>Dead zone (fraction) and response curve: nothing inside the dead zone, then fine near the centre.</summary>
