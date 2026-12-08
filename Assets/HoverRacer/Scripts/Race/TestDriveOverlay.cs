@@ -16,14 +16,14 @@ namespace HoverRacer
     public class TestDriveOverlay : MonoBehaviour
     {
         [Tooltip("VR: panel position relative to the camera rig (m; x right, y up, z forward)")]
-        public Vector3 vrPosition = new Vector3(0f, -0.3f, 0.65f);
-        [Tooltip("VR: panel rotation relative to the camera rig (degrees); tilted back towards the rider's eyes")]
-        public Vector3 vrRotation = new Vector3(35f, 0f, 0f);
+        public Vector3 vrPosition = new Vector3(0f, 0f, 1f);
+        [Tooltip("VR: panel rotation relative to the camera rig (degrees); x tilts it back towards the rider's eyes")]
+        public Vector3 vrRotation = Vector3.zero;
         [Tooltip("VR: panel width in metres")]
         public float vrWidth = 0.5f;
 
         static readonly Color PanelColor = new Color(0.02f, 0.02f, 0.06f, 0.8f);
-        const float CanvasWidth = 900f, CanvasHeight = 760f;
+        const float CanvasWidth = 900f, CanvasHeight = 600f; // just the lean rows + end button, no empty space
 
         RaceManager race;
         RectTransform screenHost;
@@ -82,6 +82,10 @@ namespace HoverRacer
             if (XRSettings.isDeviceActive) race.EnableMenuPointers();
             else if (Camera.main != null && Camera.main.GetComponent<DesktopMenuPointer>() == null)
                 Camera.main.gameObject.AddComponent<DesktopMenuPointer>(); // desktop testing: click with the mouse
+            // The pointers sit in the bike: their rays would hit the bike's own colliders (nose, fairing) before the
+            // lower buttons. In a test drive they only need this panel, which lives on "Ignore Raycast" (layer 2)
+            foreach (MenuPointerBase pointer in FindObjectsByType<MenuPointerBase>(FindObjectsSortMode.None))
+                pointer.layers = 1 << 2;
         }
 
         void PlaceInWorld()
