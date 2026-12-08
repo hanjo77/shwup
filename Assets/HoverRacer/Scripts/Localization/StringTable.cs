@@ -82,6 +82,37 @@ namespace HoverRacer
             ["options.tab.controls"] = new[] {
                 "STEUERUNG", "CONTROLS", "COMMANDES", "COMANDI", "CONTROLES",
                 "操作", "操控", "조작", "УПРАВЛЕНИЕ" },
+            // VR / desktop lean steering (Options > Controls). {0} = mode
+            ["options.lean.mode"] = new[] {
+                "LENKEN: {0}", "STEERING: {0}", "DIRECTION : {0}", "STERZO: {0}", "DIRECCIÓN: {0}",
+                "操作: {0}", "转向：{0}", "조향: {0}", "РУЛЕНИЕ: {0}" },
+            ["options.lean.mode.lean"] = new[] {
+                "NEIGEN", "LEAN", "INCLINAISON", "INCLINAZIONE", "INCLINACIÓN",
+                "体を傾ける", "倾身", "몸 기울이기", "НАКЛОН" },
+            ["options.lean.mode.stick"] = new[] {
+                "STICK", "STICK", "STICK", "STICK", "STICK",
+                "スティック", "摇杆", "스틱", "СТИК" },
+            ["options.lean.mode.both"] = new[] {
+                "NEIGEN + STICK", "LEAN + STICK", "INCLINAISON + STICK", "INCLINAZIONE + STICK", "INCLINACIÓN + STICK",
+                "傾き + スティック", "倾身 + 摇杆", "기울이기 + 스틱", "НАКЛОН + СТИК" },
+            // {0} = percent (100 = as tuned)
+            ["options.lean.sensitivity"] = new[] {
+                "EMPFINDLICHKEIT: {0} %", "SENSITIVITY: {0} %", "SENSIBILITÉ : {0} %", "SENSIBILITÀ: {0} %", "SENSIBILIDAD: {0} %",
+                "感度: {0} %", "灵敏度：{0} %", "감도: {0} %", "ЧУВСТВИТЕЛЬНОСТЬ: {0} %" },
+            // {0} = share of head tilt vs. upper body offset, percent
+            ["options.lean.headtilt"] = new[] {
+                "ANTEIL KOPFKIPPEN: {0} %", "HEAD TILT SHARE: {0} %", "PART INCLINAISON TÊTE : {0} %", "QUOTA INCLINAZIONE TESTA: {0} %", "PARTE INCLINACIÓN CABEZA: {0} %",
+                "頭の傾きの割合: {0} %", "头部倾斜占比：{0} %", "머리 기울기 비율: {0} %", "ДОЛЯ НАКЛОНА ГОЛОВЫ: {0} %" },
+            ["options.lean.reset"] = new[] {
+                "STANDARDWERTE", "DEFAULTS", "VALEURS PAR DÉFAUT", "VALORI PREDEFINITI", "VALORES PREDETERMINADOS",
+                "初期設定に戻す", "恢复默认", "기본값", "ПО УМОЛЧАНИЮ" },
+            // {0} = lean in percent of full lean, {1} = resulting steering in percent
+            ["options.lean.live"] = new[] {
+                "Neigung {0} %  →  Lenkung {1} %", "Lean {0} %  →  steering {1} %", "Inclinaison {0} %  →  direction {1} %", "Inclinazione {0} %  →  sterzo {1} %", "Inclinación {0} %  →  dirección {1} %",
+                "傾き {0} %  →  操作 {1} %", "倾身 {0} %  →  转向 {1} %", "기울기 {0} %  →  조향 {1} %", "Наклон {0} %  →  руление {1} %" },
+            ["options.lean.notracking"] = new[] {
+                "Kein Headset erkannt", "No headset tracked", "Aucun casque détecté", "Nessun visore rilevato", "No se detecta ningún visor",
+                "ヘッドセットが検出されません", "未检测到头显", "헤드셋이 감지되지 않음", "Шлем не обнаружен" },
             ["options.tab.sound"] = new[] {
                 "TON", "SOUND", "SON", "AUDIO", "SONIDO",
                 "サウンド", "声音", "사운드", "ЗВУК" },

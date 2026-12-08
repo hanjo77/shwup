@@ -12,7 +12,8 @@ namespace HoverRacer
     /// - Phone (flat mode): a screen overlay, the same from the main menu and from the pause menu during a race,
     ///   tapped with the fingers (rectangles are hit-tested by hand, no EventSystem). See <see cref="CreateOnScreen"/>.
     ///
-    /// Tabs: General (language, laps, body, camera shake), Controls (phone only: stick / tilt / head steering,
+    /// Tabs: General (language, laps, body, camera shake), Controls (VR / desktop: lean steering, see <see cref="LeanSettings"/>;
+    /// phone: stick / tilt / head steering,
     /// touch layout, auto gas, camera; for tilt and head steering a live test drive, see <see cref="SteeringTestDrive"/>),
     /// Sound, Sensor (Bluetooth cadence sensor).
     /// Everything is built in code and stored in PlayerPrefs right away by the settings classes,
@@ -181,7 +182,7 @@ namespace HoverRacer
         {
             // ---- Tab bar ----
             AddTab(Tab.General, "options.tab.general");
-            if (Flat) AddTab(Tab.Controls, "options.tab.controls");
+            AddTab(Tab.Controls, "options.tab.controls");
             AddTab(Tab.Sound, "options.tab.sound");
             AddTab(Tab.Sensor, "options.tab.sensor");
 
@@ -248,6 +249,23 @@ namespace HoverRacer
                 AddButton(driveRow, 0.51f, 1f, InvertLabel, ToggleInvert);
             }
 
+            // ---- Controls (VR / desktop): the player's own lean steering, see LeanSettings ----
+            if (!Flat)
+            {
+                ButtonRow(Tab.Controls, null, LeanModeLabel,
+                          () => LeanSettings.SetMode((SteeringMode)(((int)LeanSettings.Mode(SteeringMode.LeanAndStick) + 1) % 3)));
+                Stepper(Tab.Controls, null, () => Localization.Format("options.lean.sensitivity", LeanSettings.SensitivityPercent),
+                        d => LeanSettings.SensitivityPercent += d * LeanSettings.SensitivityStep);
+                Stepper(Tab.Controls, null, () => Localization.Format("flat.deadzone", LeanSettings.DeadzonePercent(BikeInput.DefaultDeadzone)),
+                        d => LeanSettings.SetDeadzonePercent(LeanSettings.DeadzonePercent(BikeInput.DefaultDeadzone) + d * LeanSettings.DeadzoneStep));
+                Stepper(Tab.Controls, null, () => Localization.Format("options.lean.headtilt", LeanSettings.HeadTiltPercent(BikeInput.DefaultRollWeight)),
+                        d => LeanSettings.SetHeadTiltPercent(LeanSettings.HeadTiltPercent(BikeInput.DefaultRollWeight) + d * LeanSettings.HeadTiltStep));
+                Row leanRow = NewRow(Tab.Controls, null);
+                AddButton(leanRow, 0f, 0.49f, () => Localization.Get("flat.calibrate"), () => { if (Head != null) Head.Recenter(); });
+                AddButton(leanRow, 0.51f, 1f, () => Localization.Get("options.lean.reset"), LeanSettings.ResetToDefaults);
+                TextRow(Tab.Controls, null, LeanReadout, 0.7f, NeonCyan, true);
+            }
+
             // ---- Sound ----
             Stepper(Tab.Sound, null, () => Localization.Format("options.music", Mathf.RoundToInt(SoundSettings.MusicVolume * 100f)),
                     d => SoundSettings.MusicVolume = SoundSettings.Step(SoundSettings.MusicVolume, d));
@@ -293,6 +311,26 @@ namespace HoverRacer
 
             // ---- Back ----
             backPart = MakeButton(root, "Back", () => Localization.Get("options.back"), Back, null);
+        }
+
+        static string LeanModeLabel() => Localization.Format("options.lean.mode", Localization.Get(LeanSettings.Mode(SteeringMode.LeanAndStick) switch
+        {
+            SteeringMode.Lean => "options.lean.mode.lean",
+            SteeringMode.Stick => "options.lean.mode.stick",
+            _ => "options.lean.mode.both"
+        }));
+
+        HeadPoseTracker head;
+        /// <summary>The headset rig of the scene (VR main menu), for the live lean line and "center".</summary>
+        HeadPoseTracker Head => head != null ? head : head = FindFirstObjectByType<HeadPoseTracker>();
+
+        /// <summary>Live line: how far the player leans (share of full lean) and the steering that makes.</summary>
+        string LeanReadout()
+        {
+            HeadPoseTracker h = Head;
+            if (h == null || !h.IsTracking) return Localization.Get("options.lean.notracking");
+            float steer = BikeInput.PreviewSteer(h, out float raw);
+            return Localization.Format("options.lean.live", Mathf.RoundToInt(raw * 100f), Mathf.RoundToInt(steer * 100f));
         }
 
         static string FullAngleLabel() => Localization.Format("flat.fullangle", FlatSettings.FullAngle);

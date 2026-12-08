@@ -27,7 +27,7 @@ Der Agent baut das technische Fundament, der Mensch gestaltet Strecken, Fahrzeug
 ```
 Assets/HoverRacer/
   Scripts/Bike/     HoverbikeController (Physik), HoverbikeProfile (Werte), BikeControls (Basis: Steer/Throttle/Brake/Tuck),
-                    BikeInput (Spieler: Neigung + Controller)
+                    BikeInput (Spieler: Neigung + Controller), LeanSettings (Spieler-Einstellungen der Neigungssteuerung in Optionen > Steuerung: Lenkmodus, Empfindlichkeit, Totzone, Anteil Kopfkippen; Szenenwerte bleiben die Basis)
   Scripts/XR/       HeadPoseTracker (Kopf → Kamera, Zentrieren)
   Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten; Section.gap = Sprunglücke bis zum nächsten Knoten, Respawn landet per SafeRespawnT hinter der Lücke), LoopShape (Looping-Mathematik),
                     TrackJson (Strecke als JSON: Knoten, Sections, Pads, Start; Hash = Fingerabdruck der Fahrbahn),
