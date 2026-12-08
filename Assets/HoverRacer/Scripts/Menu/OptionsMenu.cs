@@ -477,6 +477,8 @@ namespace HoverRacer
             button.onClick.AddListener(() =>
             {
                 onClick?.Invoke();
+                // Test drive: every change starts the steering afresh (new centre, no leftover smoothing)
+                if (tab == Tab.TestDrive && testDrive != null && testDrive.isActiveAndEnabled) testDrive.ResetTracking();
                 Refresh();
             });
             buttons.Add(button);

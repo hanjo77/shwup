@@ -67,7 +67,7 @@ Assets/HoverRacer/
                     FlatRaceRig (baut beim Rennstart per Code um: Verfolgerkamera, HUD auf den Bildschirm), FlatChaseCamera,
                     FlatControls (virtueller Analog-Stick + Gas/Bremse, spiegelbar; Pause-Menü öffnet die OptionsMenu-Seite; BikeInput liest daraus), FlatSettings (PlayerPrefs),
                     FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation),
-                    SteeringTestDrive (Probefahrt in den Optionen: gerade Endlos-Strecke mit dem gewählten Bike, eigene Kamera → RenderTexture, lenkt live mit Neigung/Kopf),
+                    SteeringTestDrive (Probefahrt in den Optionen: Runden auf der nackten Starter-Strecke aus TrackDefinition.layout, ohne Pads/Gegner, mit dem gewählten Bike, eigene Kamera → RenderTexture, lenkt live mit Neigung/Kopf, Finger aufs Bild = bremsen; kalibriert beim Start und nach jeder Änderung neu),
                     FlatMenuStage (Menü-Bühne: Hochformat Tafel unten / Bike bzw. Strecke oben, Querformat Bühne links; bewegt die Kamera, nie die Tafel)
   Editor/           StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),
