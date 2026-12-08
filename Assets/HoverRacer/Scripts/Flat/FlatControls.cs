@@ -129,7 +129,7 @@ namespace HoverRacer
             gas.Show(gasOn);
             item.Show(driving && !TestDriveMode.Active); // test drive: only steering and pause
             convert.Show(driving && !TestDriveMode.Active);
-            pause.Show(!paused && !finished);
+            pause.Show(!paused && !finished && !TestDriveMode.Active); // test drive: the options panel ends it, no pause needed
             again.Show(finished && !paused);
             toMenu.Show(finished && !paused);
             bool panel = paused && !OptionsOpen;

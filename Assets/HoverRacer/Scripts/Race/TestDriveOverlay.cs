@@ -9,7 +9,8 @@ namespace HoverRacer
     /// tuned and felt at the same time. Added by the <see cref="RaceManager"/>.
     /// - VR / desktop: a small world-space panel fixed to the bike's camera rig, low in front (it rides with the bike,
     ///   never with the head - no forced motion), clicked with the controller lasers (trigger) or the mouse.
-    /// - Phone: the same page centred on the screen, below the pause button; the race keeps running.
+    /// - Phone: the same page centred on the screen; the race keeps running (no pause button in a test drive).
+    /// A toggle button (below the VR panel, top centre on phones) hides the panel for a free ride and brings it back.
     ///   The steering is calibrated when the test drive starts (head steering: as soon as the face is seen).
     /// </summary>
     public class TestDriveOverlay : MonoBehaviour
@@ -26,6 +27,10 @@ namespace HoverRacer
 
         RaceManager race;
         RectTransform screenHost;
+        GameObject panel;              // the options page with its plate (hidden by the toggle)
+        RectTransform toggleRect;
+        Text toggleLabel;
+        MenuButton toggleButton;
         bool calibratePending;
 
         public static TestDriveOverlay Create(RaceManager race)
@@ -60,11 +65,18 @@ namespace HoverRacer
             rt.localRotation = Quaternion.Euler(vrRotation);
             rt.localScale = Vector3.one * (vrWidth / CanvasWidth);
             canvasGO.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-            var plate = canvasGO.AddComponent<Image>();
-            plate.color = PanelColor;
-            plate.raycastTarget = false;
+            RectTransform page = MakePanel(rt);
+            page.anchorMin = Vector2.zero;
+            page.anchorMax = Vector2.one;
+            page.offsetMin = page.offsetMax = Vector2.zero;
+            OptionsMenu.Create(page, false, Leave, OptionsMenu.Tab.Controls, "testdrive.end");
 
-            OptionsMenu.Create(rt, false, Leave, OptionsMenu.Tab.Controls, "testdrive.end");
+            // Toggle just below the panel: it stays when the panel is hidden
+            MakeToggle(rt, false);
+            toggleRect.anchorMin = toggleRect.anchorMax = new Vector2(0.5f, 0f);
+            toggleRect.sizeDelta = new Vector2(360f, 80f);
+            toggleRect.anchoredPosition = new Vector2(0f, -55f);
+            toggleButton.FitColliderToRect();
             foreach (Transform t in canvasGO.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 2;
 
             if (XRSettings.isDeviceActive) race.EnableMenuPointers();
@@ -77,18 +89,103 @@ namespace HoverRacer
         void BuildOnScreen()
         {
             FlatScreenCanvas screen = FlatScreenCanvas.Create("Test Drive Options (Screen)", 18, transform);
-            var host = new GameObject("Test Drive Panel", typeof(RectTransform));
-            screenHost = (RectTransform)host.transform;
-            screenHost.SetParent(screen.SafeArea, false);
-            var plate = host.AddComponent<Image>();
-            plate.color = PanelColor;
-            plate.raycastTarget = false;
+            screenHost = MakePanel(screen.SafeArea);
             PlaceOnScreen();
             OptionsMenu.Create(screenHost, true, Leave, OptionsMenu.Tab.Controls, "testdrive.end");
+
+            // Toggle at the top centre, where the pause button sits in a race
+            MakeToggle(screen.SafeArea, true);
+            toggleRect.anchorMin = toggleRect.anchorMax = new Vector2(0.5f, 1f);
+            toggleRect.sizeDelta = new Vector2(380f, 90f);
+            toggleRect.anchoredPosition = new Vector2(0f, -70f);
             calibratePending = true;
         }
 
-        /// <summary>Centred, below the pause button (top centre) and above the bike and the driving buttons.</summary>
+        // ======================================================================== Panel + toggle
+
+        RectTransform MakePanel(RectTransform parent)
+        {
+            panel = new GameObject("Test Drive Panel", typeof(RectTransform));
+            var rt = (RectTransform)panel.transform;
+            rt.SetParent(parent, false);
+            var plate = panel.AddComponent<Image>();
+            plate.color = PanelColor;
+            plate.raycastTarget = false;
+            return rt;
+        }
+
+        /// <summary>Neon button like the options' buttons; on a screen overlay it is tapped by hand (no collider).</summary>
+        void MakeToggle(RectTransform parent, bool onScreen)
+        {
+            var go = new GameObject("Panel Toggle", typeof(RectTransform));
+            toggleRect = (RectTransform)go.transform;
+            toggleRect.SetParent(parent, false);
+            var bg = go.AddComponent<Image>();
+            bg.raycastTarget = false;
+            var outline = go.AddComponent<Outline>();
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var labelGO = new GameObject("Label", typeof(RectTransform));
+            var lrt = (RectTransform)labelGO.transform;
+            lrt.SetParent(toggleRect, false);
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = new Vector2(8f, 2f);
+            lrt.offsetMax = new Vector2(-8f, -2f);
+            toggleLabel = labelGO.AddComponent<Text>();
+            toggleLabel.font = GameFont.Default;
+            toggleLabel.fontStyle = FontStyle.Bold;
+            toggleLabel.alignment = TextAnchor.MiddleCenter;
+            toggleLabel.raycastTarget = false;
+            toggleLabel.resizeTextForBestFit = true;
+            toggleLabel.resizeTextMinSize = 12;
+            toggleLabel.resizeTextMaxSize = 40;
+            toggleLabel.fontSize = 40;
+
+            toggleButton = go.AddComponent<MenuButton>(); // also adds the BoxCollider (VR lasers, mouse)
+            toggleButton.background = bg;
+            toggleButton.label = toggleLabel;
+            toggleButton.frame = outline;
+            bg.color = toggleButton.backgroundNormal;
+            outline.effectColor = toggleButton.frameNormal;
+            var box = go.GetComponent<BoxCollider>();
+            if (onScreen) box.enabled = false;
+            else box.isTrigger = true; // rides on the bike: never part of its physics
+            toggleButton.onClick.AddListener(TogglePanel);
+            UpdateToggleLabel();
+            Localization.Changed += UpdateToggleLabel;
+        }
+
+        void OnDestroy() => Localization.Changed -= UpdateToggleLabel;
+
+        void TogglePanel()
+        {
+            if (panel == null) return;
+            panel.SetActive(!panel.activeSelf);
+            UpdateToggleLabel();
+        }
+
+        void UpdateToggleLabel()
+        {
+            if (toggleLabel == null) return;
+            bool open = panel == null || panel.activeSelf;
+            toggleLabel.text = Localization.Get("options.tab.controls") + (open ? "  ▲" : "  ▼");
+        }
+
+        /// <summary>Phone: a new touch (or a click in the editor) on the toggle.</summary>
+        bool ToggleTapped()
+        {
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch t = Input.GetTouch(i);
+                if (t.phase == TouchPhase.Began && RectTransformUtility.RectangleContainsScreenPoint(toggleRect, t.position, null))
+                    return true;
+            }
+            return !Application.isMobilePlatform && Input.GetMouseButtonDown(0) &&
+                   RectTransformUtility.RectangleContainsScreenPoint(toggleRect, Input.mousePosition, null);
+        }
+
+        /// <summary>Centred, below the toggle (top centre) and above the bike and the driving buttons.</summary>
         void PlaceOnScreen()
         {
             bool portrait = Screen.height > Screen.width;
@@ -102,6 +199,7 @@ namespace HoverRacer
         {
             if (screenHost == null) return;
             PlaceOnScreen();
+            if (toggleRect != null && ToggleTapped()) toggleButton.Click();
             if (calibratePending && (FlatSettings.Steering != FlatSteering.Head || FaceTiltTracker.Instance.IsTracking))
             {
                 FlatControls.Calibrate();
