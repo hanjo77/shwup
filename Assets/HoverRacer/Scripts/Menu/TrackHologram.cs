@@ -8,7 +8,7 @@ namespace HoverRacer
     /// Drawn from the <see cref="TrackLayout"/> baked into each <see cref="TrackDefinition"/>
     /// ("HoverRacer/Bake Track Models for Menu"), so no track scene has to be loaded - cheap on Quest.
     /// When the track changes, the old model fades out while the new one fades in.
-    /// The player can turn it by hand: finger or mouse drag (<see cref="DesktopMenuPointer"/>) or the VR laser
+    /// The player can turn it by hand (sideways drag) and tip it over its x axis (up/down drag): finger or mouse drag (<see cref="DesktopMenuPointer"/>) or the VR laser
     /// with trigger/grip held (<see cref="MenuPointer"/>). A flick keeps it turning; it then slows down and,
     /// after a short pause, goes back to the slow automatic spin.
     /// </summary>
@@ -49,6 +49,12 @@ namespace HoverRacer
         [Range(0.05f, 3f)] public float flickDamping = 0.6f;
         [Tooltip("Seconds after letting go before the slow automatic spin starts again")]
         [Min(0f)] public float resumeDelay = 2.5f;
+        [Tooltip("Up/down drag tips the model over its sideways axis (x): the tilt may go from this...")]
+        [Range(-90f, 90f)] public float minTilt = -30f;
+        [Tooltip("...to this (90 = seen straight from above)")]
+        [Range(-90f, 90f)] public float maxTilt = 90f;
+        [Tooltip("Seconds the tilt needs to drift back to 'Tilt' after letting go (after Resume Delay). 0 = stays where the player left it")]
+        [Min(0f)] public float tiltReturnTime = 0f;
 
         class Model
         {
@@ -69,6 +75,10 @@ namespace HoverRacer
         float grabDistance;
         Vector3 lastGrabPoint;
         float spinVelocity, releaseTime = -100f;
+        float tiltOffset; // added to 'tilt' by up/down drags
+
+        /// <summary>Tilt towards the viewer right now: the Inspector value plus what the player dragged.</summary>
+        public float CurrentTilt => Mathf.Clamp(tilt + tiltOffset, Mathf.Min(minTilt, tilt), Mathf.Max(maxTilt, tilt));
 
         /// <summary>True while a pointer holds the model.</summary>
         public bool Dragging => dragOwner != null;
@@ -121,11 +131,16 @@ namespace HoverRacer
             if (owner != dragOwner) return grabDistance;
             if (!Grabbable) { Release(owner); return grabDistance; } // menu page changed or model hidden
             Vector3 point = ray.origin + ray.direction.normalized * grabDistance;
-            // Sideways move along the model's own right axis (it always faces the viewer)
+            // Sideways move along the model's own right axis (it always faces the viewer) turns it,
+            // an up/down move tips it over that axis like a trackball (up = near side rises, less seen from above)
             float sideways = Vector3.Dot(point - lastGrabPoint, transform.right);
+            float upwards = Vector3.Dot(point - lastGrabPoint, Vector3.up);
             lastGrabPoint = point;
-            float degrees = DragDegrees(sideways, size * 0.5f * transform.lossyScale.x, dragGain);
+            float radius = size * 0.5f * transform.lossyScale.x;
+            float degrees = DragDegrees(sideways, radius, dragGain);
             spin += degrees;
+            tiltOffset = Mathf.Clamp(tilt + tiltOffset + DragDegrees(upwards, radius, dragGain),
+                                     Mathf.Min(minTilt, tilt), Mathf.Max(maxTilt, tilt)) - tilt;
             // Smoothed speed, for the flick when letting go
             float dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
             spinVelocity = Mathf.Lerp(spinVelocity, degrees / dt, 0.5f);
@@ -194,14 +209,17 @@ namespace HoverRacer
             {
                 Vector3 toViewer = Vector3.ProjectOnPlane(cam.transform.position - transform.position, Vector3.up);
                 if (toViewer.sqrMagnitude > 0.001f)
-                    transform.rotation = Quaternion.LookRotation(-toViewer, Vector3.up) * Quaternion.Euler(-tilt, 0f, 0f);
+                    transform.rotation = Quaternion.LookRotation(-toViewer, Vector3.up) * Quaternion.Euler(-CurrentTilt, 0f, 0f);
             }
             if (!Dragging)
             {
                 // After a flick: slow down, wait a moment, then back to the slow automatic spin
-                float goal = Time.unscaledTime - releaseTime < resumeDelay ? 0f : spinSpeed;
+                bool resumed = Time.unscaledTime - releaseTime >= resumeDelay;
+                float goal = resumed ? spinSpeed : 0f;
                 spinVelocity = Mathf.Lerp(spinVelocity, goal, 1f - Mathf.Exp(-Time.unscaledDeltaTime / flickDamping));
                 spin += spinVelocity * Time.unscaledDeltaTime;
+                if (tiltReturnTime > 0f && resumed)
+                    tiltOffset = Mathf.Lerp(tiltOffset, 0f, 1f - Mathf.Exp(-Time.unscaledDeltaTime / tiltReturnTime));
             }
 
             float step = Time.deltaTime / Mathf.Max(0.01f, fadeTime);
