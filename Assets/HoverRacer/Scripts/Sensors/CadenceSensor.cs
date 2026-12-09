@@ -428,26 +428,31 @@ namespace HoverRacer
             if (rawBuffer.Length > 0) AppendLog(rawBuffer.ToString());
         }
 
-        /// <summary>Reads the device list from the plugin and sorts it for the menu.</summary>
+        /// <summary>
+        /// Reads the device list from the plugin and keeps only what the menu should offer: standard cadence
+        /// sensors (CSC service), plus the remembered device so the current choice stays visible.
+        /// Remotes, TVs, phones etc. are left out (SeenDeviceCount still counts them).
+        /// </summary>
         void UpdateFoundDevices()
         {
             SeenDeviceCount = plugin.GetSeenDeviceCount();
             foundDevices.Clear();
             string list = plugin.GetFoundDevices();
             if (string.IsNullOrEmpty(list)) return;
+            string saved = SavedAddress;
             foreach (string line in list.Split('\n'))
             {
                 string[] f = line.Split('\t');
                 if (f.Length < 5 || f[0].Length == 0) continue;
+                bool hasCsc = f[3] == "1";
+                if (!hasCsc && f[0] != saved) continue;
                 int.TryParse(f[2], out int rssi);
-                foundDevices.Add(new CadenceDevice { Address = f[0], Name = f[1], Rssi = rssi, HasCsc = f[3] == "1", Services = f[4] });
+                foundDevices.Add(new CadenceDevice { Address = f[0], Name = f[1], Rssi = rssi, HasCsc = hasCsc, Services = f[4] });
             }
-            // Standard cadence sensors first, then devices with a name (unnamed ones are mostly phones), then nearest
+            // Cadence sensors first, then nearest
             foundDevices.Sort((a, b) =>
             {
                 if (a.HasCsc != b.HasCsc) return a.HasCsc ? -1 : 1;
-                bool namedA = a.Name != a.Address, namedB = b.Name != b.Address;
-                if (namedA != namedB) return namedA ? -1 : 1;
                 return b.Rssi.CompareTo(a.Rssi);
             });
         }
@@ -470,7 +475,7 @@ namespace HoverRacer
         {
             var sb = new System.Text.StringBuilder();
             sb.Append($"=== {DateTime.Now:yyyy-MM-dd HH:mm:ss}  connecting to {chosen.Name} ({chosen.Address})\n");
-            sb.Append($"devices seen: {SeenDeviceCount}, named:\n");
+            sb.Append($"devices seen: {SeenDeviceCount}, cadence sensors:\n");
             foreach (CadenceDevice d in foundDevices)
                 sb.Append($"  {d.Name}  {d.Address}  rssi {d.Rssi}  csc {(d.HasCsc ? "yes" : "no")}  services {d.Services}\n");
             AppendLog(sb.ToString());
