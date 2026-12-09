@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace HoverRacer
 {
-    /// <summary>Mouse (desktop testing) or touch (phone build) control for the menu when no headset is active. Put it on the camera.</summary>
+    /// <summary>Mouse (desktop testing) or touch (phone build) control for the menu when no headset is active: click/tap buttons, drag to turn the track model. Put it on the camera.</summary>
     [RequireComponent(typeof(Camera))]
     public class DesktopMenuPointer : MenuPointerBase
     {
@@ -19,28 +19,46 @@ namespace HoverRacer
             if (XRSettings.isDeviceActive && !FlatMode.IsActive)
             {
                 ClearHover();
+                ReleaseDrag();
                 return;
             }
 
-            // Touch (phones, tablets): a tap clicks the button under the finger
+            Ray ray;
+            bool pressed, held;
             if (Input.touchCount > 0)
             {
+                // Touch (phones, tablets): a tap clicks the button under the finger, a drag turns the track model
                 Touch touch = Input.GetTouch(0);
-                UpdatePointer(cam.ScreenPointToRay(touch.position), touch.phase == UnityEngine.TouchPhase.Began);
+                ray = cam.ScreenPointToRay(touch.position);
+                pressed = touch.phase == UnityEngine.TouchPhase.Began;
+                held = touch.phase != UnityEngine.TouchPhase.Ended && touch.phase != UnityEngine.TouchPhase.Canceled;
+            }
+            else if (FlatMode.IsActive && Application.isMobilePlatform)
+            {
+                // No finger on the screen: nothing hovered, nothing held
+                ClearHover();
+                ReleaseDrag();
                 return;
             }
-            if (FlatMode.IsActive && Application.isMobilePlatform) return; // no finger on the screen: nothing hovered
-
+            else
+            {
 #if ENABLE_INPUT_SYSTEM
-            Mouse mouse = Mouse.current;
-            if (mouse == null) return;
-            Vector2 position = mouse.position.ReadValue();
-            bool pressed = mouse.leftButton.wasPressedThisFrame;
+                Mouse mouse = Mouse.current;
+                if (mouse == null) return;
+                ray = cam.ScreenPointToRay(mouse.position.ReadValue());
+                pressed = mouse.leftButton.wasPressedThisFrame;
+                held = mouse.leftButton.isPressed;
 #else
-            Vector2 position = Input.mousePosition;
-            bool pressed = Input.GetMouseButtonDown(0);
+                ray = cam.ScreenPointToRay(Input.mousePosition);
+                pressed = Input.GetMouseButtonDown(0);
+                held = Input.GetMouseButton(0);
 #endif
-            UpdatePointer(cam.ScreenPointToRay(position), pressed);
+            }
+
+            float distance = maxDistance;
+            if (UpdateDrag(ray, held, ref distance)) return; // turning the track model
+            UpdatePointer(ray, pressed);
+            if (pressed) TryStartDrag(ray, ref distance);
         }
     }
 }
