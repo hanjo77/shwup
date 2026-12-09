@@ -4,7 +4,8 @@ namespace HoverRacer
 {
     /// <summary>
     /// Shared logic for everything that can point at a <see cref="MenuButton"/>:
-    /// cast a ray, keep track of the hovered button, click it when asked.
+    /// cast a ray, keep track of the hovered button, click it when asked,
+    /// and grab and turn the <see cref="TrackHologram"/> when the press did not land on a button.
     /// </summary>
     public abstract class MenuPointerBase : MonoBehaviour
     {
@@ -14,6 +15,8 @@ namespace HoverRacer
         public LayerMask layers = ~0;
 
         protected MenuButton Hovered { get; private set; }
+
+        TrackHologram dragged;
 
         /// <summary>Casts the ray, updates hover and clicks on <paramref name="clickPressed"/>. Returns the hit distance.</summary>
         protected float UpdatePointer(Ray ray, bool clickPressed)
@@ -46,6 +49,40 @@ namespace HoverRacer
             return distance;
         }
 
+        /// <summary>
+        /// While a track model is held: turns it with the ray and returns true (skip the buttons then).
+        /// Lets go as soon as <paramref name="held"/> is false. <paramref name="distance"/> becomes the laser length.
+        /// </summary>
+        protected bool UpdateDrag(Ray ray, bool held, ref float distance)
+        {
+            if (dragged == null) return false;
+            if (held && dragged.Dragging) distance = dragged.Drag(this, ray);
+            if (!held || !dragged.Dragging) // let go, or the model went away
+            {
+                ReleaseDrag();
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>A press that hit no button: grab a track model under the ray, if there is one.</summary>
+        protected bool TryStartDrag(Ray ray, ref float distance)
+        {
+            if (Hovered != null || dragged != null) return false; // buttons come first
+            TrackHologram model = TrackHologram.TryGrab(ray, this, out float d);
+            if (model == null) return false;
+            dragged = model;
+            distance = d;
+            OnGrab();
+            return true;
+        }
+
+        protected void ReleaseDrag()
+        {
+            if (dragged != null) dragged.Release(this);
+            dragged = null;
+        }
+
         protected void ClearHover()
         {
             if (Hovered != null) Hovered.SetHover(false);
@@ -54,6 +91,12 @@ namespace HoverRacer
 
         protected virtual void OnHoverEnter() { }
         protected virtual void OnClick() { }
-        protected virtual void OnDisable() => ClearHover();
+        protected virtual void OnGrab() { }
+
+        protected virtual void OnDisable()
+        {
+            ClearHover();
+            ReleaseDrag();
+        }
     }
 }

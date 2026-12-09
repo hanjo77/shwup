@@ -7,7 +7,7 @@ namespace HoverRacer
 {
     /// <summary>
     /// VR laser pointer for one controller. Follows the controller, draws a ray and clicks
-    /// <see cref="MenuButton"/>s with the trigger. Must be a child of the same rig as the camera,
+    /// <see cref="MenuButton"/>s with the trigger. Trigger or grip held on the track model turns it. Must be a child of the same rig as the camera,
     /// so it can use the head's recentering (<see cref="HeadPoseTracker.TrackingToRig"/>).
     /// </summary>
     public class MenuPointer : MenuPointerBase
@@ -28,7 +28,7 @@ namespace HoverRacer
         static readonly InputFeatureUsage<Quaternion> PointerRotation = new InputFeatureUsage<Quaternion>("PointerRotation");
 
         InputDevice device;
-        bool prevTrigger;
+        bool prevTrigger, prevGrip;
 
         void Update()
         {
@@ -37,6 +37,7 @@ namespace HoverRacer
             {
                 SetVisible(false);
                 ClearHover();
+                ReleaseDrag();
                 return;
             }
             SetVisible(true);
@@ -53,8 +54,18 @@ namespace HoverRacer
             device.TryGetFeatureValue(CommonUsages.triggerButton, out bool trigger);
             bool pressed = trigger && !prevTrigger;
             prevTrigger = trigger;
+            device.TryGetFeatureValue(CommonUsages.gripButton, out bool grip);
+            bool gripPressed = grip && !prevGrip;
+            prevGrip = grip;
 
-            float distance = UpdatePointer(new Ray(transform.position, transform.forward), pressed);
+            var ray = new Ray(transform.position, transform.forward);
+            float distance = maxDistance;
+            if (!UpdateDrag(ray, trigger || grip, ref distance))
+            {
+                // Trigger clicks a button; trigger or grip on the track model (no button there) grabs it
+                distance = UpdatePointer(ray, pressed);
+                if (pressed || gripPressed) TryStartDrag(ray, ref distance);
+            }
             if (line != null)
             {
                 line.useWorldSpace = false;
@@ -88,6 +99,7 @@ namespace HoverRacer
 
         protected override void OnHoverEnter() => Buzz(0.03f);
         protected override void OnClick() => Buzz(0.08f);
+        protected override void OnGrab() => Buzz(0.05f);
 
         void Buzz(float seconds)
         {
