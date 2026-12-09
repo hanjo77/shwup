@@ -69,6 +69,7 @@ namespace HoverRacer
         int openedFrame;
         MenuButton touchHover;
         bool singleTab; // test drive overlay: only one tab, no tab bar
+        RectTransform fitHost; // phone options screen: the plate, fitted to the content and sat at the bottom in portrait
         string backKey = "options.back";
 
         // ======================================================================== Creating
@@ -118,6 +119,7 @@ namespace HoverRacer
             plate.raycastTarget = false;
 
             OptionsMenu menu = Create(rt, true, onBack);
+            menu.fitHost = rt;
             screenRoot = screen.gameObject;
             screenRoot.SetActive(false);
             return menu;
@@ -550,8 +552,40 @@ namespace HoverRacer
             }
         }
 
+        /// <summary>
+        /// Phone options screen: in portrait the plate is only as tall as the current tab needs and sits at the bottom,
+        /// so the bike stays visible above it; in landscape it fills the screen (inside the safe area) as before.
+        /// </summary>
+        void FitHost()
+        {
+            var parent = fitHost.parent as RectTransform;
+            if (parent == null) return;
+            const float margin = 24f;
+            if (Screen.height <= Screen.width)
+            {
+                fitHost.anchorMin = Vector2.zero;
+                fitHost.anchorMax = Vector2.one;
+                fitHost.pivot = new Vector2(0.5f, 0.5f);
+                fitHost.offsetMin = new Vector2(margin, margin);
+                fitHost.offsetMax = new Vector2(-margin, -margin);
+                return;
+            }
+            const float unit = 130f, pad = 36f; // the phone values of Layout
+            float weights = 0f;
+            foreach (Row row in rows)
+                if (IsShown(row)) weights += row.weight;
+            float needed = 2f * pad + (singleTab ? 0f : unit * 1.35f) + unit * 1.35f + weights * unit;
+            float height = Mathf.Min(needed, parent.rect.height - 2f * margin);
+            fitHost.anchorMin = Vector2.zero;
+            fitHost.anchorMax = new Vector2(1f, 0f);
+            fitHost.pivot = new Vector2(0.5f, 0f);
+            fitHost.offsetMin = new Vector2(margin, margin);
+            fitHost.offsetMax = new Vector2(-margin, margin + height);
+        }
+
         void Layout()
         {
+            if (fitHost != null) FitHost();
             Vector2 size = root.rect.size;
             lastSize = size;
             if (size.x <= 0f || size.y <= 0f) return;
