@@ -375,7 +375,14 @@ namespace HoverRacer
         void ToggleCamera()
         {
             FlatSettings.CameraView = FlatSettings.CameraView == FlatCameraView.Chase ? FlatCameraView.Cockpit : FlatCameraView.Chase;
-            cameraChanged = FlatControls.Active != null; // in a race the new view comes with the next start (the test drive switches at once)
+            // The camera rig is rebuilt only when a race starts: in a race the new view comes with the next start,
+            // a test drive simply starts again at once (on the start line, with the new view)
+            if (TestDriveMode.Active && FlatControls.Active != null && FlatControls.Active.race != null)
+            {
+                FlatControls.Active.race.RestartRace();
+                return;
+            }
+            cameraChanged = FlatControls.Active != null;
         }
 
         string CameraLabel()

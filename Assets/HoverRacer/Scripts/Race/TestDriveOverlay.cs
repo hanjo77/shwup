@@ -23,6 +23,7 @@ namespace HoverRacer
         public float vrWidth = 0.5f;
 
         static readonly Color PanelColor = new Color(0.02f, 0.02f, 0.06f, 0.8f);
+        const float ToggleGap = 20f;       // phone: space between the panel's top edge and the toggle
         const float PortraitBottom = 350f; // phone, portrait: panel bottom in screen units, just above the pedals
         const float CanvasWidth = 900f, CanvasHeight = 600f; // just the lean rows + end button, no empty space
 
@@ -106,11 +107,9 @@ namespace HoverRacer
             PlaceOnScreen();
             screenMenu = OptionsMenu.Create(screenHost, true, Leave, OptionsMenu.Tab.Controls, "testdrive.end");
 
-            // Toggle at the top centre, where the pause button sits in a race
+            // Toggle right above the panel (placed with it in PlaceOnScreen)
             MakeToggle(screen.SafeArea, true);
-            toggleRect.anchorMin = toggleRect.anchorMax = new Vector2(0.5f, 1f);
             toggleRect.sizeDelta = new Vector2(380f, 90f);
-            toggleRect.anchoredPosition = new Vector2(0f, -70f);
             calibratePending = true;
         }
 
@@ -214,7 +213,21 @@ namespace HoverRacer
                 screenHost.pivot = new Vector2(0.5f, 0f);
                 screenHost.offsetMin = new Vector2(16f, PortraitBottom);
                 screenHost.offsetMax = new Vector2(-16f, PortraitBottom + height);
+                // Toggle just above the panel; with the panel hidden it drops to where the panel starts
+                if (toggleRect != null)
+                {
+                    bool open = panel == null || panel.activeSelf;
+                    toggleRect.anchorMin = toggleRect.anchorMax = toggleRect.pivot = new Vector2(0.5f, 0f);
+                    toggleRect.anchoredPosition = new Vector2(0f, PortraitBottom + (open ? height + ToggleGap : 0f));
+                }
                 return;
+            }
+            if (toggleRect != null)
+            {
+                // Landscape: at the top centre, just above the panel (which ends at 84 % of the height)
+                toggleRect.anchorMin = toggleRect.anchorMax = new Vector2(0.5f, 1f);
+                toggleRect.pivot = new Vector2(0.5f, 1f);
+                toggleRect.anchoredPosition = new Vector2(0f, -20f);
             }
             screenHost.anchorMin = new Vector2(0.27f, 0.3f);
             screenHost.anchorMax = new Vector2(0.73f, 0.84f);
