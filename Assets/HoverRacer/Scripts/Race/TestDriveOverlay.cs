@@ -11,6 +11,8 @@ namespace HoverRacer
     ///   never with the head - no forced motion), clicked with the controller lasers (trigger) or the mouse.
     /// - Phone: the same page centred on the screen; the race keeps running (no pause button in a test drive).
     /// A toggle button (below the VR panel, top centre on phones) hides the panel for a free ride and brings it back.
+    /// A steering bar above the panel stays visible either way: raw signal (magenta tick), dead zone (pale band) and
+    /// the resulting steering (cyan fill from the centre).
     ///   The steering is calibrated when the test drive starts (head steering: as soon as the face is seen).
     /// </summary>
     public class TestDriveOverlay : MonoBehaviour
@@ -26,6 +28,9 @@ namespace HoverRacer
         const float ToggleGap = 20f;       // phone: space between the panel's top edge and the toggle
         const float PortraitBottom = 350f; // phone, portrait: panel bottom in screen units, just above the pedals
         const float CanvasWidth = 900f, CanvasHeight = 600f; // just the lean rows + end button, no empty space
+        const float BarHeight = 34f;       // steering bar (canvas units)
+        static readonly Color Cyan = new Color(0.1f, 0.95f, 1f);
+        static readonly Color Magenta = new Color(1f, 0.15f, 0.8f);
 
         RaceManager race;
         RectTransform screenHost;
@@ -36,6 +41,7 @@ namespace HoverRacer
         Text toggleLabel;
         MenuButton toggleButton;
         bool calibratePending;
+        RectTransform steerBar, steerFill, rawMark, deadzoneBand;
 
         public static TestDriveOverlay Create(RaceManager race)
         {
@@ -80,6 +86,14 @@ namespace HoverRacer
             toggleRect.sizeDelta = new Vector2(360f, 80f);
             toggleRect.anchoredPosition = new Vector2(0f, -55f);
             toggleButton.FitColliderToRect();
+
+            // Steering bar just above the panel
+            MakeSteeringBar(rt);
+            steerBar.anchorMin = new Vector2(0.1f, 1f);
+            steerBar.anchorMax = new Vector2(0.9f, 1f);
+            steerBar.pivot = new Vector2(0.5f, 0f);
+            steerBar.offsetMin = new Vector2(0f, 14f);
+            steerBar.offsetMax = new Vector2(0f, 14f + BarHeight);
             foreach (Transform t in canvasGO.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 2;
 
             if (XRSettings.isDeviceActive) race.EnableMenuPointers();
@@ -110,6 +124,9 @@ namespace HoverRacer
             // Toggle right above the panel (placed with it in PlaceOnScreen)
             MakeToggle(screen.SafeArea, true);
             toggleRect.sizeDelta = new Vector2(380f, 90f);
+            MakeSteeringBar(screen.SafeArea);
+            steerBar.anchorMin = steerBar.anchorMax = steerBar.pivot = new Vector2(0.5f, 0f);
+            steerBar.sizeDelta = new Vector2(600f, BarHeight);
             calibratePending = true;
         }
 
@@ -124,6 +141,53 @@ namespace HoverRacer
             plate.color = PanelColor;
             plate.raycastTarget = false;
             return rt;
+        }
+
+        // ======================================================================== Steering bar
+
+        void MakeSteeringBar(RectTransform parent)
+        {
+            steerBar = UiRect("Steering Bar", parent, new Color(0f, 0f, 0f, 0.6f));
+            deadzoneBand = UiRect("Dead Zone", steerBar, new Color(1f, 1f, 1f, 0.15f));
+            steerFill = UiRect("Steering", steerBar, Cyan);
+            RectTransform centre = UiRect("Centre", steerBar, new Color(1f, 1f, 1f, 0.6f));
+            centre.anchorMin = new Vector2(0.5f, 0f);
+            centre.anchorMax = new Vector2(0.5f, 1f);
+            centre.sizeDelta = new Vector2(3f, 0f);
+            rawMark = UiRect("Raw Signal", steerBar, Magenta);
+            rawMark.sizeDelta = new Vector2(6f, 10f);
+        }
+
+        static RectTransform UiRect(string name, Transform parent, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var img = go.AddComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
+            return rt;
+        }
+
+        void UpdateSteeringBar()
+        {
+            if (steerBar == null || race == null || race.input == null) return;
+            bool flat = FlatMode.IsActive && FlatControls.Active != null;
+            float s = Mathf.Clamp(race.input.Steer, -1f, 1f);
+            float raw = flat ? FlatControls.Active.SteerRaw : race.input.LeanRaw;
+            float dzPercent = flat ? FlatSettings.DeadzonePercent : LeanSettings.DeadzonePercent(race.input.deadzone);
+
+            steerFill.anchorMin = new Vector2(0.5f + Mathf.Min(0f, s) * 0.5f, 0f);
+            steerFill.anchorMax = new Vector2(0.5f + Mathf.Max(0f, s) * 0.5f, 1f);
+            float r = 0.5f + Mathf.Clamp(raw, -1f, 1f) * 0.5f;
+            rawMark.anchorMin = new Vector2(r, 0f);
+            rawMark.anchorMax = new Vector2(r, 1f);
+            float dz = dzPercent / 100f * 0.5f;
+            deadzoneBand.anchorMin = new Vector2(0.5f - dz, 0f);
+            deadzoneBand.anchorMax = new Vector2(0.5f + dz, 1f);
         }
 
         /// <summary>Neon button like the options' buttons; on a screen overlay it is tapped by hand (no collider).</summary>
@@ -206,7 +270,7 @@ namespace HoverRacer
                 // Just above the on-screen pedals (FlatControls: 40 + 280 units high), as tall as the rows need,
                 // growing upwards - at most up to below the toggle
                 var parent = screenHost.parent as RectTransform;
-                float room = parent != null ? parent.rect.height * 0.88f - PortraitBottom : 1000f;
+                float room = parent != null ? parent.rect.height * 0.88f - PortraitBottom - BarHeight - ToggleGap : 1000f;
                 float height = Mathf.Min(screenMenu != null ? screenMenu.ContentHeight : room, room);
                 screenHost.anchorMin = new Vector2(0.03f, 0f);
                 screenHost.anchorMax = new Vector2(0.97f, 0f);
@@ -218,7 +282,13 @@ namespace HoverRacer
                 {
                     bool open = panel == null || panel.activeSelf;
                     toggleRect.anchorMin = toggleRect.anchorMax = toggleRect.pivot = new Vector2(0.5f, 0f);
-                    toggleRect.anchoredPosition = new Vector2(0f, PortraitBottom + (open ? height + ToggleGap : 0f));
+                    float barY = PortraitBottom + (open ? height + ToggleGap : 0f);
+                    if (steerBar != null)
+                    {
+                        steerBar.anchorMin = steerBar.anchorMax = steerBar.pivot = new Vector2(0.5f, 0f);
+                        steerBar.anchoredPosition = new Vector2(0f, barY);
+                    }
+                    toggleRect.anchoredPosition = new Vector2(0f, barY + (steerBar != null ? BarHeight + ToggleGap : 0f));
                 }
                 return;
             }
@@ -228,6 +298,12 @@ namespace HoverRacer
                 toggleRect.anchorMin = toggleRect.anchorMax = new Vector2(0.5f, 1f);
                 toggleRect.pivot = new Vector2(0.5f, 1f);
                 toggleRect.anchoredPosition = new Vector2(0f, -20f);
+            }
+            if (steerBar != null)
+            {
+                // Landscape: right below the toggle, above the panel
+                steerBar.anchorMin = steerBar.anchorMax = steerBar.pivot = new Vector2(0.5f, 1f);
+                steerBar.anchoredPosition = new Vector2(0f, -20f - 90f - 12f);
             }
             screenHost.anchorMin = new Vector2(0.27f, 0.3f);
             screenHost.anchorMax = new Vector2(0.73f, 0.84f);
@@ -239,6 +315,7 @@ namespace HoverRacer
         void Update()
         {
             if (worldPanel != null) PlaceInWorld();
+            UpdateSteeringBar();
             if (screenHost == null) return;
             PlaceOnScreen();
             if (toggleRect != null && ToggleTapped()) toggleButton.Click();
