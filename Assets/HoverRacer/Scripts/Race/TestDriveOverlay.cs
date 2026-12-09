@@ -23,6 +23,7 @@ namespace HoverRacer
         public float vrWidth = 0.5f;
 
         static readonly Color PanelColor = new Color(0.02f, 0.02f, 0.06f, 0.8f);
+        const float PortraitBottom = 350f; // phone, portrait: panel bottom in screen units, just above the pedals
         const float CanvasWidth = 900f, CanvasHeight = 600f; // just the lean rows + end button, no empty space
 
         RaceManager race;
@@ -200,10 +201,10 @@ namespace HoverRacer
         void PlaceOnScreen()
         {
             bool portrait = Screen.height > Screen.width;
-            // Above the on-screen driving buttons, below the toggle
-            screenHost.anchorMin = portrait ? new Vector2(0.03f, 0.45f) : new Vector2(0.27f, 0.3f);
+            // Portrait: from just above the on-screen pedals (FlatControls: 40 + 280 units high) up to below the toggle
+            screenHost.anchorMin = portrait ? new Vector2(0.03f, 0f) : new Vector2(0.27f, 0.3f);
             screenHost.anchorMax = portrait ? new Vector2(0.97f, 0.88f) : new Vector2(0.73f, 0.84f);
-            screenHost.offsetMin = new Vector2(16f, 16f);
+            screenHost.offsetMin = new Vector2(16f, portrait ? PortraitBottom : 16f);
             screenHost.offsetMax = new Vector2(-16f, -16f);
         }
 
