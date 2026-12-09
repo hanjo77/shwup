@@ -82,6 +82,43 @@ namespace HoverRacer
             ["options.tab.controls"] = new[] {
                 "STEUERUNG", "CONTROLS", "COMMANDES", "COMANDI", "CONTROLES",
                 "操作", "操控", "조작", "УПРАВЛЕНИЕ" },
+            // VR / desktop lean steering (Options > Controls). {0} = mode
+            ["options.lean.mode"] = new[] {
+                "LENKEN: {0}", "STEERING: {0}", "DIRECTION : {0}", "STERZO: {0}", "DIRECCIÓN: {0}",
+                "操作: {0}", "转向：{0}", "조향: {0}", "РУЛЕНИЕ: {0}" },
+            ["options.lean.mode.lean"] = new[] {
+                "NEIGEN", "LEAN", "INCLINAISON", "INCLINAZIONE", "INCLINACIÓN",
+                "体を傾ける", "倾身", "몸 기울이기", "НАКЛОН" },
+            ["options.lean.mode.stick"] = new[] {
+                "STICK", "STICK", "STICK", "STICK", "STICK",
+                "スティック", "摇杆", "스틱", "СТИК" },
+            ["options.lean.mode.both"] = new[] {
+                "NEIGEN + STICK", "LEAN + STICK", "INCLINAISON + STICK", "INCLINAZIONE + STICK", "INCLINACIÓN + STICK",
+                "傾き + スティック", "倾身 + 摇杆", "기울이기 + 스틱", "НАКЛОН + СТИК" },
+            // {0} = sideways lean of the head (cm) for full steering; head tilt adds to it
+            ["options.lean.cm"] = new[] {
+                "LEHNEN: VOLL BEI {0} CM", "LEAN: FULL AT {0} CM", "INCLINAISON : MAX À {0} CM", "INCLINAZIONE: MAX A {0} CM", "INCLINACIÓN: MÁX. A {0} CM",
+                "体の傾き: {0} CMで最大", "倾身：{0} CM 满舵", "몸 기울기: {0} CM에서 최대", "НАКЛОН: МАКС. ПРИ {0} СМ" },
+            ["options.lean.cm.off"] = new[] {
+                "LEHNEN: AUS", "LEAN: OFF", "INCLINAISON : DÉSACTIVÉE", "INCLINAZIONE: OFF", "INCLINACIÓN: DESACTIVADA",
+                "体の傾き: オフ", "倾身：关", "몸 기울기: 꺼짐", "НАКЛОН: ВЫКЛ" },
+            // {0} = head tilt (degrees) for full steering; adds to the lean
+            ["options.lean.roll"] = new[] {
+                "KOPF KIPPEN: VOLL BEI {0}°", "HEAD TILT: FULL AT {0}°", "TÊTE PENCHÉE : MAX À {0}°", "TESTA INCLINATA: MAX A {0}°", "CABEZA INCLINADA: MÁX. A {0}°",
+                "頭の傾き: {0}°で最大", "歪头：{0}° 满舵", "머리 기울기: {0}°에서 최대", "НАКЛОН ГОЛОВЫ: МАКС. ПРИ {0}°" },
+            ["options.lean.roll.off"] = new[] {
+                "KOPF KIPPEN: AUS", "HEAD TILT: OFF", "TÊTE PENCHÉE : DÉSACTIVÉE", "TESTA INCLINATA: OFF", "CABEZA INCLINADA: DESACTIVADA",
+                "頭の傾き: オフ", "歪头：关", "머리 기울기: 꺼짐", "НАКЛОН ГОЛОВЫ: ВЫКЛ" },
+            ["options.lean.reset"] = new[] {
+                "STANDARDWERTE", "DEFAULTS", "VALEURS PAR DÉFAUT", "VALORI PREDEFINITI", "VALORES PREDETERMINADOS",
+                "初期設定に戻す", "恢复默认", "기본값", "ПО УМОЛЧАНИЮ" },
+            // {0} = sideways head offset (cm, + = right), {1} = head tilt (degrees, + = right), {2} = resulting steering in percent
+            ["options.lean.live"] = new[] {
+                "{0} cm · {1}°  →  Lenkung {2} %", "{0} cm · {1}°  →  steering {2} %", "{0} cm · {1}°  →  direction {2} %", "{0} cm · {1}°  →  sterzo {2} %", "{0} cm · {1}°  →  dirección {2} %",
+                "{0} cm · {1}°  →  操作 {2} %", "{0} cm · {1}°  →  转向 {2} %", "{0} cm · {1}°  →  조향 {2} %", "{0} см · {1}°  →  руление {2} %" },
+            ["options.lean.notracking"] = new[] {
+                "Kein Headset erkannt", "No headset tracked", "Aucun casque détecté", "Nessun visore rilevato", "No se detecta ningún visor",
+                "ヘッドセットが検出されません", "未检测到头显", "헤드셋이 감지되지 않음", "Шлем не обнаружен" },
             ["options.tab.sound"] = new[] {
                 "TON", "SOUND", "SON", "AUDIO", "SONIDO",
                 "サウンド", "声音", "사운드", "ЗВУК" },
@@ -662,6 +699,14 @@ namespace HoverRacer
             ["flat.live"] = new[] {
                 "Neigung {0}°  →  Lenkung {1} %", "Tilt {0}°  →  steering {1} %", "Inclinaison {0}°  →  direction {1} %", "Inclinazione {0}°  →  sterzo {1} %", "Inclinación {0}°  →  dirección {1} %",
                 "傾き {0}°  →  操作 {1} %", "倾斜 {0}°  →  转向 {1} %", "기울기 {0}°  →  조향 {1} %", "Наклон {0}°  →  руление {1} %" },
+            // Options > Controls (VR and phone): rides the Starter Track alone to set up the steering
+            ["flat.testdrive"] = new[] {
+                "PROBEFAHRT", "TEST DRIVE", "ESSAI SUR ROUTE", "GIRO DI PROVA", "PRUEBA DE MANEJO",
+                "試走", "试驾", "시험 주행", "ТЕСТ-ДРАЙВ" },
+            // Back button of the options panel during a test drive (back to the main menu)
+            ["testdrive.end"] = new[] {
+                "PROBEFAHRT BEENDEN", "END TEST DRIVE", "TERMINER L'ESSAI", "TERMINA GIRO DI PROVA", "TERMINAR PRUEBA",
+                "試走を終了", "结束试驾", "시험 주행 종료", "ЗАВЕРШИТЬ ТЕСТ-ДРАЙВ" },
             // {0} = name of the held extra (coloured), {1} = energy it gives when converted (phones: on-screen buttons)
             ["hud.item.flat"] = new[] {
                 "{0}   +{1} Energie", "{0}   +{1} energy", "{0}   +{1} énergie", "{0}   +{1} energia", "{0}   +{1} energía",

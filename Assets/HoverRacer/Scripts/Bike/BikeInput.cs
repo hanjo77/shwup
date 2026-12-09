@@ -33,20 +33,26 @@ namespace HoverRacer
     /// </summary>
     public class BikeInput : BikeControls
     {
+        // Lean tuning defaults (also used by the options preview in the main menu, where there is no bike)
+        public const float DefaultLeanDistance = 0.20f, DefaultLeanRoll = 22f, DefaultRollWeight = 0.35f,
+                           DefaultDeadzone = 0.08f, DefaultResponse = 1.3f;
+
         public HeadPoseTracker head;
+        [Tooltip("Default steering mode; the player can choose another one in Options > Controls (LeanSettings)")]
         public SteeringMode steeringMode = SteeringMode.LeanAndStick;
 
-        [Header("Lean steering")]
+        [Header("Lean steering (baseline; players adjust it in Options > Controls, see LeanSettings)")]
         [Tooltip("Sideways head offset (m) for full steering")]
-        public float fullLeanDistance = 0.20f;
+        public float fullLeanDistance = DefaultLeanDistance;
         [Tooltip("Head tilt (degrees) for full steering")]
-        public float fullLeanRoll = 22f;
+        public float fullLeanRoll = DefaultLeanRoll;
         [Tooltip("Share of head tilt vs. upper body offset (0 = offset only, 1 = tilt only)")]
-        [Range(0f, 1f)] public float rollWeight = 0.35f;
+        [Range(0f, 1f)] public float rollWeight = DefaultRollWeight;
+        // Players see these three as "full steering at X cm lean / Y degrees head tilt" (SceneLeanCm, SceneHeadRoll)
         [Tooltip("Dead zone (fraction), so small head movements do not steer")]
-        [Range(0f, 0.5f)] public float deadzone = 0.08f;
+        [Range(0f, 0.5f)] public float deadzone = DefaultDeadzone;
         [Tooltip("Response curve: >1 = fine near the centre, strong at the edges")]
-        [Range(1f, 3f)] public float responseExponent = 1.3f;
+        [Range(1f, 3f)] public float responseExponent = DefaultResponse;
         [Tooltip("Forward lean (m) for a full tuck")]
         public float fullTuckDistance = 0.15f;
         [Tooltip("Steering smoothing (higher = more direct)")]
@@ -134,10 +140,8 @@ namespace HoverRacer
             if (head != null && head.IsTracking)
             {
                 Vector3 offset = head.LocalOffset;
-                float lateral = offset.x / fullLeanDistance;
-                float roll = -head.RollDegrees / fullLeanRoll; // tilt head right = steer right
-                LeanRaw = Mathf.Clamp(Mathf.Lerp(lateral, roll, rollWeight), -1f, 1f);
-                steerLean = Shape(LeanRaw);
+                LeanRaw = PlayerLeanRaw(offset.x, head.RollDegrees);
+                steerLean = PlayerShape(LeanRaw);
                 tuck = Mathf.Clamp01(offset.z / fullTuckDistance);
             }
             else
@@ -245,14 +249,15 @@ namespace HoverRacer
             if (head != null && !head.IsTracking) head.transform.localRotation = Quaternion.Euler(desktopPitch, 0f, 0f);
 
             // --- Apply steering mode ---
-            float steerTarget = steeringMode switch
+            SteeringMode mode = LeanSettings.Mode(steeringMode);
+            float steerTarget = mode switch
             {
                 SteeringMode.Lean => steerLean,
                 SteeringMode.Stick => steerStick,
                 _ => AbsMax(steerLean, steerStick)
             };
             // Keyboard should also work in pure lean mode on the desktop
-            if (steeringMode == SteeringMode.Lean && (head == null || !head.IsTracking)) steerTarget = steerStick;
+            if (mode == SteeringMode.Lean && (head == null || !head.IsTracking)) steerTarget = steerStick;
 
             Steer = Mathf.Lerp(Steer, steerTarget, 1f - Mathf.Exp(-steerSmoothing * Time.deltaTime));
             Throttle = throttle;
@@ -260,12 +265,68 @@ namespace HoverRacer
             Tuck = tuck;
         }
 
-        float Shape(float x)
+        /// <summary>
+        /// The scene's lean tuning as the player sees it: the old formula Lerp(offset / fullLeanDistance, roll / fullLeanRoll,
+        /// rollWeight) is the same as offset / (fullLeanDistance / (1 - rollWeight)) + roll / (fullLeanRoll / rollWeight),
+        /// so these are the lean (cm) and head tilt (degrees) that each alone give full steering. 0 = that part is off.
+        /// </summary>
+        public static int SceneLeanCm(float fullDistance, float weight) =>
+            weight >= 0.999f ? 0 : Mathf.RoundToInt(fullDistance / (1f - weight) * 100f);
+
+        public static int SceneHeadRoll(float fullRoll, float weight) =>
+            weight <= 0.001f ? 0 : Mathf.RoundToInt(fullRoll / weight);
+
+        public int DefaultLeanCm => SceneLeanCm(fullLeanDistance, rollWeight);
+        public int DefaultHeadRoll => SceneHeadRoll(fullLeanRoll, rollWeight);
+
+        /// <summary>Lean signal -1..1 from the sideways head offset (m) and head roll (degrees, positive = tilted left), with the player's values.</summary>
+        public float PlayerLeanRaw(float lateralOffset, float rollDegrees) =>
+            LeanRaw01(lateralOffset, rollDegrees, LeanSettings.LeanCm(DefaultLeanCm) / 100f, LeanSettings.HeadRollDegrees(DefaultHeadRoll));
+
+        /// <summary>Lean signal to steering with the player's dead zone and this bike's response curve.</summary>
+        public float PlayerShape(float raw) => Shape(raw, LeanSettings.DeadzonePercent(deadzone) / 100f, responseExponent);
+
+        /// <summary>
+        /// Lean steering as a race would read it right now, for the live line in the options (main menu has no bike):
+        /// uses the scene's player bike when there is one, otherwise the default tuning. 0 without a tracked headset.
+        /// </summary>
+        public static float PreviewSteer(HeadPoseTracker head, out float raw)
+        {
+            raw = 0f;
+            if (head == null || !head.IsTracking) return 0f;
+            BikeInput bike = FindFirstObjectByType<BikeInput>();
+            if (bike != null)
+            {
+                raw = bike.PlayerLeanRaw(head.LocalOffset.x, head.RollDegrees);
+                return bike.PlayerShape(raw);
+            }
+            raw = LeanRaw01(head.LocalOffset.x, head.RollDegrees, LeanSettings.LeanCm(DefaultSceneLeanCm) / 100f,
+                            LeanSettings.HeadRollDegrees(DefaultSceneHeadRoll));
+            return Shape(raw, LeanSettings.DeadzonePercent(DefaultDeadzone) / 100f, DefaultResponse);
+        }
+
+        /// <summary>Lean and head tilt of the default tuning (main menu, no bike in the scene).</summary>
+        public static int DefaultSceneLeanCm => SceneLeanCm(DefaultLeanDistance, DefaultRollWeight);
+        public static int DefaultSceneHeadRoll => SceneHeadRoll(DefaultLeanRoll, DefaultRollWeight);
+
+        /// <summary>
+        /// Pure lean maths (EditMode tests): sideways offset and head tilt each count as a share of their full-steering
+        /// size and add up, clamped to -1..1. A size of 0 switches that part off.
+        /// </summary>
+        public static float LeanRaw01(float lateralOffset, float rollDegrees, float fullDistance, float fullRoll)
+        {
+            float lateral = fullDistance > 0f ? lateralOffset / fullDistance : 0f;
+            float roll = fullRoll > 0f ? -rollDegrees / fullRoll : 0f; // tilt head right = steer right
+            return Mathf.Clamp(lateral + roll, -1f, 1f);
+        }
+
+        /// <summary>Dead zone (fraction) and response curve: nothing inside the dead zone, then fine near the centre.</summary>
+        public static float Shape(float x, float deadzone, float exponent)
         {
             float a = Mathf.Abs(x);
             if (a <= deadzone) return 0f;
-            float n = Mathf.Clamp01((a - deadzone) / (1f - deadzone));
-            return Mathf.Sign(x) * Mathf.Pow(n, responseExponent);
+            float n = Mathf.Clamp01((a - deadzone) / Mathf.Max(1e-3f, 1f - deadzone));
+            return Mathf.Sign(x) * Mathf.Pow(n, exponent);
         }
 
         /// <summary>Maps cadence (rpm) to throttle 0..1 using the rider's options and the Inspector curve.</summary>

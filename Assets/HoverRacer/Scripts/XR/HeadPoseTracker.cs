@@ -34,12 +34,45 @@ namespace HoverRacer
         float trackingTime;
         bool delayedRecenterDone;
 
+        // The headset's own "recenter" (Quest: hold the Meta button) moves the tracking origin. Our neutral pose
+        // was stored in the old origin, so the view would end up shifted: recenter ours as well when it happens.
+        readonly System.Collections.Generic.List<XRInputSubsystem> inputSubsystems = new System.Collections.Generic.List<XRInputSubsystem>();
+        readonly System.Collections.Generic.List<XRInputSubsystem> subscribed = new System.Collections.Generic.List<XRInputSubsystem>();
+        bool systemRecentered;
+
         void OnEnable() => Application.onBeforeRender += OnBeforeRender;
-        void OnDisable() => Application.onBeforeRender -= OnBeforeRender;
+
+        void OnDisable()
+        {
+            Application.onBeforeRender -= OnBeforeRender;
+            foreach (XRInputSubsystem subsystem in subscribed)
+                if (subsystem != null) subsystem.trackingOriginUpdated -= OnTrackingOriginUpdated;
+            subscribed.Clear();
+        }
+
+        /// <summary>Listens to every running XR input subsystem (they may start after this component).</summary>
+        void SubscribeToRecenter()
+        {
+            SubsystemManager.GetSubsystems(inputSubsystems);
+            foreach (XRInputSubsystem subsystem in inputSubsystems)
+            {
+                if (subscribed.Contains(subsystem)) continue;
+                subsystem.trackingOriginUpdated += OnTrackingOriginUpdated;
+                subscribed.Add(subsystem);
+            }
+        }
+
+        void OnTrackingOriginUpdated(XRInputSubsystem subsystem) => systemRecentered = true;
 
         void Update()
         {
+            if (!FlatMode.IsActive) SubscribeToRecenter();
             Poll();
+            if (systemRecentered && IsTracking)
+            {
+                systemRecentered = false;
+                Recenter(); // the pose read just now is already in the new origin
+            }
             if (IsTracking)
             {
                 if (!IsCalibrated) Recenter(); // rough recenter right away

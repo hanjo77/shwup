@@ -100,6 +100,15 @@ namespace HoverRacer
 
         void Start()
         {
+            if (TestDriveMode.Active)
+            {
+                // Test drive: no race info, only the steering options (TestDriveOverlay)
+                if (TryGetComponent(out Canvas canvas)) canvas.enabled = false;
+                if (speedText != null) speedText.gameObject.SetActive(false);
+                if (infoText != null) infoText.gameObject.SetActive(false);
+                enabled = false;
+                return;
+            }
             if (UseScreenLayout)
             {
                 BuildScreenLayout();

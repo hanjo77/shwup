@@ -27,7 +27,7 @@ Der Agent baut das technische Fundament, der Mensch gestaltet Strecken, Fahrzeug
 ```
 Assets/HoverRacer/
   Scripts/Bike/     HoverbikeController (Physik), HoverbikeProfile (Werte), BikeControls (Basis: Steer/Throttle/Brake/Tuck),
-                    BikeInput (Spieler: Neigung + Controller)
+                    BikeInput (Spieler: Neigung + Controller), LeanSettings (Spieler-Einstellungen der Neigungssteuerung in Optionen > Steuerung: Lenkmodus, voller Einschlag bei X cm Lehnen und Y° Kopfkippen – addieren sich, 0 = aus –, Totzone; Standard = umgerechnete Szenenwerte)
   Scripts/XR/       HeadPoseTracker (Kopf → Kamera, Zentrieren)
   Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten; Section.gap = Sprunglücke bis zum nächsten Knoten, Respawn landet per SafeRespawnT hinter der Lücke), LoopShape (Looping-Mathematik),
                     TrackJson (Strecke als JSON: Knoten, Sections, Pads, Start; Hash = Fingerabdruck der Fahrbahn),
@@ -35,7 +35,9 @@ Assets/HoverRacer/
                     ToriiRow (Reihe einfacher Neon-Torii über der Strecke, Fushimi-Inari-Stil, ersetzt die Pylonen)
   Scripts/Race/     RaceManager (Startaufstellung vor der Rundenlinie, Start-Countdown "Achtung – Fertig – Los" (RaceCountdown, testbar; Bikes warten per BikeControls.HeldAtStart bis "Los", Rennuhr startet dann), Runden, Zeiten, Platzierung, Respawn, Events LapStarted/LapCompleted; nach der letzten Runde: Ehrenrunde des Siegers, dann sanft anhalten), LapTracker (Rundenzählung + Platzierung, testbar),
                     GhostRace (nimmt jede Runde auf, zeigt die beste Runde als durchsichtiges Bike), GhostData (Aufnahme + Binärformat, testbar),
-                    GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts)
+                    GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts),
+                    TestDriveMode (Probefahrt aus Optionen > Steuerung: Starter-Szene ohne Gegner, Pads, Energie, Extras, Countdown und Ziel; zurück ins Menü auf den Steuerung-Tab),
+                    TestDriveOverlay (Steuerung-Optionen während der Probefahrt, Renn-HUD und Extra-Knöpfe ausgeblendet: VR als Tafel am CameraRig unten vorne mit Controller-Lasern, Handy mittig unter dem Pause-Knopf; Handy kalibriert beim Start und nach jeder Änderung)
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
   Scripts/UI/       BikeHUD (Renn-HUD in BikeHUD.Screen.cs, Countdown-Anzeige in BikeHUD.Countdown.cs: Desktop/Quest nach hud.png – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy eigenes Layout um die Knöpfe, hoch und quer; Balken rot→grün hinter Tempo/Energie; HUD-Symbole in Resources/ItemIcons, Zeichen-Skript Tools/Icons/HudSymbols),
                     GameFont (die eine Schrift des Spiels: Resources/Fonts/Anton-Regular, ersetzt beim Laden die Unity-Standardschrift in allen Szenen)
