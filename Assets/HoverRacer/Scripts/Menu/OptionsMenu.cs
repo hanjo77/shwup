@@ -570,17 +570,25 @@ namespace HoverRacer
                 fitHost.offsetMax = new Vector2(-margin, -margin);
                 return;
             }
-            const float unit = 130f, pad = 36f; // the phone values of Layout
-            float weights = 0f;
-            foreach (Row row in rows)
-                if (IsShown(row)) weights += row.weight;
-            float needed = 2f * pad + (singleTab ? 0f : unit * 1.35f) + unit * 1.35f + weights * unit;
-            float height = Mathf.Min(needed, parent.rect.height - 2f * margin);
+            float height = Mathf.Min(ContentHeight, parent.rect.height - 2f * margin);
             fitHost.anchorMin = Vector2.zero;
             fitHost.anchorMax = new Vector2(1f, 0f);
             fitHost.pivot = new Vector2(0.5f, 0f);
             fitHost.offsetMin = new Vector2(margin, margin);
             fitHost.offsetMax = new Vector2(-margin, margin + height);
+        }
+
+        /// <summary>Phone: the height (screen units) the current tab needs with full-size rows, tab bar and back button.</summary>
+        public float ContentHeight
+        {
+            get
+            {
+                const float unit = 130f, pad = 36f; // the phone values of Layout
+                float weights = 0f;
+                foreach (Row row in rows)
+                    if (IsShown(row)) weights += row.weight;
+                return 2f * pad + (singleTab ? 0f : unit * 1.35f) + unit * 1.35f + weights * unit;
+            }
         }
 
         void Layout()

@@ -28,6 +28,7 @@ namespace HoverRacer
 
         RaceManager race;
         RectTransform screenHost;
+        OptionsMenu screenMenu;
         GameObject panel;              // the options page with its plate (hidden by the toggle)
         RectTransform toggleRect;
         RectTransform worldPanel;      // VR / desktop canvas, placed from the vr* values every frame (tune them live in Play mode)
@@ -103,7 +104,7 @@ namespace HoverRacer
             FlatScreenCanvas screen = FlatScreenCanvas.Create("Test Drive Options (Screen)", 18, transform);
             screenHost = MakePanel(screen.SafeArea);
             PlaceOnScreen();
-            OptionsMenu.Create(screenHost, true, Leave, OptionsMenu.Tab.Controls, "testdrive.end");
+            screenMenu = OptionsMenu.Create(screenHost, true, Leave, OptionsMenu.Tab.Controls, "testdrive.end");
 
             // Toggle at the top centre, where the pause button sits in a race
             MakeToggle(screen.SafeArea, true);
@@ -201,10 +202,24 @@ namespace HoverRacer
         void PlaceOnScreen()
         {
             bool portrait = Screen.height > Screen.width;
-            // Portrait: from just above the on-screen pedals (FlatControls: 40 + 280 units high) up to below the toggle
-            screenHost.anchorMin = portrait ? new Vector2(0.03f, 0f) : new Vector2(0.27f, 0.3f);
-            screenHost.anchorMax = portrait ? new Vector2(0.97f, 0.88f) : new Vector2(0.73f, 0.84f);
-            screenHost.offsetMin = new Vector2(16f, portrait ? PortraitBottom : 16f);
+            if (portrait)
+            {
+                // Just above the on-screen pedals (FlatControls: 40 + 280 units high), as tall as the rows need,
+                // growing upwards - at most up to below the toggle
+                var parent = screenHost.parent as RectTransform;
+                float room = parent != null ? parent.rect.height * 0.88f - PortraitBottom : 1000f;
+                float height = Mathf.Min(screenMenu != null ? screenMenu.ContentHeight : room, room);
+                screenHost.anchorMin = new Vector2(0.03f, 0f);
+                screenHost.anchorMax = new Vector2(0.97f, 0f);
+                screenHost.pivot = new Vector2(0.5f, 0f);
+                screenHost.offsetMin = new Vector2(16f, PortraitBottom);
+                screenHost.offsetMax = new Vector2(-16f, PortraitBottom + height);
+                return;
+            }
+            screenHost.anchorMin = new Vector2(0.27f, 0.3f);
+            screenHost.anchorMax = new Vector2(0.73f, 0.84f);
+            screenHost.pivot = new Vector2(0.5f, 0.5f);
+            screenHost.offsetMin = new Vector2(16f, 16f);
             screenHost.offsetMax = new Vector2(-16f, -16f);
         }
 
