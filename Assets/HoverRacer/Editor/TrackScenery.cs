@@ -14,6 +14,8 @@ namespace HoverRacer.EditorTools
         public struct Materials { public Material neon, neon2, body; }
 
         const float KeepClearAroundLapLine = 30f; // metres without scenery before/after the start gate
+        const float MaxSpireTipOffset = 8f;      // metres a crystal tip may lean away from its base
+        const float CrystalRoadMargin = 8f;      // metres between a crystal and the road edge (bikes hover above the road too)
 
         public static void Build(TrackGenerator track, TrackTheme theme, Material groundMat, Materials mats)
         {
@@ -143,13 +145,20 @@ namespace HoverRacer.EditorTools
                     float h = (f.position.y - groundY) * (0.6f + (float)rng.NextDouble() * 0.9f) + 6f;
                     float w = 2f + (float)rng.NextDouble() * 2.5f;
                     Vector3 pos = c + new Vector3((float)rng.NextDouble() * 10f - 5f, 0f, (float)rng.NextDouble() * 10f - 5f);
-                    Quaternion rot = Quaternion.Euler((float)rng.NextDouble() * 24f - 12f, (float)rng.NextDouble() * 90f, (float)rng.NextDouble() * 24f - 12f);
+                    // Tall spires lean less, so their tips stay within a few metres of their base
+                    float maxTilt = Mathf.Min(12f, Mathf.Rad2Deg * Mathf.Atan2(MaxSpireTipOffset, h));
+                    Quaternion rot = Quaternion.Euler(((float)rng.NextDouble() * 2f - 1f) * maxTilt, (float)rng.NextDouble() * 90f,
+                        ((float)rng.NextDouble() * 2f - 1f) * maxTilt);
+                    // Every spire is checked along its whole length (tip included) against the road it is closest to
+                    Vector3 tip = pos + rot * (Vector3.up * (h + w * 0.6f));
+                    if (!SegmentClearOfRoad(track, pos, tip, w * 0.75f + CrystalRoadMargin)) continue;
                     // A cube turned 45° reads as a sharp crystal; the tip is a smaller turned cube on top
                     Prop(PrimitiveType.Cube, cluster, "Spire", pos + rot * (Vector3.up * h * 0.5f), rot * Quaternion.Euler(0f, 45f, 0f),
                         new Vector3(w, h, w), k == 0 ? mats.neon2 : mats.neon);
                     Prop(PrimitiveType.Cube, cluster, "Tip", pos + rot * (Vector3.up * h), rot * Quaternion.Euler(45f, 45f, 0f),
                         Vector3.one * w * 0.7f, k == 0 ? mats.neon2 : mats.neon);
                 }
+                if (cluster.childCount == 0) Object.DestroyImmediate(cluster.gameObject);
             }
         }
 
@@ -504,12 +513,21 @@ namespace HoverRacer.EditorTools
         /// than <paramref name="clearance"/> metres to any part of the road.
         /// </summary>
         static bool ClearOfTrack(TrackGenerator track, Vector3 bottom, float height, float clearance)
+            => SegmentClearOfRoad(track, bottom, bottom + Vector3.up * height, clearance);
+
+        /// <summary>
+        /// True when every point of the line a-b keeps <paramref name="clearance"/> metres from the edge of the road nearest to it.
+        /// Uses the real road width there (wide tubes and landings included), sampled every 4 m along the line.
+        /// </summary>
+        static bool SegmentClearOfRoad(TrackGenerator track, Vector3 a, Vector3 b, float clearance)
         {
-            const int samples = 10;
+            int samples = Mathf.Max(2, Mathf.CeilToInt(Vector3.Distance(a, b) / 4f));
             for (int i = 0; i <= samples; i++)
             {
-                track.GetNearestT(bottom + Vector3.up * (height * i / samples), out float distance);
-                if (distance < clearance + 6f) return false; // + about half the road width
+                Vector3 p = Vector3.Lerp(a, b, i / (float)samples);
+                float t = track.GetNearestT(p, out float distance);
+                float halfWidth = track.GetWorldFrame(t).width * 0.5f;
+                if (distance < halfWidth + clearance) return false;
             }
             return true;
         }
