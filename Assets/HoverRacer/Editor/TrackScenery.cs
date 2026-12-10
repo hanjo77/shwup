@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,9 +16,10 @@ namespace HoverRacer.EditorTools
 
         const float KeepClearAroundLapLine = 30f; // metres without scenery before/after the start gate
         const float MaxSpireTipOffset = 8f;      // metres a crystal tip may lean away from its base
-        const float CrystalRoadMargin = 8f;
+        const float CrystalRoadMargin = 8f;      // metres between a crystal and the road edge (bikes hover above the road too)
         const float RoofRoadMargin = 6f;         // metres around the road where a roof must stay under it
-        const float OwnRoadStretch = 40f;        // metres of road (either way) that count as a building's own road      // metres between a crystal and the road edge (bikes hover above the road too)
+        const float CliffRoadMargin = 4f;        // metres around the road where a canyon cliff must stay under it
+        const float OwnRoadStretch = 40f;        // metres of road (either way) that count as a building's own road
 
         public static void Build(TrackGenerator track, TrackTheme theme, Material groundMat, Materials mats)
         {
@@ -510,9 +512,41 @@ namespace HoverRacer.EditorTools
             float h = top - groundY;
             if (h < 4f) return;
             Quaternion rot = Quaternion.LookRotation(Flat(f.forward));
+            float footprint = f.width + 90f;
+            top = Mathf.Min(top, LowestRoadOver(track, new Vector3(f.position.x, 0f, f.position.z), rot, footprint, depth, CliffRoadMargin));
+            h = top - groundY;
+            if (h < 4f) return;
             var centre = new Vector3(f.position.x, groundY + h * 0.5f, f.position.z);
-            Transform cliff = Prop(PrimitiveType.Cube, root, name, centre, rot, new Vector3(f.width + 90f, h, depth), mats.body);
+            Transform cliff = Prop(PrimitiveType.Cube, root, name, centre, rot, new Vector3(footprint, h, depth), mats.body);
             Prop(PrimitiveType.Cube, cliff.parent, name + " Rim", centre + Vector3.up * (h * 0.5f), rot, new Vector3(f.width + 90.5f, 0.5f, depth + 0.5f), mats.neon2);
+        }
+
+        /// <summary>
+        /// Lowest underside of the road anywhere above a box footprint (centre, rotation, size across x / along z,
+        /// grown by <paramref name="margin"/>), minus a little air. Walks the whole road, so curves, banks and other
+        /// passes of the track are all seen. Gaps have no road and are skipped.
+        /// </summary>
+        static float LowestRoadOver(TrackGenerator track, Vector3 centre, Quaternion rot, float sizeX, float sizeZ, float margin)
+        {
+            float length = Mathf.Max(1f, track.Length);
+            List<Vector2> gaps = track.GetGapRanges();
+            Quaternion inv = Quaternion.Inverse(rot);
+            float lowest = float.PositiveInfinity;
+            int samples = Mathf.CeilToInt(length / 2f);
+            for (int i = 0; i < samples; i++)
+            {
+                float t = i / (float)samples;
+                bool inGap = false;
+                foreach (Vector2 g in gaps) inGap |= t > g.x && t < g.y;
+                if (inGap) continue;
+                TrackFrame f = track.GetWorldFrame(t);
+                Vector3 local = inv * new Vector3(f.position.x - centre.x, 0f, f.position.z - centre.z);
+                float reach = f.width * 0.5f + margin;
+                if (Mathf.Abs(local.x) > sizeX * 0.5f + reach || Mathf.Abs(local.z) > sizeZ * 0.5f + reach) continue;
+                float underside = f.position.y - Mathf.Abs(f.right.y) * f.width * 0.5f - 1.5f;
+                lowest = Mathf.Min(lowest, underside);
+            }
+            return lowest;
         }
 
         /// <summary>
