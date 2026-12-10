@@ -60,6 +60,10 @@ namespace HoverRacer
         [Range(0.5f, 10f)] public float introFlight = 3.5f;
         [Tooltip("Start height: 1 = the whole track just fits into the picture, more = higher")]
         [Range(0.5f, 3f)] public float introHeight = 1.2f;
+        [Tooltip("Seconds the track name stays fully visible (the race HUD is hidden until it fades out)")]
+        [Range(0f, 15f)] public float introTitleTime = 5f;
+        [Tooltip("Seconds of the title fade-in, and of the cross-fade from the title to the race HUD")]
+        [Range(0.1f, 3f)] public float introTitleFade = 0.8f;
 
         [Header("After the finish")]
         [Tooltip("Every bike slows down by this much (m/s², on top of its drag) after its last lap until it stands still. " +
@@ -280,7 +284,8 @@ namespace HoverRacer
             string subtitle = League != null ? League.DisplayName.ToUpperInvariant() : "";
             Color subtitleColor = League != null ? League.color : Color.white;
             intro = IntroFlyover.Play(cam, bounds, bike.transform.forward, title, subtitle, subtitleColor,
-                                      introHold, introFlight, introHeight);
+                                      introHold, introFlight, introHeight, introTitleTime, introTitleFade,
+                                      FindObjectsByType<BikeHUD>(FindObjectsInactive.Include, FindObjectsSortMode.None));
         }
 
         /// <summary>The camera the player looks through: in the rider's head, or the chase camera on phones.</summary>

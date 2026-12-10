@@ -30,9 +30,14 @@ namespace HoverRacer
 
         CanvasGroup titleGroup;
         GameObject titleCanvas;
+        float titleSeconds, titleFade;
+        BikeHUD[] huds = new BikeHUD[0];
 
-        /// <summary>Seconds still to go (0 when done).</summary>
-        public float Remaining => Mathf.Max(0f, holdSeconds + flightSeconds - elapsed);
+        /// <summary>When the title starts to fade out and the race HUD to fade in (s after the start).</summary>
+        float CrossFadeStart => titleFade + titleSeconds;
+
+        /// <summary>Seconds still to go (0 when done): the flight and the title cross-fade must both be over.</summary>
+        public float Remaining => Mathf.Max(0f, Mathf.Max(holdSeconds + flightSeconds, CrossFadeStart + titleFade) - elapsed);
 
         /// <summary>
         /// Starts the flyover for <paramref name="camera"/>: a moment of overview above <paramref name="trackBounds"/>
@@ -40,7 +45,8 @@ namespace HoverRacer
         /// bike's forward direction, so the overview is already turned the way the race starts.
         /// </summary>
         public static IntroFlyover Play(Camera camera, Bounds trackBounds, Vector3 heading, string title, string subtitle,
-                                        Color subtitleColor, float hold, float flight, float heightFactor)
+                                        Color subtitleColor, float hold, float flight, float heightFactor,
+                                        float titleTime, float fadeTime, BikeHUD[] hudsToHide)
         {
             if (camera == null) return null;
             var go = new GameObject("Intro Flyover");
@@ -48,6 +54,10 @@ namespace HoverRacer
             intro.cam = camera;
             intro.holdSeconds = Mathf.Max(0f, hold);
             intro.flightSeconds = Mathf.Max(0.1f, flight);
+            intro.titleSeconds = Mathf.Max(0f, titleTime);
+            intro.titleFade = Mathf.Max(0.05f, fadeTime);
+            intro.huds = hudsToHide ?? new BikeHUD[0];
+            foreach (BikeHUD hud in intro.huds) if (hud != null) hud.Visibility = 0f;
             intro.PlaceTop(trackBounds, heading, heightFactor);
             intro.BuildTitle(title, subtitle, subtitleColor);
             return intro;
@@ -92,19 +102,17 @@ namespace HoverRacer
         void OnDestroy()
         {
             if (titleCanvas != null) Destroy(titleCanvas);
+            foreach (BikeHUD hud in huds) if (hud != null) hud.Visibility = 1f; // also when skipped
         }
 
         void Update()
         {
             elapsed += Time.deltaTime;
-            if (titleGroup != null)
-            {
-                // Fade in quickly, stay during the overview, fade out over the last part of the flight
-                float total = holdSeconds + flightSeconds;
-                float fadeIn = Mathf.Clamp01(elapsed / 0.4f);
-                float fadeOut = Mathf.Clamp01((total - elapsed) / Mathf.Min(0.8f, flightSeconds * 0.4f));
-                titleGroup.alpha = Mathf.Min(fadeIn, fadeOut);
-            }
+            // Title fades in, stays for titleSeconds, then fades out while the race HUD fades in
+            float fadeIn = Mathf.Clamp01(elapsed / titleFade);
+            float cross = Mathf.Clamp01((elapsed - CrossFadeStart) / titleFade);
+            if (titleGroup != null) titleGroup.alpha = Mathf.Min(fadeIn, 1f - cross);
+            foreach (BikeHUD hud in huds) if (hud != null) hud.Visibility = cross;
             if (Remaining <= 0f) Destroy(gameObject);
         }
 
