@@ -50,6 +50,17 @@ namespace HoverRacer
         [Tooltip("Seconds \"Go\" stays on the HUD after the release")]
         [Range(0f, 3f)] public float countdownGoShown = 1f;
 
+        [Header("Intro flyover (desktop and phones only, never in VR)")]
+        [Tooltip("Before the countdown the view starts high above the track and flies down behind the bike (chase view) " +
+                 "or into the cockpit, while the track name is shown. Never in VR (no forced camera motion)")]
+        public bool introFlyover = true;
+        [Tooltip("Seconds the overview of the whole track is shown before the flight starts")]
+        [Range(0f, 5f)] public float introHold = 1.2f;
+        [Tooltip("Seconds of the flight down to the bike")]
+        [Range(0.5f, 10f)] public float introFlight = 3.5f;
+        [Tooltip("Start height: 1 = the whole track just fits into the picture, more = higher")]
+        [Range(0.5f, 3f)] public float introHeight = 1.2f;
+
         [Header("After the finish")]
         [Tooltip("Every bike slows down by this much (m/s², on top of its drag) after its last lap until it stands still. " +
                  "Gentle values (2-4) are easiest on the stomach in VR. 0 = bikes only roll out")]
@@ -243,10 +254,43 @@ namespace HoverRacer
         void BeginCountdown()
         {
             countdown = new RaceCountdown(countdownLeadIn, countdownStep, countdownGoShown);
+            StartIntroFlyover();
             CountdownVoice.Preload();
             HoldBikes(true);
             MusicPlayer.DuckTarget = SoundProfile.Active.effects.countdownMusicVolume; // music steps back for the calls
             EngineAudio.DuckTarget = 1f;
+        }
+
+        IntroFlyover intro;
+
+        /// <summary>Desktop and phones: flight from high above the track down to the player's camera, with the track name.</summary>
+        void StartIntroFlyover()
+        {
+            if (!introFlyover || TestDriveMode.Active || track == null || bike == null) return;
+            if (UnityEngine.XR.XRSettings.isDeviceActive && !FlatMode.IsActive) return; // VR: never move the camera
+            Camera cam = PlayerCamera();
+            if (cam == null) return;
+
+            var renderers = track.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return;
+            Bounds bounds = renderers[0].bounds;
+            foreach (Renderer r in renderers) bounds.Encapsulate(r.bounds);
+
+            string title = trackDefinition != null ? trackDefinition.DisplayName.ToUpperInvariant() : "";
+            string subtitle = League != null ? League.DisplayName.ToUpperInvariant() : "";
+            Color subtitleColor = League != null ? League.color : Color.white;
+            intro = IntroFlyover.Play(cam, bounds, bike.transform.forward, title, subtitle, subtitleColor,
+                                      introHold, introFlight, introHeight);
+        }
+
+        /// <summary>The camera the player looks through: in the rider's head, or the chase camera on phones.</summary>
+        Camera PlayerCamera()
+        {
+            if (input != null && input.head != null && input.head.TryGetComponent(out Camera headCam)) return headCam;
+            var chase = FindFirstObjectByType<FlatChaseCamera>();
+            if (chase != null && chase.TryGetComponent(out Camera chaseCam)) return chaseCam;
+            Camera inBike = bike.GetComponentInChildren<Camera>();
+            return inBike != null ? inBike : Camera.main;
         }
 
         /// <summary>
@@ -471,13 +515,14 @@ namespace HoverRacer
         {
             if (track == null || bike == null) return;
 
-            if (countdown != null) UpdateCountdown();
+            if (countdown != null && intro == null) UpdateCountdown(); // the countdown waits for the intro flyover
             bool waiting = HeldAtStart; // the clock starts at "Go"
             if (!waiting) CurrentLapTime += Time.deltaTime;
             if (!Finished && !waiting) RaceTime += Time.deltaTime;
 
             // Always read "confirm", so an old press from the race can't restart instantly after the finish
             bool confirm = input != null && input.ConsumeConfirmRequest();
+            if (intro != null && confirm) intro.Skip(); // A / Enter skips the intro
             bool back = input != null && input.ConsumeBackRequest(); // read during the race too, so old presses don't count
             if (Finished && Time.time > finishedAt + restartLockTime)
             {
@@ -565,6 +610,12 @@ namespace HoverRacer
             UnlockResult unlock = LeagueProgress.RecordFinish(League, trackDefinition, Position, RaceTime, BestLapTime);
             // After RecordFinish: this race may just have opened the next one
             HasNextRace = !TestDriveMode.Active && NextRaceScene() != null;
+            // Trophy: the menu will open on the next race, whichever way the player goes back to it
+            // ("Race again" and "Next track" drop this again)
+            RaceSelection.ClearPending();
+            if (!TestDriveMode.Active && Position >= 1 && Position <= TrophyProfile.Current.maxPlace &&
+                LeagueProgress.TryGetNextRace(League, trackDefinition, out int nextLeague, out int nextTrack))
+                RaceSelection.SetPending(nextLeague, nextTrack);
             if (resultScreen != null) resultScreen.showNext = HasNextRace;
             if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime, unlock);
             EnableMenuPointers();
@@ -606,16 +657,17 @@ namespace HoverRacer
         }
 
         /// <summary>Same track again (result screen "Race again", A / Enter).</summary>
-        public void RestartRace() => SceneManager.LoadScene(gameObject.scene.name);
+        public void RestartRace()
+        {
+            RaceSelection.ClearPending(); // same league and track again
+            SceneManager.LoadScene(gameObject.scene.name);
+        }
 
         /// <summary>Back to the menu, straight onto the league and track selection (result screen "Track selection", B / Esc).</summary>
         public void GoToTrackSelect()
         {
             if (!Application.CanStreamedLevelBeLoaded(menuScene)) return;
-            // Won a trophy: the selection opens on the next race (next track, or the next league's first track).
-            // Done here and not at the finish, so "Race again" keeps this league and track.
-            if (Finished && Position >= 1 && Position <= TrophyProfile.Current.maxPlace)
-                LeagueProgress.SelectNextRace(League, trackDefinition);
+            // After a trophy the menu applies the next race itself (RaceSelection.ApplyPending)
             MainMenu.OpenTrackSelectOnLoad = true;
             SceneManager.LoadScene(menuScene);
         }
@@ -637,6 +689,7 @@ namespace HoverRacer
         {
             string scene = NextRaceScene();
             if (scene == null || !LeagueProgress.SelectNextRace(League, trackDefinition)) return;
+            RaceSelection.ClearPending();
             SceneManager.LoadScene(scene);
         }
 

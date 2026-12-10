@@ -34,6 +34,7 @@ Assets/HoverRacer/
                     StartFinishGate (setzt ein Tor-Modell auf die Rundenlinie t = 0 und legt eine Karolinie über die Fahrbahn),
                     ToriiRow (Reihe einfacher Neon-Torii über der Strecke, Fushimi-Inari-Stil, ersetzt die Pylonen)
   Scripts/Race/     RaceManager (Startaufstellung vor der Rundenlinie, Start-Countdown "Achtung – Fertig – Los" (RaceCountdown, testbar; Bikes warten per BikeControls.HeldAtStart bis "Los", Rennuhr startet dann), Runden, Zeiten, Platzierung, Respawn, Events LapStarted/LapCompleted; nach der letzten Runde: Ehrenrunde des Siegers, dann sanft anhalten), LapTracker (Rundenzählung + Platzierung, testbar),
+                    IntroFlyover (nur Desktop/Handy, nie VR: vor dem Countdown Flug von hoch über der Strecke zur Spielerkamera mit Streckennamen; verschiebt die Kamera nur während des Renderns, Werte im RaceManager "Intro flyover"),
                     GhostRace (nimmt jede Runde auf, zeigt die beste Runde als durchsichtiges Bike), GhostData (Aufnahme + Binärformat, testbar),
                     GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts),
                     TestDriveMode (Probefahrt aus Optionen > Steuerung: Starter-Szene ohne Gegner, Pads, Energie, Extras, Countdown und Ziel; zurück ins Menü auf den Steuerung-Tab),
@@ -41,7 +42,7 @@ Assets/HoverRacer/
   Scripts/AI/       AIDriver (KI-Gegner: folgt dem Spline, bremst vor Kurven, weicht aus), AIDriverMath (testbare Fahrmathematik)
   Scripts/UI/       BikeHUD (Renn-HUD in BikeHUD.Screen.cs, Countdown-Anzeige in BikeHUD.Countdown.cs: Desktop/Quest nach hud.png – Desktop als Overlay, VR als Tafel fest vor dem Bike; Handy eigenes Layout um die Knöpfe, hoch und quer; Balken rot→grün hinter Tempo/Energie; HUD-Symbole in Resources/ItemIcons, Zeichen-Skript Tools/Icons/HudSymbols),
                     GameFont (die eine Schrift des Spiels: Resources/Fonts/Anton-Regular, ersetzt beim Laden die Unity-Standardschrift in allen Szenen)
-                    RaceResultScreen (Bravo/Pfui-Tafel nach dem Ziel, zur Laufzeit gebaut: Freischalt-Zeile, Knöpfe NOCHMAL/STRECKENWAHL, A/B bzw. Enter/Esc),
+                    RaceResultScreen (Bravo/Pfui-Tafel nach dem Ziel, zur Laufzeit gebaut: Freischalt-Zeile, Knöpfe NOCHMAL/STRECKENWAHL/NÄCHSTE STRECKE (nur wenn das nächste Rennen offen ist; nach einem Pokal öffnet das Menü auf dem nächsten Rennen, RaceSelection.SetPending/ApplyPending), A/B bzw. Enter/Esc),
                     ResultTrophy + TrophyMesh (drehender 3D-Pokal Gold/Silber/Bronze, Mesh im Code gedrechselt; alle Werte in TrophyProfile = Resources/TrophyProfile, Menü "HoverRacer/Trophy Profile", wirken live),
                     DrawOnTop (nur ohne Headset: Ergebnis-Tafel + Pokal auf Layer 31 "Draw On Top", eine URP-Overlay-Kamera unter der Hauptkamera zeichnet sie über die Welt – Banden schneiden nicht mehr hinein)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, Quest/Android + iOS), CadenceBle (Plattform-Plugin dahinter), CadenceMath (CSC-Paket → U/min)
