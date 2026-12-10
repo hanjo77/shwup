@@ -15,7 +15,9 @@ namespace HoverRacer.EditorTools
 
         const float KeepClearAroundLapLine = 30f; // metres without scenery before/after the start gate
         const float MaxSpireTipOffset = 8f;      // metres a crystal tip may lean away from its base
-        const float CrystalRoadMargin = 8f;      // metres between a crystal and the road edge (bikes hover above the road too)
+        const float CrystalRoadMargin = 8f;
+        const float RoofRoadMargin = 6f;         // metres around the road where a roof must stay under it
+        const float OwnRoadStretch = 40f;        // metres of road (either way) that count as a building's own road      // metres between a crystal and the road edge (bikes hover above the road too)
 
         public static void Build(TrackGenerator track, TrackTheme theme, Material groundMat, Materials mats)
         {
@@ -412,30 +414,63 @@ namespace HoverRacer.EditorTools
                 float half = depth * 0.5f / length;
                 if (track.IsGap(t) || track.IsGap(Mathf.Repeat(t - half, 1f)) || track.IsGap(Mathf.Repeat(t + half, 1f))) continue;
                 if (!TryFrame(track, t, 30f, out TrackFrame f)) continue;
-                Building(root, $"Building {i}", track, f, groundY, depth, mats, rng);
+                Building(root, $"Building {i}", track, t, f, groundY, depth, mats, rng);
             }
 
             // One building ending exactly at every lip and one starting exactly at every landing
             foreach (Vector2 gap in track.GetGapRanges())
             {
                 float back = 10f / length;
-                if (TryFrame(track, Mathf.Repeat(gap.x - back, 1f), 30f, out TrackFrame lip))
-                    Building(root, "Building Lip", track, lip, groundY, 20f, mats, rng);
-                if (TryFrame(track, Mathf.Repeat(gap.y + back, 1f), 30f, out TrackFrame landing))
-                    Building(root, "Building Landing", track, landing, groundY, 20f, mats, rng);
+                float tLip = Mathf.Repeat(gap.x - back, 1f), tLanding = Mathf.Repeat(gap.y + back, 1f);
+                if (TryFrame(track, tLip, 30f, out TrackFrame lip))
+                    Building(root, "Building Lip", track, tLip, lip, groundY, 20f, mats, rng);
+                if (TryFrame(track, tLanding, 30f, out TrackFrame landing))
+                    Building(root, "Building Landing", track, tLanding, landing, groundY, 20f, mats, rng);
             }
         }
 
-        static void Building(Transform root, string name, TrackGenerator track, TrackFrame f, float groundY, float depth, Materials mats, System.Random rng)
+        static void Building(Transform root, string name, TrackGenerator track, float t, TrackFrame f, float groundY, float depth, Materials mats, System.Random rng)
         {
             // Roof just under the lowest edge of the (banked, sloped) road
             float edgeDrop = Mathf.Abs(f.right.y) * f.width * 0.5f;
             float slopeDrop = Mathf.Abs(f.forward.y) * depth * 0.5f;
             float top = f.position.y - edgeDrop - slopeDrop - 0.8f;
+            float width = f.width + 4f;
+            Quaternion rot = Quaternion.LookRotation(Flat(f.forward));
+            Vector3 basePos = new Vector3(f.position.x, groundY, f.position.z);
+            if (!FitRoofUnderRoad(track, t, basePos, rot, width, depth, ref top)) return;
             float h = top - groundY;
             if (h < 4f) return;
-            Vector3 basePos = new Vector3(f.position.x, groundY, f.position.z);
-            Tower(root, name, basePos, f.width + 4f, depth, h, Quaternion.LookRotation(Flat(f.forward)), mats, rng);
+            Tower(root, name, basePos, width, depth, h, rot, mats, rng);
+        }
+
+        /// <summary>
+        /// Checks points all over the roof: where the building's own stretch of road curves or dips, the roof is lowered
+        /// to stay under it; if another pass of the road is near the roof, the building is dropped (returns false).
+        /// </summary>
+        static bool FitRoofUnderRoad(TrackGenerator track, float t, Vector3 basePos, Quaternion rot, float width, float depth, ref float top)
+        {
+            float length = Mathf.Max(1f, track.Length);
+            for (int ix = -2; ix <= 2; ix++)
+            for (int iz = -2; iz <= 2; iz++)
+            {
+                Vector3 p = basePos + rot * new Vector3(ix * width * 0.25f, 0f, iz * depth * 0.25f);
+                p.y = top;
+                float tn = track.GetNearestT(p, out _);
+                TrackFrame n = track.GetWorldFrame(tn);
+                float along = Mathf.Abs(Mathf.Repeat(tn - t + 0.5f, 1f) - 0.5f) * length;
+                float halfWidth = n.width * 0.5f;
+                Vector3 flat = p - n.position; flat.y = 0f;
+                bool besideRoad = flat.magnitude < halfWidth + RoofRoadMargin;
+                if (along <= OwnRoadStretch)
+                {
+                    // Own road: keep the roof below its lowest edge here
+                    if (besideRoad) top = Mathf.Min(top, n.position.y - Mathf.Abs(n.right.y) * halfWidth - 0.8f);
+                }
+                else if (besideRoad && p.y > n.position.y - 12f)
+                    return false; // another pass of the road runs through the building or less than 12 m over its roof
+            }
+            return true;
         }
 
         /// <summary>Rock needles beside the road and cliffs under every lip and landing, so each gap reads as a canyon (Canyon Leap).</summary>
