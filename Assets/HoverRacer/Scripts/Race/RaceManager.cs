@@ -608,6 +608,10 @@ namespace HoverRacer
         public void GoToTrackSelect()
         {
             if (!Application.CanStreamedLevelBeLoaded(menuScene)) return;
+            // Won a trophy: the selection opens on the next race (next track, or the next league's first track).
+            // Done here and not at the finish, so "Race again" keeps this league and track.
+            if (Finished && Position >= 1 && Position <= TrophyProfile.Current.maxPlace)
+                LeagueProgress.SelectNextRace(League, trackDefinition);
             MainMenu.OpenTrackSelectOnLoad = true;
             SceneManager.LoadScene(menuScene);
         }
