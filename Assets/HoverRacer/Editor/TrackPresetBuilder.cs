@@ -80,6 +80,43 @@ namespace HoverRacer.EditorTools
             Debug.Log($"[HoverRacer] Scenery of {preset.displayName} rebuilt along the current spline. Save the scene to keep it.");
         }
 
+        /// <summary>
+        /// Same as "Rebuild Scenery of Open Track", for every preset scene in one go, plus the menu model (track layout)
+        /// and the track JSON. Use it after the splines of several preset tracks changed outside the editor.
+        /// </summary>
+        [MenuItem(Menu + "Rebuild Scenery of All Preset Tracks", priority = 83)]
+        static void RebuildAllSceneryMenu()
+        {
+            if (!EditorUtility.DisplayDialog("New Tracks",
+                    "Rebuilds the scenery (palms, crystals, rings, torii) of every preset track along its current spline, " +
+                    "bakes the menu track models and saves each scene. Materials and skies are kept.", "Rebuild all", "Cancel")) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            string current = EditorSceneManager.GetActiveScene().path;
+            ContentCatalog catalog = ContentTools.GetOrCreateCatalog();
+            int done = 0;
+            foreach (TrackPreset preset in TrackPresets.All)
+            {
+                string path = ScenePathOf(preset);
+                if (!File.Exists(path)) continue;
+                Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                var track = Object.FindFirstObjectByType<TrackGenerator>();
+                if (track == null) continue;
+                EditorUtility.DisplayProgressBar("New Tracks", preset.displayName, (float)done / TrackPresets.All.Length);
+                track.Rebuild();
+                ApplyLook(preset, track);
+                TrackDefinition def = catalog.FindTrackByScene(preset.sceneName);
+                if (def != null && TrackModelBaker.Bake(def, track)) EditorUtility.SetDirty(def);
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                TrackJsonTools.Export(preset.sceneName);
+                done++;
+            }
+            EditorUtility.ClearProgressBar();
+            AssetDatabase.SaveAssets();
+            if (!string.IsNullOrEmpty(current) && File.Exists(current)) EditorSceneManager.OpenScene(current, OpenSceneMode.Single);
+            Debug.Log($"[HoverRacer] Scenery and menu model of {done} preset track(s) rebuilt and saved.");
+        }
+
         [MenuItem(Menu + "Fix Twisted Road of Open Track", priority = 82)]
         static void FixTwistMenu()
         {
