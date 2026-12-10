@@ -50,21 +50,6 @@ namespace HoverRacer
         [Tooltip("Seconds \"Go\" stays on the HUD after the release")]
         [Range(0f, 3f)] public float countdownGoShown = 1f;
 
-        [Header("Intro flyover (desktop and phones only, never in VR)")]
-        [Tooltip("Before the countdown the view starts high above the track and flies down behind the bike (chase view) " +
-                 "or into the cockpit, while the track name is shown. Never in VR (no forced camera motion)")]
-        public bool introFlyover = true;
-        [Tooltip("Seconds the overview of the whole track is shown before the flight starts")]
-        [Range(0f, 5f)] public float introHold = 1.2f;
-        [Tooltip("Seconds of the flight down to the bike")]
-        [Range(0.5f, 10f)] public float introFlight = 3.5f;
-        [Tooltip("Start height: 1 = the whole track just fits into the picture, more = higher")]
-        [Range(0.5f, 3f)] public float introHeight = 1.2f;
-        [Tooltip("Seconds the track name stays fully visible (the race HUD is hidden until it fades out)")]
-        [Range(0f, 15f)] public float introTitleTime = 5f;
-        [Tooltip("Seconds of the title fade-in, and of the cross-fade from the title to the race HUD")]
-        [Range(0.1f, 3f)] public float introTitleFade = 0.8f;
-
         [Header("After the finish")]
         [Tooltip("Every bike slows down by this much (m/s², on top of its drag) after its last lap until it stands still. " +
                  "Gentle values (2-4) are easiest on the stomach in VR. 0 = bikes only roll out")]
@@ -270,7 +255,8 @@ namespace HoverRacer
         /// <summary>Desktop and phones: flight from high above the track down to the player's camera, with the track name.</summary>
         void StartIntroFlyover()
         {
-            if (!introFlyover || TestDriveMode.Active || track == null || bike == null) return;
+            IntroProfile profile = IntroProfile.For(trackDefinition); // central values, or the track's own
+            if (!profile.flyover || TestDriveMode.Active || track == null || bike == null) return;
             if (UnityEngine.XR.XRSettings.isDeviceActive && !FlatMode.IsActive) return; // VR: never move the camera
             Camera cam = PlayerCamera();
             if (cam == null) return;
@@ -283,8 +269,7 @@ namespace HoverRacer
             string title = trackDefinition != null ? trackDefinition.DisplayName.ToUpperInvariant() : "";
             string subtitle = League != null ? League.DisplayName.ToUpperInvariant() : "";
             Color subtitleColor = League != null ? League.color : Color.white;
-            intro = IntroFlyover.Play(cam, bounds, bike.transform.forward, title, subtitle, subtitleColor,
-                                      introHold, introFlight, introHeight, introTitleTime, introTitleFade,
+            intro = IntroFlyover.Play(cam, bounds, bike.transform.forward, title, subtitle, subtitleColor, profile,
                                       FindObjectsByType<BikeHUD>(FindObjectsInactive.Include, FindObjectsSortMode.None));
         }
 

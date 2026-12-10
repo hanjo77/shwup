@@ -34,7 +34,7 @@ Assets/HoverRacer/
                     StartFinishGate (setzt ein Tor-Modell auf die Rundenlinie t = 0 und legt eine Karolinie über die Fahrbahn),
                     ToriiRow (Reihe einfacher Neon-Torii über der Strecke, Fushimi-Inari-Stil, ersetzt die Pylonen)
   Scripts/Race/     RaceManager (Startaufstellung vor der Rundenlinie, Start-Countdown "Achtung – Fertig – Los" (RaceCountdown, testbar; Bikes warten per BikeControls.HeldAtStart bis "Los", Rennuhr startet dann), Runden, Zeiten, Platzierung, Respawn, Events LapStarted/LapCompleted; nach der letzten Runde: Ehrenrunde des Siegers, dann sanft anhalten), LapTracker (Rundenzählung + Platzierung, testbar),
-                    IntroFlyover (nur Desktop/Handy, nie VR: vor dem Countdown Flug von hoch über der Strecke zur Spielerkamera mit Streckennamen; verschiebt die Kamera nur während des Renderns, Werte im RaceManager "Intro flyover"),
+                    IntroFlyover (nur Desktop/Handy, nie VR: vor dem Countdown Flug von hoch über der Strecke zur Spielerkamera mit Streckennamen; verschiebt die Kamera nur während des Renderns, Werte zentral in IntroProfile = Resources/IntroProfile, Menü "HoverRacer/Intro Profile"; pro Strecke übersteuerbar per TrackDefinition.introOverride, Menü "HoverRacer/Intro Profile Override for Open Track"),
                     GhostRace (nimmt jede Runde auf, zeigt die beste Runde als durchsichtiges Bike), GhostData (Aufnahme + Binärformat, testbar),
                     GhostStore (Ghost pro Strecke in persistentDataPath/Ghosts),
                     TestDriveMode (Probefahrt aus Optionen > Steuerung: Starter-Szene ohne Gegner, Pads, Energie, Extras, Countdown und Ziel; zurück ins Menü auf den Steuerung-Tab),

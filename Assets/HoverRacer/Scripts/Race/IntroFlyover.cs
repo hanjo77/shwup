@@ -45,20 +45,19 @@ namespace HoverRacer
         /// bike's forward direction, so the overview is already turned the way the race starts.
         /// </summary>
         public static IntroFlyover Play(Camera camera, Bounds trackBounds, Vector3 heading, string title, string subtitle,
-                                        Color subtitleColor, float hold, float flight, float heightFactor,
-                                        float titleTime, float fadeTime, BikeHUD[] hudsToHide)
+                                        Color subtitleColor, IntroProfile profile, BikeHUD[] hudsToHide)
         {
             if (camera == null) return null;
             var go = new GameObject("Intro Flyover");
             var intro = go.AddComponent<IntroFlyover>();
             intro.cam = camera;
-            intro.holdSeconds = Mathf.Max(0f, hold);
-            intro.flightSeconds = Mathf.Max(0.1f, flight);
-            intro.titleSeconds = Mathf.Max(0f, titleTime);
-            intro.titleFade = Mathf.Max(0.05f, fadeTime);
+            intro.holdSeconds = Mathf.Max(0f, profile.hold);
+            intro.flightSeconds = Mathf.Max(0.1f, profile.flight);
+            intro.titleSeconds = Mathf.Max(0f, profile.titleTime);
+            intro.titleFade = Mathf.Max(0.05f, profile.titleFade);
             intro.huds = hudsToHide ?? new BikeHUD[0];
             foreach (BikeHUD hud in intro.huds) if (hud != null) hud.Visibility = 0f;
-            intro.PlaceTop(trackBounds, heading, heightFactor);
+            intro.PlaceTop(trackBounds, heading, profile.height, profile.backShare);
             intro.BuildTitle(title, subtitle, subtitleColor);
             return intro;
         }
@@ -66,8 +65,11 @@ namespace HoverRacer
         /// <summary>Ends the flyover at once (the camera is back in its own pose on the next frame).</summary>
         public void Skip() => Destroy(gameObject);
 
-        /// <summary>Overview pose: above the track centre, high enough that the whole track fits, looking straight down.</summary>
-        void PlaceTop(Bounds bounds, Vector3 heading, float heightFactor)
+        /// <summary>
+        /// Overview pose: high enough that the whole track fits, <paramref name="backShare"/> of the track's size behind
+        /// its centre (against the race direction), looking at the centre (straight down when backShare is 0).
+        /// </summary>
+        void PlaceTop(Bounds bounds, Vector3 heading, float heightFactor, float backShare)
         {
             Vector3 up = Vector3.up;
             Vector3 forward = Vector3.ProjectOnPlane(heading, up);
@@ -79,11 +81,17 @@ namespace HoverRacer
             float halfH = Mathf.Atan(Mathf.Tan(halfV) * Mathf.Max(0.1f, cam.aspect));
             float half = Mathf.Min(halfV, halfH);
             float radius = Mathf.Max(bounds.extents.x, bounds.extents.z, 20f);
-            float height = Mathf.Clamp(radius / Mathf.Tan(half) * Mathf.Max(0.5f, heightFactor), 60f, 5000f);
+            float height = Mathf.Clamp(radius / Mathf.Tan(half) * Mathf.Max(0.3f, heightFactor), 60f, 5000f);
 
-            topPosition = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z) + up * height;
-            topRotation = Quaternion.LookRotation(-up, forward); // top of the picture = the way the race starts
-            topFarClip = height + bounds.size.magnitude;
+            Vector3 centre = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
+            Vector3 back = -forward * (radius * Mathf.Max(0f, backShare));
+            topPosition = centre + up * height + back;
+            Vector3 view = new Vector3(bounds.center.x, bounds.center.y, bounds.center.z) - topPosition;
+            // Top of the picture = the way the race starts
+            topRotation = backShare > 0.01f && view.sqrMagnitude > 1e-4f
+                ? Quaternion.LookRotation(view, up)
+                : Quaternion.LookRotation(-up, forward);
+            topFarClip = (centre - topPosition).magnitude + bounds.size.magnitude;
         }
 
         void OnEnable()
