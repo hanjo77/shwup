@@ -25,9 +25,14 @@ namespace HoverRacer
         public Text unlock;
         [Tooltip("'Race again' / 'Track selection' buttons (clickable with the mouse; VR and gamepad use A / B, phones their own buttons)")]
         public MenuButton againButton, tracksButton;
+        [Tooltip("'Next track' button, only shown when the next race is open (created at runtime when empty)")]
+        public MenuButton nextButton;
 
         /// <summary>Called by the buttons; set by the <see cref="RaceManager"/>.</summary>
-        public System.Action onAgain, onTrackSelect;
+        public System.Action onAgain, onTrackSelect, onNext;
+
+        /// <summary>Show the 'Next track' button (set by the <see cref="RaceManager"/> before <see cref="Show(int,int,float,float,UnlockResult)"/>).</summary>
+        [HideInInspector] public bool showNext;
 
         [Tooltip("Worst position that still gets a 'Bravo'. 0 = better half of the field")]
         [Min(0)] public int bravoMaxPosition = 0;
@@ -63,6 +68,7 @@ namespace HoverRacer
             // In Start, not Awake: Create() fills in the buttons only after AddComponent has run Awake
             if (againButton != null) againButton.onClick.AddListener(() => onAgain?.Invoke());
             if (tracksButton != null) tracksButton.onClick.AddListener(() => onTrackSelect?.Invoke());
+            if (nextButton != null) nextButton.onClick.AddListener(() => onNext?.Invoke());
         }
 
         void OnDestroy()
@@ -102,6 +108,12 @@ namespace HoverRacer
                 tracksButton.gameObject.SetActive(!FlatMode.IsActive);
                 tracksButton.label.text = Localization.Get("result.tracks");
             }
+            if (nextButton != null)
+            {
+                nextButton.gameObject.SetActive(!FlatMode.IsActive && showNext);
+                nextButton.label.text = Localization.Get("result.next");
+            }
+            LayoutButtons(showNext && nextButton != null);
 
             var frame = panel.GetComponent<Outline>();
             if (frame != null) frame.effectColor = main;
@@ -175,7 +187,35 @@ namespace HoverRacer
             transform.SetPositionAndRotation(c.position + dir * desktopDistance, Quaternion.LookRotation(dir, c.up));
         }
 
-        bool hoverAgain, hoverTracks;
+        /// <summary>
+        /// Two buttons (race again | track selection), or three with 'Next track' on the right; the suggested
+        /// next step gets the magenta frame (next track when there is one, else the track selection).
+        /// </summary>
+        void LayoutButtons(bool three)
+        {
+            if (FlatMode.IsActive) return;
+            float width = three ? 300f : 360f;
+            int fontSize = three ? 34 : 40;
+            MenuButton[] row = three ? new[] { againButton, tracksButton, nextButton } : new[] { againButton, tracksButton };
+            float step = three ? 320f : 400f;
+            for (int i = 0; i < row.Length; i++)
+            {
+                MenuButton b = row[i];
+                if (b == null) continue;
+                var rt = (RectTransform)b.transform;
+                rt.sizeDelta = new Vector2(width, rt.sizeDelta.y);
+                rt.anchoredPosition = new Vector2((i - (row.Length - 1) * 0.5f) * step, ButtonRowY);
+                if (b.label != null)
+                {
+                    b.label.fontSize = fontSize;
+                    b.label.rectTransform.sizeDelta = rt.sizeDelta;
+                }
+                b.Selected = i == row.Length - 1;
+                b.FitColliderToRect();
+            }
+        }
+
+        bool hoverAgain, hoverTracks, hoverNext;
 
         /// <summary>
         /// Mouse on the result buttons. Done with screen rectangles, not with physics rays: the panel is a child
@@ -198,6 +238,7 @@ namespace HoverRacer
 #endif
             MouseOn(againButton, ref hoverAgain, position, click, cam);
             MouseOn(tracksButton, ref hoverTracks, position, click, cam);
+            MouseOn(nextButton, ref hoverNext, position, click, cam);
         }
 
         static void MouseOn(MenuButton button, ref bool hovered, Vector2 position, bool click, Camera cam)
@@ -282,6 +323,8 @@ namespace HoverRacer
             screen.hint = MakeText(prt, "Hint", font, 26, FontStyle.Normal, new Vector2(0f, -285f), new Vector2(980f, 40f), new Color(0.5f, 0.55f, 0.7f));
             screen.againButton = MakeButton(prt, "Again Button", font, new Vector2(-200f, ButtonRowY), false);
             screen.tracksButton = MakeButton(prt, "Track Select Button", font, new Vector2(200f, ButtonRowY), true);
+            screen.nextButton = MakeButton(prt, "Next Track Button", font, new Vector2(320f, ButtonRowY), false);
+            screen.nextButton.gameObject.SetActive(false);
 
             panelGO.SetActive(false);
 

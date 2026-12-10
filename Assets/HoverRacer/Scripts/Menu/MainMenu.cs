@@ -102,6 +102,7 @@ namespace HoverRacer
             if (FlatMode.IsActive && mainPanel != null)
                 stage = FlatMenuStage.Create(this, mainPanel.transform.parent as RectTransform, bikeDisplay, trackModel);
             TestDriveMode.End();
+            RaceSelection.ApplyPending(); // after a trophy: open on the next track (or the next league's first track)
             if (OpenControlsOnLoad && options != null)
             {
                 OpenControlsOnLoad = false;

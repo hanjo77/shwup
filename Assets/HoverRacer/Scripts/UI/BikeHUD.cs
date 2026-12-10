@@ -98,6 +98,26 @@ namespace HoverRacer
         readonly System.Text.StringBuilder itemSb = new System.Text.StringBuilder(128);
         int shownEnergy = -1;
 
+        /// <summary>
+        /// 0 = hidden, 1 = fully shown. Used by the <see cref="IntroFlyover"/> to hide the HUD while the track name is up
+        /// and fade it in afterwards. Applied in LateUpdate through a CanvasGroup on the HUD's root.
+        /// </summary>
+        public float Visibility { get; set; } = 1f;
+
+        CanvasGroup visibilityGroup;
+
+        void LateUpdate()
+        {
+            if (visibilityGroup == null)
+            {
+                if (Visibility >= 1f) return; // nothing to do until someone hides the HUD
+                // Phone: the screen layout lives on its own screen canvas, desktop/VR below this canvas
+                GameObject root = screenRoot != null ? screenRoot.gameObject : gameObject;
+                if (!root.TryGetComponent(out visibilityGroup)) visibilityGroup = root.AddComponent<CanvasGroup>();
+            }
+            visibilityGroup.alpha = Mathf.Clamp01(Visibility);
+        }
+
         void Start()
         {
             if (TestDriveMode.Active)

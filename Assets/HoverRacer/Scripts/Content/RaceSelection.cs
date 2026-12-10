@@ -56,6 +56,31 @@ namespace HoverRacer
         /// <summary>Chosen bike, or null when the catalog has none.</summary>
         public static BikeDefinition Bike => BikeCount > 0 ? Catalog.bikes[BikeIndex] : null;
 
+        // Race to preselect when the menu opens next (set after a trophy finish). Kept in memory only, so it works
+        // whichever way the player gets back to the menu, and "Race again" can drop it.
+        static string pendingLeague, pendingTrack;
+
+        /// <summary>The menu should open on this league and track the next time it loads (see <see cref="ApplyPending"/>).</summary>
+        public static void SetPending(int leagueIndex, int trackIndex)
+        {
+            if (LeagueCount == 0 || TrackCount == 0) return;
+            pendingLeague = Catalog.Leagues[ContentCatalog.Wrap(leagueIndex, LeagueCount)]?.Id;
+            pendingTrack = Catalog.tracks[ContentCatalog.Wrap(trackIndex, TrackCount)]?.Id;
+        }
+
+        public static void ClearPending() => pendingLeague = pendingTrack = null;
+
+        /// <summary>Called by the menu when it opens: makes the pending race the current choice. True when one was applied.</summary>
+        public static bool ApplyPending()
+        {
+            if (pendingLeague == null || pendingTrack == null) return false;
+            Save(PrefLeague, pendingLeague);
+            Save(PrefTrack, pendingTrack);
+            Debug.Log($"[HoverRacer] Menu opens on the next race: league '{pendingLeague}', track '{pendingTrack}'");
+            ClearPending();
+            return true;
+        }
+
         static void Save(string key, string id)
         {
             if (id == null) return;
@@ -65,6 +90,10 @@ namespace HoverRacer
 
         // Static fields survive play mode when "Enter Play Mode Options" skips the domain reload - reset them.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => catalog = null;
+        static void ResetStatics()
+        {
+            catalog = null;
+            pendingLeague = pendingTrack = null;
+        }
     }
 }

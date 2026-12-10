@@ -57,6 +57,23 @@ namespace HoverRacer.Tests
         }
 
         [Test]
+        public void NextRace_IsTheNextTrack_ThenTheNextLeaguesFirstTrack()
+        {
+            Assert.That(LeagueRules.NextRace(Tracks, 0, 1, 3, out int league, out int track), Is.True);
+            Assert.That((league, track), Is.EqualTo((0, 3)), "the empty slot is skipped");
+
+            Assert.That(LeagueRules.NextRace(Tracks, 0, 3, 3, out league, out track), Is.True);
+            Assert.That((league, track), Is.EqualTo((1, 0)), "last track -> first track of the next league");
+
+            var emptyFirst = new List<string> { null, "a", "b" };
+            Assert.That(LeagueRules.NextRace(emptyFirst, 1, 2, 3, out league, out track), Is.True);
+            Assert.That((league, track), Is.EqualTo((2, 1)));
+
+            Assert.That(LeagueRules.NextRace(Tracks, 2, 3, 3, out _, out _), Is.False, "last track of the last league");
+            Assert.That(LeagueRules.NextRace(Tracks, 0, -1, 3, out _, out _), Is.False, "track not in the catalog");
+        }
+
+        [Test]
         public void TrackRecord_RoundTrips_AndKeepsTheBest()
         {
             var a = new TrackRecord { place = 3, raceTime = 171.04f, bestLap = 41.5f };

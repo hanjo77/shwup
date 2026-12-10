@@ -61,6 +61,23 @@ namespace HoverRacer
             return -1;
         }
 
+        /// <summary>
+        /// The race that comes after this one: the next track of the same league, or after its last track
+        /// the first track of the next league. Returns false after the last track of the last league.
+        /// </summary>
+        public static bool NextRace(IList<string> trackIds, int leagueIndex, int trackIndex, int leagueCount,
+                                    out int nextLeague, out int nextTrack)
+        {
+            nextLeague = leagueIndex;
+            nextTrack = -1;
+            if (trackIds == null || trackIndex < 0 || trackIndex >= trackIds.Count) return false;
+            nextTrack = NextTrack(trackIds, trackIndex);
+            if (nextTrack >= 0) return true;
+            nextLeague = leagueIndex + 1;
+            nextTrack = NextTrack(trackIds, -1);
+            return leagueIndex >= 0 && nextLeague < leagueCount && nextTrack >= 0;
+        }
+
         static int PreviousTrack(IList<string> trackIds, int index)
         {
             for (int i = index - 1; i >= 0; i--) if (trackIds[i] != null) return i;
@@ -222,6 +239,32 @@ namespace HoverRacer
             if (leagueIndex >= 0 && leagueIndex + 1 < Catalog.Leagues.Count && !nextLeagueWasOpen && IsLeagueUnlocked(leagueIndex + 1))
                 result.newLeague = Catalog.Leagues[leagueIndex + 1];
             return result;
+        }
+
+        /// <summary>
+        /// Makes the race after this one the menu's choice (next track, or the next league's first track
+        /// after the last one), but only when it is open. Returns false and changes nothing otherwise.
+        /// </summary>
+        public static bool SelectNextRace(LeagueDefinition league, TrackDefinition track)
+        {
+            if (!TryGetNextRace(league, track, out int nextLeague, out int nextTrack)) return false;
+            RaceSelection.LeagueIndex = nextLeague;
+            RaceSelection.TrackIndex = nextTrack;
+            return true;
+        }
+
+        /// <summary>
+        /// The race after this one (league and track index in the catalog), but only when it is open.
+        /// False after the last track of the last league, for tracks outside the catalog, or when it is still locked.
+        /// </summary>
+        public static bool TryGetNextRace(LeagueDefinition league, TrackDefinition track, out int nextLeague, out int nextTrack)
+        {
+            nextLeague = nextTrack = -1;
+            if (Catalog == null || league == null || track == null) return false;
+            List<string> ids = TrackIds();
+            int leagueIndex = Catalog.Leagues.IndexOf(league);
+            return LeagueRules.NextRace(ids, leagueIndex, ids.IndexOf(track.Id), Catalog.Leagues.Count, out nextLeague, out nextTrack)
+                   && IsTrackUnlocked(nextLeague, nextTrack);
         }
 
         /// <summary>The player's best result on this track in this league (<see cref="TrackRecord.None"/> when never finished).</summary>

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e9048b8907a4275874679e9ffc7ff97, type: 3}
+  m_Name: RaceProfile
+  m_EditorClassIdentifier: Assembly-CSharp::HoverRacer.RaceProfile
+  restartLockTime: 1.5
+  gridRowSpacing: 12
+  gridLaneOffset: 3.5
+  gridDistanceBeforeLine: 8
+  bikeCollisions: 1
+  introFlyover: 1
+  introHeight: 1.2
+  introBackShare: 0.6
+  introHold: 1.2
+  introFlight: 3.5
+  introTitleTime: 5
+  introTitleFade: 0.8
+  startCountdown: 1
+  countdownLeadIn: 1.5
+  countdownStep: 1
+  countdownGoShown: 1
+  stopDeceleration: 3
+  winnerHonourLap: 1
+  honourLapAutopilot: 1
+  honourLapSpeed: 0.55
+  finishedBikesPassThrough: 1
+  energyEnabled: 1
+  failureDuration: 3
+  restartEnergy: 0.3
+  respawnEnergyCost: 20
+  bestLapGhost: 1
+  itemsEnabled: 1
+  respawnAirTime: 2.5
+  jumpAirTime: 4
+  maxDistanceFromTrack: 40
+  physicsRate: 90
+  menuScene: MainMenu
