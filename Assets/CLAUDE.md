@@ -86,7 +86,7 @@ Assets/HoverRacer/
                     MobileFlatBuild ("HoverRacer/Flat Mode/...": Editor-Vorschau, Android-Flat-APK, iOS-Xcode-Projekt; stellt Quest-Einstellungen danach wieder her)
                     TrackPresetBuilder ("HoverRacer/New Tracks": baut die Strecken aus TrackPresets – Sunset Lagoon / Desert Mirage / Dune Hopper leicht, Aurora Canyon / Neon Skyline / Rooftop Run mittel, Magma Core / Glacier Knot / Canyon Leap schwer; die letzten drei mit Sprüngen (PresetKnot.Pitch für Absprung/Landung, .Gap für die Lücke) –
                     als Kopie der Starter-Szene mit eigenem Spline, Sections, Pads, Looping, Himmel (TrackSky malt Sky.png), Deko aus Grundformen (TrackScenery),
-                    Katalogeintrag, Vorschaubild und JSON; "Rebuild Scenery of Open Track" setzt die Deko nach Spline-Änderungen neu, "Retake Preview of Open Track" das Vorschaubild)
+                    Katalogeintrag, Vorschaubild und JSON; "Rebuild Scenery of Open Track" setzt die Deko nach Spline-Änderungen neu, "Rebuild Scenery of All Preset Tracks" dasselbe für alle Preset-Szenen samt Menü-Modell und JSON, "Retake Preview of Open Track" das Vorschaubild)
   Icons/            App-Icons (1024er Master, Android adaptiv Vorder-/Hintergrund, rund) – erzeugt per "Build Icons From Render" (erste Version aus einem Screenshot mit Tools/Icons/make_icons.py), Quest-Store-Bilder liegen in StoreArt/Quest (ausserhalb von Assets)
   Content/Gates/    Start-Tor-Prefab (Cyberpunk-Torii) + Materialien – vom Builder nur angelegt, wenn sie fehlen ("Rebuild Gate Prefab" überschreibt)
   Content/Tracks/   auch <id>.track.json (Export der Strecken); <Szene>/ = Materialien + Sky.png/Sky.mat einer Preset-Strecke (nur angelegt, wenn sie fehlen)
