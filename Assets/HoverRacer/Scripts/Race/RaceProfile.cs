@@ -10,6 +10,15 @@ namespace HoverRacer
     /// below are used. A track can use its own profile instead: TrackDefinition "Race Override"
     /// (menu "HoverRacer/Race Profile Override for Open Track" makes a copy of the central one to change).
     /// </summary>
+    /// <summary>What the intro flyover starts above (and looks at).</summary>
+    public enum IntroAnchor
+    {
+        /// <summary>The player's bike on the start grid.</summary>
+        Player,
+        /// <summary>The middle of the whole track.</summary>
+        TrackCentre,
+    }
+
     [CreateAssetMenu(menuName = "HoverRacer/Race Profile", fileName = "RaceProfile")]
     public class RaceProfile : ScriptableObject
     {
@@ -34,11 +43,13 @@ namespace HoverRacer
         [Tooltip("Before the countdown the view flies from high above the track down to the player's camera " +
                  "(behind the bike or into the cockpit) while the track name is shown. Off = the countdown starts at once")]
         public bool introFlyover = true;
-        [Tooltip("Start height: 1 = the whole track just fits into the picture, more = higher")]
+        [Tooltip("What the start point is above and looks at: the player's bike on the grid, or the middle of the track")]
+        public IntroAnchor introAnchor = IntroAnchor.Player;
+        [Tooltip("Start height: 1 = the whole track just fits into the picture (when centred on it), more = higher")]
         [Range(0.3f, 3f)] public float introHeight = 1.2f;
-        [Tooltip("How far the start point lies behind the track centre (against the race direction), " +
-                 "as a share of the track's size. 0 = straight above the centre, looking down; " +
-                 "more = further back, looking at the centre at a slant")]
+        [Tooltip("How far the start point lies behind the anchor (against the race direction), " +
+                 "as a share of the track's size. 0 = straight above the anchor, looking down; " +
+                 "more = further back, looking at the anchor at a slant")]
         [Range(0f, 2f)] public float introBackShare = 0.6f;
         [Tooltip("Seconds the overview of the whole track is shown before the flight starts")]
         [Range(0f, 5f)] public float introHold = 1.2f;
