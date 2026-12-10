@@ -603,6 +603,16 @@ namespace HoverRacer
                 "选择赛道",
                 "트랙 선택",
                 "ВЫБОР ТРАССЫ" },
+            ["result.next"] = new[] {
+                "NÄCHSTE STRECKE",
+                "NEXT TRACK",
+                "CIRCUIT SUIVANT",
+                "PISTA SUCCESSIVA",
+                "SIGUIENTE",
+                "次のコース",
+                "下一赛道",
+                "다음 트랙",
+                "ДАЛЬШЕ" },
             ["flat.brake"] = new[] {
                 "BREMSE", "BRAKE", "FREIN", "FRENO", "FRENO",
                 "ブレーキ", "刹车", "브레이크", "ТОРМОЗ" },

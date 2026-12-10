@@ -223,6 +223,7 @@ namespace HoverRacer
             {
                 resultScreen.onAgain = RestartRace;
                 resultScreen.onTrackSelect = GoToTrackSelect;
+                resultScreen.onNext = StartNextRace;
             }
             if (bestLapGhost && bike != null && track != null && !TryGetComponent(out GhostRace _))
             {
@@ -562,6 +563,9 @@ namespace HoverRacer
                 }
             }
             UnlockResult unlock = LeagueProgress.RecordFinish(League, trackDefinition, Position, RaceTime, BestLapTime);
+            // After RecordFinish: this race may just have opened the next one
+            HasNextRace = !TestDriveMode.Active && NextRaceScene() != null;
+            if (resultScreen != null) resultScreen.showNext = HasNextRace;
             if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime, unlock);
             EnableMenuPointers();
         }
@@ -614,6 +618,26 @@ namespace HoverRacer
                 LeagueProgress.SelectNextRace(League, trackDefinition);
             MainMenu.OpenTrackSelectOnLoad = true;
             SceneManager.LoadScene(menuScene);
+        }
+
+        /// <summary>True after the finish when the next race (next track, or the next league's first track) is open.</summary>
+        public bool HasNextRace { get; private set; }
+
+        /// <summary>Scene of the next open race, or null (last track of the last league, still locked, not in the build).</summary>
+        string NextRaceScene()
+        {
+            if (!LeagueProgress.TryGetNextRace(League, trackDefinition, out _, out int nextTrack)) return null;
+            TrackDefinition next = RaceSelection.Catalog.tracks[nextTrack];
+            string scene = next != null ? next.sceneName : null;
+            return !string.IsNullOrEmpty(scene) && Application.CanStreamedLevelBeLoaded(scene) ? scene : null;
+        }
+
+        /// <summary>Result screen "Next track": selects the next race (league and track) and loads it.</summary>
+        public void StartNextRace()
+        {
+            string scene = NextRaceScene();
+            if (scene == null || !LeagueProgress.SelectNextRace(League, trackDefinition)) return;
+            SceneManager.LoadScene(scene);
         }
 
         /// <summary>A bike crossed the line after its last lap. Returns its final position (finish order).</summary>

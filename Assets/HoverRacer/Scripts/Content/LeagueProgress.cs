@@ -247,15 +247,24 @@ namespace HoverRacer
         /// </summary>
         public static bool SelectNextRace(LeagueDefinition league, TrackDefinition track)
         {
-            if (Catalog == null || league == null || track == null) return false;
-            List<string> ids = TrackIds();
-            int leagueIndex = Catalog.Leagues.IndexOf(league);
-            if (!LeagueRules.NextRace(ids, leagueIndex, ids.IndexOf(track.Id), Catalog.Leagues.Count,
-                                      out int nextLeague, out int nextTrack)) return false;
-            if (!IsTrackUnlocked(nextLeague, nextTrack)) return false;
+            if (!TryGetNextRace(league, track, out int nextLeague, out int nextTrack)) return false;
             RaceSelection.LeagueIndex = nextLeague;
             RaceSelection.TrackIndex = nextTrack;
             return true;
+        }
+
+        /// <summary>
+        /// The race after this one (league and track index in the catalog), but only when it is open.
+        /// False after the last track of the last league, for tracks outside the catalog, or when it is still locked.
+        /// </summary>
+        public static bool TryGetNextRace(LeagueDefinition league, TrackDefinition track, out int nextLeague, out int nextTrack)
+        {
+            nextLeague = nextTrack = -1;
+            if (Catalog == null || league == null || track == null) return false;
+            List<string> ids = TrackIds();
+            int leagueIndex = Catalog.Leagues.IndexOf(league);
+            return LeagueRules.NextRace(ids, leagueIndex, ids.IndexOf(track.Id), Catalog.Leagues.Count, out nextLeague, out nextTrack)
+                   && IsTrackUnlocked(nextLeague, nextTrack);
         }
 
         /// <summary>The player's best result on this track in this league (<see cref="TrackRecord.None"/> when never finished).</summary>

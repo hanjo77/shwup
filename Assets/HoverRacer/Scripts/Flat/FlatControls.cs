@@ -79,7 +79,7 @@ namespace HoverRacer
         Font font;
         RectTransform safe;
         Pad brake, gas, item, convert, pause;
-        Pad again, toMenu;
+        Pad again, toMenu, next;
         GameObject pausePanel;
         Pad resume, options, resetBike, mainMenu;
         Text statusText;
@@ -132,6 +132,9 @@ namespace HoverRacer
             pause.Show(!paused && !finished && !TestDriveMode.Active); // test drive: the options panel ends it, no pause needed
             again.Show(finished && !paused);
             toMenu.Show(finished && !paused);
+            bool threeResultButtons = finished && race.HasNextRace;
+            next.Show(threeResultButtons && !paused);
+            if (threeResultButtons != resultLaidOutForThree) Layout(portrait);
             bool panel = paused && !OptionsOpen;
             if (pausePanel.activeSelf != panel) pausePanel.SetActive(panel);
             stickBase.gameObject.SetActive(stickOn);
@@ -153,6 +156,7 @@ namespace HoverRacer
             if (convert.tapped) convertItem = true;
             if (again.tapped) confirm = true;
             if (toMenu.tapped) GoToMenu();
+            if (next.tapped && race != null) race.StartNextRace();
             if (paused && !OptionsOpen) HandlePauseMenu();
 
             // ---- Steering ----
@@ -505,6 +509,7 @@ namespace HoverRacer
             pause = MakePad(safe, "Pause", "II", 54);
             again = MakePad(safe, "Race Again", "", 40);
             toMenu = MakePad(safe, "Main Menu", "", 40);
+            next = MakePad(safe, "Next Track", "", 40);
 
             statusText = MakeText(safe, "Status", 34, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(1200f, 60f));
             statusText.color = Cyan;
@@ -526,14 +531,29 @@ namespace HoverRacer
             // Result buttons in the empty bottom row of the result panel (see RaceResultScreen.FlatPosition / FlatScale)
             Vector2 mc = new Vector2(0.5f, 0.5f);
             float resultY = RaceResultScreen.FlatButtonY(portrait);
-            Place(again, mc, new Vector2(-205f, resultY), new Vector2(380f, 110f));
-            Place(toMenu, mc, new Vector2(205f, resultY), new Vector2(380f, 110f));
+            // With an open next race: three narrower buttons (race again | track selection | next track)
+            resultLaidOutForThree = race != null && race.Finished && race.HasNextRace;
+            if (resultLaidOutForThree)
+            {
+                Vector2 size = new Vector2(255f, 110f);
+                Place(again, mc, new Vector2(-270f, resultY), size);
+                Place(toMenu, mc, new Vector2(0f, resultY), size);
+                Place(next, mc, new Vector2(270f, resultY), size);
+            }
+            else
+            {
+                Place(again, mc, new Vector2(-205f, resultY), new Vector2(380f, 110f));
+                Place(toMenu, mc, new Vector2(205f, resultY), new Vector2(380f, 110f));
+            }
+            int resultFont = resultLaidOutForThree ? 30 : 40;
+            again.label.fontSize = toMenu.label.fontSize = next.label.fontSize = resultFont;
             // Below the pause button and the HUD's lap and time rows
             Place(statusText.rectTransform, tc, new Vector2(0f, portrait ? -260f : -200f), new Vector2(portrait ? 1000f : 1200f, 60f));
             pedalsLaidOutFor = -1;
         }
 
         int pedalsLaidOutFor = -1;
+        bool resultLaidOutForThree;
 
         /// <summary>
         /// Gas outermost, brake further in, extras above them, on the side opposite the stick.
@@ -622,6 +642,7 @@ namespace HoverRacer
             convert.label.text = Localization.Get("flat.convert");
             again.label.text = Localization.Get("flat.again");
             toMenu.label.text = Localization.Get("result.tracks"); // after the finish: straight to the track selection
+            next.label.text = Localization.Get("result.next");
             resume.label.text = Localization.Get("flat.resume");
             options.label.text = Localization.Get("menu.options");
             resetBike.label.text = Localization.Get("flat.reset");
