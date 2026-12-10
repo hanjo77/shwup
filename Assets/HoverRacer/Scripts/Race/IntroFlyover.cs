@@ -45,19 +45,19 @@ namespace HoverRacer
         /// bike's forward direction, so the overview is already turned the way the race starts.
         /// </summary>
         public static IntroFlyover Play(Camera camera, Bounds trackBounds, Vector3 heading, string title, string subtitle,
-                                        Color subtitleColor, IntroProfile profile, BikeHUD[] hudsToHide)
+                                        Color subtitleColor, RaceProfile profile, BikeHUD[] hudsToHide)
         {
             if (camera == null) return null;
             var go = new GameObject("Intro Flyover");
             var intro = go.AddComponent<IntroFlyover>();
             intro.cam = camera;
-            intro.holdSeconds = Mathf.Max(0f, profile.hold);
-            intro.flightSeconds = Mathf.Max(0.1f, profile.flight);
-            intro.titleSeconds = Mathf.Max(0f, profile.titleTime);
-            intro.titleFade = Mathf.Max(0.05f, profile.titleFade);
+            intro.holdSeconds = Mathf.Max(0f, profile.introHold);
+            intro.flightSeconds = Mathf.Max(0.1f, profile.introFlight);
+            intro.titleSeconds = Mathf.Max(0f, profile.introTitleTime);
+            intro.titleFade = Mathf.Max(0.05f, profile.introTitleFade);
             intro.huds = hudsToHide ?? new BikeHUD[0];
             foreach (BikeHUD hud in intro.huds) if (hud != null) hud.Visibility = 0f;
-            intro.PlaceTop(trackBounds, heading, profile.height, profile.backShare);
+            intro.PlaceTop(trackBounds, heading, profile.introHeight, profile.introBackShare);
             intro.BuildTitle(title, subtitle, subtitleColor);
             return intro;
         }

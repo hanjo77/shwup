@@ -21,80 +21,54 @@ namespace HoverRacer
         [Tooltip("Shown after the finish; created automatically when empty")]
         public RaceResultScreen resultScreen;
 
-        [Header("Race")]
+        [Header("This track")]
         [Tooltip("Laps per race. 0 = use the track's Track Definition, or the setting from the options menu (default 4)")]
         [Min(0)] public int lapsOverride = 0;
-        [Tooltip("Seconds after the finish before 'confirm' restarts the race (avoids restarting by accident)")]
-        public float restartLockTime = 1.5f;
         [Tooltip("Start position on the track (0..1)")]
         [Range(0f, 1f)] public float startT = 0f;
-        [Header("Start grid")]
-        [Tooltip("Distance between two grid rows (m)")]
-        public float gridRowSpacing = 12f;
-        [Tooltip("Sideways distance of a grid slot from the track centre (m)")]
-        public float gridLaneOffset = 3.5f;
-        [Tooltip("The front row starts this many metres before the lap line (the start gate), so everyone sees the gate " +
-                 "at the start and lap 1 is a whole lap; its time starts when you cross the line. 0 = grid from Start T forward")]
-        [Min(0f)] public float gridDistanceBeforeLine = 8f;
-        [Tooltip("Off = opponents drive through you like ghosts (no bumps, calmer in VR)")]
-        public bool bikeCollisions = true;
 
-        [Header("Start countdown")]
-        [Tooltip("\"Ready - Set - Go\" before the race (voice per language, see CountdownVoice). " +
-                 "All bikes wait on the grid until \"Go\". Off = the race starts at once")]
-        public bool startCountdown = true;
-        [Tooltip("Seconds of calm before \"Ready\" (the scene settles, you can look around)")]
-        [Min(0f)] public float countdownLeadIn = 1.5f;
-        [Tooltip("Seconds between \"Ready\", \"Set\" and \"Go\"")]
-        [Range(0.5f, 2f)] public float countdownStep = 1f;
-        [Tooltip("Seconds \"Go\" stays on the HUD after the release")]
-        [Range(0f, 3f)] public float countdownGoShown = 1f;
+        // ---- Everything else comes from the Race Profile (central Resources/RaceProfile, or the track's own override).
+        //      Same names as the old Inspector fields, so the race code reads them unchanged.
+        RaceProfile profile;
+        bool testDrive; // test drive: no countdown, energy, extras or ghost, whatever the profile says
 
-        [Header("After the finish")]
-        [Tooltip("Every bike slows down by this much (m/s², on top of its drag) after its last lap until it stands still. " +
-                 "Gentle values (2-4) are easiest on the stomach in VR. 0 = bikes only roll out")]
-        [Min(0f)] public float stopDeceleration = 3f;
-        [Tooltip("The winner drives one more calm lap (no timing, no extras) before it stops")]
-        public bool winnerHonourLap = true;
-        [Tooltip("If you won, the autopilot drives your honour lap (also in VR, like an autopilot extra) and you just enjoy the view. " +
-                 "Off = you drive it yourself at the capped speed")]
-        public bool honourLapAutopilot = true;
-        [Tooltip("Top speed on the honour lap, as a share of the bike's top speed")]
-        [Range(0.2f, 1f)] public float honourLapSpeed = 0.55f;
-        [Tooltip("Bikes that finished drive through all others like ghosts, so nobody crashes into a bike standing after the line")]
-        public bool finishedBikesPassThrough = true;
+        /// <summary>The race values in use: the track's override, else the central profile.</summary>
+        public RaceProfile Profile
+        {
+            get
+            {
+                if (profile != null) return profile;
+                ContentCatalog catalog = RaceSelection.Catalog;
+                profile = RaceProfile.For(catalog != null ? catalog.FindTrackByScene(gameObject.scene.name) : null);
+                return profile;
+            }
+        }
 
-        [Header("Energy")]
-        [Tooltip("Collisions cost energy (values per bike in the Hoverbike Profile). Off = no energy rules at all")]
-        public bool energyEnabled = true;
-        [Tooltip("Seconds without thrust when a bike's energy reaches 0 (it rolls out, then restarts)")]
-        public float failureDuration = 3f;
-        [Tooltip("Energy after the restart, as a share of the maximum (0.3 = 30 %)")]
-        [Range(0f, 1f)] public float restartEnergy = 0.3f;
-        [Tooltip("Energy lost when a bike falls off the track and is put back (also when resetting by hand, " +
-                 "so pressing reset in mid-air doesn't avoid it). 0 = free")]
-        [Min(0f)] public float respawnEnergyCost = 20f;
-
-        [Header("Ghost")]
-        [Tooltip("Records your laps and shows your best lap on this track as a see-through ghost bike (see GhostRace)")]
-        public bool bestLapGhost = true;
-
-        [Header("Extras")]
-        [Tooltip("Pickup pads hand out extras (Turbo, Shield ...). Off = pads stay dark")]
-        public bool itemsEnabled = true;
-
-        [Header("Respawn")]
-        [Tooltip("Reset after this many seconds in the air")]
-        public float respawnAirTime = 2.5f;
-        [Tooltip("Air time allowed on tracks with jump gaps (a long jump at top speed can take more than 2.5 s). " +
-                 "Falling into a gap still resets quickly through the distance check below")]
-        public float jumpAirTime = 4f;
-        [Tooltip("Maximum distance from the track centre before a reset (m)")]
-        public float maxDistanceFromTrack = 40f;
-        [Tooltip("Physics rate. 90 Hz matches VR and is more stable at high speed than Unity's default (50 Hz)")]
-        public float physicsRate = 90f;
-        [Tooltip("Scene loaded when the menu button is pressed (must be in File > Build Profiles)")]
-        public string menuScene = "MainMenu";
+        public float restartLockTime => Profile.restartLockTime;
+        public float gridRowSpacing => Profile.gridRowSpacing;
+        public float gridLaneOffset => Profile.gridLaneOffset;
+        public float gridDistanceBeforeLine => Profile.gridDistanceBeforeLine;
+        public bool bikeCollisions => Profile.bikeCollisions;
+        public bool startCountdown => !testDrive && Profile.startCountdown;
+        public float countdownLeadIn => Profile.countdownLeadIn;
+        public float countdownStep => Profile.countdownStep;
+        public float countdownGoShown => Profile.countdownGoShown;
+        public float stopDeceleration => Profile.stopDeceleration;
+        public bool winnerHonourLap => Profile.winnerHonourLap;
+        public bool honourLapAutopilot => Profile.honourLapAutopilot;
+        public float honourLapSpeed => Profile.honourLapSpeed;
+        public bool finishedBikesPassThrough => Profile.finishedBikesPassThrough;
+        public bool energyEnabled => !testDrive && Profile.energyEnabled;
+        public float failureDuration => Profile.failureDuration;
+        public float restartEnergy => Profile.restartEnergy;
+        public float respawnEnergyCost => Profile.respawnEnergyCost;
+        public bool bestLapGhost => !testDrive && Profile.bestLapGhost;
+        public bool itemsEnabled => !testDrive && Profile.itemsEnabled;
+        public float respawnAirTime => Profile.respawnAirTime;
+        public float jumpAirTime => Profile.jumpAirTime;
+        public float maxDistanceFromTrack => Profile.maxDistanceFromTrack;
+        public float physicsRate => Profile.physicsRate;
+        public string menuScene => Profile.menuScene;
 
         /// <summary>Raised when a new lap starts (after the previous one was completed, not after the finish).</summary>
         public event System.Action LapStarted;
@@ -198,10 +172,7 @@ namespace HoverRacer
         /// </summary>
         void PrepareTestDrive()
         {
-            startCountdown = false;
-            energyEnabled = false;
-            itemsEnabled = false;
-            bestLapGhost = false;
+            testDrive = true; // no countdown, energy, extras or ghost (see the profile properties)
             foreach (AIDriver ai in opponents)
                 if (ai != null) ai.gameObject.SetActive(false);
             opponents.Clear();
@@ -255,8 +226,7 @@ namespace HoverRacer
         /// <summary>Desktop and phones: flight from high above the track down to the player's camera, with the track name.</summary>
         void StartIntroFlyover()
         {
-            IntroProfile profile = IntroProfile.For(trackDefinition); // central values, or the track's own
-            if (!profile.flyover || TestDriveMode.Active || track == null || bike == null) return;
+            if (!Profile.introFlyover || TestDriveMode.Active || track == null || bike == null) return;
             if (UnityEngine.XR.XRSettings.isDeviceActive && !FlatMode.IsActive) return; // VR: never move the camera
             Camera cam = PlayerCamera();
             if (cam == null) return;
@@ -269,7 +239,7 @@ namespace HoverRacer
             string title = trackDefinition != null ? trackDefinition.DisplayName.ToUpperInvariant() : "";
             string subtitle = League != null ? League.DisplayName.ToUpperInvariant() : "";
             Color subtitleColor = League != null ? League.color : Color.white;
-            intro = IntroFlyover.Play(cam, bounds, bike.transform.forward, title, subtitle, subtitleColor, profile,
+            intro = IntroFlyover.Play(cam, bounds, bike.transform.forward, title, subtitle, subtitleColor, Profile,
                                       FindObjectsByType<BikeHUD>(FindObjectsInactive.Include, FindObjectsSortMode.None));
         }
 

@@ -35,9 +35,9 @@ namespace HoverRacer
         public string sceneName;
         [Tooltip("Laps on this track. 0 = use the lap count from the options menu")]
         [Min(0)] public int laps = 0;
-        [Tooltip("Own intro flyover values for this track. Empty = the central Resources/IntroProfile " +
-                 "(menu 'HoverRacer/Intro Profile Override for Open Track' makes a copy to change)")]
-        public IntroProfile introOverride;
+        [Tooltip("Own race rules and values for this track (grid, intro flyover, countdown, respawn ...). " +
+                 "Empty = the central Resources/RaceProfile (menu 'HoverRacer/Race Profile Override for Open Track' makes a copy to change)")]
+        public RaceProfile raceOverride;
 
         [Header("Menu model (baked)")]
         [Tooltip("Shape of the track for the spinning model in the menu. Filled by 'HoverRacer/Bake Track Models for Menu' - re-bake after spline edits")]

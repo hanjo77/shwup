@@ -6,48 +6,48 @@ using UnityEngine.SceneManagement;
 namespace HoverRacer.EditorTools
 {
     /// <summary>
-    /// HoverRacer > Intro Profile: opens the central intro flyover values (Resources/IntroProfile), creating them first if needed.
-    /// HoverRacer > Intro Profile Override for Open Track: gives the open track its own copy, set as its TrackDefinition's override.
+    /// HoverRacer > Race Profile: opens the central race values (Resources/RaceProfile), creating them first if needed.
+    /// HoverRacer > Race Profile Override for Open Track: gives the open track its own copy, set as its TrackDefinition's override.
     /// </summary>
-    public static class IntroProfileMenu
+    public static class RaceProfileMenu
     {
-        const string CentralPath = "Assets/HoverRacer/Resources/IntroProfile.asset";
+        const string CentralPath = "Assets/HoverRacer/Resources/RaceProfile.asset";
 
-        [MenuItem("HoverRacer/Intro Profile")]
+        [MenuItem("HoverRacer/Race Profile")]
         static void OpenCentral() => Show(LoadOrCreateCentral());
 
-        [MenuItem("HoverRacer/Intro Profile Override for Open Track")]
+        [MenuItem("HoverRacer/Race Profile Override for Open Track")]
         static void CreateOverride()
         {
             ContentCatalog catalog = Resources.Load<ContentCatalog>(ContentCatalog.ResourcePath);
             TrackDefinition track = catalog != null ? catalog.FindTrackByScene(SceneManager.GetActiveScene().name) : null;
             if (track == null)
             {
-                EditorUtility.DisplayDialog("Intro Profile", "The open scene is not a track in the Content Catalog.", "OK");
+                EditorUtility.DisplayDialog("Race Profile", "The open scene is not a track in the Content Catalog.", "OK");
                 return;
             }
-            if (track.introOverride != null)
+            if (track.raceOverride != null)
             {
-                Show(track.introOverride);
+                Show(track.raceOverride);
                 return;
             }
-            IntroProfile copy = Object.Instantiate(LoadOrCreateCentral());
+            RaceProfile copy = Object.Instantiate(LoadOrCreateCentral());
             string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(track));
-            string path = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{track.Id}_Intro.asset");
+            string path = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{track.Id}_Race.asset");
             AssetDatabase.CreateAsset(copy, path);
-            Undo.RecordObject(track, "Intro Override");
-            track.introOverride = copy;
+            Undo.RecordObject(track, "Race Override");
+            track.raceOverride = copy;
             EditorUtility.SetDirty(track);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[HoverRacer] Created {path} as the intro override of '{track.Id}'");
+            Debug.Log($"[HoverRacer] Created {path} as the race override of '{track.Id}'");
             Show(copy);
         }
 
-        static IntroProfile LoadOrCreateCentral()
+        static RaceProfile LoadOrCreateCentral()
         {
-            IntroProfile profile = Resources.Load<IntroProfile>(IntroProfile.ResourcePath);
+            RaceProfile profile = Resources.Load<RaceProfile>(RaceProfile.ResourcePath);
             if (profile != null) return profile;
-            profile = ScriptableObject.CreateInstance<IntroProfile>();
+            profile = ScriptableObject.CreateInstance<RaceProfile>();
             Directory.CreateDirectory(Path.GetDirectoryName(CentralPath));
             AssetDatabase.CreateAsset(profile, CentralPath);
             AssetDatabase.SaveAssets();
