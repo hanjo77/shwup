@@ -206,7 +206,7 @@ namespace HoverRacer
                 "GESPERRT – gewinne auf {0}, um sie freizuschalten", "LOCKED – win on {0} to unlock it", "VERROUILLÉ – gagnez sur {0} pour le débloquer", "BLOCCATO – vinci su {0} per sbloccarla", "BLOQUEADO – gana en {0} para desbloquearlo",
                 "ロック中 – {0}で優勝すると解放", "未解锁 – 在{0}中获胜即可解锁", "잠김 – {0}에서 우승하면 해제", "ЗАКРЫТО – победите на трассе {0}, чтобы открыть" },
             ["track.sunset.name"] = new[] {
-                "SUNSET-LAGUNE", "SUNSET LAGOON", "LAGON DU COUCHANT", "LAGUNA DEL TRAMONTO", "LAGUNA DEL OCASO",
+                "SONNENUNTERGANGS-LAGUNE", "SUNSET LAGOON", "LAGON DU COUCHANT", "LAGUNA DEL TRAMONTO", "LAGUNA DEL OCASO",
                 "サンセット・ラグーン", "日落泻湖", "선셋 라군", "ЗАКАТНАЯ ЛАГУНА" },
             ["track.sunset.desc"] = new[] {
                 "Breite, flache Küstenrunde mit sanften Kurven – ideal zum Einfahren",
@@ -219,7 +219,7 @@ namespace HoverRacer
                 "넓고 평평한 해안 코스, 완만한 커브 – 워밍업에 딱",
                 "Широкий ровный прибрежный круг с плавными поворотами – для разминки" },
             ["track.aurora.name"] = new[] {
-                "POLARLICHT-CANYON", "AURORA CANYON", "CANYON AURORE", "CANYON DELL'AURORA", "CAÑÓN AURORA",
+                "POLARLICHT-SCHLUCHT", "AURORA CANYON", "CANYON AURORE", "CANYON DELL'AURORA", "CAÑÓN AURORA",
                 "オーロラ・キャニオン", "极光峡谷", "오로라 캐니언", "КАНЬОН АВРОРЫ" },
             ["track.aurora.desc"] = new[] {
                 "Achterschleife mit Brücke, Steilkurven und Halfpipe",
@@ -310,7 +310,7 @@ namespace HoverRacer
                 "밤의 도시 옥상 위, 빌딩 사이 세 번의 점프",
                 "Ночью по крышам города, три прыжка между домами" },
             ["track.canyon.name"] = new[] {
-                "CANYONSPRUNG", "CANYON LEAP", "SAUT DU CANYON", "SALTO DEL CANYON", "SALTO DEL CAÑÓN",
+                "SCHLUCHTSPRUNG", "CANYON LEAP", "SAUT DU CANYON", "SALTO DEL CANYON", "SALTO DEL CAÑÓN",
                 "キャニオン・リープ", "峡谷飞跃", "캐니언 리프", "ПРЫЖОК ЧЕРЕЗ КАНЬОН" },
             ["track.canyon.desc"] = new[] {
                 "Enge Kurven und ein 50-m-Sprung über den Canyon – nur mit Tempo",
