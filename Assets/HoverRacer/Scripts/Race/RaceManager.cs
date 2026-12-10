@@ -239,7 +239,7 @@ namespace HoverRacer
             string title = trackDefinition != null ? trackDefinition.DisplayName.ToUpperInvariant() : "";
             string subtitle = League != null ? League.DisplayName.ToUpperInvariant() : "";
             Color subtitleColor = League != null ? League.color : Color.white;
-            intro = IntroFlyover.Play(cam, bounds, bike.transform.forward, title, subtitle, subtitleColor, Profile,
+            intro = IntroFlyover.Play(cam, bounds, bike.transform.position, bike.transform.forward, title, subtitle, subtitleColor, Profile,
                                       FindObjectsByType<BikeHUD>(FindObjectsInactive.Include, FindObjectsSortMode.None));
         }
 
