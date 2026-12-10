@@ -285,15 +285,24 @@ namespace HoverRacer
             if (!ChosenTrackUnlocked) SelectFurthestUnlockedTrack();
             ShowPanel(trackPanel);
             RefreshTrackSelect();
+            AnnounceChosenTrack();
+        }
+
+        /// <summary>The announcer says the chosen track's name (after a short pause, see <see cref="AnnouncerVoice.SayTrackSoon"/>).</summary>
+        static void AnnounceChosenTrack()
+        {
+            if (SoundProfile.Active.effects.announceTrackInMenu) AnnouncerVoice.SayTrackSoon(RaceSelection.Track);
         }
 
         /// <summary>Called by the league arrow buttons with -1 or +1. Locked leagues can be looked at, not started.</summary>
         public void ChangeLeague(int direction)
         {
+            TrackDefinition before = RaceSelection.Track;
             RaceSelection.LeagueIndex += direction;
             FadeCard();
             if (LeagueProgress.IsLeagueUnlocked(RaceSelection.LeagueIndex) && !ChosenTrackUnlocked) SelectFurthestUnlockedTrack();
             RefreshTrackSelect();
+            if (RaceSelection.Track != before) AnnounceChosenTrack();
         }
 
         static bool ChosenTrackUnlocked =>
@@ -315,6 +324,7 @@ namespace HoverRacer
             RaceSelection.TrackIndex += direction;
             FadeCard();
             RefreshTrackSelect();
+            AnnounceChosenTrack();
         }
 
         /// <summary>Called by the bike arrow buttons with -1 or +1.</summary>

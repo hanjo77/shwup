@@ -161,6 +161,20 @@ namespace HoverRacer
         [Tooltip("Beep pitch for 'Go' (higher = the classic start signal)")]
         public float countdownGoPitch = 2f;
 
+        [Header("Announcer (track name, Bravo / Pfui)")]
+        [Tooltip("Volume of the announcer recordings (Resources/Announcer/<language>/<line>)")]
+        [Range(0f, 1f)] public float announcerVolume = 1f;
+        [Tooltip("Say the track name at the start of a race (VR: the countdown waits until it is said)")]
+        public bool announceTrackAtStart = true;
+        [Tooltip("Say the track name in the track selection when you pick a track")]
+        public bool announceTrackInMenu = true;
+        [Tooltip("Pause before the track name in the track selection (s), so paging through tracks only says the one you stop on")]
+        [Range(0f, 2f)] public float announcerMenuDelay = 0.35f;
+        [Tooltip("Say \"Bravo!\" or \"Pfui!\" when the result panel appears")]
+        public bool announceResult = true;
+        [Tooltip("Pause between the end of the track name and the first countdown call when there is no intro flight (VR), in s")]
+        [Range(0f, 2f)] public float announcerCountdownGap = 0.4f;
+
         [Header("Low energy: periodic beep")]
         [Tooltip("Beeps below this share of the energy (0.25 = 25 %, where the HUD bar turns red)")]
         [Range(0f, 1f)] public float lowEnergyThreshold = 0.25f;

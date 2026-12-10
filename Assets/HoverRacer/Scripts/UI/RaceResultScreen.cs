@@ -90,6 +90,7 @@ namespace HoverRacer
             Color accent = bravo ? pfuiColor : bravoColor;
 
             title.text = Localization.Get(bravo ? "result.bravo" : "result.pfui");
+            if (SoundProfile.Active.effects.announceResult) AnnouncerVoice.Say(bravo ? AnnouncerVoice.Bravo : AnnouncerVoice.Pfui);
             title.color = main;
             var shadow = title.GetComponent<Shadow>();
             if (shadow != null) shadow.effectColor = accent;

@@ -16,6 +16,10 @@ namespace HoverRacer.EditorTools
         static bool IsCountdownVoice(string path) =>
             path.Replace('\\', '/').Contains("/Resources/" + CountdownVoice.Folder + "/");
 
+        /// <summary>Announcer lines: any file in a Resources/Announcer/&lt;language&gt;/ folder (see AnnouncerVoice).</summary>
+        static bool IsAnnouncerVoice(string path) =>
+            path.Replace('\\', '/').Contains("/Resources/" + AnnouncerVoice.Folder + "/");
+
         void OnPreprocessAudio()
         {
             string name = Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant();
@@ -30,7 +34,7 @@ namespace HoverRacer.EditorTools
                 importer.forceToMono = false;
                 importer.loadInBackground = true;
             }
-            else if (System.Array.IndexOf(GameAudio.Effects, name) >= 0 || IsCountdownVoice(assetPath))
+            else if (System.Array.IndexOf(GameAudio.Effects, name) >= 0 || IsCountdownVoice(assetPath) || IsAnnouncerVoice(assetPath))
             {
                 // 3D sounds are mono anyway; half the memory and correct positioning
                 s.loadType = AudioClipLoadType.DecompressOnLoad;
