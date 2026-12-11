@@ -65,7 +65,8 @@ Assets/HoverRacer/
   Scripts/Audio/    GameAudio (Clips per Dateiname aus Resources, Effekt-Pool 2D/3D), MusicPlayer (Soundtrack, szenenübergreifend, blendet über), SceneMusic (Musik pro Szene),
                     SoundProfile (zentrales Asset Resources/SoundProfile: Clips + alle Sound-Werte), BeepPulse (periodische Beeps),
                     EngineAudio (Motor-Loop pro Bike, Pitch nach Tempo), BikeSfx (Effekte aus Energie-/Extra-Events), SoundSettings (Lautstärken, PlayerPrefs),
-                    CountdownVoice (Countdown-Rufe pro Sprache aus Resources/Countdown/<de|en|…>/ready|set|go, sonst Piepen; Texte in Docs/CountdownVoice.md)
+                    CountdownVoice (Countdown-Rufe pro Sprache aus Resources/Countdown/<de|en|…>/ready|set|go, sonst Piepen; Texte in Docs/CountdownVoice.md),
+                    AnnouncerVoice (Ansager: Streckenname in der Streckenwahl und beim Rennstart, Bravo/Pfui auf der Ergebnistafel; Resources/Announcer/<Sprache>/<Zeile>.wav, Zeile = Mitte des nameKey (track.sunset.name → sunset), fehlt = still; schneiden mit Tools/Audio/split_announcer.py)
   Scripts/Comfort/  SpeedVignette (Komfort, Treffer-Aufblitzen), ComfortSettings (Kamera-Wackeln an/aus, PlayerPrefs)
   Scripts/Flat/     Handy-Version (iOS / Android "flat", kein VR): FlatMode (aktiv bei iOS, Define HOVER_FLAT oder Editor-Vorschau),
                     FlatRaceRig (baut beim Rennstart per Code um: Verfolgerkamera, HUD auf den Bildschirm), FlatChaseCamera,

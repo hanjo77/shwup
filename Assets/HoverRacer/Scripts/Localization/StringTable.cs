@@ -523,7 +523,7 @@ namespace HoverRacer
                 "ブラボー！", "太棒了！", "브라보!", "БРАВО!" },
             ["result.pfui"] = new[] {
                 "PFUI!", "BOO!", "HOUUU !", "BUUU!", "¡BUUU!",
-                "ブーッ！", "嘘——！", "우우~!", "ФУ!" },
+                "ブーッ！", "太逊了！", "우우~!", "ФУ!" },
             ["result.comment.win"] = new[] {
                 "Unschlagbar! Die KI hat nur deine Rücklichter gesehen.",
                 "Unbeatable! The AI only saw your tail lights.",

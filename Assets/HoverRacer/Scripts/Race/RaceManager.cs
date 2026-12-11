@@ -213,8 +213,16 @@ namespace HoverRacer
 
         void BeginCountdown()
         {
-            countdown = new RaceCountdown(countdownLeadIn, countdownStep, countdownGoShown);
             StartIntroFlyover();
+            float leadIn = countdownLeadIn;
+            EffectSoundSettings fx = SoundProfile.Active.effects;
+            if (fx.announceTrackAtStart)
+            {
+                float said = AnnouncerVoice.SayTrack(trackDefinition);
+                // Without the intro flight (VR) the first call would talk over the track name: wait until it is said
+                if (intro == null && said > 0f) leadIn = Mathf.Max(leadIn, said + fx.announcerCountdownGap);
+            }
+            countdown = new RaceCountdown(leadIn, countdownStep, countdownGoShown);
             CountdownVoice.Preload();
             HoldBikes(true);
             MusicPlayer.DuckTarget = SoundProfile.Active.effects.countdownMusicVolume; // music steps back for the calls

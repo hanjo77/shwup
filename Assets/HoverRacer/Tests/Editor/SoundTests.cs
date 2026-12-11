@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 
 namespace HoverRacer.Tests
 {
@@ -42,6 +43,26 @@ namespace HoverRacer.Tests
             pulse.Tick(0f, true, 0.2f);
             Assert.That(pulse.Tick(1f, true, 0.2f), Is.True);
             Assert.That(pulse.Tick(0.01f, true, 0.2f), Is.False, "a long frame does not queue up beeps");
+        }
+
+        [TestCase("track.sunset.name", "sunset")]
+        [TestCase("track.canyon.name", "canyon")]
+        [TestCase("", null)]
+        [TestCase("league.nova", null)]
+        [TestCase("track..name", null)]
+        public void Announcer_LineIsTheMiddleOfTheNameKey(string key, string expected)
+        {
+            var track = ScriptableObject.CreateInstance<TrackDefinition>();
+            track.nameKey = key;
+            Assert.That(AnnouncerVoice.LineOf(track), Is.EqualTo(expected));
+            Object.DestroyImmediate(track);
+        }
+
+        [Test]
+        public void Announcer_PathHasLanguageFolder()
+        {
+            Assert.That(AnnouncerVoice.ResourcePath(Language.German, "sunset"), Is.EqualTo("Announcer/de/sunset"));
+            Assert.That(AnnouncerVoice.ResourcePath(Language.German, null), Is.Null);
         }
     }
 }
