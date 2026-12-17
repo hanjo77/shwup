@@ -8,12 +8,22 @@ namespace HoverRacer
     /// The one font of the game. Every UI text built in code takes <see cref="Default"/>, and texts that
     /// scenes still store with Unity's built-in font (LegacyRuntime / Arial) are switched over when a scene loads,
     /// so old scenes need no rebuild. To change the game's font, replace the file at <see cref="ResourcePath"/>.
-    /// Glyphs the font lacks (Cyrillic, CJK) come from Unity's OS font fallback, like before.
+    /// Glyphs the font lacks come from fallback fonts: Japanese, Chinese and Korean from the small Noto subsets
+    /// next to it (HoverRacerCJK-JP/SC/KR, built by Tools/Fonts/build_cjk_fonts.py and listed as "Font References To
+    /// Include" in Anton's import settings), so they also work in WebGL, which cannot see the OS fonts.
+    /// Cyrillic comes from Unity's built-in font.
     /// </summary>
     public static class GameFont
     {
         /// <summary>Path below a Resources folder, without extension.</summary>
         public const string ResourcePath = "Fonts/Anton-Regular";
+
+        /// <summary>Family names of the CJK fallback fonts (same as in Anton-Regular.ttf.meta and build_cjk_fonts.py).</summary>
+        public const string CjkJapanese = "HoverRacer CJK JP";
+        public const string CjkChinese = "HoverRacer CJK SC";
+        public const string CjkKorean = "HoverRacer CJK KR";
+
+        static readonly string[] CjkFonts = { CjkJapanese, CjkChinese, CjkKorean };
 
         static Font font;
 
@@ -32,6 +42,47 @@ namespace HoverRacer
         }
 
         public static Font Builtin => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        /// <summary>
+        /// Japanese and Chinese share many characters (Han unification) but draw some of them differently.
+        /// All three CJK fonts are fallbacks, and the first one that has a character wins, so the font of the
+        /// current language goes first. Runs before the first scene so the first texts already use the right order.
+        /// Glyphs Unity has already cached keep their old look until the font texture is rebuilt.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void InitFallbacks()
+        {
+            ApplyFallbackOrder();
+            Localization.Changed -= ApplyFallbackOrder;
+            Localization.Changed += ApplyFallbackOrder;
+        }
+
+        /// <summary>The CJK fallback font names, the one of <paramref name="language"/> first.</summary>
+        public static string[] CjkFallbackOrder(Language language)
+        {
+            string first = language switch
+            {
+                Language.Chinese => CjkChinese,
+                Language.Korean => CjkKorean,
+                _ => CjkJapanese
+            };
+            var order = new System.Collections.Generic.List<string> { first };
+            foreach (string name in CjkFonts)
+                if (name != first) order.Add(name);
+            return order.ToArray();
+        }
+
+        static void ApplyFallbackOrder()
+        {
+            Font f = Default;
+            if (f == null || f == Builtin) return;
+            // Keep the font's own name(s), then the CJK fonts in language order
+            var names = new System.Collections.Generic.List<string>();
+            foreach (string name in f.fontNames)
+                if (System.Array.IndexOf(CjkFonts, name) < 0) names.Add(name);
+            names.AddRange(CjkFallbackOrder(Localization.Current));
+            f.fontNames = names.ToArray();
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Init()

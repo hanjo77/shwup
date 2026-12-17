@@ -10,7 +10,13 @@ TrueTypeFontImporter:
   includeFontData: 1
   fontNames:
   - Anton
-  fallbackFontReferences: []
+  - HoverRacer CJK JP
+  - HoverRacer CJK SC
+  - HoverRacer CJK KR
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 05972c60246941ef93fdc7ba2c9ea785, type: 3}
+  - {fileID: 12800000, guid: a97aa206fd294973af1c96a92c4f7b6d, type: 3}
+  - {fileID: 12800000, guid: f250b71ba97f4e14a2b67a5c7f274057, type: 3}
   customCharacters: 
   fontRenderingMode: 0
   ascentCalculationMode: 1
