@@ -19,9 +19,6 @@ namespace HoverRacer
             ["menu.options"] = new[] {
                 "OPTIONEN", "OPTIONS", "OPTIONS", "OPZIONI", "OPCIONES",
                 "オプション", "选项", "옵션", "НАСТРОЙКИ" },
-            ["menu.quit"] = new[] {
-                "BEENDEN", "QUIT", "QUITTER", "ESCI", "SALIR",
-                "終了", "退出", "종료", "ВЫХОД" },
             ["menu.hint"] = new[] {
                 "Mit dem Controller zielen und Trigger drücken  ·  Desktop: Maus",
                 "Point with a controller and pull the trigger  ·  Desktop: mouse",
