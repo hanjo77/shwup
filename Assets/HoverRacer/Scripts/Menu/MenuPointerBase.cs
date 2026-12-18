@@ -5,7 +5,7 @@ namespace HoverRacer
     /// <summary>
     /// Shared logic for everything that can point at a <see cref="MenuButton"/>:
     /// cast a ray, keep track of the hovered button, click it when asked,
-    /// and grab and turn the <see cref="TrackHologram"/> when the press did not land on a button.
+    /// and grab and turn a menu model (<see cref="MenuSpinner"/>: track model, bike) when the press did not land on a button.
     /// </summary>
     public abstract class MenuPointerBase : MonoBehaviour
     {
@@ -16,7 +16,7 @@ namespace HoverRacer
 
         protected MenuButton Hovered { get; private set; }
 
-        TrackHologram dragged;
+        MenuSpinner dragged;
 
         /// <summary>Casts the ray, updates hover and clicks on <paramref name="clickPressed"/>. Returns the hit distance.</summary>
         protected float UpdatePointer(Ray ray, bool clickPressed)
@@ -50,7 +50,7 @@ namespace HoverRacer
         }
 
         /// <summary>
-        /// While a track model is held: turns it with the ray and returns true (skip the buttons then).
+        /// While a menu model is held: turns it with the ray and returns true (skip the buttons then).
         /// Lets go as soon as <paramref name="held"/> is false. <paramref name="distance"/> becomes the laser length.
         /// </summary>
         protected bool UpdateDrag(Ray ray, bool held, ref float distance)
@@ -65,11 +65,11 @@ namespace HoverRacer
             return true;
         }
 
-        /// <summary>A press that hit no button: grab a track model under the ray, if there is one.</summary>
+        /// <summary>A press that hit no button: grab a menu model (track, bike) under the ray, if there is one.</summary>
         protected bool TryStartDrag(Ray ray, ref float distance)
         {
             if (Hovered != null || dragged != null) return false; // buttons come first
-            TrackHologram model = TrackHologram.TryGrab(ray, this, out float d);
+            MenuSpinner model = MenuSpinner.TryGrab(ray, this, out float d);
             if (model == null) return false;
             dragged = model;
             distance = d;

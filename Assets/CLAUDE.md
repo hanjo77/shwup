@@ -56,7 +56,8 @@ Assets/HoverRacer/
   Scripts/Rider/    RiderDefinition (ScriptableObject: Modell, Knochennamen, VR-Tuning), RiderRig (Pose: Gegner lehnen sich, Spieler: Oberkörper folgt dem Kopf, Hände am Lenker, Kopf versteckt; optional Arme an den Controllern),
                     TwoBoneIK (testbare IK-Mathematik), RiderSettings ("Mein Körper" an/aus, PlayerPrefs)
   Scripts/Menu/     MainMenu (Titel + Liga-/Streckenauswahl mit Pokal-Abzeichen und Bestwerten, Seiten blenden ein), TrackHologram (drehendes Neon-Modell der gewählten Strecke links der Tafel, blendet über; Form aus TrackDefinition.layout; von Hand drehbar: seitlich ziehen = drehen, hoch/runter = um die x-Achse kippen; Finger/Maus oder VR-Laser mit Trigger/Grip, Schwung läuft aus, dann wieder Auto-Drehung), OptionsMenu (die eine Optionsseite mit Tabs, zur Laufzeit gebaut: im VR-Menü auf dem World-Space-Canvas,
-                    auf dem Handy als Bildschirm-Overlay – gleich im Hauptmenü und im Pause-Menü), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus/Touch); MenuPointerBase: Knöpfe haben Vorrang, ein Druck daneben greift das Strecken-Modell
+                    auf dem Handy als Bildschirm-Overlay – gleich im Hauptmenü und im Pause-Menü), MenuButton, MenuPointer (VR-Laser), DesktopMenuPointer (Maus/Touch); MenuPointerBase: Knöpfe haben Vorrang, ein Druck daneben greift ein Menü-Modell;
+                    MenuSpinner (gemeinsame Basis für Auto-Drehung + Drehen/Kippen von Hand mit Schwung), Turntable (Bike im Titelmenü, dreht um die Modellmitte, kippt nach dem Loslassen wieder aufrecht)
   Scripts/Localization/ Localization (aktive Sprache, PlayerPrefs), StringTable (alle Spieltexte DE/EN), LocalizedText
   Scripts/Energy/   EnergyState (testbare Energieregeln), BikeEnergy (Energie pro Bike, Kollisionsschaden, Systemausfall bei 0),
                     HitFeedback (Spieler: Vibration, rotes Aufblitzen, optional Kamera-Wackeln) – vom RaceManager zur Laufzeit angehängt
