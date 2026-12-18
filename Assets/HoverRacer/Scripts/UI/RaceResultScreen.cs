@@ -205,12 +205,7 @@ namespace HoverRacer
                 orbitFlatY = new Vector2(layout.orbitFlatPanelY, layout.orbitFlatPanelYPortrait);
                 var rt = (RectTransform)transform;
                 FlatScreenCanvas screen = rt.GetComponentInParent<FlatScreenCanvas>();
-                if (screen != null) screen.Subscribe(portrait => // runs after the normal layout, so it wins
-                {
-                    if (rt == null) return;
-                    rt.anchoredPosition = FlatPosition(portrait);
-                    rt.localScale = Vector3.one * FlatScale(portrait);
-                });
+                if (screen != null) screen.Subscribe(portrait => ApplyFlatLayout(rt, portrait)); // after the normal layout, so it wins
                 return;
             }
             // Desktop: further away = smaller, raised above the middle; the trophy keeps standing on top of it
@@ -332,7 +327,7 @@ namespace HoverRacer
             canvasGO.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             canvasGO.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 2f; // sharper text in world space
             var rt = (RectTransform)canvasGO.transform;
-            rt.sizeDelta = new Vector2(1000f, 660f);
+            rt.sizeDelta = PanelSize;
             rt.localPosition = new Vector3(0f, 1.1f, 1.9f); // start value; Show() moves it in front of the eyes (VR) or the camera (desktop)
             rt.localRotation = Quaternion.identity;
             rt.localScale = Vector3.one * 0.0013f;     // 1000 units = 1.3 m
@@ -375,6 +370,8 @@ namespace HoverRacer
                 prt.sizeDelta = rt.sizeDelta;
                 FlatControls.MoveCanvasToScreen(canvasGO.GetComponent<Canvas>(), new Vector2(0.5f, 0.5f), FlatPosition(false), FlatScale(false), 15,
                                                 FlatPosition(true), FlatScale(true));
+                FlatScreenCanvas flatScreen = rt.GetComponentInParent<FlatScreenCanvas>();
+                if (flatScreen != null) flatScreen.Subscribe(portrait => ApplyFlatLayout(rt, portrait));
             }
             return screen;
         }
@@ -385,6 +382,26 @@ namespace HoverRacer
             OrbitView ? new Vector2(0f, portrait ? orbitFlatY.y : orbitFlatY.x)
                       : portrait ? new Vector2(0f, -150f) : new Vector2(0f, -110f);
         public static float FlatScale(bool portrait) => (portrait ? 0.95f : 0.85f) * (OrbitView ? orbitFlatScale : 1f);
+        /// <summary>
+        /// Width (screen canvas units) of the phone's result button row (FlatControls: 2 x 380 or 3 x 255 with gaps),
+        /// plus a margin on each side. The panel is never narrower than this on the screen, also when it is scaled down.
+        /// </summary>
+        const float FlatButtonRowWidth = 800f + 2f * 30f;
+
+        /// <summary>Phones: position, scale and width of the panel on the screen canvas (called again when the phone turns).</summary>
+        static void ApplyFlatLayout(RectTransform rt, bool portrait)
+        {
+            if (rt == null) return;
+            float scale = FlatScale(portrait);
+            rt.anchoredPosition = FlatPosition(portrait);
+            rt.localScale = Vector3.one * scale;
+            // Wider, not taller: the text stays as it is and the button row fits inside the frame
+            rt.sizeDelta = new Vector2(Mathf.Max(PanelSize.x, FlatButtonRowWidth / Mathf.Max(0.1f, scale)), PanelSize.y);
+            if (rt.Find("Panel") is RectTransform plate) plate.sizeDelta = rt.sizeDelta; // centred on phones, not stretched
+        }
+
+        static readonly Vector2 PanelSize = new Vector2(1000f, 660f);
+
         public static float FlatButtonY(bool portrait) => FlatPosition(portrait).y + ButtonRowY * FlatScale(portrait);
         const float ButtonRowY = -195f;
 
