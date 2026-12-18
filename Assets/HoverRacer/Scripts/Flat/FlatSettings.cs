@@ -7,7 +7,7 @@ namespace HoverRacer
     {
         /// <summary>Virtual analog stick on the screen.</summary>
         Touch,
-        /// <summary>Turn the phone like a steering wheel (accelerometer).</summary>
+        /// <summary>Turn the phone like a steering wheel (gravity sensor).</summary>
         Tilt,
         /// <summary>Tilt your head in front of the selfie camera (face tracking).</summary>
         Head

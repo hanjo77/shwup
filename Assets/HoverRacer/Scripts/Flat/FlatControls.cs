@@ -212,11 +212,35 @@ namespace HoverRacer
             }
         }
 
-        /// <summary>The phone's gravity reading: Unity's accelerometer in the apps, the browser's sensor in the web build.</summary>
+        /// <summary>
+        /// Which way is down, in the phone's own axes (Unity's accelerometer convention, about 1 g long).
+        /// Apps: the gravity sensor, which the phone computes from accelerometer + gyroscope. Unlike the raw
+        /// accelerometer it ignores shaking hands and bumps, so the steering stays calm but still reacts at once.
+        /// Phones without a gyroscope have no gravity sensor and fall back to the raw accelerometer.
+        /// Web build: the browser's orientation, which is the same fused value (<see cref="FlatWebInput"/>).
+        /// </summary>
         static Vector3 Gravity()
         {
             if (FlatWebInput.IsWebBuild) return FlatWebInput.TryGetGravity(out Vector3 g) ? g : Vector3.zero; // zero = no angle (NaN)
+#if ENABLE_INPUT_SYSTEM
+            var sensor = UnityEngine.InputSystem.GravitySensor.current;
+            if (sensor != null)
+            {
+                if (!sensor.enabled) UnityEngine.InputSystem.InputSystem.EnableDevice(sensor); // sensors start switched off
+                Vector3 gravity = sensor.gravity.ReadValue();
+                if (gravity.sqrMagnitude > 0.01f) return gravity; // the first frames after switching on read zero
+            }
+#endif
             return Input.acceleration;
+        }
+
+        /// <summary>Switches the gravity sensor off again when tilt steering isn't used (saves battery).</summary>
+        static void StopGravitySensor()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var sensor = UnityEngine.InputSystem.GravitySensor.current;
+            if (sensor != null && sensor.enabled) UnityEngine.InputSystem.InputSystem.DisableDevice(sensor);
+#endif
         }
 
         static float CurrentTiltAngle() => FlatSteeringMath.TiltAngle(Gravity(), FlatScreen.CurrentOrientation);
@@ -303,6 +327,7 @@ namespace HoverRacer
             else FaceTiltTracker.Shutdown();
             // Browser: start listening now, so on iPhone the tap that chose tilt can already allow the sensor
             if (FlatSettings.Steering == FlatSteering.Tilt) FlatWebInput.StartTilt();
+            else StopGravitySensor();
         }
 
         /// <summary>The current phone / head angle becomes "straight ahead".</summary>
