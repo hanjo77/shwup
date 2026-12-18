@@ -21,7 +21,7 @@ Usage:
 All positions in the config are in UNITY bike space (x right, y up, z forward, metres, origin = bike centre),
 so they can be compared directly with the Bike Definition's rider mount points. See pilot.json.
 """
-import bpy, sys, json, math, mathutils, os
+import bpy, bmesh, sys, json, math, mathutils, os
 
 cfg = json.load(open(sys.argv[sys.argv.index('--') + 1]))
 name = cfg['name']
@@ -179,6 +179,17 @@ def join(objs, new_name):
 
 parts = {'Body': join([scene.objects.get(n) for n in cfg['body']], f"{name}_Body"),
          'Head': join([scene.objects.get(n) for n in cfg['head']], f"{name}_Head")}
+
+# glTF stores a separate vertex for every UV / normal seam, so the imported surface is cut into many loose patches.
+# Weld them back together, otherwise Decimate (LODs) shrinks each patch on its own and opens holes between them.
+for o in parts.values():
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    before = len(bm.verts)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=cfg.get('weld', 0.0001))
+    print(o.name, 'welded vertices:', before, '->', len(bm.verts))
+    bm.to_mesh(o.data)
+    bm.free()
 
 # ---------- 4. One material with a palette texture ----------
 # material name -> {"paint": bool, "metal": 0..1, "smooth": 0..1, "color": [r, g, b] in sRGB (optional, else the material's own)}
