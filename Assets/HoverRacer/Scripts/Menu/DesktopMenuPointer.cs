@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace HoverRacer
 {
-    /// <summary>Mouse (desktop testing) or touch (phone build) control for the menu when no headset is active: click/tap buttons, drag to turn the track model. Put it on the camera.</summary>
+    /// <summary>Mouse (desktop testing) or touch (phone build, web build in a phone browser) control for the menu when no headset is active: click/tap buttons, drag to turn the track model. Put it on the camera.</summary>
     [RequireComponent(typeof(Camera))]
     public class DesktopMenuPointer : MenuPointerBase
     {
@@ -33,7 +33,7 @@ namespace HoverRacer
                 pressed = touch.phase == UnityEngine.TouchPhase.Began;
                 held = touch.phase != UnityEngine.TouchPhase.Ended && touch.phase != UnityEngine.TouchPhase.Canceled;
             }
-            else if (FlatMode.IsActive && Application.isMobilePlatform)
+            else if (FlatMode.IsActive && FlatMode.IsTouchDevice)
             {
                 // No finger on the screen: nothing hovered, nothing held
                 ClearHover();

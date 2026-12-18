@@ -234,7 +234,9 @@ namespace HoverRacer
             {
                 ButtonRow(Tab.Controls, null, SteeringLabel, () =>
                 {
-                    FlatSettings.Steering = (FlatSteering)(((int)FlatSettings.Steering + 1) % 3);
+                    // Stick -> tilt -> head -> stick; the browser build has no head steering
+                    int modes = FlatMode.HeadSteeringAvailable ? 3 : 2;
+                    FlatSettings.Steering = (FlatSteering)(((int)FlatSettings.Steering + 1) % modes);
                     FlatControls.ApplySteeringMode();
                 });
                 ButtonRow(Tab.Controls, null,
@@ -714,7 +716,7 @@ namespace HoverRacer
                 began = t.phase == TouchPhase.Began;
                 if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) { SetTouchHover(null); return; }
             }
-            else if (!Application.isMobilePlatform && Input.GetMouseButton(0))
+            else if (!FlatMode.IsTouchDevice && Input.GetMouseButton(0))
             {
                 position = Input.mousePosition;
                 began = Input.GetMouseButtonDown(0);

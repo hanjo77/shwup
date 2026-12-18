@@ -37,7 +37,11 @@ namespace HoverRacer
 
         public static FlatSteering Steering
         {
-            get => (FlatSteering)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Steering", (int)FlatSteering.Touch), 0, 2);
+            get
+            {
+                var mode = (FlatSteering)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Steering", (int)FlatSteering.Touch), 0, 2);
+                return mode == FlatSteering.Head && !FlatMode.HeadSteeringAvailable ? FlatSteering.Touch : mode;
+            }
             set => SetInt("Steering", (int)value);
         }
 

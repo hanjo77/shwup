@@ -42,6 +42,7 @@ namespace HoverRacer
         {
             get
             {
+                if (FlatWebInput.TryGetOrientation(out ScreenOrientation web)) return web; // browser: Unity doesn't know
                 ScreenOrientation o = Screen.orientation;
                 if (o == ScreenOrientation.Portrait || o == ScreenOrientation.PortraitUpsideDown ||
                     o == ScreenOrientation.LandscapeLeft || o == ScreenOrientation.LandscapeRight)
@@ -53,11 +54,19 @@ namespace HoverRacer
         /// <summary>
         /// Lets the phone turn the picture between portrait and landscape (true), or keeps the current orientation (false).
         /// Tilt steering locks it while driving: turning the phone like a wheel must not flip the screen.
-        /// Phones and tablets only; does nothing in the editor.
+        /// Phones and tablets only; does nothing in the editor. In a browser this only works in fullscreen on Android;
+        /// elsewhere the player has to switch on the phone's own rotation lock.
         /// </summary>
         public static void SetAutoRotate(bool on)
         {
-            if (!Application.isMobilePlatform || on == autoRotate) return;
+            if (on == autoRotate) return;
+            if (FlatWebInput.IsTouchDevice)
+            {
+                autoRotate = on;
+                FlatWebInput.LockOrientation(!on);
+                return;
+            }
+            if (!Application.isMobilePlatform) return;
             autoRotate = on;
             // Reading Screen.orientation while auto-rotating gives the real orientation, so remember our own state
             // instead of comparing with it (that would set AutoRotation again every frame).

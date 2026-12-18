@@ -702,6 +702,14 @@ namespace HoverRacer
             ["flat.head.unsupported"] = new[] {
                 "Kopfsteuerung geht auf diesem Gerät nicht, du lenkst mit Tasten", "Head steering is not available on this device, using buttons", "Direction par la tête indisponible sur cet appareil, boutons utilisés", "Sterzo con la testa non disponibile su questo dispositivo, uso i pulsanti", "Dirección con la cabeza no disponible en este dispositivo, se usan botones",
                 "この端末では頭操作が使えません。ボタン操作になります", "此设备不支持头部转向，改用按钮", "이 기기에서는 머리 조향을 쓸 수 없어 버튼을 사용합니다", "Управление головой недоступно на этом устройстве, используются кнопки" },
+            // Web build on iPhone/iPad: the browser asks for the motion sensor only after a tap
+            ["flat.tilt.tap"] = new[] {
+                "Tippe auf den Bildschirm, um den Bewegungssensor zu erlauben", "Tap the screen to allow the motion sensor", "Touchez l'écran pour autoriser le capteur de mouvement", "Tocca lo schermo per consentire il sensore di movimento", "Toca la pantalla para permitir el sensor de movimiento",
+                "画面をタップしてモーションセンサーを許可してください", "点击屏幕以允许使用运动传感器", "화면을 탭하여 모션 센서를 허용하세요", "Коснитесь экрана, чтобы разрешить датчик движения" },
+            // Web build: sensor refused, missing, or the page is not https
+            ["flat.tilt.unavailable"] = new[] {
+                "Kein Bewegungssensor verfügbar (erlaubt? https?), du lenkst mit dem Stick", "No motion sensor available (allowed? https?), using the stick", "Capteur de mouvement indisponible (autorisé ? https ?), stick utilisé", "Sensore di movimento non disponibile (consentito? https?), uso lo stick", "Sensor de movimiento no disponible (¿permitido? ¿https?), se usa el stick",
+                "モーションセンサーが使えません（許可？ https？）。スティック操作になります", "无法使用运动传感器（已允许？https？），改用摇杆", "모션 센서를 쓸 수 없어 스틱을 사용합니다 (허용? https?)", "Датчик движения недоступен (разрешён? https?), используется стик" },
             // {0} = angle from the calibrated centre, {1} = resulting steering in percent
             ["flat.live"] = new[] {
                 "Neigung {0}°  →  Lenkung {1} %", "Tilt {0}°  →  steering {1} %", "Inclinaison {0}°  →  direction {1} %", "Inclinazione {0}°  →  sterzo {1} %", "Inclinación {0}°  →  dirección {1} %",

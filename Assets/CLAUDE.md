@@ -48,6 +48,7 @@ Assets/HoverRacer/
                     DrawOnTop (nur ohne Headset: Ergebnis-Tafel + Pokal auf Layer 31 "Draw On Top", eine URP-Overlay-Kamera unter der Hauptkamera zeichnet sie über die Welt – Banden schneiden nicht mehr hinein)
   Scripts/Sensors/  CadenceSensor (Bluetooth-Trittfrequenzsensor als Gas, Quest/Android + iOS), CadenceBle (Plattform-Plugin dahinter), CadenceMath (CSC-Paket → U/min)
   Plugins/Android/  (unter Assets/) CadenceBle.java – BLE-Client für das Cycling-Speed-and-Cadence-Profil
+  Plugins/WebGL/    (unter Assets/HoverRacer/) HoverWebInput.jslib – Touch-Erkennung, Neigungssensor (deviceorientation) und Bildschirmwinkel für FlatWebInput
   Plugins/iOS/      (unter Assets/) CadenceBle.mm – dasselbe für iOS (CoreBluetooth); Editor/IosBluetoothPlist setzt Bluetooth-Text + Framework im Xcode-Projekt
   Scripts/Content/  TrackDefinition, BikeDefinition (ScriptableObjects), ContentCatalog (Resources/ContentCatalog.asset: Strecken, Spieler-Bikes, Gegner-Bikes, Ligen, unlockPlace), RaceSelection (gewählte Liga/Strecke/Bike, PlayerPrefs),
                     LeagueDefinition (Liga = KI-Schwierigkeit + Geschwindigkeitsklasse aller Bikes; skaliert die KI-Werte der Szene; ohne Liste im Katalog eingebaut: Funken/Blitz/Nova, Icons Resources/ItemIcons/League_<id>),
@@ -68,7 +69,8 @@ Assets/HoverRacer/
                     CountdownVoice (Countdown-Rufe pro Sprache aus Resources/Countdown/<de|en|…>/ready|set|go, sonst Piepen; Texte in Docs/CountdownVoice.md),
                     AnnouncerVoice (Ansager: Streckenname in der Streckenwahl und beim Rennstart, Bravo/Pfui auf der Ergebnistafel; Resources/Announcer/<Sprache>/<Zeile>.wav, Zeile = Mitte des nameKey (track.sunset.name → sunset), fehlt = still; schneiden mit Tools/Audio/split_announcer.py)
   Scripts/Comfort/  SpeedVignette (Komfort, Treffer-Aufblitzen), ComfortSettings (Kamera-Wackeln an/aus, PlayerPrefs)
-  Scripts/Flat/     Handy-Version (iOS / Android "flat", kein VR): FlatMode (aktiv bei iOS, Define HOVER_FLAT oder Editor-Vorschau),
+  Scripts/Flat/     Handy-Version (iOS / Android "flat", kein VR): FlatMode (aktiv bei iOS, Define HOVER_FLAT, Editor-Vorschau oder WebGL im Handy-/Tablet-Browser),
+                    FlatWebInput (WebGL: Touch-Gerät erkennen, Handy-Neigung und Bildschirmdrehung aus dem Browser; Browser-Seite in Plugins/WebGL/HoverWebInput.jslib, iPhone fragt nach einem Tipp um Erlaubnis, braucht https),
                     FlatRaceRig (baut beim Rennstart per Code um: Verfolgerkamera, HUD auf den Bildschirm), FlatChaseCamera,
                     FlatControls (virtueller Analog-Stick + Gas/Bremse, spiegelbar; Pause-Menü öffnet die OptionsMenu-Seite; BikeInput liest daraus), FlatSettings (PlayerPrefs),
                     FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation),
