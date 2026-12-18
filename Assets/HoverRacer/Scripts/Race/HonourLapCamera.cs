@@ -22,6 +22,9 @@ namespace HoverRacer
         /// <summary>The camera that circles the bike (the scene's main camera while it runs).</summary>
         public Camera Camera { get; private set; }
 
+        /// <summary>The race profile it was started with (also holds the result panel layout for the orbit view).</summary>
+        public RaceProfile Profile => profile;
+
         HoverbikeController bike;
         RaceProfile profile;
         BikeHUD[] huds = new BikeHUD[0];
@@ -140,7 +143,7 @@ namespace HoverRacer
             }
 
             Quaternion look = (lookAt - position).sqrMagnitude > 0.01f
-                ? Quaternion.LookRotation(lookAt - position, smoothedUp)
+                ? Quaternion.LookRotation(lookAt - position, smoothedUp) * Quaternion.Euler(-p.orbitAimRaise, 0f, 0f) // tilt up: bike lower in the picture
                 : b.rotation * startLocalRotation;
             transform.SetPositionAndRotation(position, Quaternion.Slerp(b.rotation * startLocalRotation, look, blend));
             Camera.fieldOfView = Mathf.Lerp(startFov, TargetFov(p), blend);

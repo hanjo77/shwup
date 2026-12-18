@@ -135,6 +135,7 @@ namespace HoverRacer
             // The spinning 3D trophy (places 1-3 by default, see TrophyProfile). Phones: in front of the camera
             if (trophy != null) Destroy(trophy.gameObject);
             trophy = ResultTrophy.Show(FlatMode.IsActive ? null : transform, position);
+            if (trophy != null && FlatMode.IsActive) trophy.screenPanel = (RectTransform)transform;
         }
 
         void ShowUnlock(UnlockResult u)
@@ -192,11 +193,38 @@ namespace HoverRacer
         /// Desktop: the panel rides with <paramref name="cam"/> instead of the bike (the honour lap camera circles the bike,
         /// the panel must stay in the middle of the view). Phones show the panel on the screen anyway; VR never gets here.
         /// </summary>
-        public void RideWith(Camera cam)
+        public void RideWith(Camera cam, RaceProfile layout)
         {
-            if (cam == null || FlatMode.IsActive || XRSettings.isDeviceActive) return;
-            transform.SetParent(cam.transform, true);
+            if (cam == null || layout == null || XRSettings.isDeviceActive && !FlatMode.IsActive) return;
+            float scale = Mathf.Clamp(layout.orbitPanelScale, 0.1f, 1f);
+            if (FlatMode.IsActive)
+            {
+                // Smaller and higher on the screen, the bike shows below it; FlatControls moves its buttons along
+                OrbitView = true;
+                orbitFlatScale = scale;
+                orbitFlatY = new Vector2(layout.orbitFlatPanelY, layout.orbitFlatPanelYPortrait);
+                var rt = (RectTransform)transform;
+                FlatScreenCanvas screen = rt.GetComponentInParent<FlatScreenCanvas>();
+                if (screen != null) screen.Subscribe(portrait => // runs after the normal layout, so it wins
+                {
+                    if (rt == null) return;
+                    rt.anchoredPosition = FlatPosition(portrait);
+                    rt.localScale = Vector3.one * FlatScale(portrait);
+                });
+                return;
+            }
+            // Desktop: further away = smaller, raised above the middle; the trophy keeps standing on top of it
+            OrbitView = true;
+            transform.SetParent(cam.transform, false);
+            Vector3 dir = Quaternion.Euler(-layout.orbitDesktopPanelRaise, 0f, 0f) * Vector3.forward;
+            transform.localPosition = dir * (desktopDistance / scale);
+            transform.localRotation = Quaternion.LookRotation(dir, Vector3.up);
         }
+
+        /// <summary>True while the honour lap camera circles the bike (smaller, higher result panel; see <see cref="RideWith"/>).</summary>
+        public static bool OrbitView { get; private set; }
+        static float orbitFlatScale = 1f;
+        static Vector2 orbitFlatY; // x = landscape, y = portrait
 
         /// <summary>
         /// Two buttons (race again | track selection), or three with 'Next track' on the right; the suggested
@@ -298,6 +326,7 @@ namespace HoverRacer
         /// <summary>Creates the hidden result panel in front of the rider seat of <paramref name="bike"/>.</summary>
         public static RaceResultScreen Create(Transform bike)
         {
+            OrbitView = false; // static: a new race starts with the normal layout
             var canvasGO = new GameObject("Result Screen", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             canvasGO.transform.SetParent(bike, false);
             canvasGO.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
@@ -352,8 +381,10 @@ namespace HoverRacer
 
         // Phone/flat placement on the screen canvas. Low enough that the 3D trophy (TrophyProfile.flatOffsetFromCamera)
         // shows above the panel; the FlatControls buttons fill the panel's bottom row, where the VR/desktop buttons are.
-        public static Vector2 FlatPosition(bool portrait) => portrait ? new Vector2(0f, -150f) : new Vector2(0f, -110f);
-        public static float FlatScale(bool portrait) => portrait ? 0.95f : 0.85f;
+        public static Vector2 FlatPosition(bool portrait) =>
+            OrbitView ? new Vector2(0f, portrait ? orbitFlatY.y : orbitFlatY.x)
+                      : portrait ? new Vector2(0f, -150f) : new Vector2(0f, -110f);
+        public static float FlatScale(bool portrait) => (portrait ? 0.95f : 0.85f) * (OrbitView ? orbitFlatScale : 1f);
         public static float FlatButtonY(bool portrait) => FlatPosition(portrait).y + ButtonRowY * FlatScale(portrait);
         const float ButtonRowY = -195f;
 

@@ -90,11 +90,14 @@ namespace HoverRacer
                  "It never goes through walls: it comes closer when something is in the way. Off = your normal view stays")]
         public bool honourLapOrbit = true;
         [Tooltip("Distance from the bike, measured flat along the road (m)")]
-        [Range(2f, 15f)] public float orbitDistance = 5.5f;
+        [Range(2f, 15f)] public float orbitDistance = 7f;
         [Tooltip("Height of the camera above the bike (m, along the track's up direction)")]
-        [Range(0f, 8f)] public float orbitHeight = 1.8f;
+        [Range(0f, 8f)] public float orbitHeight = 2.6f;
         [Tooltip("Height of the point the camera looks at above the bike (m)")]
         [Range(0f, 3f)] public float orbitLookHeight = 0.7f;
+        [Tooltip("The camera looks this many degrees above the bike, so the bike sits in the lower part of the picture " +
+                 "and the result panel and trophy above it don't cover it")]
+        [Range(0f, 25f)] public float orbitAimRaise = 10f;
         [Tooltip("How fast the camera circles (degrees per second; negative = the other way round)")]
         [Range(-90f, 90f)] public float orbitDegreesPerSecond = 20f;
         [Tooltip("Seconds the view takes to glide from your normal view out onto the circle")]
@@ -111,6 +114,14 @@ namespace HoverRacer
         [Range(0.3f, 3f)] public float orbitMinDistance = 1.2f;
         [Tooltip("After a wall pushed the camera in: how fast it moves back out once the way is clear (m/s)")]
         [Range(0.5f, 10f)] public float orbitReturnSpeed = 2.5f;
+        [Tooltip("Size of the result panel while the camera circles, as a share of its normal size (smaller = more of the bike)")]
+        [Range(0.3f, 1f)] public float orbitPanelScale = 0.6f;
+        [Tooltip("Desktop: the panel sits this many degrees above the middle of the view while the camera circles")]
+        [Range(-10f, 25f)] public float orbitDesktopPanelRaise = 6f;
+        [Tooltip("Phones, landscape: height of the panel's centre above the middle of the screen (canvas units, the screen is 1080 high)")]
+        public float orbitFlatPanelY = 110f;
+        [Tooltip("Phones, portrait: height of the panel's centre above the middle of the screen (canvas units, the screen is about 1920 high)")]
+        public float orbitFlatPanelYPortrait = 480f;
 
         [Header("Energy")]
         [Tooltip("Collisions cost energy (values per bike in the Hoverbike Profile). Off = no energy rules at all")]

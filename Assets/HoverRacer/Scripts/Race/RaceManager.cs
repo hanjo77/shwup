@@ -590,7 +590,7 @@ namespace HoverRacer
             // Flat screens: a camera circles the winner's bike (before Show, so the result panel lands in front of it)
             if (OnHonourLap && !TestDriveMode.Active) orbitCamera = HonourLapCamera.Begin(bike, PlayerCamera(), Profile);
             if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime, unlock);
-            if (resultScreen != null && orbitCamera != null) resultScreen.RideWith(orbitCamera.Camera);
+            if (resultScreen != null && orbitCamera != null) resultScreen.RideWith(orbitCamera.Camera, Profile);
             EnableMenuPointers();
         }
 

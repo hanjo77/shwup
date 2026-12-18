@@ -134,7 +134,7 @@ namespace HoverRacer
             toMenu.Show(finished && !paused);
             bool threeResultButtons = finished && race.HasNextRace;
             next.Show(threeResultButtons && !paused);
-            if (threeResultButtons != resultLaidOutForThree) Layout(portrait);
+            if (threeResultButtons != resultLaidOutForThree || RaceResultScreen.OrbitView != resultLaidOutForOrbit) Layout(portrait);
             bool panel = paused && !OptionsOpen;
             if (pausePanel.activeSelf != panel) pausePanel.SetActive(panel);
             stickBase.gameObject.SetActive(stickOn);
@@ -562,6 +562,7 @@ namespace HoverRacer
             // Result buttons in the empty bottom row of the result panel (see RaceResultScreen.FlatPosition / FlatScale)
             Vector2 mc = new Vector2(0.5f, 0.5f);
             float resultY = RaceResultScreen.FlatButtonY(portrait);
+            resultLaidOutForOrbit = RaceResultScreen.OrbitView; // honour lap camera: the panel is smaller and higher
             // With an open next race: three narrower buttons (race again | track selection | next track)
             resultLaidOutForThree = race != null && race.Finished && race.HasNextRace;
             if (resultLaidOutForThree)
@@ -585,6 +586,7 @@ namespace HoverRacer
 
         int pedalsLaidOutFor = -1;
         bool resultLaidOutForThree;
+        bool resultLaidOutForOrbit;
 
         /// <summary>
         /// Gas outermost, brake further in, extras above them, on the side opposite the stick.
