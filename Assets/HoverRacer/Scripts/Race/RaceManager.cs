@@ -188,6 +188,9 @@ namespace HoverRacer
             laps.Reset(startT); // PlaceStartGrid resets it again with the player's grid position
             PlaceStartGrid();
             if (!bikeCollisions) DisableBikeCollisions();
+            BikeLights.AddTo(bike, Profile);
+            if (Profile.bikeLightsOpponents)
+                foreach (AIDriver ai in opponents) BikeLights.AddTo(ai.GetComponent<HoverbikeController>(), Profile);
             if (startCountdown) BeginCountdown();
             if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
             if (resultScreen != null)

@@ -134,6 +134,32 @@ namespace HoverRacer
         [Tooltip("Phones, portrait: height of the panel's centre above the middle of the screen (canvas units, the screen is about 1920 high)")]
         public float orbitFlatPanelYPortrait = 480f;
 
+        [Header("Bike lights")]
+        [Tooltip("Desktop, phones and web: every bike gets a headlight and a small light on its own body, so it shows up on dark tracks")]
+        public bool bikeLightsFlat = true;
+        [Tooltip("The same in VR. Off by default: real-time lights cost GPU time on Quest (try it and watch the frame rate)")]
+        public bool bikeLightsInVR = false;
+        [Tooltip("Opponents get lights too (off = only your own bike: cheaper)")]
+        public bool bikeLightsOpponents = true;
+        public Color headlightColor = new Color(0.85f, 0.95f, 1f);
+        [Tooltip("0 = no headlight")]
+        [Range(0f, 20f)] public float headlightIntensity = 4f;
+        [Tooltip("How far the headlight reaches (m)")]
+        [Range(5f, 100f)] public float headlightRange = 40f;
+        [Tooltip("Width of the headlight cone (degrees)")]
+        [Range(10f, 150f)] public float headlightAngle = 70f;
+        [Tooltip("Degrees the headlight points down onto the road")]
+        [Range(0f, 45f)] public float headlightTilt = 8f;
+        [Tooltip("Where the headlight sits on the bike (m; x right, y up, z forward)")]
+        public Vector3 headlightOffset = new Vector3(0f, 0.6f, 1.4f);
+        public Color bodyLightColor = new Color(0.8f, 0.9f, 1f);
+        [Tooltip("Light just above the bike that lights its own body and rider. 0 = none")]
+        [Range(0f, 10f)] public float bodyLightIntensity = 1.5f;
+        [Tooltip("Reach of the body light (m): short, so it only lights the bike and the road right under it")]
+        [Range(1f, 15f)] public float bodyLightRange = 4.5f;
+        [Tooltip("Where the body light sits (m; x right, y up, z forward)")]
+        public Vector3 bodyLightOffset = new Vector3(0f, 2.2f, 0.3f);
+
         [Header("Energy")]
         [Tooltip("Collisions cost energy (values per bike in the Hoverbike Profile). Off = no energy rules at all")]
         public bool energyEnabled = true;
