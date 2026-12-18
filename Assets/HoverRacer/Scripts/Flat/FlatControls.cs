@@ -197,18 +197,41 @@ namespace HoverRacer
         /// </summary>
         static bool AutoThrottleActive => FlatSettings.AutoThrottle && !CadenceSensor.Enabled;
 
-        /// <summary>Head steering falls back to the stick when this device can't track faces.</summary>
+        /// <summary>
+        /// Head steering falls back to the stick when this device can't track faces; tilt steering in a browser
+        /// when the player refused the motion sensor or the browser has none.
+        /// </summary>
         static FlatSteering EffectiveSteering
         {
             get
             {
                 FlatSteering mode = FlatSettings.Steering;
                 if (mode == FlatSteering.Head && FaceTiltTracker.Instance.State == FaceTrackingState.Unsupported) return FlatSteering.Touch;
+                if (mode == FlatSteering.Tilt && FlatWebInput.TiltBlocked) return FlatSteering.Touch;
                 return mode;
             }
         }
 
-        static float CurrentTiltAngle() => FlatSteeringMath.TiltAngle(Input.acceleration, FlatScreen.CurrentOrientation);
+        /// <summary>The phone's gravity reading: Unity's accelerometer in the apps, the browser's sensor in the web build.</summary>
+        static Vector3 Gravity()
+        {
+            if (FlatWebInput.IsWebBuild) return FlatWebInput.TryGetGravity(out Vector3 g) ? g : Vector3.zero; // zero = no angle (NaN)
+            return Input.acceleration;
+        }
+
+        static float CurrentTiltAngle() => FlatSteeringMath.TiltAngle(Gravity(), FlatScreen.CurrentOrientation);
+
+        /// <summary>Browser only: why tilt steering has no readings yet (tap to allow, refused, no sensor), else empty.</summary>
+        static string WebTiltMessage()
+        {
+            if (!FlatWebInput.IsWebBuild) return "";
+            return FlatWebInput.TiltState switch
+            {
+                WebTiltState.NeedsTap => Localization.Get("flat.tilt.tap"),
+                WebTiltState.Denied or WebTiltState.Unavailable => Localization.Get("flat.tilt.unavailable"),
+                _ => ""
+            };
+        }
 
         /// <summary>Tilt or head steering (-1..1); <paramref name="raw"/> is the signal before dead zone and curve.</summary>
         static float AnalogSteer(FlatSteering mode, out float raw)
@@ -278,6 +301,8 @@ namespace HoverRacer
         {
             if (FlatSettings.Steering == FlatSteering.Head) _ = FaceTiltTracker.Instance;
             else FaceTiltTracker.Shutdown();
+            // Browser: start listening now, so on iPhone the tap that chose tilt can already allow the sensor
+            if (FlatSettings.Steering == FlatSteering.Tilt) FlatWebInput.StartTilt();
         }
 
         /// <summary>The current phone / head angle becomes "straight ahead".</summary>
@@ -315,6 +340,8 @@ namespace HoverRacer
             }
             if (mode == FlatSteering.Tilt)
             {
+                string web = WebTiltMessage();
+                if (web.Length > 0) return web;
                 float angle = CurrentTiltAngle();
                 int shown = float.IsNaN(angle) ? 0 : Mathf.RoundToInt(Mathf.DeltaAngle(FlatSettings.TiltZero, angle));
                 return Localization.Format("flat.live", shown, Mathf.RoundToInt(AnalogSteer(mode, out _) * 100f));
@@ -337,6 +364,10 @@ namespace HoverRacer
                     _ => ""
                 };
             }
+            else if (!paused && !(race != null && race.Finished) && FlatSettings.Steering == FlatSteering.Tilt)
+            {
+                text = WebTiltMessage();
+            }
             if (statusText.text != text) statusText.text = text;
         }
 
@@ -355,7 +386,7 @@ namespace HoverRacer
                 pointers.Add((t.position, t.phase == TouchPhase.Began && !ignoreTaps, t.fingerId));
             }
             // Mouse for trying flat mode in the editor (on phones touches also arrive as a simulated mouse - skip that)
-            if (Input.touchCount == 0 && !Application.isMobilePlatform && Input.GetMouseButton(0))
+            if (Input.touchCount == 0 && !FlatMode.IsTouchDevice && Input.GetMouseButton(0))
                 pointers.Add((Input.mousePosition, Input.GetMouseButtonDown(0) && !ignoreTaps, MouseFinger));
 
             UpdateStickFinger(stickOn);

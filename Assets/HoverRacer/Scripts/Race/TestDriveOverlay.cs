@@ -257,7 +257,7 @@ namespace HoverRacer
                 if (t.phase == TouchPhase.Began && RectTransformUtility.RectangleContainsScreenPoint(toggleRect, t.position, null))
                     return true;
             }
-            return !Application.isMobilePlatform && Input.GetMouseButtonDown(0) &&
+            return !FlatMode.IsTouchDevice && Input.GetMouseButtonDown(0) &&
                    RectTransformUtility.RectangleContainsScreenPoint(toggleRect, Input.mousePosition, null);
         }
 

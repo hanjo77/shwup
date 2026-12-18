@@ -85,10 +85,10 @@ namespace HoverRacer
             }
         }
 
-        /// <summary>Lowers the resolution the 3D view is rendered at (the UI stays sharp). Only on phones and tablets.</summary>
+        /// <summary>Lowers the resolution the 3D view is rendered at (the UI stays sharp). Only on phones and tablets (apps and browser).</summary>
         public void ApplyRenderScale()
         {
-            if (!Application.isMobilePlatform) return; // never touch the shared asset in the editor
+            if (!FlatMode.IsTouchDevice) return; // never touch the shared asset in the editor
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp) urp.renderScale = renderScale;
         }
     }
