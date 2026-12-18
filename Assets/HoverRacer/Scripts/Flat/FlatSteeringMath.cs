@@ -9,7 +9,7 @@ namespace HoverRacer
     {
         /// <summary>
         /// "Steering wheel" angle of the phone in degrees (positive = turned clockwise = steer right),
-        /// from the accelerometer reading. Unity reports the accelerometer in the device's natural (portrait) axes
+        /// from the gravity reading (gravity sensor or accelerometer). Unity reports both in the device's natural (portrait) axes
         /// - x to the right, y to the top of the device - and it points along gravity, so a phone held upright
         /// in portrait reads (0, -1, 0). We first turn it into screen axes, then take the angle of "down".
         /// Returns NaN when the phone lies almost flat (no usable steering angle).
