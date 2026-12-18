@@ -65,6 +65,18 @@ namespace HoverRacer
             ["options.shake.off"] = new[] {
                 "KAMERA-WACKELN: AUS", "CAMERA SHAKE: OFF", "SECOUSSES CAMÉRA : NON", "SCOSSE CAMERA: OFF", "TEMBLOR DE CÁMARA: NO",
                 "カメラの揺れ: オフ", "镜头震动：关", "카메라 흔들림: 꺼짐", "ТРЯСКА КАМЕРЫ: ВЫКЛ" },
+            ["options.headlights.on"] = new[] {
+                "SCHEINWERFER: AN", "HEADLIGHTS: ON", "PHARES : OUI", "FARI: ON", "FAROS: SÍ",
+                "ヘッドライト: オン", "前灯：开", "헤드라이트: 켜짐", "ФАРЫ: ВКЛ" },
+            ["options.headlights.off"] = new[] {
+                "SCHEINWERFER: AUS", "HEADLIGHTS: OFF", "PHARES : NON", "FARI: OFF", "FAROS: NO",
+                "ヘッドライト: オフ", "前灯：关", "헤드라이트: 꺼짐", "ФАРЫ: ВЫКЛ" },
+            ["options.taillights.on"] = new[] {
+                "RÜCKLICHTER: AN", "TAIL LIGHTS: ON", "FEUX ARRIÈRE : OUI", "LUCI POSTERIORI: ON", "LUCES TRASERAS: SÍ",
+                "テールライト: オン", "尾灯：开", "후미등: 켜짐", "ЗАДНИЕ ОГНИ: ВКЛ" },
+            ["options.taillights.off"] = new[] {
+                "RÜCKLICHTER: AUS", "TAIL LIGHTS: OFF", "FEUX ARRIÈRE : NON", "LUCI POSTERIORI: OFF", "LUCES TRASERAS: NO",
+                "テールライト: オフ", "尾灯：关", "후미등: 꺼짐", "ЗАДНИЕ ОГНИ: ВЫКЛ" },
             // {0} = volume in percent
             ["options.music"] = new[] {
                 "MUSIK: {0} %", "MUSIC: {0} %", "MUSIQUE : {0} %", "MUSICA: {0} %", "MÚSICA: {0} %",

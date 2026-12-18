@@ -188,6 +188,12 @@ namespace HoverRacer
             laps.Reset(startT); // PlaceStartGrid resets it again with the player's grid position
             PlaceStartGrid();
             if (!bikeCollisions) DisableBikeCollisions();
+            // Lights in the lamps of each bike's model (the catalog says which model each bike got in Awake)
+            BikeLights.AddTo(bike, RaceSelection.Bike, Profile);
+            if (Profile.bikeLightsOpponents)
+                for (int i = 0; i < opponents.Count; i++)
+                    BikeLights.AddTo(opponents[i].GetComponent<HoverbikeController>(),
+                                     RaceSelection.Catalog != null ? RaceSelection.Catalog.OpponentBike(i) : null, Profile);
             if (startCountdown) BeginCountdown();
             if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
             if (resultScreen != null)
@@ -680,6 +686,8 @@ namespace HoverRacer
         public void BikeFinished(HoverbikeController target, BikeControls controls, bool honourLap)
         {
             controls.RaceOver = true;
+            // Slow after the line: float over jump gaps instead of falling into them
+            if (target != null) target.GlideOverGaps(Profile.glideOverGapsAfterFinish ? track : null, Profile.gapGlideMinSpeed);
             if (finishedBikesPassThrough && bikeCollisions) PassThroughOthers(target);
             if (honourLap && target != null && target.Profile != null)
                 controls.SpeedLimit = target.Profile.maxSpeed * honourLapSpeed;

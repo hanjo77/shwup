@@ -228,6 +228,12 @@ namespace HoverRacer
             ButtonRow(Tab.General, () => !languageOpen,
                    () => Localization.Get(ComfortSettings.CameraShake ? "options.shake.on" : "options.shake.off"),
                    () => ComfortSettings.CameraShake = !ComfortSettings.CameraShake, () => ComfortSettings.CameraShake);
+            ButtonRow(Tab.General, () => !languageOpen,
+                   () => Localization.Get(LightSettings.Headlights ? "options.headlights.on" : "options.headlights.off"),
+                   () => LightSettings.Headlights = !LightSettings.Headlights, () => LightSettings.Headlights);
+            ButtonRow(Tab.General, () => !languageOpen,
+                   () => Localization.Get(LightSettings.Taillights ? "options.taillights.on" : "options.taillights.off"),
+                   () => LightSettings.Taillights = !LightSettings.Taillights, () => LightSettings.Taillights);
 
             // ---- Controls (phone only) ----
             if (Flat)

@@ -27,7 +27,7 @@ Der Agent baut das technische Fundament, der Mensch gestaltet Strecken, Fahrzeug
 ```
 Assets/HoverRacer/
   Scripts/Bike/     HoverbikeController (Physik), HoverbikeProfile (Werte), BikeControls (Basis: Steer/Throttle/Brake/Tuck),
-                    BikeInput (Spieler: Neigung + Controller), LeanSettings (Spieler-Einstellungen der Neigungssteuerung in Optionen > Steuerung: Lenkmodus, voller Einschlag bei X cm Lehnen und Y° Kopfkippen – addieren sich, 0 = aus –, Totzone; Standard = umgerechnete Szenenwerte)
+                    BikeInput (Spieler: Neigung + Controller), BikeLights (je 2 Scheinwerfer-Spots + rote Rücklichter an den Lampen des Modells, BikeDefinition.lamps; an/aus in Optionen > Allgemein (LightSettings, Standard: flach an, VR aus), Farben/Helligkeit im RaceProfile "Bike lights"), LeanSettings (Spieler-Einstellungen der Neigungssteuerung in Optionen > Steuerung: Lenkmodus, voller Einschlag bei X cm Lehnen und Y° Kopfkippen – addieren sich, 0 = aus –, Totzone; Standard = umgerechnete Szenenwerte)
   Scripts/XR/       HeadPoseTracker (Kopf → Kamera, Zentrieren)
   Scripts/Track/    TrackGenerator (Spline → Mesh + Collider, Sections pro Knoten; Section.gap = Sprunglücke bis zum nächsten Knoten, Respawn landet per SafeRespawnT hinter der Lücke), LoopShape (Looping-Mathematik),
                     TrackJson (Strecke als JSON: Knoten, Sections, Pads, Start; Hash = Fingerabdruck der Fahrbahn),
@@ -97,7 +97,7 @@ Assets/HoverRacer/
   Content/Tracks/   auch <id>.track.json (Export der Strecken); <Szene>/ = Materialien + Sky.png/Sky.mat einer Preset-Strecke (nur angelegt, wenn sie fehlen)
   Content/Riders/<Name>/ Fahrer-Modell (FBX, Ruhepose = Sitzpose, _Body/_Head mit _LOD0.._LOD2), Palettentextur + Lackmaske, Rider Definition
   Content/Bikes/<Name>/  Bike-Modell (FBX mit _LOD0.._LOD2), Texturen (Android: ASTC), Materialien, Bike Definitions (eine pro Lackfarbe)
-  Shaders/          BikePaint (URP-Lit-Variante: Lackflächen per Maske in ZX-Spectrum-Farbe, Farbe aus der Bike Definition)
+  Shaders/          BikePaint (URP-Lit-Variante: Lackflächen per Maske in ZX-Spectrum-Farbe, Farbe aus der Bike Definition; Keyword _DITHER_FADE + _Fade = Einblenden per Dither, nur für den Fahrer in der HonourLapCamera)
   Content/          Track-/Bike-Definitionen des Entwicklers – Builder legen sie nur an, wenn sie fehlen, nie überschreiben
   Resources/        ContentCatalog (Liste der wählbaren Strecken und Bikes)
   Tests/Editor/     EditMode-Tests (Test Runner)

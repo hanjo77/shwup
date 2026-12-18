@@ -54,6 +54,11 @@ namespace HoverRacer
         [Tooltip("Where the RIGHT wrist goes (m, bike space)")]
         public Vector3 rightGrip = new Vector3(0.3f, 0.11f, 0.2f);
 
+        [Header("Lamps")]
+        [Tooltip("Where the model's headlights and tail lights are (m, model space: x right, y up, z forward). The game puts " +
+                 "real lights there (BikeLights; colours and brightness in the Race Profile, on/off in the options)")]
+        public BikeLamps lamps = BikeLamps.Airbolt;
+
         public Color PaintColor => SpectrumPalette.ToColor(paintColor, paintBright);
 
         public string Id => string.IsNullOrEmpty(id) ? name : id;

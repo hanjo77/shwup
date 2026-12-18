@@ -84,6 +84,11 @@ namespace HoverRacer
         [Range(0.2f, 1f)] public float honourLapSpeed = 0.55f;
         [Tooltip("Bikes that finished drive through all others like ghosts, so nobody crashes into a bike standing after the line")]
         public bool finishedBikesPassThrough = true;
+        [Tooltip("After the finish bikes are slow and would fall into jump gaps: instead they float over them at hover height, " +
+                 "as if the road were still there (player and opponents)")]
+        public bool glideOverGapsAfterFinish = true;
+        [Tooltip("Floating over a gap, a bike moves at least this fast (m/s), so a bike that is rolling out never stops in mid-air")]
+        [Range(0f, 60f)] public float gapGlideMinSpeed = 20f;
 
         [Header("Honour lap camera (desktop and phones only, never in VR)")]
         [Tooltip("When you win, a camera circles around your bike during the honour lap (and after it). " +
@@ -92,6 +97,9 @@ namespace HoverRacer
         [Tooltip("The camera also circles your bike when you did not win (while it rolls out and stands after the line). " +
                  "Off = only the winner's honour lap gets it")]
         public bool orbitForEveryPlace = true;
+        [Tooltip("Seconds in which your rider fades in once the camera has left the cockpit (also when 'My body' is off in the " +
+                 "options: then the rider is added just for this view). 0 = appears at once")]
+        [Range(0f, 3f)] public float orbitRiderFadeSeconds = 0.6f;
         [Tooltip("Distance from the bike, measured flat along the road (m)")]
         [Range(2f, 15f)] public float orbitDistance = 7f;
         [Tooltip("Height of the camera above the bike (m, along the track's up direction)")]
@@ -125,6 +133,26 @@ namespace HoverRacer
         public float orbitFlatPanelY = 110f;
         [Tooltip("Phones, portrait: height of the panel's centre above the middle of the screen (canvas units, the screen is about 1920 high)")]
         public float orbitFlatPanelYPortrait = 480f;
+
+        [Header("Bike lights (switched on/off by the player in Options > General)")]
+        [Tooltip("Opponents get lights too (off = only your own bike: cheaper, fewer lights on the track)")]
+        public bool bikeLightsOpponents = true;
+        [Tooltip("Colour of the two headlights")]
+        public Color headlightColor = new Color(0.85f, 0.95f, 1f);
+        [Tooltip("Brightness of each headlight")]
+        [Range(0f, 20f)] public float headlightIntensity = 3f;
+        [Tooltip("How far the headlights reach (m)")]
+        [Range(5f, 100f)] public float headlightRange = 40f;
+        [Tooltip("Width of each headlight cone (degrees)")]
+        [Range(10f, 150f)] public float headlightAngle = 60f;
+        [Tooltip("Degrees the headlights point down onto the road")]
+        [Range(0f, 45f)] public float headlightTilt = 8f;
+        [Tooltip("Colour of the two tail lights")]
+        public Color taillightColor = new Color(1f, 0.08f, 0.05f);
+        [Tooltip("Brightness of each tail light")]
+        [Range(0f, 20f)] public float taillightIntensity = 2f;
+        [Tooltip("Reach of the tail lights (m): short, a red glow on the bike's tail and the road behind it")]
+        [Range(0.5f, 20f)] public float taillightRange = 5f;
 
         [Header("Energy")]
         [Tooltip("Collisions cost energy (values per bike in the Hoverbike Profile). Off = no energy rules at all")]
