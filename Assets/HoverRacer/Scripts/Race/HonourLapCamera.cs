@@ -79,10 +79,87 @@ namespace HoverRacer
             // Chase view: start circling from where the camera already is; cockpit view: from straight behind
             orbit.angle = HonourLapOrbitMath.StartAngle(cam.transform.position - b.position, b.forward, b.up);
 
-            // In the cockpit view the player's own head is hidden; from outside it must be there
-            foreach (RiderRig rider in target.GetComponentsInChildren<RiderRig>(true)) rider.ShowHead();
+            orbit.PrepareRider();
             orbit.huds = FindObjectsByType<BikeHUD>(FindObjectsInactive.Include, FindObjectsSortMode.None); // some sit on the screen, not on the bike
             return orbit;
+        }
+
+        // ---- Rider fade-in ----
+        static readonly int FadeId = Shader.PropertyToID("_Fade");
+        const string FadeKeyword = "_DITHER_FADE";
+        readonly System.Collections.Generic.List<Renderer> fading = new System.Collections.Generic.List<Renderer>();
+        readonly System.Collections.Generic.List<Material[]> originalMaterials = new System.Collections.Generic.List<Material[]>();
+        readonly System.Collections.Generic.List<Material> fadeMaterials = new System.Collections.Generic.List<Material>();
+        MaterialPropertyBlock fadeBlock;
+        bool fadeDone;
+
+        /// <summary>
+        /// From outside the rider must be complete: the player's hidden head comes back, and with "My body" off in the
+        /// options a rider is put on just for this view. Both start invisible and fade in once the camera has moved out.
+        /// </summary>
+        void PrepareRider()
+        {
+            RiderRig[] riders = bike.GetComponentsInChildren<RiderRig>(true);
+            if (riders.Length == 0)
+            {
+                BikeDefinition chosen = RaceSelection.Bike;
+                if (chosen != null && chosen.rider != null && bike.visual != null)
+                {
+                    // No player head: posed like an opponent rider (whole body, leans with the steering)
+                    RiderRig added = BikeDefinition.ShowRider(bike.visual, chosen.rider, chosen, bike.input, null);
+                    if (added != null) fading.AddRange(added.GetComponentsInChildren<Renderer>(true));
+                }
+            }
+            foreach (RiderRig rider in riders) fading.AddRange(rider.ShowHead());
+            fadeBlock = new MaterialPropertyBlock();
+            // Fading copies of the materials (with the dither keyword) only while fading; the originals come back afterwards
+            foreach (Renderer r in fading)
+            {
+                Material[] own = r.sharedMaterials;
+                originalMaterials.Add(own);
+                var copies = new Material[own.Length];
+                for (int i = 0; i < own.Length; i++)
+                {
+                    if (own[i] == null || !own[i].HasProperty(FadeId)) { copies[i] = own[i]; continue; }
+                    copies[i] = new Material(own[i]);
+                    copies[i].EnableKeyword(FadeKeyword);
+                    fadeMaterials.Add(copies[i]);
+                }
+                r.sharedMaterials = copies;
+            }
+            SetFade(0f);
+        }
+
+        void EndFade()
+        {
+            SetFade(1f);
+            for (int i = 0; i < fading.Count; i++)
+                if (fading[i] != null) fading[i].sharedMaterials = originalMaterials[i];
+            foreach (Material m in fadeMaterials) if (m != null) Destroy(m);
+            fadeMaterials.Clear();
+            fadeDone = true;
+        }
+
+        void SetFade(float fade)
+        {
+            foreach (Renderer r in fading)
+            {
+                if (r == null) continue;
+                r.GetPropertyBlock(fadeBlock); // keeps the paint colour set by BikeDefinition.ApplyPaint
+                fadeBlock.SetFloat(FadeId, fade);
+                r.SetPropertyBlock(fadeBlock);
+            }
+        }
+
+        /// <summary>Starts a third into the camera's way out (the head would otherwise pop up right in front of it).</summary>
+        void UpdateRiderFade()
+        {
+            if (fadeDone || fading.Count == 0) return;
+            float start = Mathf.Max(0f, profile.orbitBlendSeconds) * 0.3f;
+            float fade = profile.orbitRiderFadeSeconds > 0f ? Mathf.Clamp01((elapsed - start) / profile.orbitRiderFadeSeconds)
+                                                             : (elapsed >= start ? 1f : 0f);
+            if (fade >= 1f) EndFade();
+            else SetFade(fade);
         }
 
         static void CopyUrpSettings(Camera from, Camera to)
@@ -103,6 +180,7 @@ namespace HoverRacer
 
         void OnDestroy()
         {
+            foreach (Material m in fadeMaterials) if (m != null) Destroy(m);
             foreach (BikeHUD hud in huds) if (hud != null) hud.Visibility = 1f;
         }
 
@@ -115,6 +193,7 @@ namespace HoverRacer
             angle = Mathf.Repeat(angle + p.orbitDegreesPerSecond * dt, 360f);
             float blend = HonourLapOrbitMath.Smootherstep(p.orbitBlendSeconds > 0f ? elapsed / p.orbitBlendSeconds : 1f);
 
+            UpdateRiderFade();
             // The race HUD fades out while the camera moves out (it only makes sense from the rider's seat)
             foreach (BikeHUD hud in huds) if (hud != null) hud.Visibility = 1f - blend;
 

@@ -97,6 +97,9 @@ namespace HoverRacer
         [Tooltip("The camera also circles your bike when you did not win (while it rolls out and stands after the line). " +
                  "Off = only the winner's honour lap gets it")]
         public bool orbitForEveryPlace = true;
+        [Tooltip("Seconds in which your rider fades in once the camera has left the cockpit (also when 'My body' is off in the " +
+                 "options: then the rider is added just for this view). 0 = appears at once")]
+        [Range(0f, 3f)] public float orbitRiderFadeSeconds = 0.6f;
         [Tooltip("Distance from the bike, measured flat along the road (m)")]
         [Range(2f, 15f)] public float orbitDistance = 7f;
         [Tooltip("Height of the camera above the bike (m, along the track's up direction)")]

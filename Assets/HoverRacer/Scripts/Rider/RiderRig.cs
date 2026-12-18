@@ -108,11 +108,18 @@ namespace HoverRacer
         }
 
         /// <summary>Shows the head again that <see cref="Setup"/> hid for the player (when a camera looks at the rider from outside).</summary>
-        public void ShowHead()
+        /// <returns>The head renderers that were switched on (empty when nothing was hidden).</returns>
+        public System.Collections.Generic.List<Renderer> ShowHead()
         {
-            if (def == null || string.IsNullOrEmpty(def.headMeshTag)) return;
+            var shown = new System.Collections.Generic.List<Renderer>();
+            if (def == null || string.IsNullOrEmpty(def.headMeshTag)) return shown;
             foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
-                if (r.name.Contains(def.headMeshTag)) r.enabled = true;
+            {
+                if (!r.name.Contains(def.headMeshTag) || r.enabled) continue;
+                r.enabled = true;
+                shown.Add(r);
+            }
+            return shown;
         }
 
         void LateUpdate() // after HoverbikeController.Update has leaned the bike

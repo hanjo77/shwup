@@ -11,6 +11,9 @@ Shader "HoverRacer/Bike Paint"
         _PaintColor("Paint Color", Color) = (1, 0, 0, 1)
         _Metallic("Metallic Scale", Range(0, 1)) = 1
         _Smoothness("Smoothness Scale", Range(0, 1)) = 1
+        // Only with the keyword _DITHER_FADE (so normal bikes keep early depth rejection on Quest): below 1 the surface is
+        // dissolved in a fine screen-space dither, a fade without transparency (the rider fading in for the honour lap camera)
+        _Fade("Fade", Range(0, 1)) = 1
     }
 
     SubShader
@@ -31,6 +34,7 @@ Shader "HoverRacer/Bike Paint"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            #pragma multi_compile_local _ _DITHER_FADE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -44,6 +48,7 @@ Shader "HoverRacer/Bike Paint"
                 half4 _PaintColor;
                 half _Metallic;
                 half _Smoothness;
+                half _Fade;
             CBUFFER_END
 
             struct Attributes
@@ -85,6 +90,12 @@ Shader "HoverRacer/Bike Paint"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                // Fade: drop a growing share of pixels in a noise pattern that is fixed on the screen
+            #if defined(_DITHER_FADE)
+                float2 pixel = floor(input.positionCS.xy);
+                float noise = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
+                clip(_Fade - noise);
+            #endif
 
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, input.uv);
