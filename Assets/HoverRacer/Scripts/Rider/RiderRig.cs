@@ -107,6 +107,14 @@ namespace HoverRacer
                     if (r.name.Contains(def.headMeshTag)) r.enabled = false;
         }
 
+        /// <summary>Shows the head again that <see cref="Setup"/> hid for the player (when a camera looks at the rider from outside).</summary>
+        public void ShowHead()
+        {
+            if (def == null || string.IsNullOrEmpty(def.headMeshTag)) return;
+            foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+                if (r.name.Contains(def.headMeshTag)) r.enabled = true;
+        }
+
         void LateUpdate() // after HoverbikeController.Update has leaned the bike
         {
             if (def == null) return;

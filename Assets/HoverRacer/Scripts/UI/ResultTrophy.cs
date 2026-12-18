@@ -9,10 +9,13 @@ namespace HoverRacer
     /// and adds two handles. Only the trophy moves - never the camera (VR comfort).
     /// All values come from <see cref="TrophyProfile"/> and are read every frame, so tuning works live.
     /// </summary>
+    [DefaultExecutionOrder(300)] // after every camera script (chase, honour lap orbit), or it trails one frame behind and shakes
     public class ResultTrophy : MonoBehaviour
     {
         /// <summary>The result panel it floats in front of (VR, desktop). Null on phones: it follows the camera.</summary>
         public Transform panel;
+        /// <summary>Phones: the result panel on the screen canvas. In the honour lap view the trophy stands on its top edge.</summary>
+        public RectTransform screenPanel;
         public int place = 1;
 
         Material material;
@@ -80,6 +83,14 @@ namespace HoverRacer
             }
             // A world-space canvas and the camera both have their forward (+z) pointing away from the viewer
             Vector3 position = anchor.position + anchor.right * offset.x + anchor.up * offset.y + anchor.forward * offset.z;
+            if (panel == null && screenPanel != null && RaceResultScreen.OrbitView)
+            {
+                // Honour lap view on phones: the panel moved up, so stand on the middle of its top edge (seen from the camera)
+                var corners = new Vector3[4];
+                screenPanel.GetWorldCorners(corners); // screen-space overlay: these are screen pixels
+                Ray ray = Camera.main.ScreenPointToRay((corners[1] + corners[2]) * 0.5f);
+                position = ray.GetPoint(offset.z) + anchor.up * 0.03f;
+            }
             float age = Time.time - shownAt;
             position += anchor.up * (p.bobAmount * Mathf.Sin(age * p.bobSpeed * 2f * Mathf.PI));
             transform.position = position;
