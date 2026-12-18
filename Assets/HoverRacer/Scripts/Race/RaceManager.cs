@@ -680,6 +680,8 @@ namespace HoverRacer
         public void BikeFinished(HoverbikeController target, BikeControls controls, bool honourLap)
         {
             controls.RaceOver = true;
+            // Slow after the line: float over jump gaps instead of falling into them
+            if (target != null) target.GlideOverGaps(Profile.glideOverGapsAfterFinish ? track : null, Profile.gapGlideMinSpeed);
             if (finishedBikesPassThrough && bikeCollisions) PassThroughOthers(target);
             if (honourLap && target != null && target.Profile != null)
                 controls.SpeedLimit = target.Profile.maxSpeed * honourLapSpeed;

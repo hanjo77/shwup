@@ -58,6 +58,52 @@ namespace HoverRacer
             gravityDir = -transform.up;
         }
 
+        TrackGenerator glideTrack;
+        float glideMinSpeed;
+
+        /// <summary>
+        /// After the finish (slow honour lap, rolling out): the bike no longer falls into jump gaps. Where the road is missing,
+        /// it floats along the track's line at hover height, at least <paramref name="minSpeed"/> m/s forward, as if the road
+        /// were still there. Null switches it off.
+        /// </summary>
+        public void GlideOverGaps(TrackGenerator track, float minSpeed)
+        {
+            glideTrack = track != null && track.HasGaps ? track : null;
+            glideMinSpeed = Mathf.Max(0f, minSpeed);
+        }
+
+        /// <summary>True while the bike floats over a jump gap (<see cref="GlideOverGaps"/>).</summary>
+        public bool Gliding { get; private set; }
+
+        /// <summary>Airborne after the finish: inside a jump gap, hold the bike on an invisible road. False = fly/fall as usual.</summary>
+        bool Glide(float dt)
+        {
+            Gliding = false;
+            float t = glideTrack.GetNearestT(rb.position, out _);
+            if (!glideTrack.IsGap(t)) return false;
+            Gliding = true;
+            TimeAirborne = 0f; // no respawn while floating
+            TrackFrame f = glideTrack.GetWorldFrame(t);
+            surfaceNormal = Vector3.Slerp(surfaceNormal, f.up, 1f - Mathf.Exp(-profile.airAlignSpeed * dt));
+            gravityDir = -surfaceNormal;
+            Vector3 v = rb.linearVelocity;
+
+            // Height: the same spring as on the road, towards hover height above where the road would be
+            float error = Vector3.Dot(f.position + f.up * profile.hoverHeight - rb.position, f.up);
+            float upAccel = Mathf.Clamp(error * profile.hoverStiffness - Vector3.Dot(v, f.up) * profile.hoverDamping,
+                                        -profile.maxHoverAccel, profile.maxHoverAccel);
+            rb.AddForce(f.up * upAccel, ForceMode.Acceleration);
+
+            // Sideways: gently back towards the middle of the (missing) road
+            float side = Vector3.Dot(f.position - rb.position, f.right);
+            rb.AddForce(f.right * (side * 2f - Vector3.Dot(v, f.right) * 2f), ForceMode.Acceleration);
+
+            // Forward: never stop in mid-air
+            float forwardSpeed = Vector3.Dot(v, f.forward);
+            if (forwardSpeed < glideMinSpeed) rb.AddForce(f.forward * ((glideMinSpeed - forwardSpeed) * 3f), ForceMode.Acceleration);
+            return true;
+        }
+
         void FixedUpdate()
         {
             if (profile == null) return;
@@ -114,6 +160,10 @@ namespace HoverRacer
 
                 rb.AddForce(surfaceNormal * hoverAccel, ForceMode.Acceleration);
                 rb.AddForce(-surfaceNormal * profile.trackGravity, ForceMode.Acceleration);
+            }
+            else if (glideTrack != null && Glide(dt))
+            {
+                // carried over a jump gap after the finish (see GlideOverGaps)
             }
             else
             {

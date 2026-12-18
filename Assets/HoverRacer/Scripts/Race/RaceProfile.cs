@@ -84,6 +84,11 @@ namespace HoverRacer
         [Range(0.2f, 1f)] public float honourLapSpeed = 0.55f;
         [Tooltip("Bikes that finished drive through all others like ghosts, so nobody crashes into a bike standing after the line")]
         public bool finishedBikesPassThrough = true;
+        [Tooltip("After the finish bikes are slow and would fall into jump gaps: instead they float over them at hover height, " +
+                 "as if the road were still there (player and opponents)")]
+        public bool glideOverGapsAfterFinish = true;
+        [Tooltip("Floating over a gap, a bike moves at least this fast (m/s), so a bike that is rolling out never stops in mid-air")]
+        [Range(0f, 60f)] public float gapGlideMinSpeed = 20f;
 
         [Header("Honour lap camera (desktop and phones only, never in VR)")]
         [Tooltip("When you win, a camera circles around your bike during the honour lap (and after it). " +
