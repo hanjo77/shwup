@@ -89,6 +89,9 @@ namespace HoverRacer
         [Tooltip("When you win, a camera circles around your bike during the honour lap (and after it). " +
                  "It never goes through walls: it comes closer when something is in the way. Off = your normal view stays")]
         public bool honourLapOrbit = true;
+        [Tooltip("The camera also circles your bike when you did not win (while it rolls out and stands after the line). " +
+                 "Off = only the winner's honour lap gets it")]
+        public bool orbitForEveryPlace = true;
         [Tooltip("Distance from the bike, measured flat along the road (m)")]
         [Range(2f, 15f)] public float orbitDistance = 7f;
         [Tooltip("Height of the camera above the bike (m, along the track's up direction)")]

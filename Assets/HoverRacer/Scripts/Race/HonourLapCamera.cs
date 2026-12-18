@@ -4,8 +4,9 @@ using UnityEngine.Rendering.Universal;
 namespace HoverRacer
 {
     /// <summary>
-    /// Flat screens only (desktop, phones, web; never in VR - no forced camera motion there): when the player wins,
-    /// a camera circles around their own bike during the honour lap (and keeps circling once the bike has stopped).
+    /// Flat screens only (desktop, phones, web; never in VR - no forced camera motion there): after the finish a camera
+    /// circles around the player's own bike - during the winner's honour lap, and with <see cref="RaceProfile.orbitForEveryPlace"/>
+    /// also after any other place while the bike rolls out. It keeps circling once the bike has stopped.
     ///
     /// It is a camera of its own ("Honour Lap Camera", a copy of the player's camera settings); the player's camera is
     /// only switched off. So the cockpit camera stays where the rider's body expects it, and the chase camera is
