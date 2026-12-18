@@ -557,6 +557,8 @@ namespace HoverRacer
             else LapStarted?.Invoke();
         }
 
+        HonourLapCamera orbitCamera;
+
         void Finish()
         {
             Finished = true;
@@ -585,7 +587,10 @@ namespace HoverRacer
                 LeagueProgress.TryGetNextRace(League, trackDefinition, out int nextLeague, out int nextTrack))
                 RaceSelection.SetPending(nextLeague, nextTrack);
             if (resultScreen != null) resultScreen.showNext = HasNextRace;
+            // Flat screens: a camera circles the winner's bike (before Show, so the result panel lands in front of it)
+            if (OnHonourLap && !TestDriveMode.Active) orbitCamera = HonourLapCamera.Begin(bike, PlayerCamera(), Profile);
             if (resultScreen != null) resultScreen.Show(Position, RacerCount, RaceTime, BestLapTime, unlock);
+            if (resultScreen != null && orbitCamera != null) resultScreen.RideWith(orbitCamera.Camera);
             EnableMenuPointers();
         }
 

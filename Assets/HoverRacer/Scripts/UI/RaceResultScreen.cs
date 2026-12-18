@@ -189,6 +189,16 @@ namespace HoverRacer
         }
 
         /// <summary>
+        /// Desktop: the panel rides with <paramref name="cam"/> instead of the bike (the honour lap camera circles the bike,
+        /// the panel must stay in the middle of the view). Phones show the panel on the screen anyway; VR never gets here.
+        /// </summary>
+        public void RideWith(Camera cam)
+        {
+            if (cam == null || FlatMode.IsActive || XRSettings.isDeviceActive) return;
+            transform.SetParent(cam.transform, true);
+        }
+
+        /// <summary>
         /// Two buttons (race again | track selection), or three with 'Next track' on the right; the suggested
         /// next step gets the magenta frame (next track when there is one, else the track selection).
         /// </summary>

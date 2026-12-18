@@ -85,6 +85,33 @@ namespace HoverRacer
         [Tooltip("Bikes that finished drive through all others like ghosts, so nobody crashes into a bike standing after the line")]
         public bool finishedBikesPassThrough = true;
 
+        [Header("Honour lap camera (desktop and phones only, never in VR)")]
+        [Tooltip("When you win, a camera circles around your bike during the honour lap (and after it). " +
+                 "It never goes through walls: it comes closer when something is in the way. Off = your normal view stays")]
+        public bool honourLapOrbit = true;
+        [Tooltip("Distance from the bike, measured flat along the road (m)")]
+        [Range(2f, 15f)] public float orbitDistance = 5.5f;
+        [Tooltip("Height of the camera above the bike (m, along the track's up direction)")]
+        [Range(0f, 8f)] public float orbitHeight = 1.8f;
+        [Tooltip("Height of the point the camera looks at above the bike (m)")]
+        [Range(0f, 3f)] public float orbitLookHeight = 0.7f;
+        [Tooltip("How fast the camera circles (degrees per second; negative = the other way round)")]
+        [Range(-90f, 90f)] public float orbitDegreesPerSecond = 20f;
+        [Tooltip("Seconds the view takes to glide from your normal view out onto the circle")]
+        [Range(0f, 6f)] public float orbitBlendSeconds = 2.5f;
+        [Tooltip("Vertical field of view of the orbit camera (degrees)")]
+        [Range(30f, 90f)] public float orbitFov = 55f;
+        [Tooltip("The view is never narrower than this from side to side (degrees), so upright phones still show the bike whole. 0 = off")]
+        [Range(0f, 90f)] public float orbitMinHorizontalFov = 50f;
+        [Tooltip("How quickly the circle follows the bike's turns and the track's tilt (higher = tighter)")]
+        [Range(0.5f, 10f)] public float orbitRotationStiffness = 3f;
+        [Tooltip("Thickness of the camera for the wall check (m): it keeps at least this far from walls and the track")]
+        [Range(0.05f, 1f)] public float orbitCollisionRadius = 0.3f;
+        [Tooltip("The camera never comes closer to the bike than this, even when a wall is very near (m)")]
+        [Range(0.3f, 3f)] public float orbitMinDistance = 1.2f;
+        [Tooltip("After a wall pushed the camera in: how fast it moves back out once the way is clear (m/s)")]
+        [Range(0.5f, 10f)] public float orbitReturnSpeed = 2.5f;
+
         [Header("Energy")]
         [Tooltip("Collisions cost energy (values per bike in the Hoverbike Profile). Off = no energy rules at all")]
         public bool energyEnabled = true;
