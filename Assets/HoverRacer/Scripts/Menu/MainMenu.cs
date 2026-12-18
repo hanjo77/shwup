@@ -494,14 +494,5 @@ namespace HoverRacer
 
         /// <summary>Called by "Options": the shared, tabbed options page (the same as in the phone's pause menu).</summary>
         public void ShowOptions() => ShowPanel(optionsPanel);
-
-        public void Quit()
-        {
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
-        }
     }
 }

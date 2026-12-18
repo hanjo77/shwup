@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
-"""Build the small CJK fallback fonts of the game from Noto Sans JP / SC / KR.
+"""Build the small fallback fonts of the game: Noto Sans JP / SC / KR for CJK and Oswald for Cyrillic.
 
-Why: the game font (Anton) has no Japanese, Chinese or Korean glyphs. On Quest, Android, iOS and desktop
-Unity borrows them from the operating system, but a WebGL build cannot see the OS fonts, so CJK text
-shows up as boxes or blanks. These fonts ship with the game instead. A full Noto CJK font is 10-17 MB,
-so each one is cut down (subset) to the characters our texts actually use.
+Why: the game font (Anton) has no Cyrillic, Japanese, Chinese or Korean glyphs. On Quest, Android, iOS and
+desktop Unity borrows them from the operating system, but a WebGL build cannot see the OS fonts, so these
+texts show up as boxes or blanks. These fonts ship with the game instead. A full Noto CJK font is 10-17 MB,
+so each one is cut down (subset) to the characters our texts actually use; Cyrillic keeps its whole basic block.
 
-Run it again whenever StringTable.cs gets new Japanese, Chinese or Korean text:
+Run it again whenever StringTable.cs gets new Japanese, Chinese, Korean or Russian text:
 
     pip install fonttools
-    python3 Tools/Fonts/build_cjk_fonts.py --source <folder with NotoSansJP[wght].ttf, NotoSansSC[wght].ttf, NotoSansKR[wght].ttf>
+    python3 Tools/Fonts/build_fallback_fonts.py --source <folder with NotoSansJP[wght].ttf, NotoSansSC[wght].ttf,
+                                                          NotoSansKR[wght].ttf, Oswald[wght].ttf>
 
-The source fonts come from https://github.com/google/fonts/tree/main/ofl (notosansjp, notosanssc, notosanskr),
-licensed under the SIL Open Font License 1.1. The EditMode test LocalizationTests.CjkCharacters_AreInTheFallbackFonts
-fails when a text uses a character that is missing here.
+The source fonts come from https://github.com/google/fonts/tree/main/ofl (notosansjp, notosanssc, notosanskr,
+oswald), licensed under the SIL Open Font License 1.1. The EditMode test
+LocalizationTests.ScriptCharacters_AreInTheFallbackFonts fails when a text uses a character that is missing here.
 
 Output (Assets/HoverRacer/Resources/Fonts):
     HoverRacerCJK-JP.ttf, HoverRacerCJK-SC.ttf, HoverRacerCJK-KR.ttf  (static, weight 900 like Anton)
-and Tools/Fonts/cjk_characters.txt (one line per font, "<language code> <characters>", which the test checks against).
+    HoverRacerCyrillic.ttf                                            (static, Oswald's heaviest weight 700)
+and Tools/Fonts/fallback_characters.txt (one line per font, "<language code> <characters>", which the test checks).
 """
 import argparse
 import os
@@ -31,25 +33,28 @@ from fontTools.varLib import instancer
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STRING_TABLE = os.path.join(ROOT, "Assets/HoverRacer/Scripts/Localization/StringTable.cs")
 OUT_DIR = os.path.join(ROOT, "Assets/HoverRacer/Resources/Fonts")
-CHAR_LIST = os.path.join(ROOT, "Tools/Fonts/cjk_characters.txt")
+CHAR_LIST = os.path.join(ROOT, "Tools/Fonts/fallback_characters.txt")
 
 # Column of each language in StringTable (enum order) -> font
 FONTS = [
-    # (language column, language code, native name, source file, output name, family name)
-    (5, "ja", "日本語", "NotoSansJP[wght].ttf", "HoverRacerCJK-JP", "HoverRacer CJK JP"),
-    (6, "zh", "简体中文", "NotoSansSC[wght].ttf", "HoverRacerCJK-SC", "HoverRacer CJK SC"),
-    (7, "ko", "한국어", "NotoSansKR[wght].ttf", "HoverRacerCJK-KR", "HoverRacer CJK KR"),
+    # (language column, language code, native name, source file, output name, family name, weight)
+    # Anton is a very heavy face: Noto Black (900) and Oswald Bold (700, its heaviest) match it best
+    (5, "ja", "日本語", "NotoSansJP[wght].ttf", "HoverRacerCJK-JP", "HoverRacer CJK JP", 900),
+    (6, "zh", "简体中文", "NotoSansSC[wght].ttf", "HoverRacerCJK-SC", "HoverRacer CJK SC", 900),
+    (7, "ko", "한국어", "NotoSansKR[wght].ttf", "HoverRacerCJK-KR", "HoverRacer CJK KR", 900),
+    (8, "ru", "Русский", "Oswald[wght].ttf", "HoverRacerCyrillic", "HoverRacer Cyrillic", 700),
 ]
-WEIGHT = 900  # Anton is a very heavy face; Black matches it best
+# Cyrillic is small, so its font keeps the whole basic block (Ё..ё, U+0400-U+045F) plus what the texts use
+CYRILLIC_BLOCK = {chr(c) for c in range(0x0400, 0x0460)}
 
 ROW = re.compile(r'\["[^"]+"\]\s*=\s*new\[\]\s*\{(.*?)\}\s*,', re.S)
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
-def needs_cjk_font(ch):
-    """Same rule as the EditMode test: everything from CJK Radicals (U+2E80) upwards, i.e. kana, hanzi/kanji,
-    hangul, CJK punctuation and full-width forms. Latin and Cyrillic come from Anton / Unity's built-in font."""
-    return ord(ch) >= 0x2E80
+def needs_fallback(ch):
+    """Same rule as the EditMode test: Cyrillic (U+0400-U+052F) and everything from CJK Radicals (U+2E80) upwards,
+    i.e. kana, hanzi/kanji, hangul, CJK punctuation and full-width forms. Latin comes from Anton."""
+    return 0x0400 <= ord(ch) <= 0x052F or ord(ch) >= 0x2E80
 
 
 def columns():
@@ -85,14 +90,16 @@ def main():
         sys.exit("No rows found in StringTable.cs - did its format change?")
 
     lines = []
-    for column, code, native, source_name, out_name, family in FONTS:
-        chars = {c for row in rows if len(row) > column for c in row[column] if needs_cjk_font(c)}
-        chars |= {c for c in native if needs_cjk_font(c)}
+    for column, code, native, source_name, out_name, family, weight in FONTS:
+        chars = {c for row in rows if len(row) > column for c in row[column] if needs_fallback(c)}
+        chars |= {c for c in native if needs_fallback(c)}
+        if code == "ru":
+            chars |= CYRILLIC_BLOCK
         lines.append(f"{code} {''.join(sorted(chars))}")
 
         font = TTFont(os.path.join(args.source, source_name))
         if "fvar" in font:
-            font = instancer.instantiateVariableFont(font, {"wght": WEIGHT})
+            font = instancer.instantiateVariableFont(font, {"wght": weight})
         missing = sorted(c for c in chars if ord(c) not in font.getBestCmap())
         if missing:
             print(f"warning: {source_name} lacks {''.join(missing)}")

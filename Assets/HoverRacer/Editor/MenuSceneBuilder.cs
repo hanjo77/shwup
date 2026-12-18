@@ -225,7 +225,7 @@ namespace HoverRacer.EditorTools
 
             MenuButton start = Button(main, "Start Button", "menu.start", new Vector2(0f, 10f), new Vector2(480f, 84f));
             MenuButton options = Button(main, "Options Button", "menu.options", new Vector2(0f, -100f), new Vector2(480f, 84f));
-            MenuButton quit = Button(main, "Quit Button", "menu.quit", new Vector2(0f, -210f), new Vector2(480f, 84f));
+            // No quit button: Quest, phones and browsers all close apps their own way
             Localized(Label(main, "Hint", "", 22, new Vector2(0f, -330f), new Vector2(1000f, 40f), new Color(0.5f, 0.55f, 0.7f), FontStyle.Normal), "menu.hint");
 
             // ---------- Track selection panel ----------
@@ -321,7 +321,6 @@ namespace HoverRacer.EditorTools
             UnityEventTools.AddIntPersistentListener(bikePrev.onClick, menu.ChangeBike, -1);
             UnityEventTools.AddIntPersistentListener(bikeNext.onClick, menu.ChangeBike, 1);
             UnityEventTools.AddPersistentListener(options.onClick, new UnityAction(menu.ShowOptions));
-            UnityEventTools.AddPersistentListener(quit.onClick, new UnityAction(menu.Quit));
             return menu;
         }
 
