@@ -141,3 +141,10 @@ crashlytics-build.properties
 
 # Original downloaded models and textures (large, kept outside Assets so Unity does not import them)
 /SourceArt/
+
+# Photon Fusion SDK: imported on each machine (Docs/Online.md). Its licence does not allow sharing the SDK
+# in a public repository, and PhotonAppSettings holds the App ID. The network prefab is rebuilt by FusionSetup.
+/[Aa]ssets/Photon/
+/[Aa]ssets/Photon.meta
+/[Aa]ssets/HoverRacer/Resources/Online/
+/[Aa]ssets/HoverRacer/Resources/Online.meta

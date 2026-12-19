@@ -218,7 +218,9 @@ namespace HoverRacer
             // After Init: the rider of the chosen bike leans with the remote driver's steering
             ContentCatalog catalog = RaceSelection.Catalog;
             BikeDefinition chosen = catalog != null && bikeIndex >= 0 && bikeIndex < catalog.bikes.Count ? catalog.bikes[bikeIndex] : null;
+            chosen = DistinctPaint(chosen);
             if (chosen != null) chosen.ApplyTo(controller);
+            remotePaints.Add(chosen);
             AddAudio(controller);
             if (Profile.bikeLightsOpponents) BikeLights.AddTo(controller, chosen, Profile);
             if (!Profile.onlineBikeCollisions && bike != null)
@@ -229,9 +231,43 @@ namespace HoverRacer
             return remote;
         }
 
+        readonly List<BikeDefinition> remotePaints = new List<BikeDefinition>(); // bike definition shown for each remote player
+
+        /// <summary>
+        /// Like the AI opponents, every other player should have their own colour on this screen. When
+        /// <paramref name="wanted"/> has the paint of the own bike (or of another player's), the same model in a colour
+        /// nobody has yet is taken instead (from the catalog's bikes and opponent bikes). Each device picks its own colours,
+        /// so another player may look different on their screen. Unchanged when there is no free colour of that model.
+        /// </summary>
+        BikeDefinition DistinctPaint(BikeDefinition wanted)
+        {
+            ContentCatalog catalog = RaceSelection.Catalog;
+            if (wanted == null || catalog == null) return wanted;
+            if (!PaintTaken(wanted)) return wanted;
+            foreach (List<BikeDefinition> list in new[] { catalog.opponentBikes, catalog.bikes })
+                foreach (BikeDefinition candidate in list)
+                    if (candidate != null && candidate.modelPrefab == wanted.modelPrefab && !PaintTaken(candidate))
+                        return candidate;
+            return wanted;
+        }
+
+        /// <summary>True when the own bike or an earlier remote player already shows this paint.</summary>
+        bool PaintTaken(BikeDefinition d)
+        {
+            if (SamePaint(RaceSelection.Bike, d)) return true;
+            for (int i = 0; i < remotePaints.Count; i++)
+                if (remotes.Count > i && remotes[i] != null && SamePaint(remotePaints[i], d)) return true;
+            return false;
+        }
+
+        static bool SamePaint(BikeDefinition a, BikeDefinition b) =>
+            a != null && b != null && a.paintColor == b.paintColor && a.paintBright == b.paintBright;
+
         /// <summary>The player left the online race: their bike disappears.</summary>
         public void ReleaseRemoteBike(RemoteBikeDriver remote)
         {
+            int index = remotes.IndexOf(remote);
+            if (index >= 0 && index < remotePaints.Count) remotePaints.RemoveAt(index); // the colour is free again
             remotes.Remove(remote);
             if (remote != null) remote.gameObject.SetActive(false);
         }

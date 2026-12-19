@@ -284,7 +284,9 @@ namespace HoverRacer
             bool found = false;
             for (int i = 0; i < n; i++)
             {
-                if (hitBuffer[i].rigidbody == rb) continue; // ignore our own collider
+                // Our own collider, and any other bike: a bike never hovers on top of another one. (In an online race the
+                // other players pass through us, but rays still hit them - without this both bikes climbed onto each other.)
+                if (hitBuffer[i].rigidbody != null) continue;
                 if (IsTrackWall(hitBuffer[i])) continue;     // the side walls are no floor: never hover on them
                 if (hitBuffer[i].distance < bestDist)
                 {

@@ -17,8 +17,9 @@ Energy, respawn, laps, positions, countdown and the result screen work as usual.
    `HOVER_FUSION` for Android, iOS, Standalone and WebGL, recompiles once more and creates the network prefab
    `Assets/HoverRacer/Resources/Online/FusionBikeState.prefab`. The console says what it did.
    If the prefab is ever missing: **HoverRacer > Online > Rebuild Network Prefab**.
-4. Commit `Assets/Photon/` and the prefab, so the Mac and the Windows PC have the same SDK and App ID.
-   (The App ID is not a password - it ships inside every build anyway.)
+4. Repeat steps 2-3 on every machine (Mac and Windows PC), with the **same SDK version and App ID**.
+   `Assets/Photon/` and the prefab are **not committed** (`.gitignore`): the repository is public, Photon's SDK licence
+   does not allow publishing the SDK, and a public App ID could be used by others against our free 100 players.
 
 Without the SDK nothing changes: the online code is not compiled and the ONLINE button is hidden.
 
