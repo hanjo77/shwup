@@ -16,6 +16,10 @@ namespace HoverRacer
         Text heading, trackName, status, lapsText, bikeLabel;
         MenuButton readyButton, trackPrev, trackNext, lapsMinus, lapsPlus, bikePrev, bikeNext;
         Text[] nameCells, bikeCells, stateCells;
+        RawImage preview;
+
+        /// <summary>The track's preview picture behind the player list is darkened by this colour, so the names stay readable.</summary>
+        static readonly Color PreviewTint = new Color(0.32f, 0.32f, 0.4f, 1f);
         int shownTrack = -1;
 
         static readonly Color Cyan = new Color(0.1f, 0.9f, 1f);
@@ -157,6 +161,7 @@ namespace HoverRacer
             bikeCells = new Text[rows];
             stateCells = new Text[rows];
             if (frame == null) return;
+            preview = frame;
             frame.texture = null;
             frame.color = new Color(0.06f, 0.06f, 0.12f, 1f);
             RectTransform box = frame.rectTransform;
@@ -222,6 +227,7 @@ namespace HoverRacer
                 bool first = shownTrack < 0;
                 shownTrack = settings.trackIndex;
                 menu.RefreshTrackModel();
+                ShowPreview(track);
                 if (!first && SoundProfile.Active.effects.announceTrackInMenu) AnnouncerVoice.SayTrackSoon(track);
             }
             SetText(trackName, track != null ? track.DisplayName.ToUpperInvariant() : Localization.Get("track.empty"));
@@ -316,6 +322,15 @@ namespace HoverRacer
             }
             SetText(status, Localization.Get(key));
             status.color = color;
+        }
+
+        /// <summary>The chosen track's picture, dimmed, behind the player list (dark plate when it has none).</summary>
+        void ShowPreview(TrackDefinition track)
+        {
+            if (preview == null) return;
+            Texture2D picture = track != null ? track.preview : null;
+            preview.texture = picture;
+            preview.color = picture != null ? PreviewTint : new Color(0.06f, 0.06f, 0.12f, 1f);
         }
 
         static string BikeName(int bikeIndex)
