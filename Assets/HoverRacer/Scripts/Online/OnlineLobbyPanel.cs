@@ -31,8 +31,10 @@ namespace HoverRacer
         {
             if (plate == null) return;
             bool visible = !string.IsNullOrEmpty(message);
+            if (visible) PlaceOnce();
             SetActive(plate, visible);
             if (!visible) return;
+            Layout(false);
             SetText(title, message);
             SetText(list, "");
             SetText(timer, "");
@@ -43,7 +45,9 @@ namespace HoverRacer
         public void ShowLobby(IReadOnlyList<string> players, float secondsLeft, bool canStart)
         {
             if (plate == null) return;
+            PlaceOnce();
             SetActive(plate, true);
+            Layout(true);
             SetText(title, Localization.Get("online.waiting"));
             sb.Clear();
             for (int i = 0; i < players.Count && i < MaxListLines; i++)
@@ -59,6 +63,46 @@ namespace HoverRacer
         public void Hide()
         {
             if (plate != null) SetActive(plate, false);
+        }
+
+        bool placed;
+
+        /// <summary>Full waiting room, or a slim plate with just the title line (connecting, no connection).</summary>
+        void Layout(bool lobby)
+        {
+            ((RectTransform)plate.transform).sizeDelta = lobby ? PanelSize : new Vector2(PanelSize.x, 150f);
+            title.rectTransform.anchoredPosition = new Vector2(0f, lobby ? 245f : 0f);
+        }
+
+        /// <summary>Same distance and size as the result screen.</summary>
+        const float ViewDistance = 1.9f;
+
+        /// <summary>
+        /// Puts the panel into the middle of the view, the first time it is shown (the camera exists by then), like the result
+        /// screen: VR straight ahead of the seat (bike-local, it does not follow the head), desktop in front of the camera and
+        /// drawn over the world (track walls and the bike nose never cut through it). Phones have it on the screen anyway.
+        /// </summary>
+        void PlaceOnce()
+        {
+            if (placed || FlatMode.IsActive) return;
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            placed = true;
+            if (UnityEngine.XR.XRSettings.isDeviceActive)
+            {
+                Transform parent = transform.parent;
+                Transform seat = cam.transform.parent;
+                if (parent == null || seat == null || !seat.IsChildOf(parent.root)) return;
+                Vector3 eyes = parent.InverseTransformPoint(seat.position);
+                transform.localPosition = eyes + Vector3.forward * ViewDistance;
+                transform.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                Transform c = cam.transform;
+                transform.SetPositionAndRotation(c.position + c.forward * ViewDistance, Quaternion.LookRotation(c.forward, c.up));
+                DrawOnTop.Apply(gameObject);
+            }
         }
 
         readonly System.Text.StringBuilder sb = new System.Text.StringBuilder();
