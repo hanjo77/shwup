@@ -77,10 +77,13 @@ Assets/HoverRacer/
                     FlatControls (virtueller Analog-Stick + Gas/Bremse, spiegelbar; Pause-Menü öffnet die OptionsMenu-Seite; BikeInput liest daraus), FlatSettings (PlayerPrefs),
                     FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation),
                     FlatMenuStage (Menü-Bühne: Hochformat Tafel unten / Bike bzw. Strecke oben, Querformat Bühne links; bewegt die Kamera, nie die Tafel)
-  Scripts/Online/   Online-Rennen (Prototyp, Docs/Online.md): OnlineRace (Menü-Wahl ONLINE), OnlineRaceSync (verbinden, warten, Start-Zeitpunkt, eigenes Bike senden),
-                    RemoteBikeDriver (fremdes Bike = Gegner-Bike ohne KI und ohne Physik, HoverbikeController.BecomePuppet), SnapshotBuffer (Glättung, testbar), OnlineLobbyPanel (Warteraum: Spielerliste, Restzeit, START ab 2 Spielern, auch A/Enter),
+  Scripts/Online/   Online-Rennen (Docs/Online.md): OnlineSession (Sitzung über Szenenwechsel: Lobby-Aktionen, Runden starten/beitreten, "Los!"-Zeit; jeder schreibt nur seinen PlayerRecord),
+                    OnlineLobbyRules (testbar: neueste Einstellung gewinnt, Änderung hebt BEREIT auf, alle bereit, Rennstarter, alle geladen), OnlineRace (ist dieses Rennen online?),
+                    OnlineRaceSync (im Rennen: warten bis alle geladen, Countdown auf gemeinsames "Los!", eigenes Bike senden, Letzter nach 2 s im Ziel, Abbruch), OnlineGridPanel (Tafel "Warte auf alle Fahrer" / Meldungen),
+                    RemoteBikeDriver (fremdes Bike = Gegner-Bike ohne KI und ohne Physik, HoverbikeController.BecomePuppet), NameTag (Name über fremden Bikes), SnapshotBuffer (Glättung, testbar),
                     IOnlineTransport (einzige Schnittstelle zum Netzwerkdienst); Fusion/ FusionTransport + FusionBikeState (Photon Fusion 2 Shared Mode, nur mit Define HOVER_FUSION).
-                    Ohne Fusion-SDK wird nichts davon aktiv; Werte im RaceProfile "Online race"
+                    Menü-Seite dazu: Scripts/Menu/OnlineLobbyPage (Kopie der Streckenseite zur Laufzeit), NameEntryPage (Spielername mit eigener Tastatur, PlayerName in PlayerPrefs), MenuClone (Knöpfe kopieren).
+                    Ohne Fusion-SDK wird nichts davon aktiv (ONLINE-Knopf fehlt); Werte im RaceProfile "Online race"
   Editor/           FusionSetup (setzt HOVER_FUSION, wenn das Fusion-SDK importiert ist, und baut Resources/Online/FusionBikeState.prefab; "HoverRacer/Online/Rebuild Network Prefab"),
                     StarterSceneBuilder ("HoverRacer/Build Starter Scene"), MenuSceneBuilder ("HoverRacer/Build Menu Scene"),
                     LoopTool ("HoverRacer/Loop Tool"), PadTool ("HoverRacer/Pad Tool"), AIOpponentBuilder ("HoverRacer/Add AI Opponents"),

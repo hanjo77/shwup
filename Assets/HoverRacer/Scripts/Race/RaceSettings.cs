@@ -38,7 +38,6 @@ namespace HoverRacer
             return position <= limit;
         }
 
-        /// <summary>StringTable key of the line under the big title.</summary>
         /// <summary>StringTable key of the line under the big title. Online races have their own lines (people, not the AI).</summary>
         public static string CommentKey(int position, int racers, bool bravo, bool online = false)
         {

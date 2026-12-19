@@ -27,6 +27,9 @@ namespace HoverRacer
     {
         public enum Tab { General, Controls, Sound, Sensor }
 
+        /// <summary>Set by the main menu: opens its name page (Options > General > NAME). Null = no name row (pause menu).</summary>
+        public static Action EditNameRequested;
+
         static readonly Color NeonCyan = new Color(0.1f, 0.95f, 1f);
         static readonly Color SoftText = new Color(0.75f, 0.8f, 0.95f);
         static readonly Color DimText = new Color(0.5f, 0.55f, 0.7f);
@@ -220,6 +223,9 @@ namespace HoverRacer
                               () => Localization.Current == language);
                 }
             }
+            // The player's name (online races); only where a name page exists (main menu, not the pause menu)
+            ButtonRow(Tab.General, () => !languageOpen && EditNameRequested != null,
+                      () => Localization.Format("options.name", PlayerName.Current), () => EditNameRequested?.Invoke());
             Stepper(Tab.General, () => !languageOpen, () => Localization.Format("options.laps", RaceSettings.Laps),
                     d => RaceSettings.Laps += d);
             ButtonRow(Tab.General, () => !languageOpen,

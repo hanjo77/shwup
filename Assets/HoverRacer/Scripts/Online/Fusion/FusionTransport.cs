@@ -9,16 +9,17 @@ namespace HoverRacer
     /// <summary>
     /// <see cref="IOnlineTransport"/> on Photon Fusion 2 in Shared Mode: Photon's cloud relays the messages, there is no
     /// server of our own and no host device that everyone depends on. Each player owns ("has state authority over")
-    /// their <see cref="FusionBikeState"/>. Matchmaking: players with the same track, league and game version land in
-    /// the same session (Fusion joins an open one or opens a new one).
+    /// their <see cref="FusionBikeState"/>. Matchmaking: any open session of the same game version (track and laps are
+    /// chosen together in the lobby afterwards).
+    /// The runner lives across scene changes (DontDestroyOnLoad): one session for lobby and races.
     /// Only compiled when the Fusion SDK is in the project (define HOVER_FUSION, set by the editor script FusionSetup).
     /// </summary>
     public class FusionTransport : IOnlineTransport
     {
         /// <summary>Path of the network prefab under Resources.</summary>
         public const string PrefabPath = "Online/FusionBikeState";
-        /// <summary>Raise when the online data changes, so old and new builds never meet in one race.</summary>
-        const int ProtocolVersion = 1;
+        /// <summary>Raise when the online data changes, so old and new builds never meet in one session.</summary>
+        const int ProtocolVersion = 2;
 
         /// <summary>True when the network prefab exists (made by FusionSetup in the editor).</summary>
         public static bool IsConfigured => Resources.Load<NetworkObject>(PrefabPath) != null;
@@ -26,101 +27,32 @@ namespace HoverRacer
         NetworkRunner runner;
         Task<StartGameResult> starting;
         FusionBikeState local;
-        int bikeIndex;
+        PlayerRecord pendingRecord;
+        bool hasPendingRecord;
 
         public OnlineStatus Status { get; private set; } = OnlineStatus.Offline;
         public string Error { get; private set; } = "";
 
         public int LocalId => runner != null ? runner.LocalPlayer.PlayerId : -1;
-        public bool IsSessionHost => runner != null && runner.IsSharedModeMasterClient;
+        public bool IsSessionHost => runner != null && runner.IsRunning && runner.IsSharedModeMasterClient;
         public float NetworkTime => runner != null ? runner.SimulationTime : 0f;
-        public int PlayerCount => runner != null && runner.SessionInfo != null ? runner.SessionInfo.PlayerCount : 1;
 
-        public float GoTime
-        {
-            get
-            {
-                // The host writes "Go!" into its own state; whoever set it, the latest one counts
-                float go = -1f;
-                foreach (FusionBikeState s in FusionBikeState.All)
-                    if (s != null && s.Object != null && s.Object.IsValid && s.GoTime > go) go = s.GoTime;
-                return go;
-            }
-        }
-
-        public float LobbyDeadline
-        {
-            get
-            {
-                float deadline = -1f;
-                foreach (FusionBikeState s in FusionBikeState.All)
-                    if (s != null && s.Object != null && s.Object.IsValid && s.LobbyDeadline > deadline) deadline = s.LobbyDeadline;
-                return deadline;
-            }
-        }
-
-        public bool StartRequested
-        {
-            get
-            {
-                foreach (FusionBikeState s in FusionBikeState.All)
-                    if (s != null && s.Object != null && s.Object.IsValid && s.StartRequested) return true;
-                return false;
-            }
-        }
-
-        public int Laps
-        {
-            get
-            {
-                if (runner == null || !runner.IsRunning) return 0;
-                foreach (FusionBikeState s in FusionBikeState.All)
-                {
-                    if (s == null || s.Object == null || !s.Object.IsValid || !s.IsHost || s.Laps <= 0) continue;
-                    // Only the host who is still here (a state handed over after its player left keeps its old flag)
-                    foreach (PlayerRef p in runner.ActivePlayers)
-                        if (p.PlayerId == s.OwnerId) return s.Laps;
-                }
-                return 0;
-            }
-        }
-
-        public void SetLaps(int laps)
-        {
-            if (local != null && IsSessionHost) local.Laps = laps;
-        }
-
-        public void SetLobbyDeadline(float networkTime)
-        {
-            if (local != null && IsSessionHost) local.LobbyDeadline = networkTime;
-        }
-
-        public void RequestStart()
-        {
-            if (local != null) local.StartRequested = true;
-        }
-
-        public void Connect(OnlineMatchRequest request)
+        public void Connect(int maxPlayers)
         {
             if (runner != null) return;
-            bikeIndex = request.bikeIndex;
             var go = new GameObject("Online Runner (Fusion)");
+            Object.DontDestroyOnLoad(go); // one session for the lobby (menu) and the races (track scenes)
             runner = go.AddComponent<NetworkRunner>();
             runner.ProvideInput = false; // every player moves their own bike, no input is sent around
 
-            var properties = new Dictionary<string, SessionProperty>
-            {
-                ["track"] = request.trackId ?? "",
-                ["league"] = request.leagueId ?? "",
-                ["v"] = ProtocolVersion,
-            };
+            var properties = new Dictionary<string, SessionProperty> { ["v"] = ProtocolVersion };
             Status = OnlineStatus.Connecting;
             // No session name: Fusion joins a random open session with these properties, or opens a new one
             starting = runner.StartGame(new StartGameArgs
             {
                 GameMode = GameMode.Shared,
                 SessionProperties = properties,
-                PlayerCount = Mathf.Max(2, request.maxPlayers),
+                PlayerCount = Mathf.Max(2, maxPlayers),
                 SceneManager = go.AddComponent<NetworkSceneManagerDefault>(),
             });
         }
@@ -141,9 +73,6 @@ namespace HoverRacer
                 Status = OnlineStatus.Connected;
                 SpawnOwnState();
             }
-            // The host flag moves with Fusion's "master client" (the next player takes over when the host leaves)
-            if (Status == OnlineStatus.Connected && local != null && local.Object != null && local.Object.IsValid)
-                local.IsHost = runner.IsSharedModeMasterClient;
             if (Status == OnlineStatus.Connected && (runner == null || !runner.IsRunning))
             {
                 Status = OnlineStatus.Failed;
@@ -156,19 +85,21 @@ namespace HoverRacer
             var prefab = Resources.Load<NetworkObject>(PrefabPath);
             NetworkObject obj = runner.Spawn(prefab, Vector3.zero, Quaternion.identity);
             local = obj != null ? obj.GetComponent<FusionBikeState>() : null;
-            if (local != null) local.BikeIndex = bikeIndex;
+            if (local != null && hasPendingRecord) local.WriteRecord(pendingRecord);
+        }
+
+        bool LocalValid => local != null && local.Object != null && local.Object.IsValid;
+
+        public void WriteLocalRecord(in PlayerRecord record)
+        {
+            pendingRecord = record; // also kept for the moment the own state is spawned
+            hasPendingRecord = true;
+            if (LocalValid) local.WriteRecord(record);
         }
 
         public void SendLocalState(in BikeNetState state)
         {
-            if (local != null && local.Object != null && local.Object.IsValid) local.Write(state);
-        }
-
-        public void ScheduleGo(float goNetworkTime)
-        {
-            if (local == null || !IsSessionHost) return;
-            local.GoTime = goNetworkTime;
-            if (runner.SessionInfo != null) runner.SessionInfo.IsOpen = false; // nobody joins a race that is starting
+            if (LocalValid) local.Write(state);
         }
 
         readonly HashSet<int> activeIds = new HashSet<int>();
@@ -187,8 +118,7 @@ namespace HoverRacer
                 if (s.OwnerId == own || !activeIds.Contains(s.OwnerId)) continue;
                 peers.Add(new OnlinePeer
                 {
-                    id = s.OwnerId,
-                    bikeIndex = s.BikeIndex,
+                    record = s.ToRecord(),
                     hasState = s.StateTime > 0f,
                     state = s.ToState(),
                 });
@@ -201,8 +131,9 @@ namespace HoverRacer
             NetworkRunner r = runner;
             runner = null;
             local = null;
+            hasPendingRecord = false;
             Status = OnlineStatus.Offline;
-            if (r != null) _ = r.Shutdown(); // also removes the runner's GameObject
+            _ = r.Shutdown(); // also removes the runner's GameObject and the spawned states
         }
     }
 }

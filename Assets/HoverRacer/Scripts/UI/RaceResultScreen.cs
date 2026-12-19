@@ -102,12 +102,14 @@ namespace HoverRacer
             if (againButton != null)
             {
                 againButton.gameObject.SetActive(!FlatMode.IsActive);
-                againButton.label.text = Localization.Get("flat.again");
+                // Online: "LOBBY" (back to the same players) instead of "Race again"
+                againButton.label.text = Localization.Get(OnlineRace.Active ? "online.lobby" : "flat.again");
             }
             if (tracksButton != null)
             {
                 tracksButton.gameObject.SetActive(!FlatMode.IsActive);
-                tracksButton.label.text = Localization.Get("result.tracks");
+                // Online: "LEAVE" (out of the session) instead of "Track selection"
+                tracksButton.label.text = Localization.Get(OnlineRace.Active ? "online.leave" : "result.tracks");
             }
             if (nextButton != null)
             {

@@ -698,13 +698,14 @@ namespace HoverRacer
             gas.label.text = gas.icon != null && gas.icon.enabled ? "" : Localization.Get("flat.gas");
             item.label.text = Localization.Get("flat.item");
             convert.label.text = Localization.Get("flat.convert");
-            again.label.text = Localization.Get("flat.again");
-            toMenu.label.text = Localization.Get("result.tracks"); // after the finish: straight to the track selection
+            bool online = OnlineRace.Active; // online: back to the lobby / leave the session
+            again.label.text = Localization.Get(online ? "online.lobby" : "flat.again");
+            toMenu.label.text = Localization.Get(online ? "online.leave" : "result.tracks"); // after the finish: straight to the track selection
             next.label.text = Localization.Get("result.next");
             resume.label.text = Localization.Get("flat.resume");
             options.label.text = Localization.Get("menu.options");
             resetBike.label.text = Localization.Get("flat.reset");
-            mainMenu.label.text = Localization.Get("flat.menu");
+            mainMenu.label.text = Localization.Get(online ? "online.lobby" : "flat.menu");
         }
 
         static readonly Color HexIdle = new Color(0.55f, 0.5f, 0.85f, 0.35f);

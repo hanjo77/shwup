@@ -145,35 +145,121 @@ namespace HoverRacer
             ["track.go"] = new[] {
                 "LOS!", "GO!", "C'EST PARTI !", "VIA!", "¡VAMOS!",
                 "スタート！", "出发！", "출발!", "ПОЕХАЛИ!" },
-            // Online race (next to Go!, and the status line on the start grid); {0} = players there, {1} = most players
+            // Online: title page button, lobby (menu), grid panel and result buttons
             ["track.online"] = new[] {
-                "ONLINE", "ONLINE", "EN LIGNE", "ONLINE", "EN LÍNEA",
+                "ONLINE", "ONLINE", "EN LIGNE",
+                "ONLINE", "EN LÍNEA",
                 "オンライン", "联机", "온라인", "ОНЛАЙН" },
             ["online.connecting"] = new[] {
-                "VERBINDE...", "CONNECTING...", "CONNEXION...", "CONNESSIONE...", "CONECTANDO...",
+                "VERBINDE...", "CONNECTING...", "CONNEXION...",
+                "CONNESSIONE...", "CONECTANDO...",
                 "接続中...", "连接中...", "연결 중...", "ПОДКЛЮЧЕНИЕ..." },
+            ["online.failed"] = new[] {
+                "KEINE VERBINDUNG", "NO CONNECTION", "PAS DE CONNEXION",
+                "NESSUNA CONNESSIONE", "SIN CONEXIÓN",
+                "接続できません", "无法连接", "연결 실패", "НЕТ СВЯЗИ" },
+            ["online.lost"] = new[] {
+                "VERBINDUNG VERLOREN - RENNEN ABGEBROCHEN", "CONNECTION LOST - RACE CANCELLED", "CONNEXION PERDUE - COURSE ANNULÉE",
+                "CONNESSIONE PERSA - GARA ANNULLATA", "CONEXIÓN PERDIDA - CARRERA CANCELADA",
+                "接続が切れました - レース中止", "连接中断 - 比赛取消", "연결 끊김 - 레이스 취소", "СВЯЗЬ ПОТЕРЯНА - ГОНКА ОТМЕНЕНА" },
             ["online.waiting"] = new[] {
                 "WARTE AUF WEITERE FAHRER", "WAITING FOR MORE RACERS", "EN ATTENTE D'AUTRES PILOTES",
                 "IN ATTESA DI ALTRI PILOTI", "ESPERANDO MÁS PILOTOS",
                 "他のレーサーを待っています", "等待更多车手", "다른 레이서를 기다리는 중", "ЖДЁМ ДРУГИХ ГОНЩИКОВ" },
-            // {0} = number of the player in the waiting room (grid order)
-            ["online.player"] = new[] {
-                "FAHRER {0}", "RACER {0}", "PILOTE {0}", "PILOTA {0}", "PILOTO {0}",
-                "レーサー {0}", "车手 {0}", "레이서 {0}", "ГОНЩИК {0}" },
+            ["online.pressready"] = new[] {
+                "DRÜCKE BEREIT, WENN DU LOSFAHREN WILLST", "PRESS READY WHEN YOU WANT TO GO", "APPUIE SUR PRÊT QUAND TU VEUX PARTIR",
+                "PREMI PRONTO QUANDO VUOI PARTIRE", "PULSA LISTO CUANDO QUIERAS SALIR",
+                "走りたくなったら準備OKを押してね", "想出发就按准备好了", "출발하려면 준비 완료를 누르세요", "НАЖМИ ГОТОВ, КОГДА ЗАХОЧЕШЬ ЕХАТЬ" },
+            ["online.waitready"] = new[] {
+                "WARTE, BIS ALLE BEREIT SIND", "WAITING UNTIL EVERYONE IS READY", "ON ATTEND QUE TOUT LE MONDE SOIT PRÊT",
+                "ASPETTIAMO CHE TUTTI SIANO PRONTI", "ESPERANDO A QUE TODOS ESTÉN LISTOS",
+                "全員の準備を待っています", "等待所有人准备好", "모두 준비될 때까지 기다리는 중", "ЖДЁМ, ПОКА ВСЕ БУДУТ ГОТОВЫ" },
+            ["online.waitback"] = new[] {
+                "WARTE, BIS ALLE VOM RENNEN ZURÜCK SIND", "WAITING FOR EVERYONE TO COME BACK FROM THE RACE", "ON ATTEND LE RETOUR DE TOUS LES PILOTES",
+                "ASPETTIAMO CHE TUTTI TORNINO DALLA GARA", "ESPERANDO A QUE TODOS VUELVAN DE LA CARRERA",
+                "全員がレースから戻るのを待っています", "等待所有人比赛归来", "모두 레이스에서 돌아올 때까지 기다리는 중", "ЖДЁМ, ПОКА ВСЕ ВЕРНУТСЯ С ГОНКИ" },
+            ["online.starting"] = new[] {
+                "LOS GEHT'S!", "HERE WE GO!", "C'EST PARTI !",
+                "SI PARTE!", "¡ALLÁ VAMOS!",
+                "いくぞ！", "出发啦！", "갑니다!", "ПОЕХАЛИ!" },
+            ["online.loading"] = new[] {
+                "WARTE AUF ALLE FAHRER", "WAITING FOR ALL RACERS", "EN ATTENTE DE TOUS LES PILOTES",
+                "IN ATTESA DI TUTTI I PILOTI", "ESPERANDO A TODOS LOS PILOTOS",
+                "全員を待っています", "等待所有车手", "모든 레이서를 기다리는 중", "ЖДЁМ ВСЕХ ГОНЩИКОВ" },
             ["online.you"] = new[] {
-                "(DU)", "(YOU)", "(TOI)", "(TU)", "(TÚ)",
+                "(DU)", "(YOU)", "(TOI)",
+                "(TU)", "(TÚ)",
                 "（あなた）", "（你）", "(나)", "(ТЫ)" },
-            // {0} = seconds until the race starts by itself
-            ["online.autostart"] = new[] {
-                "START IN {0} S", "START IN {0} S", "DÉPART DANS {0} S", "PARTENZA TRA {0} S", "SALIDA EN {0} S",
-                "{0} 秒後にスタート", "{0} 秒后出发", "{0}초 후 출발", "СТАРТ ЧЕРЕЗ {0} С" },
-            ["online.start"] = new[] {
-                "START", "START", "DÉPART", "VIA", "SALIDA",
-                "スタート", "开始", "시작", "СТАРТ" },
-            ["online.failed"] = new[] {
-                "KEINE VERBINDUNG - DU FÄHRST ALLEIN", "NO CONNECTION - YOU RACE ALONE", "PAS DE CONNEXION - COURSE EN SOLO",
-                "NESSUNA CONNESSIONE - CORRI DA SOLO", "SIN CONEXIÓN - CORRES SOLO",
-                "接続できません - ソロで走ります", "无法连接 - 你将独自比赛", "연결 실패 - 혼자 달립니다", "НЕТ СВЯЗИ - ТЫ ЕДЕШЬ ОДИН" },
+            ["online.ready"] = new[] {
+                "BEREIT", "READY", "PRÊT",
+                "PRONTO", "LISTO",
+                "準備OK", "准备好了", "준비 완료", "ГОТОВ" },
+            ["online.unready"] = new[] {
+                "DOCH NICHT", "NOT YET", "PAS ENCORE",
+                "NON ANCORA", "TODAVÍA NO",
+                "やっぱり待って", "先等等", "아직 아니에요", "ЕЩЁ НЕТ" },
+            ["online.leave"] = new[] {
+                "VERLASSEN", "LEAVE", "QUITTER",
+                "ESCI", "SALIR",
+                "退出", "离开", "나가기", "ВЫЙТИ" },
+            ["online.lobby"] = new[] {
+                "LOBBY", "LOBBY", "SALON",
+                "LOBBY", "SALA",
+                "ロビー", "大厅", "로비", "ЛОББИ" },
+            ["online.state.ready"] = new[] {
+                "BEREIT", "READY", "PRÊT",
+                "PRONTO", "LISTO",
+                "準備OK", "已准备", "준비 완료", "ГОТОВ" },
+            ["online.state.choosing"] = new[] {
+                "WÄHLT...", "CHOOSING...", "CHOISIT...",
+                "SCEGLIE...", "ELIGIENDO...",
+                "選択中...", "选择中...", "선택 중...", "ВЫБИРАЕТ..." },
+            ["online.state.racing"] = new[] {
+                "IM RENNEN", "RACING", "EN COURSE",
+                "IN GARA", "EN CARRERA",
+                "レース中", "比赛中", "레이스 중", "В ГОНКЕ" },
+            ["online.state.results"] = new[] {
+                "BEI DEN RESULTATEN", "AT THE RESULTS", "AUX RÉSULTATS",
+                "AI RISULTATI", "EN LOS RESULTADOS",
+                "結果を見ています", "查看成绩中", "결과 보는 중", "СМОТРИТ ИТОГИ" },
+            ["online.state.loading"] = new[] {
+                "LÄDT...", "LOADING...", "CHARGEMENT...",
+                "CARICAMENTO...", "CARGANDO...",
+                "読み込み中...", "加载中...", "로딩 중...", "ЗАГРУЗКА..." },
+            ["online.state.grid"] = new[] {
+                "AM START", "ON THE GRID", "SUR LA GRILLE",
+                "IN GRIGLIA", "EN PARRILLA",
+                "スタート位置", "已就位", "출발선", "НА СТАРТЕ" },
+            // {0} = the player's name (Options > General)
+            ["options.name"] = new[] {
+                "NAME: {0}", "NAME: {0}", "NOM : {0}",
+                "NOME: {0}", "NOMBRE: {0}",
+                "名前: {0}", "名字：{0}", "이름: {0}", "ИМЯ: {0}" },
+            // Name entry page (first start, Options > General)
+            ["name.title"] = new[] {
+                "WIE HEISST DU?", "WHAT'S YOUR NAME?", "COMMENT T'APPELLES-TU ?",
+                "COME TI CHIAMI?", "¿CÓMO TE LLAMAS?",
+                "名前は？", "你叫什么名字？", "이름이 뭐예요?", "КАК ТЕБЯ ЗОВУТ?" },
+            ["name.hint"] = new[] {
+                "SO SEHEN DICH DIE ANDEREN IN ONLINE-RENNEN", "THIS IS HOW OTHERS SEE YOU IN ONLINE RACES", "C'EST AINSI QUE LES AUTRES TE VOIENT EN LIGNE",
+                "COSÌ TI VEDONO GLI ALTRI NELLE GARE ONLINE", "ASÍ TE VERÁN LOS DEMÁS EN LAS CARRERAS EN LÍNEA",
+                "オンラインレースで表示される名前です", "联机比赛中其他人看到的名字", "온라인 레이스에서 표시되는 이름이에요", "ТАК ТЕБЯ УВИДЯТ ДРУГИЕ В ОНЛАЙН-ГОНКАХ" },
+            ["name.delete"] = new[] {
+                "LÖSCHEN", "DELETE", "EFFACER",
+                "CANCELLA", "BORRAR",
+                "削除", "删除", "지우기", "СТЕРЕТЬ" },
+            ["name.space"] = new[] {
+                "LEERZEICHEN", "SPACE", "ESPACE",
+                "SPAZIO", "ESPACIO",
+                "スペース", "空格", "띄어쓰기", "ПРОБЕЛ" },
+            ["name.cancel"] = new[] {
+                "ABBRECHEN", "CANCEL", "ANNULER",
+                "ANNULLA", "CANCELAR",
+                "キャンセル", "取消", "취소", "ОТМЕНА" },
+            ["name.ok"] = new[] {
+                "OK", "OK", "OK",
+                "OK", "OK",
+                "OK", "确定", "확인", "ОК" },
             // {0} = name of the chosen bike
             ["track.bike"] = new[] {
                 "BIKE: {0}", "BIKE: {0}", "MOTO : {0}", "MOTO: {0}", "MOTO: {0}",

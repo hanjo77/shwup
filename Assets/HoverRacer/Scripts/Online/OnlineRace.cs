@@ -1,18 +1,12 @@
 namespace HoverRacer
 {
     /// <summary>
-    /// "Is the next race online?" Set by the menu's ONLINE button, read by the <see cref="RaceManager"/> when the race
-    /// scene loads. Stays on for "Race again" (a new online race on the same track), off again with the normal Go button.
+    /// "Is this race online?" Read by the <see cref="RaceManager"/> when the race scene loads and by the result screen.
+    /// True while the player takes part in a round of the <see cref="OnlineSession"/> (the lobby loaded this track).
     /// </summary>
     public static class OnlineRace
     {
-        /// <summary>True when the race scene should connect and race other players instead of the AI.</summary>
-        public static bool Requested { get; set; }
-
-        /// <summary>True when an online race was asked for and a network service is built in.</summary>
-        public static bool Active => Requested && OnlineTransport.Available && !TestDriveMode.Active;
-
-        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Requested = false;
+        /// <summary>True when the race scene should race other players instead of the AI.</summary>
+        public static bool Active => OnlineSession.InRace && !TestDriveMode.Active;
     }
 }

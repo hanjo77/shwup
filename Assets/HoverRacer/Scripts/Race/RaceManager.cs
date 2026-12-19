@@ -87,9 +87,6 @@ namespace HoverRacer
         /// <summary>True while the bikes wait on the grid for "Go".</summary>
         public bool HeldAtStart => waitingForOnlinePlayers || countdown != null && countdown.Holding;
 
-        /// <summary>Online waiting room: A / Enter was pressed (= START).</summary>
-        public event System.Action OnlineConfirmPressed;
-
         /// <summary>True in an online race (other players instead of the AI, see <see cref="OnlineRaceSync"/>).</summary>
         public bool IsOnline => online;
 
@@ -165,7 +162,7 @@ namespace HoverRacer
             }
 
             // The chosen league scales how the opponents drive and use their extras
-            League = RaceSelection.League;
+            League = online ? null : RaceSelection.League; // online: no league, everybody races the same speed class
             if (League != null)
             {
                 foreach (AIDriver ai in opponents) League.ApplyTo(ai);
@@ -187,6 +184,7 @@ namespace HoverRacer
         void PrepareOnline()
         {
             online = true;
+            if (OnlineSession.RaceLaps > 0) lapsOverride = OnlineSession.RaceLaps; // chosen together in the lobby
             foreach (AIDriver ai in opponents)
             {
                 if (ai == null) continue;
@@ -200,7 +198,7 @@ namespace HoverRacer
         /// Turns one of the pooled opponent bikes into the bike of player <paramref name="playerId"/>: the AI is removed,
         /// the bike they chose is put on, and from now on the network moves it. Null when no bike is left.
         /// </summary>
-        public RemoteBikeDriver TakeRemoteBike(int playerId, int bikeIndex)
+        public RemoteBikeDriver TakeRemoteBike(int playerId, int bikeIndex, string playerName)
         {
             if (remotePool.Count == 0)
             {
@@ -231,6 +229,11 @@ namespace HoverRacer
                 foreach (Collider b in go.GetComponentsInChildren<Collider>())
                     Physics.IgnoreCollision(a, b);
             remotes.Add(remote);
+            if (!string.IsNullOrEmpty(playerName))
+            {
+                Color tagColor = chosen != null ? Color.Lerp(chosen.PaintColor, Color.white, 0.35f) : Color.white;
+                NameTag.Create(go.transform, playerName, tagColor, Profile);
+            }
             return remote;
         }
 
@@ -649,7 +652,6 @@ namespace HoverRacer
             // Always read "confirm", so an old press from the race can't restart instantly after the finish
             bool confirm = input != null && input.ConsumeConfirmRequest();
             if (intro != null && confirm) intro.Skip(); // A / Enter skips the intro
-            if (waitingForOnlinePlayers && confirm) OnlineConfirmPressed?.Invoke(); // A / Enter = START in the waiting room
             bool back = input != null && input.ConsumeBackRequest(); // read during the race too, so old presses don't count
             if (Finished && Time.time > finishedAt + restartLockTime)
             {
@@ -663,6 +665,7 @@ namespace HoverRacer
             if (input != null && input.ConsumeMenuRequest() && Application.CanStreamedLevelBeLoaded(menuScene))
             {
                 if (TestDriveMode.Active) TestDriveMode.Leave(menuScene); // back to the Controls options
+                else if (online) OnlineSession.EnterLobby();             // online: back to the lobby, still connected
                 else SceneManager.LoadScene(menuScene);
                 return;
             }
@@ -773,13 +776,14 @@ namespace HoverRacer
                     pilot.EngageUntilStopped(); // keeps steering along the track while the bike stops after the lap
                 }
             }
-            UnlockResult unlock = LeagueProgress.RecordFinish(League, trackDefinition, Position, RaceTime, BestLapTime);
+            // Online races count for no league: nothing is unlocked, no "next track" (the lobby chooses the next race)
+            UnlockResult unlock = online ? default : LeagueProgress.RecordFinish(League, trackDefinition, Position, RaceTime, BestLapTime);
             // After RecordFinish: this race may just have opened the next one
-            HasNextRace = !TestDriveMode.Active && NextRaceScene() != null;
+            HasNextRace = !TestDriveMode.Active && !online && NextRaceScene() != null;
             // Trophy: the menu will open on the next race, whichever way the player goes back to it
             // ("Race again" and "Next track" drop this again)
             RaceSelection.ClearPending();
-            if (!TestDriveMode.Active && Position >= 1 && Position <= TrophyProfile.Current.maxPlace &&
+            if (!TestDriveMode.Active && !online && Position >= 1 && Position <= TrophyProfile.Current.maxPlace &&
                 LeagueProgress.TryGetNextRace(League, trackDefinition, out int nextLeague, out int nextTrack))
                 RaceSelection.SetPending(nextLeague, nextTrack);
             if (resultScreen != null) resultScreen.showNext = HasNextRace;
@@ -829,6 +833,11 @@ namespace HoverRacer
         /// <summary>Same track again (result screen "Race again", A / Enter).</summary>
         public void RestartRace()
         {
+            if (online)
+            {
+                OnlineSession.EnterLobby(); // online: "LOBBY" - back to the same players, the next race is chosen together
+                return;
+            }
             RaceSelection.ClearPending(); // same league and track again
             SceneManager.LoadScene(gameObject.scene.name);
         }
@@ -836,6 +845,11 @@ namespace HoverRacer
         /// <summary>Back to the menu, straight onto the league and track selection (result screen "Track selection", B / Esc).</summary>
         public void GoToTrackSelect()
         {
+            if (online)
+            {
+                OnlineSession.LeaveToTitle(); // online: "LEAVE" - out of the session, back to the title page
+                return;
+            }
             if (!Application.CanStreamedLevelBeLoaded(menuScene)) return;
             // After a trophy the menu applies the next race itself (RaceSelection.ApplyPending)
             MainMenu.OpenTrackSelectOnLoad = true;
@@ -857,6 +871,7 @@ namespace HoverRacer
         /// <summary>Result screen "Next track": selects the next race (league and track) and loads it.</summary>
         public void StartNextRace()
         {
+            if (online) return;
             string scene = NextRaceScene();
             if (scene == null || !LeagueProgress.SelectNextRace(League, trackDefinition)) return;
             RaceSelection.ClearPending();

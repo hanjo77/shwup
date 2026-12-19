@@ -25,25 +25,34 @@ Without the SDK nothing changes: the online code is not compiled and the ONLINE 
 
 ## Playing
 
-Track page in the menu: **ONLINE** next to GO. Everybody who picks the same **track and league** and presses ONLINE
-lands in the same race (Fusion joins an open session or opens a new one).
+**Name**: on the very first start the game asks for the player's name (own on-screen keyboard: VR lasers, mouse or
+touch; a real keyboard works too). Changeable in Options > General > NAME. Letters A-Z, digits, space, `-`, `_`,
+at most 12. The others see it in the lobby and above your bike.
 
-- While waiting, a panel in front of the bike (on phones: on the screen) lists the players in grid order, shows the
-  seconds until the automatic start and, from two players on, a **START** button (VR: laser + trigger, desktop: mouse
-  or A / Enter, phones: tap). Any player may press it.
-- **Laps**: everybody races the host's laps (it starts with its own setting; the host gets -/+ buttons in the waiting
-  room, the others see the number). Each player's own lap option does not count online.
-- The first player in the session is the *host*. It waits up to *Online Wait Seconds* (Race Profile, default 20 s),
-  until *Online Max Players* are there, or until someone presses START, then sets "Go!" *Online Start Delay* seconds ahead. Every device starts its
-  countdown so that "Go!" falls on the same moment; the session then closes for newcomers.
-- Alone after the wait time? The race starts anyway (handy for testing with one device).
-- No connection (wrong App ID, offline): "No connection - you race alone".
-- **Race again** on the result screen = a new online race on the same track. GO in the menu = normal race again.
+**ONLINE** on the title page (only when the SDK is imported) connects and opens the **lobby** - a copy of the track
+page. Online there are no leagues: all tracks are open, nothing is unlocked, no trophies.
 
-To test on one computer: build a desktop player and run it next to the editor (both press ONLINE on the same track).
+- In the picture frame: every player with their bike and state (READY / CHOOSING... / RACING / AT THE RESULTS).
+- **Everybody** may change the track (arrows) and the laps (-/+). The newest change wins and **takes back every
+  READY**, so nobody starts on a track they did not agree to. The bike is your own business (no reset).
+- **READY** (press again: NOT YET). When everybody in the session is ready (at least 2), the race starts by itself:
+  every player loads the track; on the grid a panel shows who is still loading. "Go!" comes *Online Start Delay*
+  seconds after the last one has loaded (or after *Online Wait Seconds*, so a crashed device can't block it).
+- Somebody still looking at the results blocks the next start until they come back to the lobby or leave.
+- Result screen: **LOBBY** = back to the same players (choose the next race together), **LEAVE** = out of the
+  session, to the title page. In the race, Esc / the pause menu's LOBBY also go back to the lobby.
+- Everybody else left during the race: "Race cancelled", back to the lobby. Connection lost: back to the title page.
+- 2 s after the second-last player finished, the last one's race ends too (*Online Last Place Delay*).
+
+To test on one computer: build a desktop player and run it next to the editor (both press ONLINE, then READY).
 
 ## How it works
 
+- **Session and lobby** (`OnlineSession`, lives across scene changes): every player writes only their own
+  `PlayerRecord` (name, bike, phase, settings change with time stamp, READY for which stamp, round, loaded, "Go!").
+  `OnlineLobbyRules` turns all records into one picture that comes out the same on every device (newest settings,
+  who is ready, the round's race starter, "Go!" time) - no messages, no single owner. The session host (Fusion's
+  master client; a new one takes over when it leaves) only says "round N starts" when everybody is ready.
 - Every device drives its **own** bike with the normal physics and sends position, rotation, speed, steering and
   race progress about 30 times per second (`OnlineRaceSync`). Nobody waits for the network to steer - important in VR.
 - The other players are the scene's opponent bikes with the AI removed (`RaceManager.TakeRemoteBike`), moved by
@@ -62,6 +71,5 @@ that implements this interface, plus a line in `OnlineTransport.Create()`.
 
 - Finish order is the order in which each device *sees* the others cross the line: in a photo finish two devices may
   disagree by one place.
-- A player who joins exactly while "Go!" is being set can end up on the same grid slot as another (drive-through
-  bikes, so it only looks odd).
-- No names above the bikes yet, no lobby screen, no extras.
+- Pausing on a phone stops only your own bike (the others race on).
+- No extras, no AI fill-up, no ghosts online.
