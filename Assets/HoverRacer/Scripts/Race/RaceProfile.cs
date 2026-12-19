@@ -195,6 +195,9 @@ namespace HoverRacer
         [Tooltip("Off = the other players' bikes are ghosts you drive through (recommended: a bump over the network " +
                  "can only push you, never them)")]
         public bool onlineBikeCollisions = false;
+        [Tooltip("When everyone else has crossed the line, the last player's race ends this many seconds later " +
+                 "(result screen with Pfui, nobody waits for them). Negative = the last player drives to the line")]
+        public float onlineLastPlaceDelay = 2f;
 
         [Header("Engine")]
         [Tooltip("Physics rate. 90 Hz matches VR and is more stable at high speed than Unity's default (50 Hz)")]

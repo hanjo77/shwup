@@ -76,6 +76,25 @@ namespace HoverRacer
             started = true;
         }
 
+        float othersDoneAt = -1f; // when the last other player crossed the line (real seconds)
+
+        /// <summary>
+        /// Everybody else has finished: <see cref="RaceProfile.onlineLastPlaceDelay"/> seconds later the race ends for us
+        /// too (last place, the result screen comes up) - nobody has to wait for the last one to drive around.
+        /// </summary>
+        void UpdateLastPlace()
+        {
+            if (!started || race.Finished || profile.onlineLastPlaceDelay < 0f || remotes.Count == 0) return;
+            foreach (RemoteBikeDriver remote in remotes.Values)
+                if (remote == null || !remote.Finished)
+                {
+                    othersDoneAt = -1f;
+                    return;
+                }
+            if (othersDoneAt < 0f) othersDoneAt = Time.realtimeSinceStartup;
+            if (Time.realtimeSinceStartup - othersDoneAt >= profile.onlineLastPlaceDelay) race.FinishNow();
+        }
+
         /// <summary>
         /// Nobody left to race against (all others left, or the connection broke): the bike stops, a message says why,
         /// and after a moment the track selection opens. Not after the own finish - then the result screen is up already.
@@ -135,6 +154,7 @@ namespace HoverRacer
             }
 
             UpdateRemoteBikes();
+            UpdateLastPlace();
             if (started && peers.Count > 0) hadOpponents = true;
             if (started && hadOpponents && peers.Count == 0) CancelRace("all other players left");
             if (!started) UpdateLobby();

@@ -719,6 +719,16 @@ namespace HoverRacer
 
         HonourLapCamera orbitCamera;
 
+        /// <summary>
+        /// Online: everybody else is through, so the race ends for the player now, wherever they are (last place,
+        /// result screen). Nothing happens when the player has already finished.
+        /// </summary>
+        public void FinishNow()
+        {
+            if (Finished || TestDriveMode.Active) return;
+            Finish();
+        }
+
         void Finish()
         {
             Finished = true;
