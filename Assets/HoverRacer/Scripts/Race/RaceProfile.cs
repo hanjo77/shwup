@@ -199,6 +199,12 @@ namespace HoverRacer
                  "(result screen with Pfui, nobody waits for them). Negative = the last player drives to the line")]
         public float onlineLastPlaceDelay = 2f;
 
+        [Header("Wrong way warning")]
+        [Tooltip("Seconds of driving (or standing) against the race direction before 'WRONG WAY!' blinks in the HUD")]
+        [Min(0.1f)] public float wrongWaySeconds = 1f;
+        [Tooltip("Below this speed (m/s) the bike's nose decides the direction instead of its movement")]
+        [Min(0f)] public float wrongWayMinSpeed = 3f;
+
         [Header("Engine")]
         [Tooltip("Physics rate. 90 Hz matches VR and is more stable at high speed than Unity's default (50 Hz)")]
         public float physicsRate = 90f;

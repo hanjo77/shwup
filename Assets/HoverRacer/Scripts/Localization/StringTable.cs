@@ -540,6 +540,11 @@ namespace HoverRacer
                 "RAKETE IM ANFLUG!", "MISSILE INCOMING!", "MISSILE EN APPROCHE !", "MISSILE IN ARRIVO!", "¡MISIL ENTRANTE!",
                 "ミサイル接近！", "导弹来袭！", "미사일 접근!", "РАКЕТА НА ПОДЛЁТЕ!" },
 
+            // Blinks in the cockpit while the player drives against the race direction
+            ["hud.wrongway"] = new[] {
+                "FALSCHE RICHTUNG!", "WRONG WAY!", "MAUVAIS SENS !", "CONTROMANO!", "¡SENTIDO CONTRARIO!",
+                "逆走！", "方向错误！", "역주행!", "НЕ ТУДА!" },
+
             // ---------- Result screen after the finish ----------
             ["result.unlock.track"] = new[] {
                 "NEUE STRECKE FREI: {0}", "NEW TRACK UNLOCKED: {0}", "NOUVEAU CIRCUIT DÉBLOQUÉ : {0}", "NUOVA PISTA SBLOCCATA: {0}", "NUEVO CIRCUITO DESBLOQUEADO: {0}",

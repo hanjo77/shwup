@@ -684,8 +684,34 @@ namespace HoverRacer
             }
 
             if (!Finished) UpdatePosition();
+            UpdateWrongWay(t, 0.1f);
 
             if (distance > maxDistanceFromTrack) Respawn(lastSafeT);
+        }
+
+        /// <summary>True while the player drives (or stands) against the race direction: the HUD blinks "WRONG WAY!".</summary>
+        public bool WrongWay { get; private set; }
+        float wrongWayTime;
+        Rigidbody bikeBody;
+
+        /// <summary>
+        /// Compares the bike's direction with the track's direction at its spot: movement when it is moving, else where its
+        /// nose points. More than 90° off for <see cref="RaceProfile.wrongWaySeconds"/> = wrong way.
+        /// </summary>
+        void UpdateWrongWay(float t, float step)
+        {
+            if (Finished || HeldAtStart || TestDriveMode.Active)
+            {
+                wrongWayTime = 0f;
+                WrongWay = false;
+                return;
+            }
+            if (bikeBody == null) bikeBody = bike.GetComponent<Rigidbody>();
+            Vector3 v = bikeBody != null ? bikeBody.linearVelocity : Vector3.zero;
+            Vector3 heading = v.magnitude > Profile.wrongWayMinSpeed ? v.normalized : bike.transform.forward;
+            bool backwards = Vector3.Dot(heading, track.GetWorldFrame(t).forward) < 0f;
+            wrongWayTime = backwards ? wrongWayTime + step : 0f;
+            WrongWay = wrongWayTime >= Profile.wrongWaySeconds;
         }
 
         void UpdatePosition()
