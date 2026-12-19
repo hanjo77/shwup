@@ -246,7 +246,8 @@ namespace HoverRacer
             }
 
             if (recenter && head != null) head.Recenter();
-            if (head != null && !head.IsTracking) head.transform.localRotation = Quaternion.Euler(desktopPitch, 0f, 0f);
+            // Without a headset the slope look lifts the view into loops and climbs (Race Profile "Slope look"; always 0 in VR)
+            if (head != null && !head.IsTracking) head.transform.localRotation = Quaternion.Euler(desktopPitch - SlopeLook.CockpitPitch, 0f, 0f);
 
             // --- Apply steering mode ---
             SteeringMode mode = LeanSettings.Mode(steeringMode);

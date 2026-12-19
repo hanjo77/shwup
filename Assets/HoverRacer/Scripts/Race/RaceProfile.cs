@@ -134,6 +134,18 @@ namespace HoverRacer
         [Tooltip("Phones, portrait: height of the panel's centre above the middle of the screen (canvas units, the screen is about 1920 high)")]
         public float orbitFlatPanelYPortrait = 480f;
 
+        [Header("Slope look (desktop and phones only, never in VR)")]
+        [Tooltip("How far ahead the camera reads the road (m). Where the road bends up (a climb starts, a loop) the camera " +
+                 "looks up and the view widens; over a crest it can look down. Longer = reacts earlier and more")]
+        [Range(3f, 40f)] public float slopeLookAhead = 15f;
+        [Tooltip("How quickly the camera follows a change of the road ahead (higher = quicker, lower = calmer)")]
+        [Range(0.5f, 10f)] public float slopeLookStiffness = 3f;
+        [Tooltip("Cockpit view (desktop without headset, and phones in cockpit view). Its normal down tilt stays " +
+                 "(BikeInput 'Desktop Pitch' on the desktop, FlatProfile 'Cockpit Pitch' on phones); this adds to it")]
+        public SlopeLookView cockpitSlopeLook = new SlopeLookView(0.6f, 30f, 0.3f, 12f, 0.5f, 0f, 15f);
+        [Tooltip("Chase view (phones). Looking up moves the bike down in the picture, so keep it smaller than in the cockpit")]
+        public SlopeLookView chaseSlopeLook = new SlopeLookView(0.35f, 14f, 0.2f, 8f, 0.6f, 0f, 10f);
+
         [Header("Bike lights (switched on/off by the player in Options > General)")]
         [Tooltip("Opponents get lights too (off = only your own bike: cheaper, fewer lights on the track)")]
         public bool bikeLightsOpponents = true;

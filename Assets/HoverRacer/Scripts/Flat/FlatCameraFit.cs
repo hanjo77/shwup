@@ -44,7 +44,8 @@ namespace HoverRacer
             }
             else
             {
-                fov = Mathf.Lerp(baseFov, FlatProfile.Active.portraitFov, FlatScreen.PortraitBlend(aspect));
+                fov = Mathf.Lerp(baseFov, FlatProfile.Active.portraitFov, FlatScreen.PortraitBlend(aspect))
+                      + SlopeLook.CockpitExtraFov; // wider while the road ahead bends up (Race Profile "Slope look")
             }
             if (!Mathf.Approximately(cam.fieldOfView, fov)) cam.fieldOfView = fov;
         }

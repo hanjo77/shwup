@@ -64,11 +64,15 @@ namespace HoverRacer
             Vector3 lookAt = target.position + smoothedUp * lookHeight + forward * lookAhead;
             Vector3 view = lookAt - transform.position;
             if (view.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(view, smoothedUp);
+            // Slope look (Race Profile): tilt up where the road ahead bends up, e.g. into a loop (+ = up, so turn against the right axis)
+            float slopePitch = SlopeLook.ChasePitch;
+            if (Mathf.Abs(slopePitch) > 0.01f) transform.rotation = Quaternion.AngleAxis(-slopePitch, transform.right) * transform.rotation;
 
             if (cam != null)
             {
                 float speed01 = p.speedFovAtKmh > 0f ? Mathf.Clamp01(bike.SpeedKmh / p.speedFovAtKmh) : 0f;
-                cam.fieldOfView = Mathf.Lerp(p.baseFov, p.portraitFov, pb) + Mathf.Lerp(p.speedFov, p.portraitSpeedFov, pb) * speed01;
+                cam.fieldOfView = Mathf.Lerp(p.baseFov, p.portraitFov, pb) + Mathf.Lerp(p.speedFov, p.portraitSpeedFov, pb) * speed01
+                                  + SlopeLook.ChaseExtraFov;
             }
         }
 
