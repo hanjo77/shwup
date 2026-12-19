@@ -153,9 +153,23 @@ namespace HoverRacer
                 "VERBINDE...", "CONNECTING...", "CONNEXION...", "CONNESSIONE...", "CONECTANDO...",
                 "接続中...", "连接中...", "연결 중...", "ПОДКЛЮЧЕНИЕ..." },
             ["online.waiting"] = new[] {
-                "WARTE AUF FAHRER  {0}/{1}", "WAITING FOR RACERS  {0}/{1}", "EN ATTENTE DE PILOTES  {0}/{1}",
-                "IN ATTESA DI PILOTI  {0}/{1}", "ESPERANDO PILOTOS  {0}/{1}",
-                "レーサー待機中  {0}/{1}", "等待车手  {0}/{1}", "레이서 대기 중  {0}/{1}", "ЖДЁМ ГОНЩИКОВ  {0}/{1}" },
+                "WARTE AUF WEITERE FAHRER", "WAITING FOR MORE RACERS", "EN ATTENTE D'AUTRES PILOTES",
+                "IN ATTESA DI ALTRI PILOTI", "ESPERANDO MÁS PILOTOS",
+                "他のレーサーを待っています", "等待更多车手", "다른 레이서를 기다리는 중", "ЖДЁМ ДРУГИХ ГОНЩИКОВ" },
+            // {0} = number of the player in the waiting room (grid order)
+            ["online.player"] = new[] {
+                "FAHRER {0}", "RACER {0}", "PILOTE {0}", "PILOTA {0}", "PILOTO {0}",
+                "レーサー {0}", "车手 {0}", "레이서 {0}", "ГОНЩИК {0}" },
+            ["online.you"] = new[] {
+                "(DU)", "(YOU)", "(TOI)", "(TU)", "(TÚ)",
+                "（あなた）", "（你）", "(나)", "(ТЫ)" },
+            // {0} = seconds until the race starts by itself
+            ["online.autostart"] = new[] {
+                "START IN {0} S", "START IN {0} S", "DÉPART DANS {0} S", "PARTENZA TRA {0} S", "SALIDA EN {0} S",
+                "{0} 秒後にスタート", "{0} 秒后出发", "{0}초 후 출발", "СТАРТ ЧЕРЕЗ {0} С" },
+            ["online.start"] = new[] {
+                "START", "START", "DÉPART", "VIA", "SALIDA",
+                "スタート", "开始", "시작", "СТАРТ" },
             ["online.failed"] = new[] {
                 "KEINE VERBINDUNG - DU FÄHRST ALLEIN", "NO CONNECTION - YOU RACE ALONE", "PAS DE CONNEXION - COURSE EN SOLO",
                 "NESSUNA CONNESSIONE - CORRI DA SOLO", "SIN CONEXIÓN - CORRES SOLO",

@@ -28,8 +28,11 @@ Without the SDK nothing changes: the online code is not compiled and the ONLINE 
 Track page in the menu: **ONLINE** next to GO. Everybody who picks the same **track and league** and presses ONLINE
 lands in the same race (Fusion joins an open session or opens a new one).
 
-- The first player in the session is the *host*. It waits up to *Online Wait Seconds* (Race Profile, default 20 s)
-  or until *Online Max Players* are there, then sets "Go!" *Online Start Delay* seconds ahead. Every device starts its
+- While waiting, a panel in front of the bike (on phones: on the screen) lists the players in grid order, shows the
+  seconds until the automatic start and, from two players on, a **START** button (VR: laser + trigger, desktop: mouse
+  or A / Enter, phones: tap). Any player may press it.
+- The first player in the session is the *host*. It waits up to *Online Wait Seconds* (Race Profile, default 20 s),
+  until *Online Max Players* are there, or until someone presses START, then sets "Go!" *Online Start Delay* seconds ahead. Every device starts its
   countdown so that "Go!" falls on the same moment; the session then closes for newcomers.
 - Alone after the wait time? The race starts anyway (handy for testing with one device).
 - No connection (wrong App ID, offline): "No connection - you race alone".

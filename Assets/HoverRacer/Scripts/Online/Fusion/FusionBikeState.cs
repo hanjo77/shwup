@@ -30,6 +30,10 @@ namespace HoverRacer
 
         /// <summary>Session clock time of "Go!" set by the session host on its own state; negative = not set.</summary>
         [Networked] public float GoTime { get; set; }
+        /// <summary>Session clock time of the automatic start, set by the session host; negative = not set.</summary>
+        [Networked] public float LobbyDeadline { get; set; }
+        /// <summary>The owner pressed START in the waiting room.</summary>
+        [Networked] public NetworkBool StartRequested { get; set; }
 
         public override void Spawned()
         {
@@ -38,6 +42,7 @@ namespace HoverRacer
             {
                 OwnerId = Runner.LocalPlayer.PlayerId;
                 GoTime = -1f;
+                LobbyDeadline = -1f;
             }
         }
 

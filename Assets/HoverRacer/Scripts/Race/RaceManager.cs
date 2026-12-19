@@ -87,6 +87,9 @@ namespace HoverRacer
         /// <summary>True while the bikes wait on the grid for "Go".</summary>
         public bool HeldAtStart => waitingForOnlinePlayers || countdown != null && countdown.Holding;
 
+        /// <summary>Online waiting room: A / Enter was pressed (= START).</summary>
+        public event System.Action OnlineConfirmPressed;
+
         /// <summary>True in an online race (other players instead of the AI, see <see cref="OnlineRaceSync"/>).</summary>
         public bool IsOnline => online;
 
@@ -646,6 +649,7 @@ namespace HoverRacer
             // Always read "confirm", so an old press from the race can't restart instantly after the finish
             bool confirm = input != null && input.ConsumeConfirmRequest();
             if (intro != null && confirm) intro.Skip(); // A / Enter skips the intro
+            if (waitingForOnlinePlayers && confirm) OnlineConfirmPressed?.Invoke(); // A / Enter = START in the waiting room
             bool back = input != null && input.ConsumeBackRequest(); // read during the race too, so old presses don't count
             if (Finished && Time.time > finishedAt + restartLockTime)
             {

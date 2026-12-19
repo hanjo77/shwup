@@ -19,10 +19,10 @@ namespace HoverRacer
         public RaceManager race;
 
         IOnlineTransport transport;
-        OnlineStatusPanel status;
+        OnlineLobbyPanel status;
         RaceProfile profile;
-        float hostWaitStart = -1f;
         bool started;
+        float failedAt = -1f;
         float sendTimer;
 
         readonly List<OnlinePeer> peers = new List<OnlinePeer>();
@@ -37,12 +37,13 @@ namespace HoverRacer
         {
             profile = race.Profile;
             transport = OnlineTransport.Create();
-            status = OnlineStatusPanel.Create(race.bike.transform);
+            status = OnlineLobbyPanel.Create(race.bike.transform);
+            status.onStart = PressStart;
+            race.OnlineConfirmPressed += PressStart; // A / Enter
+            race.EnableMenuPointers();               // VR: controller lasers for the START button
             if (transport == null)
             {
-                status.Show(Localization.Get("online.failed"));
-                race.BeginOnlineCountdown(profile.countdownLeadIn + 2f * profile.countdownStep); // race alone against nobody
-                started = true;
+                RaceAlone();
                 return;
             }
             ContentCatalog catalog = RaceSelection.Catalog;
@@ -57,7 +58,24 @@ namespace HoverRacer
 
         void OnDestroy()
         {
+            if (race != null) race.OnlineConfirmPressed -= PressStart;
             transport?.Disconnect();
+        }
+
+        /// <summary>No connection: say so for a moment and start the race alone.</summary>
+        void RaceAlone()
+        {
+            status.ShowMessage(Localization.Get("online.failed"));
+            failedAt = Time.realtimeSinceStartup;
+            race.BeginOnlineCountdown(profile.countdownLeadIn + 2f * profile.countdownStep);
+            started = true;
+        }
+
+        /// <summary>START (button, A / Enter): any player may ask, from two players on; the host then sets "Go!".</summary>
+        void PressStart()
+        {
+            if (started || transport == null || transport.Status != OnlineStatus.Connected || transport.PlayerCount < 2) return;
+            transport.RequestStart();
         }
 
         void OnApplicationQuit()
@@ -67,48 +85,103 @@ namespace HoverRacer
 
         void Update()
         {
+            if (failedAt >= 0f && Time.realtimeSinceStartup - failedAt > FailedMessageSeconds)
+            {
+                failedAt = -1f;
+                status.Hide();
+            }
             if (transport == null) return;
             transport.Tick();
 
             switch (transport.Status)
             {
                 case OnlineStatus.Connecting:
-                    status.Show(Localization.Get("online.connecting"));
+                    status.ShowMessage(Localization.Get("online.connecting"));
                     return;
                 case OnlineStatus.Failed:
                 case OnlineStatus.Offline:
                     if (!started)
                     {
                         Debug.LogWarning("[HoverRacer] Online race: no connection (" + transport.Error + "). Racing alone.");
-                        status.Show(Localization.Get("online.failed"));
-                        race.BeginOnlineCountdown(profile.countdownLeadIn + 2f * profile.countdownStep);
-                        started = true;
+                        RaceAlone();
                     }
                     return;
             }
 
             UpdateRemoteBikes();
             if (!started) UpdateLobby();
-            else status.Show(null);
             SendOwnBike();
         }
 
-        /// <summary>Before "Go!" is set: show who is there; the host decides when to start.</summary>
+        const float FailedMessageSeconds = 4f;
+
+        /// <summary>
+        /// Before "Go!" is set: the waiting room shows who is there and when the race starts by itself.
+        /// The host sets "Go!" when the time is up, the race is full, or someone pressed START (from two players on).
+        /// </summary>
         void UpdateLobby()
         {
             int players = transport.PlayerCount;
-            status.Show(Localization.Format("online.waiting", players, profile.onlineMaxPlayers));
+            float now = transport.NetworkTime;
 
             if (transport.IsSessionHost && transport.GoTime < 0f)
             {
-                // The wait begins when this device becomes host (also when the first host left)
-                if (hostWaitStart < 0f) hostWaitStart = Time.realtimeSinceStartup;
+                // The wait begins when this device becomes host (a new host after the first one left keeps a set time)
+                if (transport.LobbyDeadline < 0f) transport.SetLobbyDeadline(now + profile.onlineWaitSeconds);
                 bool full = players >= profile.onlineMaxPlayers;
-                bool waitedEnough = Time.realtimeSinceStartup - hostWaitStart >= profile.onlineWaitSeconds;
-                if (full || waitedEnough) transport.ScheduleGo(transport.NetworkTime + profile.onlineStartDelay);
+                bool timeUp = transport.LobbyDeadline >= 0f && now >= transport.LobbyDeadline;
+                bool pressed = transport.StartRequested && players >= 2;
+                if (full || timeUp || pressed) transport.ScheduleGo(now + profile.onlineStartDelay);
             }
 
-            if (transport.GoTime >= 0f) StartRace();
+            if (transport.GoTime >= 0f)
+            {
+                status.Hide(); // from here on the normal countdown takes over
+                StartRace();
+                return;
+            }
+
+            float deadline = transport.LobbyDeadline;
+            status.ShowLobby(PlayerLines(), deadline >= 0f ? Mathf.Max(0f, deadline - now) : -1f, players >= 2);
+        }
+
+        readonly List<string> lines = new List<string>();
+        readonly List<int> sortedIds = new List<int>();
+
+        /// <summary>"1  PLAYER 1 (YOU) - AIRBOLT", one line per player, in grid order (same numbers on every device).</summary>
+        List<string> PlayerLines()
+        {
+            sortedIds.Clear();
+            sortedIds.Add(transport.LocalId);
+            foreach (OnlinePeer peer in peers) sortedIds.Add(peer.id);
+            sortedIds.Sort();
+            lines.Clear();
+            for (int i = 0; i < sortedIds.Count; i++)
+            {
+                int id = sortedIds[i];
+                bool own = id == transport.LocalId;
+                int bikeIndex = own ? RaceSelection.BikeIndex : BikeIndexOf(id);
+                string line = Localization.Format("online.player", i + 1);
+                if (own) line += "  " + Localization.Get("online.you");
+                string bikeName = BikeName(bikeIndex);
+                if (bikeName.Length > 0) line += "  -  " + bikeName;
+                lines.Add(line);
+            }
+            return lines;
+        }
+
+        int BikeIndexOf(int playerId)
+        {
+            foreach (OnlinePeer peer in peers)
+                if (peer.id == playerId) return peer.bikeIndex;
+            return -1;
+        }
+
+        static string BikeName(int bikeIndex)
+        {
+            ContentCatalog catalog = RaceSelection.Catalog;
+            if (catalog == null || bikeIndex < 0 || bikeIndex >= catalog.bikes.Count || catalog.bikes[bikeIndex] == null) return "";
+            return catalog.bikes[bikeIndex].DisplayName.ToUpperInvariant();
         }
 
         /// <summary>"Go!" is set: take the grid slot and start the countdown so that it ends on that moment.</summary>

@@ -78,7 +78,7 @@ Assets/HoverRacer/
                     FlatProfile (Resources/FlatProfile: Kamera-/Lenkwerte), FlatSteeringMath (testbar), FaceTiltTracker (Kopfneigung per Selfie-Kamera, AR Foundation),
                     FlatMenuStage (Menü-Bühne: Hochformat Tafel unten / Bike bzw. Strecke oben, Querformat Bühne links; bewegt die Kamera, nie die Tafel)
   Scripts/Online/   Online-Rennen (Prototyp, Docs/Online.md): OnlineRace (Menü-Wahl ONLINE), OnlineRaceSync (verbinden, warten, Start-Zeitpunkt, eigenes Bike senden),
-                    RemoteBikeDriver (fremdes Bike = Gegner-Bike ohne KI und ohne Physik, HoverbikeController.BecomePuppet), SnapshotBuffer (Glättung, testbar), OnlineStatusPanel,
+                    RemoteBikeDriver (fremdes Bike = Gegner-Bike ohne KI und ohne Physik, HoverbikeController.BecomePuppet), SnapshotBuffer (Glättung, testbar), OnlineLobbyPanel (Warteraum: Spielerliste, Restzeit, START ab 2 Spielern, auch A/Enter),
                     IOnlineTransport (einzige Schnittstelle zum Netzwerkdienst); Fusion/ FusionTransport + FusionBikeState (Photon Fusion 2 Shared Mode, nur mit Define HOVER_FUSION).
                     Ohne Fusion-SDK wird nichts davon aktiv; Werte im RaceProfile "Online race"
   Editor/           FusionSetup (setzt HOVER_FUSION, wenn das Fusion-SDK importiert ist, und baut Resources/Online/FusionBikeState.prefab; "HoverRacer/Online/Rebuild Network Prefab"),

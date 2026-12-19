@@ -44,6 +44,10 @@ namespace HoverRacer
 
         /// <summary>Session-clock time of "Go!", or a negative value while the start is not set yet.</summary>
         float GoTime { get; }
+        /// <summary>Session-clock time when the host starts the race by itself (shown as a countdown in the waiting room); negative = not set.</summary>
+        float LobbyDeadline { get; }
+        /// <summary>True when any player pressed START in the waiting room.</summary>
+        bool StartRequested { get; }
 
         /// <summary>Starts connecting and matchmaking (joins an open race with the same request, or opens a new one).</summary>
         void Connect(OnlineMatchRequest request);
@@ -56,6 +60,10 @@ namespace HoverRacer
         void SendLocalState(in BikeNetState state);
         /// <summary>Host only: sets "Go!" for everyone and closes the session to new players.</summary>
         void ScheduleGo(float goNetworkTime);
+        /// <summary>Host only: when the race starts by itself if nobody presses START.</summary>
+        void SetLobbyDeadline(float networkTime);
+        /// <summary>This player pressed START (the host sees it and sets "Go!").</summary>
+        void RequestStart();
 
         /// <summary>Fills <paramref name="peers"/> with every other player and their latest state.</summary>
         void GetPeers(List<OnlinePeer> peers);

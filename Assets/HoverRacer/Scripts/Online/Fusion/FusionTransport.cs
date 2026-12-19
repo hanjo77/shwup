@@ -48,6 +48,37 @@ namespace HoverRacer
             }
         }
 
+        public float LobbyDeadline
+        {
+            get
+            {
+                float deadline = -1f;
+                foreach (FusionBikeState s in FusionBikeState.All)
+                    if (s != null && s.Object != null && s.Object.IsValid && s.LobbyDeadline > deadline) deadline = s.LobbyDeadline;
+                return deadline;
+            }
+        }
+
+        public bool StartRequested
+        {
+            get
+            {
+                foreach (FusionBikeState s in FusionBikeState.All)
+                    if (s != null && s.Object != null && s.Object.IsValid && s.StartRequested) return true;
+                return false;
+            }
+        }
+
+        public void SetLobbyDeadline(float networkTime)
+        {
+            if (local != null && IsSessionHost) local.LobbyDeadline = networkTime;
+        }
+
+        public void RequestStart()
+        {
+            if (local != null) local.StartRequested = true;
+        }
+
         public void Connect(OnlineMatchRequest request)
         {
             if (runner != null) return;
