@@ -142,6 +142,8 @@ namespace HoverRacer
             else if (OnlineRace.Active) PrepareOnline();
             // Phone/tablet build: chase camera, touch controls (before the chosen bike and rider are put on)
             if (FlatMode.IsActive) FlatRaceRig.Setup(this);
+            // Desktop and phones: the camera looks up into loops and climbs (never in VR)
+            if (SlopeLook.Allowed) gameObject.AddComponent<SlopeLook>().race = this;
             Time.fixedDeltaTime = 1f / physicsRate;
             if (energyEnabled) SetUpEnergy();
             if (itemsEnabled) SetUpItems();
