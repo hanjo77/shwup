@@ -23,6 +23,11 @@ namespace HoverRacer
         RaceProfile profile;
         bool started;
         float failedAt = -1f;
+        bool hadOpponents;   // somebody raced with us after the start
+        float leaveAt = -1f; // race cancelled: back to the track selection at this time (real seconds)
+
+        /// <summary>Seconds the "race cancelled" message stays before the track selection opens.</summary>
+        const float CancelMessageSeconds = 4f;
         float sendTimer;
 
         readonly List<OnlinePeer> peers = new List<OnlinePeer>();
@@ -71,6 +76,20 @@ namespace HoverRacer
             started = true;
         }
 
+        /// <summary>
+        /// Nobody left to race against (all others left, or the connection broke): the bike stops, a message says why,
+        /// and after a moment the track selection opens. Not after the own finish - then the result screen is up already.
+        /// </summary>
+        void CancelRace(string reason)
+        {
+            if (leaveAt >= 0f || race.Finished) return;
+            Debug.Log("[HoverRacer] Online race cancelled: " + reason);
+            leaveAt = Time.realtimeSinceStartup + CancelMessageSeconds;
+            failedAt = -1f;
+            status.ShowMessage(Localization.Get("online.aborted"));
+            if (race.input != null) race.StopBike(race.input);
+        }
+
         /// <summary>START (button, A / Enter): any player may ask, from two players on; the host then sets "Go!".</summary>
         void PressStart()
         {
@@ -90,6 +109,12 @@ namespace HoverRacer
                 failedAt = -1f;
                 status.Hide();
             }
+            if (leaveAt >= 0f && Time.realtimeSinceStartup >= leaveAt)
+            {
+                leaveAt = -1f;
+                race.GoToTrackSelect();
+                return;
+            }
             if (transport == null) return;
             transport.Tick();
 
@@ -105,10 +130,13 @@ namespace HoverRacer
                         Debug.LogWarning("[HoverRacer] Online race: no connection (" + transport.Error + "). Racing alone.");
                         RaceAlone();
                     }
+                    else if (hadOpponents) CancelRace("connection lost: " + transport.Error);
                     return;
             }
 
             UpdateRemoteBikes();
+            if (started && peers.Count > 0) hadOpponents = true;
+            if (started && hadOpponents && peers.Count == 0) CancelRace("all other players left");
             if (!started) UpdateLobby();
             SendOwnBike();
         }

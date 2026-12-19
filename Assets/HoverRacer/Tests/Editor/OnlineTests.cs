@@ -72,6 +72,23 @@ namespace HoverRacer.Tests
         }
 
         [Test]
+        public void LastPlace_IsNeverBravo()
+        {
+            Assert.That(RaceResult.IsBravo(2, 2, bravoMaxPosition: 3), Is.False, "two racers: the loser gets Pfui");
+            Assert.That(RaceResult.IsBravo(4, 4, bravoMaxPosition: 4), Is.False);
+            Assert.That(RaceResult.IsBravo(1, 2), Is.True);
+        }
+
+        [Test]
+        public void OnlineComments_HaveTheirOwnKeys()
+        {
+            Assert.That(RaceResult.CommentKey(1, 2, true, online: true), Is.EqualTo("result.online.win"));
+            Assert.That(RaceResult.CommentKey(2, 2, false, online: true), Is.EqualTo("result.online.last"));
+            Assert.That(RaceResult.CommentKey(2, 4, true, online: true), Is.EqualTo("result.online.good"));
+            Assert.That(RaceResult.CommentKey(3, 4, false, online: true), Is.EqualTo("result.online.bad"));
+        }
+
+        [Test]
         public void GridSlot_IsTheSameOnEveryDevice()
         {
             var ids = new List<int> { 7, 2, 5 };

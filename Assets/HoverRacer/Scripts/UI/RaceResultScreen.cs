@@ -94,7 +94,7 @@ namespace HoverRacer
             title.color = main;
             var shadow = title.GetComponent<Shadow>();
             if (shadow != null) shadow.effectColor = accent;
-            comment.text = Localization.Get(RaceResult.CommentKey(position, racers, bravo));
+            comment.text = Localization.Get(RaceResult.CommentKey(position, racers, bravo, OnlineRace.Active));
             place.text = Localization.Format("result.place", position, racers);
             times.text = Localization.Format("result.times", FormatTime(raceTime), FormatTime(bestLap));
             // Phones show "race again" / "main menu" buttons instead (FlatControls)
