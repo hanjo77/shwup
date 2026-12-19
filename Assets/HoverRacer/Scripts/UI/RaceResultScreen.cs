@@ -94,7 +94,7 @@ namespace HoverRacer
             title.color = main;
             var shadow = title.GetComponent<Shadow>();
             if (shadow != null) shadow.effectColor = accent;
-            comment.text = Localization.Get(RaceResult.CommentKey(position, racers, bravo));
+            comment.text = Localization.Get(RaceResult.CommentKey(position, racers, bravo, OnlineRace.Active));
             place.text = Localization.Format("result.place", position, racers);
             times.text = Localization.Format("result.times", FormatTime(raceTime), FormatTime(bestLap));
             // Phones show "race again" / "main menu" buttons instead (FlatControls)
@@ -102,12 +102,14 @@ namespace HoverRacer
             if (againButton != null)
             {
                 againButton.gameObject.SetActive(!FlatMode.IsActive);
-                againButton.label.text = Localization.Get("flat.again");
+                // Online: "LOBBY" (back to the same players) instead of "Race again"
+                againButton.label.text = Localization.Get(OnlineRace.Active ? "online.lobby" : "flat.again");
             }
             if (tracksButton != null)
             {
                 tracksButton.gameObject.SetActive(!FlatMode.IsActive);
-                tracksButton.label.text = Localization.Get("result.tracks");
+                // Online: "LEAVE" (out of the session) instead of "Track selection"
+                tracksButton.label.text = Localization.Get(OnlineRace.Active ? "online.leave" : "result.tracks");
             }
             if (nextButton != null)
             {

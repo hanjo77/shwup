@@ -182,6 +182,35 @@ namespace HoverRacer
         [Tooltip("Maximum distance from the track centre before a reset (m)")]
         public float maxDistanceFromTrack = 40f;
 
+        [Header("Online race (no AI opponents, no extras, no ghost; the central profile counts, track overrides are ignored for the lobby)")]
+        [Tooltip("Most players in one online race (the scene needs this many - 1 opponent bikes, they become the other players)")]
+        [Range(2, 8)] public int onlineMaxPlayers = 4;
+        [Tooltip("Seconds the race waits on the grid for players who are still loading the track (slow devices) before it starts without them")]
+        [Min(3f)] public float onlineWaitSeconds = 20f;
+        [Tooltip("Seconds between 'everybody is on the grid' and 'Go!' - every player's countdown ends at the same moment")]
+        [Min(3f)] public float onlineStartDelay = 6f;
+        [Tooltip("Other players are shown this many seconds in the past, so there are always two updates to blend between. " +
+                 "More = smoother but further behind")]
+        [Range(0.05f, 0.5f)] public float onlineInterpolationDelay = 0.15f;
+        [Tooltip("Off = the other players' bikes are ghosts you drive through (recommended: a bump over the network " +
+                 "can only push you, never them)")]
+        public bool onlineBikeCollisions = false;
+        [Tooltip("When everyone else has crossed the line, the last player's race ends this many seconds later " +
+                 "(result screen with Pfui, nobody waits for them). Negative = the last player drives to the line")]
+        public float onlineLastPlaceDelay = 2f;
+        [Tooltip("Height of the other players' name tags above their bikes (m)")]
+        public float nameTagHeight = 2.2f;
+        [Tooltip("Letter height of the name tags up close (m); they grow a little with distance so they stay readable")]
+        [Min(0.05f)] public float nameTagSize = 0.3f;
+        [Tooltip("Name tags fade out towards this distance (m). 0 = always visible")]
+        [Min(0f)] public float nameTagMaxDistance = 200f;
+
+        [Header("Wrong way warning")]
+        [Tooltip("Seconds of driving (or standing) against the race direction before 'WRONG WAY!' blinks in the HUD")]
+        [Min(0.1f)] public float wrongWaySeconds = 1f;
+        [Tooltip("Below this speed (m/s) the bike's nose decides the direction instead of its movement")]
+        [Min(0f)] public float wrongWayMinSpeed = 3f;
+
         [Header("Engine")]
         [Tooltip("Physics rate. 90 Hz matches VR and is more stable at high speed than Unity's default (50 Hz)")]
         public float physicsRate = 90f;

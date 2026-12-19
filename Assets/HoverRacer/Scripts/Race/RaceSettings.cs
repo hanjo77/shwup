@@ -29,20 +29,23 @@ namespace HoverRacer
         /// <summary>
         /// True = celebrate. <paramref name="bravoMaxPosition"/> = worst position that still counts as good;
         /// 0 = automatic: the better half of the field (with 4 bikes: places 1 and 2).
+        /// The last place is never celebrated (with two racers the loser gets "Pfui", not "Bravo").
         /// </summary>
         public static bool IsBravo(int position, int racers, int bravoMaxPosition = 0)
         {
+            if (racers > 1 && position >= racers) return false;
             int limit = bravoMaxPosition > 0 ? bravoMaxPosition : Mathf.Max(1, racers / 2);
             return position <= limit;
         }
 
-        /// <summary>StringTable key of the line under the big title.</summary>
-        public static string CommentKey(int position, int racers, bool bravo)
+        /// <summary>StringTable key of the line under the big title. Online races have their own lines (people, not the AI).</summary>
+        public static string CommentKey(int position, int racers, bool bravo, bool online = false)
         {
-            if (position == 1) return "result.comment.win";
-            if (bravo) return "result.comment.good";
-            if (position >= racers && racers > 1) return "result.comment.last";
-            return "result.comment.bad";
+            string prefix = online ? "result.online." : "result.comment.";
+            if (position == 1) return prefix + "win";
+            if (bravo) return prefix + "good";
+            if (position >= racers && racers > 1) return prefix + "last";
+            return prefix + "bad";
         }
     }
 }

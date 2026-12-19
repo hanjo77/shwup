@@ -21,7 +21,7 @@ namespace HoverRacer
         [Tooltip("Distance of the front/rear probe from the centre (m)")]
         public float probeOffset = 0.9f;
 
-        public float Speed => rb != null ? rb.linearVelocity.magnitude : 0f;
+        public float Speed => IsPuppet ? puppetVelocity.magnitude : rb != null ? rb.linearVelocity.magnitude : 0f;
         public float SpeedKmh => Speed * 3.6f;
         public bool IsGrounded { get; private set; }
         public float TimeAirborne { get; private set; }
@@ -104,9 +104,38 @@ namespace HoverRacer
             return true;
         }
 
+        /// <summary>
+        /// True for another player's bike in an online race (<see cref="RemoteBikeDriver"/>): no physics of its own,
+        /// it is only put where the network says (<see cref="SetPuppetPose"/>).
+        /// </summary>
+        public bool IsPuppet { get; private set; }
+        Vector3 puppetVelocity;
+
+        /// <summary>Switches the physics off for good: the bike becomes a puppet moved by <see cref="SetPuppetPose"/>.</summary>
+        public void BecomePuppet()
+        {
+            if (rb == null) rb = GetComponent<Rigidbody>();
+            IsPuppet = true;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative; // the only continuous mode kinematic bodies support
+            rb.isKinematic = true;
+            rb.interpolation = RigidbodyInterpolation.None; // we place it every frame ourselves
+            IsGrounded = true;
+            TimeAirborne = 0f;
+        }
+
+        /// <summary>Puppet only: puts the bike at the given pose; the velocity drives the engine sound.</summary>
+        public void SetPuppetPose(Vector3 position, Quaternion rotation, Vector3 velocity)
+        {
+            transform.SetPositionAndRotation(position, rotation);
+            rb.position = position;
+            rb.rotation = rotation;
+            puppetVelocity = velocity;
+            surfaceNormal = rotation * Vector3.up;
+        }
+
         void FixedUpdate()
         {
-            if (profile == null) return;
+            if (profile == null || IsPuppet) return;
             float dt = Time.fixedDeltaTime;
 
             // Start countdown: the bike hovers on its grid slot and waits for "Go"
@@ -255,7 +284,9 @@ namespace HoverRacer
             bool found = false;
             for (int i = 0; i < n; i++)
             {
-                if (hitBuffer[i].rigidbody == rb) continue; // ignore our own collider
+                // Our own collider, and any other bike: a bike never hovers on top of another one. (In an online race the
+                // other players pass through us, but rays still hit them - without this both bikes climbed onto each other.)
+                if (hitBuffer[i].rigidbody != null) continue;
                 if (IsTrackWall(hitBuffer[i])) continue;     // the side walls are no floor: never hover on them
                 if (hitBuffer[i].distance < bestDist)
                 {

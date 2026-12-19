@@ -414,6 +414,11 @@ namespace HoverRacer
             sb.Clear();
             if (energy != null && energy.IsFailed && Blink(4f)) sb.Append(Localization.Get("hud.failure")).Append('\n');
             if (SeekerMissile.IncomingFor(bike) > 0 && Blink(5f)) sb.Append(Localization.Get("hud.missile.warning"));
+            if (race != null && race.WrongWay && Blink(3f))
+            {
+                if (sb.Length > 0 && sb[sb.Length - 1] != '\n') sb.Append('\n');
+                sb.Append(Localization.Get("hud.wrongway"));
+            }
             if (sb.Length > 0 || warningText.text.Length > 0) warningText.text = sb.ToString();
 
             if (hintGroup != null)

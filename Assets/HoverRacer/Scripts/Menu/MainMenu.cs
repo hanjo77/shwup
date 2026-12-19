@@ -75,12 +75,19 @@ namespace HoverRacer
         public static bool OpenTrackSelectOnLoad;
         /// <summary>Set when a test drive ends: the menu opens on Options > Controls.</summary>
         public static bool OpenControlsOnLoad;
+        /// <summary>Set by the online race ("LOBBY"): the menu opens on the online lobby, still connected.</summary>
+        public static bool OpenOnlineLobbyOnLoad;
 
         OptionsMenu options;
         GameObject optionsScreen; // flat mode: the options are a screen overlay, like in the pause menu
 
         void OnEnable() => Localization.Changed += OnLanguageChanged;
         void OnDisable() => Localization.Changed -= OnLanguageChanged;
+
+        void OnDestroy()
+        {
+            if (OptionsMenu.EditNameRequested == (System.Action)EditNameFromOptions) OptionsMenu.EditNameRequested = null;
+        }
 
         void Awake()
         {
@@ -98,23 +105,27 @@ namespace HoverRacer
         {
             EnsureTrackModel();
             EnsureLeagueRow();
+            EnsureOnlinePages();
             // Phone: bike or track on a "stage" above (portrait) or beside (landscape) the panel
             if (FlatMode.IsActive && mainPanel != null)
                 stage = FlatMenuStage.Create(this, mainPanel.transform.parent as RectTransform, bikeDisplay, trackModel);
             TestDriveMode.End();
             RaceSelection.ApplyPending(); // after a trophy: open on the next track (or the next league's first track)
+            System.Action firstPage = ShowMain;
             if (OpenControlsOnLoad && options != null)
-            {
-                OpenControlsOnLoad = false;
-                ShowOptions();
-                options.ShowTab(OptionsMenu.Tab.Controls);
-            }
-            else if (OpenTrackSelectOnLoad)
-            {
-                OpenTrackSelectOnLoad = false;
-                ShowTrackSelect();
-            }
-            else ShowMain();
+                firstPage = () =>
+                {
+                    ShowOptions();
+                    options.ShowTab(OptionsMenu.Tab.Controls);
+                };
+            else if (OpenOnlineLobbyOnLoad && OnlineSession.Active && onlinePage != null) firstPage = ShowOnline;
+            else if (OpenTrackSelectOnLoad) firstPage = ShowTrackSelect;
+            OpenControlsOnLoad = OpenTrackSelectOnLoad = OpenOnlineLobbyOnLoad = false;
+            if (!OnlineSession.Active || firstPage != (System.Action)ShowOnline) OnlineSession.Leave(); // not in a lobby: no session
+
+            // Very first start: ask for the player's name before anything else
+            if (!PlayerName.IsSet && namePage != null) ShowNameEntry(false, firstPage);
+            else firstPage();
             ShowChosenBikeModel();
         }
 
@@ -133,9 +144,11 @@ namespace HoverRacer
             if (!back) return;
             if (optionsPanel != null && optionsPanel.activeSelf && options != null) options.Back();
             else if (trackPanel != null && trackPanel.activeSelf) ShowMain();
+            else if (namePage != null && namePage.gameObject.activeSelf) namePage.Back();
+            else if (onlinePage != null && onlinePage.gameObject.activeSelf) onlinePage.Back();
         }
 
-        /// <summary>Called by "Go!": loads the scene of the chosen track.</summary>
+        /// <summary>Called by "Go!": loads the scene of the chosen track (a race against the AI).</summary>
         public void StartRace()
         {
             if (!ChosenTrackUnlocked) return;
@@ -153,11 +166,14 @@ namespace HoverRacer
         /// <summary>Shows exactly one of the menu pages.</summary>
         void ShowPanel(GameObject panel)
         {
-            foreach (GameObject p in new[] { mainPanel, trackPanel, optionsPanel })
+            GameObject onlinePanel = onlinePage != null ? onlinePage.gameObject : null;
+            GameObject namePanel = namePage != null ? namePage.gameObject : null;
+            foreach (GameObject p in new[] { mainPanel, trackPanel, optionsPanel, onlinePanel, namePanel })
                 if (p != null) p.SetActive(p == panel);
             if (optionsScreen != null) optionsScreen.SetActive(panel == optionsPanel);
-            if (stage != null) stage.SetTrackPage(panel == trackPanel);
-            else if (trackModel != null && panel != trackPanel) trackModel.Hide();
+            bool trackPage = panel == trackPanel || panel != null && panel == onlinePanel;
+            if (stage != null) stage.SetTrackPage(trackPage);
+            else if (trackModel != null && !trackPage) trackModel.Hide();
 
             // Fade the new page in (a CanvasGroup dims everything on it at once)
             if (panel != null && panelFadeTime > 0f)
@@ -173,7 +189,16 @@ namespace HoverRacer
         /// <summary>Shows the chosen track on the spinning model (also called by the phone stage when it swaps bike and track).</summary>
         public void ShowTrackModel()
         {
-            if (trackModel != null) trackModel.Show(RaceSelection.Track, !ChosenTrackUnlocked);
+            if (trackModel == null) return;
+            // Online lobby: the track everybody chose together (all tracks are open online)
+            if (onlinePage != null && onlinePage.gameObject.activeSelf) trackModel.Show(onlinePage.Track, false);
+            else trackModel.Show(RaceSelection.Track, !ChosenTrackUnlocked);
+        }
+
+        /// <summary>The chosen track changed: show it on the model (on the phone only while the stage shows the track).</summary>
+        public void RefreshTrackModel()
+        {
+            if (stage == null || stage.TrackVisible) ShowTrackModel();
         }
 
         void LateUpdate()
@@ -240,6 +265,67 @@ namespace HoverRacer
 
             leaguePrevButton = CloneArrow(trackPrevButton, "League Prev", new Vector2(-400f, 340f), "<", -1);
             leagueNextButton = CloneArrow(trackNextButton, "League Next", new Vector2(400f, 340f), ">", 1);
+        }
+
+        OnlineLobbyPage onlinePage;
+        NameEntryPage namePage;
+
+        /// <summary>
+        /// Pages built at runtime, so no menu scene rebuild is needed: the name entry (first start, Options > General),
+        /// and - only when an online service is built in (Photon Fusion SDK imported) - "ONLINE" on the title page
+        /// (between "Start race" and "Options") with its lobby page, a copy of the track page.
+        /// </summary>
+        void EnsureOnlinePages()
+        {
+            if (mainPanel == null) return;
+            Transform startT = mainPanel.transform.Find("Start Button");
+            Transform optionsT = mainPanel.transform.Find("Options Button");
+            MenuButton start = startT != null ? startT.GetComponent<MenuButton>() : null;
+            MenuButton optionsButton = optionsT != null ? optionsT.GetComponent<MenuButton>() : null;
+            MenuButton template = optionsButton != null ? optionsButton : start != null ? start : goButton;
+
+            if (mainPanel.transform.parent is RectTransform canvas && template != null)
+            {
+                namePage = NameEntryPage.Create(canvas, template);
+                OptionsMenu.EditNameRequested = EditNameFromOptions;
+            }
+
+            if (!OnlineTransport.Available || start == null || optionsButton == null) return;
+            var startRect = (RectTransform)start.transform;
+            var optionsRect = (RectTransform)optionsButton.transform;
+            Vector2 gap = optionsRect.anchoredPosition - startRect.anchoredPosition;
+            MenuClone.Button(start, (RectTransform)mainPanel.transform, "Online Button", optionsRect.anchoredPosition,
+                             startRect.sizeDelta, "track.online", null, ShowOnline);
+            optionsRect.anchoredPosition += gap; // Options moves one row down
+            onlinePage = OnlineLobbyPage.Create(this, trackPanel);
+        }
+
+        /// <summary>Title page "ONLINE": connects (or reconnects after a failure) and opens the lobby.</summary>
+        public void ShowOnline()
+        {
+            if (onlinePage == null) return;
+            if (OnlineSession.Active && OnlineSession.Status == OnlineStatus.Failed) OnlineSession.Leave();
+            if (!OnlineSession.Active) OnlineSession.Join();
+            ShowPanel(onlinePage.gameObject);
+            ShowTrackModel();
+        }
+
+        /// <summary>Opens the name entry; <paramref name="done"/> runs after OK (or CANCEL when <paramref name="cancel"/>).</summary>
+        void ShowNameEntry(bool cancel, System.Action done)
+        {
+            ShowPanel(namePage.gameObject);
+            namePage.Begin(cancel, done);
+        }
+
+        /// <summary>Options > General > "NAME": edit, then back to the options.</summary>
+        void EditNameFromOptions()
+        {
+            if (namePage == null) return;
+            ShowNameEntry(true, () =>
+            {
+                ShowOptions();
+                options?.ShowTab(OptionsMenu.Tab.General);
+            });
         }
 
         MenuButton CloneArrow(MenuButton template, string name, Vector2 position, string text, int direction)
