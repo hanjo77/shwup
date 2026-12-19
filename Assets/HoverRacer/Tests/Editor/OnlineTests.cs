@@ -129,7 +129,7 @@ namespace HoverRacer.Tests
             var all = new List<PlayerRecord> { Ready(P(1), 0), Ready(P(2), 0) };
             Assert.That(OnlineLobbyRules.AllReady(all, OnlineLobbyRules.Current(all).stamp, 2), Is.True);
             all[1] = Ready(P(2, 3000, 1), 0); // player 2 changes the track (their old READY was for stamp 0)
-            float stamp = OnlineLobbyRules.Current(all).stamp;
+            int stamp = OnlineLobbyRules.Current(all).stamp;
             Assert.That(OnlineLobbyRules.IsReady(all[0], stamp), Is.False);
             Assert.That(OnlineLobbyRules.AllReady(all, stamp, 2), Is.False);
         }
