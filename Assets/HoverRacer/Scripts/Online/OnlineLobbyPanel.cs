@@ -18,11 +18,14 @@ namespace HoverRacer
     {
         /// <summary>Called when START is clicked.</summary>
         public System.Action onStart;
+        /// <summary>Called with -1 / +1 when the host clicks the lap buttons.</summary>
+        public System.Action<int> onLaps;
 
         GameObject plate;
-        Text title, list, timer;
-        MenuButton startButton;
-        bool hoverStart;
+        Text title, list, lapsText, timer;
+        MenuButton startButton, lapsMinus, lapsPlus;
+        MenuButton[] buttons;
+        bool[] hovered;
 
         const int MaxListLines = 8;
 
@@ -37,12 +40,16 @@ namespace HoverRacer
             Layout(false);
             SetText(title, message);
             SetText(list, "");
+            SetText(lapsText, "");
             SetText(timer, "");
-            SetActive(startButton.gameObject, false);
+            foreach (MenuButton b in buttons) SetActive(b.gameObject, false);
         }
 
-        /// <summary>The waiting room: player lines, seconds until the automatic start (negative = hidden), START button.</summary>
-        public void ShowLobby(IReadOnlyList<string> players, float secondsLeft, bool canStart)
+        /// <summary>
+        /// The waiting room: player lines, laps (with -/+ for the host), seconds until the automatic start (negative = hidden),
+        /// START button.
+        /// </summary>
+        public void ShowLobby(IReadOnlyList<string> players, int laps, bool canEditLaps, float secondsLeft, bool canStart)
         {
             if (plate == null) return;
             PlaceOnce();
@@ -56,6 +63,9 @@ namespace HoverRacer
                 sb.Append(players[i]);
             }
             SetText(list, sb.ToString());
+            SetText(lapsText, laps > 0 ? Localization.Format("options.laps", laps) : "");
+            SetActive(lapsMinus.gameObject, canEditLaps);
+            SetActive(lapsPlus.gameObject, canEditLaps);
             SetText(timer, secondsLeft >= 0f ? Localization.Format("online.autostart", Mathf.CeilToInt(secondsLeft)) : "");
             SetActive(startButton.gameObject, canStart);
         }
@@ -121,23 +131,30 @@ namespace HoverRacer
         {
             // In Start, not in Create: AddComponent runs Awake before the fields are filled in
             if (startButton != null) startButton.onClick.AddListener(() => onStart?.Invoke());
+            if (lapsMinus != null) lapsMinus.onClick.AddListener(() => onLaps?.Invoke(-1));
+            if (lapsPlus != null) lapsPlus.onClick.AddListener(() => onLaps?.Invoke(1));
         }
 
         void Update()
         {
-            if (startButton == null || !startButton.isActiveAndEnabled) return;
+            if (buttons == null || plate == null || !plate.activeInHierarchy) return;
             // Mouse and touch by screen rectangles (like the result screen): the panel rides on the bike's Rigidbody,
-            // so physics rays are not reliable for the mouse. VR lasers hit the button's collider (MenuPointer).
+            // so physics rays are not reliable for the mouse. VR lasers hit the buttons' colliders (MenuPointer).
             if (!PointerDown(out Vector2 position, out bool pressed, out bool hasPointer) || !hasPointer) return;
             Camera cam = FlatMode.IsActive ? null : Camera.main; // phones: the panel is on a screen-overlay canvas
             if (!FlatMode.IsActive && cam == null) return;
-            bool over = RectTransformUtility.RectangleContainsScreenPoint((RectTransform)startButton.transform, position, cam);
-            if (over != hoverStart)
+            for (int i = 0; i < buttons.Length; i++)
             {
-                hoverStart = over;
-                startButton.SetHover(over);
+                MenuButton b = buttons[i];
+                bool over = b.isActiveAndEnabled &&
+                            RectTransformUtility.RectangleContainsScreenPoint((RectTransform)b.transform, position, cam);
+                if (over != hovered[i])
+                {
+                    hovered[i] = over;
+                    b.SetHover(over);
+                }
+                if (over && pressed) b.Click();
             }
-            if (over && pressed) startButton.Click();
         }
 
         /// <summary>Pointer position and "pressed this frame" from the touch screen or the mouse.</summary>
@@ -201,11 +218,17 @@ namespace HoverRacer
             var panel = canvasGO.AddComponent<OnlineLobbyPanel>();
             panel.plate = plateGO;
             panel.title = MakeText(prt, "Title", font, 60, new Vector2(0f, 245f), new Vector2(960f, 90f), new Color(0.1f, 0.9f, 1f));
-            panel.list = MakeText(prt, "Players", font, 40, new Vector2(0f, 40f), new Vector2(900f, 300f), Color.white);
+            panel.list = MakeText(prt, "Players", font, 40, new Vector2(0f, 65f), new Vector2(900f, 250f), Color.white);
             panel.list.verticalOverflow = VerticalWrapMode.Overflow;
-            panel.timer = MakeText(prt, "Timer", font, 34, new Vector2(0f, -150f), new Vector2(900f, 50f), new Color(0.75f, 0.8f, 0.95f));
-            panel.startButton = MakeButton(prt, font, new Vector2(0f, -240f));
-            panel.startButton.gameObject.SetActive(false);
+            panel.lapsText = MakeText(prt, "Laps", font, 40, new Vector2(0f, -100f), new Vector2(400f, 64f), new Color(1f, 0.74f, 0.18f));
+            panel.lapsMinus = MakeButton(prt, font, new Vector2(-250f, -100f), new Vector2(84f, 64f), null, "-");
+            panel.lapsPlus = MakeButton(prt, font, new Vector2(250f, -100f), new Vector2(84f, 64f), null, "+");
+            panel.timer = MakeText(prt, "Timer", font, 34, new Vector2(0f, -165f), new Vector2(900f, 50f), new Color(0.75f, 0.8f, 0.95f));
+            panel.startButton = MakeButton(prt, font, new Vector2(0f, -250f), new Vector2(420f, 90f), "online.start", null);
+            panel.startButton.Selected = true; // magenta frame: the suggested next step
+            panel.buttons = new[] { panel.startButton, panel.lapsMinus, panel.lapsPlus };
+            panel.hovered = new bool[panel.buttons.Length];
+            foreach (MenuButton b in panel.buttons) b.gameObject.SetActive(false);
             plateGO.SetActive(false);
 
             // Phones: the chase camera is behind the bike, so the panel goes onto the screen instead
@@ -215,10 +238,10 @@ namespace HoverRacer
             return panel;
         }
 
-        static MenuButton MakeButton(RectTransform parent, Font font, Vector2 position)
+        /// <summary>A <see cref="MenuButton"/> with a translated label (<paramref name="key"/>) or a fixed one (<paramref name="text"/>).</summary>
+        static MenuButton MakeButton(RectTransform parent, Font font, Vector2 position, Vector2 size, string key, string text)
         {
-            var size = new Vector2(420f, 90f);
-            var go = new GameObject("Start Button", typeof(RectTransform));
+            var go = new GameObject((key ?? text) + " Button", typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var rt = (RectTransform)go.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -229,13 +252,12 @@ namespace HoverRacer
             var outline = go.AddComponent<Outline>();
             outline.effectDistance = new Vector2(3f, -3f);
             Text label = MakeText(rt, "Label", font, 44, Vector2.zero, size, Color.white);
-            var localized = label.gameObject.AddComponent<LocalizedText>();
-            localized.key = "online.start";
+            if (key != null) label.gameObject.AddComponent<LocalizedText>().key = key;
+            else label.text = text;
             var button = go.AddComponent<MenuButton>(); // also adds the BoxCollider (VR lasers)
             button.background = bg;
             button.label = label;
             button.frame = outline;
-            button.Selected = true; // magenta frame: the suggested next step
             button.FitColliderToRect();
             return button;
         }

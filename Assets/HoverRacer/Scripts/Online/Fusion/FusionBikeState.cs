@@ -32,6 +32,10 @@ namespace HoverRacer
         [Networked] public float GoTime { get; set; }
         /// <summary>Session clock time of the automatic start, set by the session host; negative = not set.</summary>
         [Networked] public float LobbyDeadline { get; set; }
+        /// <summary>True while the owner is the session host (its <see cref="Laps"/> count for everybody).</summary>
+        [Networked] public NetworkBool IsHost { get; set; }
+        /// <summary>Laps of the race, written by the session host.</summary>
+        [Networked] public int Laps { get; set; }
         /// <summary>The owner pressed START in the waiting room.</summary>
         [Networked] public NetworkBool StartRequested { get; set; }
 

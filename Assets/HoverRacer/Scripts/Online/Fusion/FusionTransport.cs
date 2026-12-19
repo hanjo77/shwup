@@ -69,6 +69,27 @@ namespace HoverRacer
             }
         }
 
+        public int Laps
+        {
+            get
+            {
+                if (runner == null || !runner.IsRunning) return 0;
+                foreach (FusionBikeState s in FusionBikeState.All)
+                {
+                    if (s == null || s.Object == null || !s.Object.IsValid || !s.IsHost || s.Laps <= 0) continue;
+                    // Only the host who is still here (a state handed over after its player left keeps its old flag)
+                    foreach (PlayerRef p in runner.ActivePlayers)
+                        if (p.PlayerId == s.OwnerId) return s.Laps;
+                }
+                return 0;
+            }
+        }
+
+        public void SetLaps(int laps)
+        {
+            if (local != null && IsSessionHost) local.Laps = laps;
+        }
+
         public void SetLobbyDeadline(float networkTime)
         {
             if (local != null && IsSessionHost) local.LobbyDeadline = networkTime;
@@ -120,6 +141,9 @@ namespace HoverRacer
                 Status = OnlineStatus.Connected;
                 SpawnOwnState();
             }
+            // The host flag moves with Fusion's "master client" (the next player takes over when the host leaves)
+            if (Status == OnlineStatus.Connected && local != null && local.Object != null && local.Object.IsValid)
+                local.IsHost = runner.IsSharedModeMasterClient;
             if (Status == OnlineStatus.Connected && (runner == null || !runner.IsRunning))
             {
                 Status = OnlineStatus.Failed;

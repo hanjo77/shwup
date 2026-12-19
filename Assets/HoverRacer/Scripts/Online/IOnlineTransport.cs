@@ -48,6 +48,8 @@ namespace HoverRacer
         float LobbyDeadline { get; }
         /// <summary>True when any player pressed START in the waiting room.</summary>
         bool StartRequested { get; }
+        /// <summary>Laps of this race as the session host set them; 0 = not known yet.</summary>
+        int Laps { get; }
 
         /// <summary>Starts connecting and matchmaking (joins an open race with the same request, or opens a new one).</summary>
         void Connect(OnlineMatchRequest request);
@@ -64,6 +66,8 @@ namespace HoverRacer
         void SetLobbyDeadline(float networkTime);
         /// <summary>This player pressed START (the host sees it and sets "Go!").</summary>
         void RequestStart();
+        /// <summary>Host only: the laps everybody races.</summary>
+        void SetLaps(int laps);
 
         /// <summary>Fills <paramref name="peers"/> with every other player and their latest state.</summary>
         void GetPeers(List<OnlinePeer> peers);

@@ -44,6 +44,7 @@ namespace HoverRacer
             transport = OnlineTransport.Create();
             status = OnlineLobbyPanel.Create(race.bike.transform);
             status.onStart = PressStart;
+            status.onLaps = ChangeLaps;
             race.OnlineConfirmPressed += PressStart; // A / Enter
             race.EnableMenuPointers();               // VR: controller lasers for the START button
             if (transport == null)
@@ -107,6 +108,20 @@ namespace HoverRacer
             failedAt = -1f;
             status.ShowMessage(Localization.Get("online.aborted"));
             if (race.input != null) race.StopBike(race.input);
+        }
+
+        /// <summary>Host: the -/+ buttons change the laps for everybody.</summary>
+        void ChangeLaps(int delta)
+        {
+            if (started || transport == null || !transport.IsSessionHost) return;
+            int current = transport.Laps > 0 ? transport.Laps : race.TotalLaps;
+            transport.SetLaps(Mathf.Clamp(current + delta, RaceSettings.MinLaps, RaceSettings.MaxLaps));
+        }
+
+        /// <summary>Everybody races the host's laps (the own options would differ from player to player).</summary>
+        void UseHostLaps()
+        {
+            if (transport.Laps > 0) race.lapsOverride = transport.Laps;
         }
 
         /// <summary>START (button, A / Enter): any player may ask, from two players on; the host then sets "Go!".</summary>
@@ -176,12 +191,14 @@ namespace HoverRacer
             {
                 // The wait begins when this device becomes host (a new host after the first one left keeps a set time)
                 if (transport.LobbyDeadline < 0f) transport.SetLobbyDeadline(now + profile.onlineWaitSeconds);
+                if (transport.Laps <= 0) transport.SetLaps(race.TotalLaps); // the host's own choice to begin with
                 bool full = players >= profile.onlineMaxPlayers;
                 bool timeUp = transport.LobbyDeadline >= 0f && now >= transport.LobbyDeadline;
                 bool pressed = transport.StartRequested && players >= 2;
                 if (full || timeUp || pressed) transport.ScheduleGo(now + profile.onlineStartDelay);
             }
 
+            UseHostLaps();
             if (transport.GoTime >= 0f)
             {
                 status.Hide(); // from here on the normal countdown takes over
@@ -190,7 +207,8 @@ namespace HoverRacer
             }
 
             float deadline = transport.LobbyDeadline;
-            status.ShowLobby(PlayerLines(), deadline >= 0f ? Mathf.Max(0f, deadline - now) : -1f, players >= 2);
+            status.ShowLobby(PlayerLines(), race.TotalLaps, transport.IsSessionHost,
+                             deadline >= 0f ? Mathf.Max(0f, deadline - now) : -1f, players >= 2);
         }
 
         readonly List<string> lines = new List<string>();
