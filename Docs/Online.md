@@ -18,8 +18,8 @@ Energy, respawn, laps, positions, countdown and the result screen work as usual.
    `Assets/HoverRacer/Resources/Online/FusionBikeState.prefab`. The console says what it did.
    If the prefab is ever missing: **HoverRacer > Online > Rebuild Network Prefab**.
 4. Repeat steps 2-3 on every machine (Mac and Windows PC), with the **same SDK version and App ID**.
-   `Assets/Photon/` and the prefab are **not committed** (`.gitignore`): the repository is public, Photon's SDK licence
-   does not allow publishing the SDK, and a public App ID could be used by others against our free 100 players.
+   `Assets/Photon/` and the prefab are **not committed** (`.gitignore`): the repository is public, Photon's SDK is not open source
+   (no redistribution in a public repo), and a public App ID could be used by others against our free 100 players.
 
 Without the SDK nothing changes: the online code is not compiled and the ONLINE button is hidden.
 
