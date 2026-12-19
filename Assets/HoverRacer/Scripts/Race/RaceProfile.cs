@@ -182,6 +182,20 @@ namespace HoverRacer
         [Tooltip("Maximum distance from the track centre before a reset (m)")]
         public float maxDistanceFromTrack = 40f;
 
+        [Header("Online race (prototype: no AI opponents, no extras, no ghost)")]
+        [Tooltip("Most players in one online race (the scene needs this many - 1 opponent bikes, they become the other players)")]
+        [Range(2, 8)] public int onlineMaxPlayers = 4;
+        [Tooltip("Seconds the first player waits for others before the countdown starts anyway (also alone, for testing)")]
+        [Min(3f)] public float onlineWaitSeconds = 20f;
+        [Tooltip("Seconds between 'the race is set' and 'Go!' - every player's countdown ends at the same moment")]
+        [Min(3f)] public float onlineStartDelay = 6f;
+        [Tooltip("Other players are shown this many seconds in the past, so there are always two updates to blend between. " +
+                 "More = smoother but further behind")]
+        [Range(0.05f, 0.5f)] public float onlineInterpolationDelay = 0.15f;
+        [Tooltip("Off = the other players' bikes are ghosts you drive through (recommended: a bump over the network " +
+                 "can only push you, never them)")]
+        public bool onlineBikeCollisions = false;
+
         [Header("Engine")]
         [Tooltip("Physics rate. 90 Hz matches VR and is more stable at high speed than Unity's default (50 Hz)")]
         public float physicsRate = 90f;

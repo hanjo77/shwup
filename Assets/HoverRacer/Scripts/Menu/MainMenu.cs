@@ -98,6 +98,7 @@ namespace HoverRacer
         {
             EnsureTrackModel();
             EnsureLeagueRow();
+            EnsureOnlineButton();
             // Phone: bike or track on a "stage" above (portrait) or beside (landscape) the panel
             if (FlatMode.IsActive && mainPanel != null)
                 stage = FlatMenuStage.Create(this, mainPanel.transform.parent as RectTransform, bikeDisplay, trackModel);
@@ -135,8 +136,21 @@ namespace HoverRacer
             else if (trackPanel != null && trackPanel.activeSelf) ShowMain();
         }
 
-        /// <summary>Called by "Go!": loads the scene of the chosen track.</summary>
+        /// <summary>Called by "Go!": loads the scene of the chosen track (a race against the AI).</summary>
         public void StartRace()
+        {
+            OnlineRace.Requested = false;
+            LoadChosenTrack();
+        }
+
+        /// <summary>Called by "Online": the same track, raced against other players instead of the AI.</summary>
+        public void StartOnlineRace()
+        {
+            OnlineRace.Requested = true;
+            LoadChosenTrack();
+        }
+
+        void LoadChosenTrack()
         {
             if (!ChosenTrackUnlocked) return;
             TrackDefinition track = RaceSelection.Track;
@@ -240,6 +254,48 @@ namespace HoverRacer
 
             leaguePrevButton = CloneArrow(trackPrevButton, "League Prev", new Vector2(-400f, 340f), "<", -1);
             leagueNextButton = CloneArrow(trackNextButton, "League Next", new Vector2(400f, 340f), ">", 1);
+        }
+
+        MenuButton onlineButton;
+
+        /// <summary>
+        /// "ONLINE" next to "Go!" on the track page, only when an online service is built in (Photon Fusion SDK imported).
+        /// Built at runtime from a clone of the Go button, so no menu scene rebuild is needed: Go gets narrower and moves left.
+        /// </summary>
+        void EnsureOnlineButton()
+        {
+            if (onlineButton != null || goButton == null || !OnlineTransport.Available) return;
+            var goRect = (RectTransform)goButton.transform;
+            Vector2 centre = goRect.anchoredPosition;
+            float height = goRect.sizeDelta.y;
+            onlineButton = Instantiate(goButton, goButton.transform.parent);
+            onlineButton.name = "Online Button";
+            for (int i = 0; i < onlineButton.onClick.GetPersistentEventCount(); i++)
+                onlineButton.onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
+            onlineButton.onClick.AddListener(StartOnlineRace);
+            if (onlineButton.label != null && onlineButton.label.TryGetComponent(out LocalizedText localized))
+            {
+                localized.key = "track.online";
+                localized.Refresh();
+            }
+            if (onlineButton.label != null)
+            {
+                // Narrow button: long words (e.g. Japanese) shrink to fit
+                onlineButton.label.resizeTextForBestFit = true;
+                onlineButton.label.resizeTextMinSize = 18;
+                onlineButton.label.resizeTextMaxSize = onlineButton.label.fontSize;
+            }
+
+            goRect.sizeDelta = new Vector2(300f, height);
+            goRect.anchoredPosition = centre + new Vector2(-90f, 0f);
+            var onlineRect = (RectTransform)onlineButton.transform;
+            onlineRect.sizeDelta = new Vector2(170f, height);
+            onlineRect.anchoredPosition = centre + new Vector2(155f, 0f);
+            foreach (MenuButton b in new[] { goButton, onlineButton })
+            {
+                if (b.label != null) b.label.rectTransform.sizeDelta = ((RectTransform)b.transform).sizeDelta;
+                b.FitColliderToRect();
+            }
         }
 
         MenuButton CloneArrow(MenuButton template, string name, Vector2 position, string text, int direction)
@@ -387,6 +443,7 @@ namespace HoverRacer
             if (bikeLabel != null) bikeLabel.text = Localization.Format("track.bike", bike != null ? bike.DisplayName.ToUpperInvariant() : "-");
 
             SetVisible(goButton, trackOpen);
+            SetVisible(onlineButton, trackOpen && OnlineTransport.Available);
             SetVisible(trackPrevButton, trackCount > 1);
             SetVisible(trackNextButton, trackCount > 1);
             SetVisible(bikePrevButton, RaceSelection.BikeCount > 1);

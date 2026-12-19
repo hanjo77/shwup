@@ -31,6 +31,8 @@ namespace HoverRacer
         //      Same names as the old Inspector fields, so the race code reads them unchanged.
         RaceProfile profile;
         bool testDrive; // test drive: no countdown, energy, extras or ghost, whatever the profile says
+        bool online;    // online race (OnlineRaceSync): other players instead of the AI, no extras, no ghost
+        bool waitingForOnlinePlayers; // online: on the grid until the session host has set "Go!"
 
         /// <summary>The race values in use: the track's override, else the central profile.</summary>
         public RaceProfile Profile
@@ -62,8 +64,8 @@ namespace HoverRacer
         public float failureDuration => Profile.failureDuration;
         public float restartEnergy => Profile.restartEnergy;
         public float respawnEnergyCost => Profile.respawnEnergyCost;
-        public bool bestLapGhost => !testDrive && Profile.bestLapGhost;
-        public bool itemsEnabled => !testDrive && Profile.itemsEnabled;
+        public bool bestLapGhost => !testDrive && !online && Profile.bestLapGhost;
+        public bool itemsEnabled => !testDrive && !online && Profile.itemsEnabled;
         public float respawnAirTime => Profile.respawnAirTime;
         public float jumpAirTime => Profile.jumpAirTime;
         public float maxDistanceFromTrack => Profile.maxDistanceFromTrack;
@@ -83,7 +85,10 @@ namespace HoverRacer
         /// <summary>Seconds since <see cref="CountdownShown"/> began (for the HUD's pop-in).</summary>
         public float CountdownAge => countdown != null ? countdown.ShownAge : 0f;
         /// <summary>True while the bikes wait on the grid for "Go".</summary>
-        public bool HeldAtStart => countdown != null && countdown.Holding;
+        public bool HeldAtStart => waitingForOnlinePlayers || countdown != null && countdown.Holding;
+
+        /// <summary>True in an online race (other players instead of the AI, see <see cref="OnlineRaceSync"/>).</summary>
+        public bool IsOnline => online;
 
         /// <summary>Id of this track: the Track Definition's id, or the scene name when it is not in the catalog.</summary>
         public string TrackId => trackDefinition != null ? trackDefinition.Id : gameObject.scene.name;
@@ -107,7 +112,7 @@ namespace HoverRacer
         /// <summary>Player's race position (1 = leading).</summary>
         public int Position { get; private set; } = 1;
         /// <summary>Number of bikes in the race including the player.</summary>
-        public int RacerCount => 1 + ActiveOpponentCount;
+        public int RacerCount => 1 + ActiveOpponentCount + remotes.Count;
 
         readonly LapTracker laps = new LapTracker();
         RaceCountdown countdown; // null = no countdown (switched off, or already over)
@@ -134,6 +139,7 @@ namespace HoverRacer
         void Awake()
         {
             if (TestDriveMode.Active) PrepareTestDrive();
+            else if (OnlineRace.Active) PrepareOnline();
             // Phone/tablet build: chase camera, touch controls (before the chosen bike and rider are put on)
             if (FlatMode.IsActive) FlatRaceRig.Setup(this);
             Time.fixedDeltaTime = 1f / physicsRate;
@@ -166,6 +172,101 @@ namespace HoverRacer
             }
         }
 
+        // ======================================================================== Online race (prototype)
+
+        readonly List<AIDriver> remotePool = new List<AIDriver>();   // opponent bikes waiting to become other players
+        readonly List<RemoteBikeDriver> remotes = new List<RemoteBikeDriver>();
+
+        /// <summary>
+        /// Online race: the AI opponents are switched off and kept as a pool of bikes - each other player who joins
+        /// takes one (<see cref="TakeRemoteBike"/>). The scene needs (max players - 1) opponent bikes.
+        /// </summary>
+        void PrepareOnline()
+        {
+            online = true;
+            foreach (AIDriver ai in opponents)
+            {
+                if (ai == null) continue;
+                ai.gameObject.SetActive(false);
+                remotePool.Add(ai);
+            }
+            opponents.Clear();
+        }
+
+        /// <summary>
+        /// Turns one of the pooled opponent bikes into the bike of player <paramref name="playerId"/>: the AI is removed,
+        /// the bike they chose is put on, and from now on the network moves it. Null when no bike is left.
+        /// </summary>
+        public RemoteBikeDriver TakeRemoteBike(int playerId, int bikeIndex)
+        {
+            if (remotePool.Count == 0)
+            {
+                Debug.LogWarning($"[HoverRacer] Online race: no opponent bike left for player {playerId}. " +
+                                 "Add more AI opponents to the scene (HoverRacer/Add AI Opponents) or lower 'Online Max Players'.");
+                return null;
+            }
+            AIDriver ai = remotePool[0];
+            remotePool.RemoveAt(0);
+            GameObject go = ai.gameObject;
+            var controller = go.GetComponent<HoverbikeController>();
+            DestroyImmediate(ai); // the AI must never drive this bike, not even for one frame
+            go.SetActive(true);
+
+            var remote = go.AddComponent<RemoteBikeDriver>();
+            remote.Init(playerId, controller, this, Profile.onlineInterpolationDelay);
+
+            // After Init: the rider of the chosen bike leans with the remote driver's steering
+            ContentCatalog catalog = RaceSelection.Catalog;
+            BikeDefinition chosen = catalog != null && bikeIndex >= 0 && bikeIndex < catalog.bikes.Count ? catalog.bikes[bikeIndex] : null;
+            if (chosen != null) chosen.ApplyTo(controller);
+            AddAudio(controller);
+            if (Profile.bikeLightsOpponents) BikeLights.AddTo(controller, chosen, Profile);
+            if (!Profile.onlineBikeCollisions && bike != null)
+                foreach (Collider a in bike.GetComponentsInChildren<Collider>())
+                foreach (Collider b in go.GetComponentsInChildren<Collider>())
+                    Physics.IgnoreCollision(a, b);
+            remotes.Add(remote);
+            return remote;
+        }
+
+        /// <summary>The player left the online race: their bike disappears.</summary>
+        public void ReleaseRemoteBike(RemoteBikeDriver remote)
+        {
+            remotes.Remove(remote);
+            if (remote != null) remote.gameObject.SetActive(false);
+        }
+
+        /// <summary>Online: puts the player's bike onto grid slot <paramref name="slot"/> of <paramref name="count"/>.</summary>
+        public void PlaceOnlineGrid(int slot, int count)
+        {
+            if (track == null || bike == null) return;
+            count = Mathf.Max(1, count);
+            slot = Mathf.Clamp(slot, 0, count - 1);
+            float length = Mathf.Max(1f, track.Length);
+            float lane = count > 1 ? gridLaneOffset : 0f;
+            RaceStandings.GridSlot(0, count, gridRowSpacing, lane, out float frontAhead, out _);
+            RaceStandings.GridSlot(slot, count, gridRowSpacing, lane, out float ahead, out float lateral);
+            float t = RaceStandings.GridT(startT, ahead, frontAhead, gridDistanceBeforeLine, length, track.IsClosed);
+            PlaceBike(bike, t, lateral);
+            laps.Reset(t);
+            lastSafeT = t;
+        }
+
+        /// <summary>
+        /// Online: starts the countdown so that "Go!" comes in <paramref name="secondsUntilGo"/> seconds
+        /// (the same moment on every device). No intro flyover - it would make the devices drift apart.
+        /// </summary>
+        public void BeginOnlineCountdown(float secondsUntilGo)
+        {
+            waitingForOnlinePlayers = false;
+            countdown = new RaceCountdown(Mathf.Max(0f, secondsUntilGo - 2f * countdownStep), countdownStep, countdownGoShown);
+            if (SoundProfile.Active.effects.announceTrackAtStart) AnnouncerVoice.SayTrack(trackDefinition);
+            CountdownVoice.Preload();
+            HoldBikes(true);
+            MusicPlayer.DuckTarget = SoundProfile.Active.effects.countdownMusicVolume;
+            EngineAudio.DuckTarget = 1f;
+        }
+
         /// <summary>
         /// Test drive (<see cref="TestDriveMode"/>): just the player on the bare track - opponents and pick-up pads switched off,
         /// no energy, no extras, no countdown, no ghost, and the race never finishes.
@@ -194,7 +295,14 @@ namespace HoverRacer
                 for (int i = 0; i < opponents.Count; i++)
                     BikeLights.AddTo(opponents[i].GetComponent<HoverbikeController>(),
                                      RaceSelection.Catalog != null ? RaceSelection.Catalog.OpponentBike(i) : null, Profile);
-            if (startCountdown) BeginCountdown();
+            if (online)
+            {
+                // The online race starts its countdown itself, once everyone is there
+                waitingForOnlinePlayers = true;
+                HoldBikes(true);
+                gameObject.AddComponent<OnlineRaceSync>().race = this;
+            }
+            else if (startCountdown) BeginCountdown();
             if (resultScreen == null && bike != null) resultScreen = RaceResultScreen.Create(bike.transform);
             if (resultScreen != null)
             {
@@ -422,6 +530,11 @@ namespace HoverRacer
                 if (ai.gameObject == target.gameObject) own = ai.TotalProgress;
                 else positionTotals.Add(ai.TotalProgress);
             }
+            foreach (RemoteBikeDriver remote in remotes)
+            {
+                if (remote.gameObject == target.gameObject) own = remote.TotalProgress;
+                else positionTotals.Add(remote.TotalProgress);
+            }
             return RaceStandings.PositionOf(own, positionTotals);
         }
 
@@ -540,6 +653,7 @@ namespace HoverRacer
             opponentTotals.Clear();
             foreach (AIDriver ai in opponents)
                 if (ai != null && ai.isActiveAndEnabled) opponentTotals.Add(ai.TotalProgress);
+            foreach (RemoteBikeDriver remote in remotes) opponentTotals.Add(remote.TotalProgress);
             Position = RaceStandings.PositionOf(laps.Total, opponentTotals);
         }
 

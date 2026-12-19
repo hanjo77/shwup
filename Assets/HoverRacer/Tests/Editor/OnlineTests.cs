@@ -1,0 +1,83 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HoverRacer.Tests
+{
+    /// <summary>EditMode tests for the online race's smoothing buffer and grid order (no network needed).</summary>
+    public class OnlineTests
+    {
+        static BikeNetState At(float time, float x, float vx = 10f) => new BikeNetState
+        {
+            time = time,
+            position = new Vector3(x, 0f, 0f),
+            rotation = Quaternion.identity,
+            velocity = new Vector3(vx, 0f, 0f),
+            progress = x / 1000f,
+        };
+
+        [Test]
+        public void Buffer_BlendsBetweenTwoStates()
+        {
+            var buffer = new SnapshotBuffer();
+            // Owner clock 10.0 / 10.1, arriving 0.05 s later on our clock (100.05 / 100.15): offset 90.05
+            buffer.Add(At(10.0f, 0f), 100.05f);
+            buffer.Add(At(10.1f, 1f), 100.15f);
+            // Show 0.1 s in the past at our 100.2 -> owner time 10.05, halfway
+            Assert.That(buffer.Sample(100.2f, 0.1f, out BikeNetState s), Is.True);
+            Assert.That(s.position.x, Is.EqualTo(0.5f).Within(0.01f));
+            Assert.That(s.progress, Is.EqualTo(0.0005f).Within(1e-5f));
+        }
+
+        [Test]
+        public void Buffer_ExtrapolatesShortlyThenWaits()
+        {
+            var buffer = new SnapshotBuffer();
+            buffer.Add(At(10.0f, 0f), 100f);
+            buffer.Add(At(10.1f, 1f), 100.1f);
+            buffer.Sample(100.2f, 0f, out BikeNetState s); // 0.1 s after the last state: guess ahead at 10 m/s
+            Assert.That(s.position.x, Is.EqualTo(2f).Within(0.01f));
+            buffer.Sample(105f, 0f, out s); // updates stopped long ago: never further than the limit
+            Assert.That(s.position.x, Is.EqualTo(1f + 10f * SnapshotBuffer.MaxExtrapolation).Within(0.01f));
+        }
+
+        [Test]
+        public void Buffer_IgnoresOldAndRepeatedStates()
+        {
+            var buffer = new SnapshotBuffer();
+            buffer.Add(At(10.0f, 0f), 100f);
+            buffer.Add(At(10.1f, 1f), 100.1f);
+            buffer.Add(At(10.1f, 5f), 100.12f); // same time again
+            buffer.Add(At(10.05f, 9f), 100.13f); // late packet
+            Assert.That(buffer.Count, Is.EqualTo(2));
+            Assert.That(buffer.Latest.position.x, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void Buffer_BeforeFirstState_ShowsTheFirst()
+        {
+            var buffer = new SnapshotBuffer();
+            Assert.That(buffer.Sample(0f, 0.1f, out _), Is.False, "nothing arrived yet");
+            buffer.Add(At(10.0f, 3f), 100f);
+            Assert.That(buffer.Sample(100f, 0.15f, out BikeNetState s), Is.True);
+            Assert.That(s.position.x, Is.EqualTo(3f));
+        }
+
+        [Test]
+        public void Hermite_HitsBothEnds()
+        {
+            Vector3 a = new Vector3(1f, 2f, 3f), b = new Vector3(4f, 5f, 6f);
+            Assert.That(SnapshotBuffer.Hermite(a, Vector3.one, b, Vector3.one, 0f), Is.EqualTo(a));
+            Assert.That(Vector3.Distance(SnapshotBuffer.Hermite(a, Vector3.one, b, Vector3.one, 1f), b), Is.LessThan(1e-5f));
+        }
+
+        [Test]
+        public void GridSlot_IsTheSameOnEveryDevice()
+        {
+            var ids = new List<int> { 7, 2, 5 };
+            Assert.That(OnlineGrid.SlotOf(2, ids), Is.EqualTo(0));
+            Assert.That(OnlineGrid.SlotOf(5, ids), Is.EqualTo(1));
+            Assert.That(OnlineGrid.SlotOf(7, ids), Is.EqualTo(2));
+        }
+    }
+}

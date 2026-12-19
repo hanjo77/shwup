@@ -145,6 +145,21 @@ namespace HoverRacer
             ["track.go"] = new[] {
                 "LOS!", "GO!", "C'EST PARTI !", "VIA!", "¡VAMOS!",
                 "スタート！", "出发！", "출발!", "ПОЕХАЛИ!" },
+            // Online race (next to Go!, and the status line on the start grid); {0} = players there, {1} = most players
+            ["track.online"] = new[] {
+                "ONLINE", "ONLINE", "EN LIGNE", "ONLINE", "EN LÍNEA",
+                "オンライン", "联机", "온라인", "ОНЛАЙН" },
+            ["online.connecting"] = new[] {
+                "VERBINDE...", "CONNECTING...", "CONNEXION...", "CONNESSIONE...", "CONECTANDO...",
+                "接続中...", "连接中...", "연결 중...", "ПОДКЛЮЧЕНИЕ..." },
+            ["online.waiting"] = new[] {
+                "WARTE AUF FAHRER  {0}/{1}", "WAITING FOR RACERS  {0}/{1}", "EN ATTENTE DE PILOTES  {0}/{1}",
+                "IN ATTESA DI PILOTI  {0}/{1}", "ESPERANDO PILOTOS  {0}/{1}",
+                "レーサー待機中  {0}/{1}", "等待车手  {0}/{1}", "레이서 대기 중  {0}/{1}", "ЖДЁМ ГОНЩИКОВ  {0}/{1}" },
+            ["online.failed"] = new[] {
+                "KEINE VERBINDUNG - DU FÄHRST ALLEIN", "NO CONNECTION - YOU RACE ALONE", "PAS DE CONNEXION - COURSE EN SOLO",
+                "NESSUNA CONNESSIONE - CORRI DA SOLO", "SIN CONEXIÓN - CORRES SOLO",
+                "接続できません - ソロで走ります", "无法连接 - 你将独自比赛", "연결 실패 - 혼자 달립니다", "НЕТ СВЯЗИ - ТЫ ЕДЕШЬ ОДИН" },
             // {0} = name of the chosen bike
             ["track.bike"] = new[] {
                 "BIKE: {0}", "BIKE: {0}", "MOTO : {0}", "MOTO: {0}", "MOTO: {0}",
